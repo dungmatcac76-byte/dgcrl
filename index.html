@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111313">
+    <title>Dungeon Delver</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Dungeon Delver home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>DUNGEON <b>DELVER</b></span>
+        </a>
+        <span class="chapter-label"><span class="live-dot"></span> THE FORGOTTEN DEPTHS</span>
+      </header>
+
+      <section class="game-layout" aria-label="Dungeon game">
+        <div class="game-column">
+          <div class="heading-row">
+            <div>
+              <p class="eyebrow">FLOOR 01 <span>—</span> THE OLD CATACOMBS</p>
+              <h1>Find your way out.</h1>
+            </div>
+            <div class="turn-badge"><span aria-hidden="true">◷</span> <span id="turn-count">0</span> TURNS</div>
+          </div>
+
+          <div class="dungeon-frame">
+            <div class="dungeon-topline">
+              <span><span class="live-dot"></span> DUNGEON 01</span>
+              <span id="enemy-count">4 CREATURES REMAIN</span>
+            </div>
+            <div id="dungeon" class="dungeon" role="grid" aria-label="Dungeon map"></div>
+            <div id="game-overlay" class="game-overlay" hidden>
+              <div class="overlay-card">
+                <span id="overlay-icon" class="overlay-icon" aria-hidden="true">✦</span>
+                <p id="overlay-kicker" class="eyebrow">DUNGEON CLEARED</p>
+                <h2 id="overlay-title">You made it out.</h2>
+                <p id="overlay-copy">The catacombs will remember your name.</p>
+                <button id="restart-button" class="primary-button">PLAY AGAIN <span aria-hidden="true">↗</span></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-footer">
+            <span class="legend-item"><span class="legend-swatch wall"></span> WALL</span>
+            <span class="legend-item"><span class="legend-swatch floor"></span> FLOOR</span>
+            <span class="legend-item"><span class="legend-token hero-token">◆</span> YOU</span>
+            <span class="legend-item"><span class="legend-token enemy-token">◆</span> ENEMY</span>
+          </div>
+        </div>
+
+        <aside class="sidebar">
+          <section class="panel status-panel">
+            <div class="panel-heading"><span>YOUR ADVENTURER</span><span class="panel-icon">✳</span></div>
+            <div class="hero-card">
+              <div class="hero-avatar" aria-hidden="true">♟</div>
+              <div><h2>The Delver</h2><p>WANDERER · LEVEL 1</p></div>
+            </div>
+            <div class="stat-block">
+              <div class="stat-label"><span>HEALTH</span><span id="health-value">10 / 10</span></div>
+              <div id="health-bar" class="health-bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
+                <span></span>
+              </div>
+              <div id="health-hearts" class="heart-row" aria-label="10 health"></div>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="inventory-row">
+              <div class="inventory-icon potion-icon" aria-hidden="true">✦</div>
+              <div><span class="inventory-name">Healing potion</span><span class="inventory-description">Restores 4 health</span></div>
+              <span id="potion-count" class="inventory-count">× 2</span>
+            </div>
+            <div class="inventory-row">
+              <div class="inventory-icon monster-icon" aria-hidden="true">♨</div>
+              <div><span class="inventory-name">Monsters slain</span><span class="inventory-description">Clear the floor to unlock the exit</span></div>
+              <span id="kill-count" class="inventory-count">0 / 4</span>
+            </div>
+          </section>
+
+          <section class="panel objective-panel">
+            <div class="panel-heading"><span>YOUR OBJECTIVE</span><span class="objective-step">01 / 01</span></div>
+            <div class="objective-copy"><span class="objective-check">1</span><div><h3>Escape the catacombs</h3><p>Defeat every creature, then find the exit.</p></div></div>
+            <div class="exit-hint"><span class="exit-symbol" aria-hidden="true">↗</span><span>The sealed door is marked <b>EXIT</b></span></div>
+          </section>
+
+          <section class="panel log-panel">
+            <div class="panel-heading"><span>FIELD NOTES</span><span class="log-indicator">LIVE</span></div>
+            <p id="game-message" class="game-message" aria-live="polite">The air is cold. Find a way through.</p>
+          </section>
+
+          <section class="controls-panel">
+            <div class="panel-heading"><span>CONTROLS</span></div>
+            <div class="control-line"><span>MOVE</span><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>or</span> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
+            <div class="control-line"><span>DRINK POTION</span><span class="key-group"><kbd>Q</kbd></span></div>
+            <div class="touch-controls" aria-label="Touch controls">
+              <button class="move-button" data-move="up" aria-label="Move up">↑</button>
+              <div><button class="move-button" data-move="left" aria-label="Move left">←</button><button class="move-button" data-move="down" aria-label="Move down">↓</button><button class="move-button" data-move="right" aria-label="Move right">→</button></div>
+              <button id="touch-potion" class="potion-button">✦ DRINK POTION</button>
+            </div>
+          </section>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>ONE STEP AT A TIME.</span><span>A LITTLE ADVENTURE FOR A LONG NIGHT <b>✦</b></span></footer>
+    </main>
+    <script src="game.js"></script>
+  </body>
+</html>
