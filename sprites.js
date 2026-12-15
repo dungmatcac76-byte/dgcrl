@@ -154,6 +154,20 @@ const SPRITES = {
     "...gg..gg...",
     "............"
   ]},
+  snake: { pal: { g: "#79b84a", G: "#3d7737" }, rows: [
+    "............",
+    "............",
+    ".......ggg..",
+    "......gGgkg.",
+    "...gggGggg..",
+    "..gGGGg.....",
+    ".gGggg......",
+    ".gGg..ggg...",
+    "..gg.gGGg...",
+    "....gGg.....",
+    "......gg....",
+    "............"
+  ]},
   wolf: { pal: { l: "#cfd3dc" }, rows: [
     "............",
     "............",
@@ -626,6 +640,20 @@ const SPRITES = {
     ".AAAA.NN.NN.",
     ".AAAA.NN.NN."
   ]},
+  enchanter: { pal: { v: "#9b71d2", V: "#5c3c91", c: "#84e5ef" }, rows: [
+    "...VVVVV....",
+    "..VVVVVVV...",
+    "..vVvVvVv...",
+    "..vsssssv...",
+    "...sscss....",
+    "...scccc....",
+    "..VVVVVVV...",
+    ".vVvvvvVVv..",
+    "..VVvvvVV...",
+    "...VVVVV....",
+    "...NN.NN....",
+    "..NNN.NNN..."
+  ]},
   spring: { pal: { c: "#9ff0ff", b: "#3f9fe0", B: "#2a6ab0", m: "#ffb0e8" }, rows: [
     ".....m......",
     "....mwm.....",
@@ -709,6 +737,90 @@ const SPRITES = {
     "............",
     "............",
     "............"
+  ]},
+  mercCaptain: { pal: { b: "#3568a0", B: "#243b69", y: "#dfbd67" }, rows: [
+    "...yyyyyy...",
+    "..ybbbbbby..",
+    "..bsssssb...",
+    "..bskksb....",
+    "..bssSsb....",
+    "...bBbb.....",
+    "..bbBbbb....",
+    ".bbyBbbbyb..",
+    "...bbbbbb...",
+    "...BB..BB...",
+    "...NN..NN...",
+    "..NNN..NNN.."
+  ]},
+  mercArcanist: { pal: { P: "#63369a", p: "#a675dc", c: "#7de7e8" }, rows: [
+    ".....ccc....",
+    "....ccccc...",
+    "...PPPPPPP..",
+    "..PppppppP..",
+    "..psssssp...",
+    "..pskkspp...",
+    "...psSsp....",
+    "...pPpPp.....",
+    "..ppppppp...",
+    "..ppPppp....",
+    "..PP...PP....",
+    ".PP.....PP..."
+  ]},
+  mercRanger: { pal: { G: "#416b36", g: "#81ba52", n: "#624329" }, rows: [
+    "...GGGGGG...",
+    "..GggggggG..",
+    "..GgssssgG..",
+    "...gskksg...",
+    "...gssSsg...",
+    "...gggggg....",
+    "..gnnggnng...",
+    ".ggnnggnngg..",
+    "...gggggg....",
+    "...GG..GG....",
+    "...NN..NN....",
+    "..NNN..NNN..."
+  ]},
+  mercTemplar: { pal: { a: "#b8c2c8", A: "#737d8c", y: "#f0d26c" }, rows: [
+    "...aaaaaa...",
+    "..aAAAAAAa..",
+    "..aassssaa..",
+    "..askksaa...",
+    "..aassSaaa..",
+    "...aAAAAa...",
+    ".yyyaAaaayyy.",
+    "...aArraa...",
+    "...aaaaaa....",
+    "...AA..AA....",
+    "...NN..NN....",
+    "..NNN..NNN..."
+  ]},
+  mercCutpurse: { pal: { d: "#443652", D: "#241a32", r: "#d15c71" }, rows: [
+    "....dddd....",
+    "...dDDddd...",
+    "..ddssssdd..",
+    "..dskkksd...",
+    "..dsssSsd...",
+    "...dDDdd.....",
+    "..dddDddd....",
+    ".dddrdddDdd..",
+    "...dddddd....",
+    "...DD..DD....",
+    "...NN..NN....",
+    "..NNN..NNN..."
+  ]},
+  librarian: { pal: { d: "#41304d", D: "#241b2c", t: "#d8bd83", T: "#9b7444", p: "#9b5cd6" }, rows: [
+    "...tttttt....",
+    "..tttttttt...",
+    "..tssssttt...",
+    "..tsskkstt...",
+    "...tssssst...",
+    "..dddddddd..",
+    ".dDddddddDd.",
+    ".dDttttttDd.",
+    "..dddddddd..",
+    "...dd..dd...",
+    "...DD..DD...",
+    "..TT....TT.."
   ]}
 };
 
