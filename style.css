@@ -1,0 +1,156 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: dark;
+  --background: #111313;
+  --surface: #191c1b;
+  --surface-raised: #202422;
+  --line: #2b302d;
+  --muted: #858d87;
+  --text: #e7e9e4;
+  --accent: #c8ec8d;
+  --red: #ef7c74;
+  --mono: "DM Mono", Consolas, monospace;
+  --sans: "DM Sans", "Segoe UI", sans-serif;
+  --display: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 18% 0%, #232a231f, transparent 40%),
+    var(--background);
+  color: var(--text);
+  font-family: var(--sans);
+}
+
+button { font: inherit; }
+
+.game-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+.topbar { height: 66px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #252927; }
+.brand { display: flex; gap: 10px; align-items: center; color: #dfe3dd; font: 500 12px var(--mono); letter-spacing: .1em; text-decoration: none; }
+.brand b { color: var(--accent); font-weight: 500; }
+.brand-mark { color: var(--accent); font-size: 19px; }
+.chapter-label, .eyebrow, .turn-badge, .dungeon-topline, .game-footer, .panel-heading, .stat-label, .inventory-count, .control-line, .page-footer, .log-indicator {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .09em;
+}
+.chapter-label { display: flex; align-items: center; gap: 9px; color: #929991; }
+.live-dot { width: 7px; height: 7px; display: inline-block; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px #c8ec8d66; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 294px; gap: 34px; padding: 38px 0 32px; }
+.heading-row { display: flex; align-items: end; justify-content: space-between; margin-bottom: 22px; }
+.eyebrow { margin: 0 0 8px; color: #909890; }
+.eyebrow span { color: #505851; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: 0; font: 600 clamp(25px, 3.2vw, 35px)/1.1 var(--display); letter-spacing: -.05em; }
+.turn-badge { padding: 8px 11px; border: 1px solid var(--line); border-radius: 4px; color: #929991; }
+.turn-badge span:first-child { margin-right: 4px; color: var(--accent); }
+.dungeon-frame { position: relative; overflow: hidden; border: 1px solid #343a35; border-radius: 7px; background: #101211; box-shadow: 0 20px 70px #00000036; }
+.dungeon-topline { min-height: 38px; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #272c29; color: #a4aca5; font-size: 9px; }
+.dungeon-topline > span:first-child { display: flex; align-items: center; gap: 8px; }
+.dungeon-topline .live-dot { width: 6px; height: 6px; }
+.dungeon { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 2px; padding: 12px; aspect-ratio: 15 / 11; background-color: #111413; }
+.tile { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; border-radius: 2px; background: #1b201d; color: #dee3d9; font-size: clamp(9px, 1.65vw, 17px); line-height: 1; user-select: none; }
+.tile.wall { background: #353c36; box-shadow: inset 0 1px #414940, inset 0 -2px #2c322e; }
+.tile.floor { background: #1b201d; }
+.tile.floor:nth-child(odd) { background: #1d221f; }
+.tile.player { z-index: 1; color: var(--accent); background: #39462e; box-shadow: 0 0 13px #c8ec8d31; }
+.tile.enemy { z-index: 1; color: #ff9384; background: #4a2d2b; box-shadow: 0 0 12px #ec75602b; }
+.tile.potion { color: #9dc8ff; background: #253348; }
+.tile.exit { color: #d9e89c; background: #333d2b; }
+.tile.exit.locked { color: #888b7b; background: #282b27; }
+.tile.exit::after { position: absolute; right: 2px; bottom: 1px; content: "EXIT"; color: currentColor; font: 5px var(--mono); letter-spacing: .04em; }
+.game-footer { display: flex; gap: 22px; align-items: center; min-height: 41px; color: #777f79; font-size: 8px; }
+.legend-item { display: flex; align-items: center; gap: 7px; }
+.legend-swatch { width: 9px; height: 9px; border-radius: 2px; }
+.legend-swatch.wall { background: #353c36; }
+.legend-swatch.floor { background: #1d221f; border: 1px solid #353a36; }
+.legend-token { font-size: 12px; line-height: 1; }
+.hero-token { color: var(--accent); }
+.enemy-token { color: #ff9384; }
+.sidebar { display: flex; flex-direction: column; gap: 13px; }
+.panel { padding: 16px; border: 1px solid #2c322e; border-radius: 6px; background: #191c1b; }
+.panel-heading { display: flex; justify-content: space-between; align-items: center; color: #9ba39c; font-size: 9px; }
+.panel-icon { color: var(--accent); font-size: 15px; }
+.hero-card { display: flex; gap: 12px; align-items: center; margin: 19px 0; }
+.hero-avatar { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid #48533e; border-radius: 5px; background: #303a2b; color: var(--accent); font-size: 24px; }
+.hero-card h2 { margin: 0 0 4px; font: 600 14px var(--display); }
+.hero-card p { margin: 0; color: #848c85; font: 9px var(--mono); letter-spacing: .07em; }
+.stat-label { display: flex; justify-content: space-between; color: #aab1ab; font-size: 9px; }
+.stat-label span:last-child { color: #e3e7df; }
+.health-bar { height: 5px; overflow: hidden; margin: 9px 0; border-radius: 4px; background: #363b37; }
+.health-bar span { display: block; width: 100%; height: 100%; border-radius: inherit; background: #a7d879; transition: width .2s ease, background .2s ease; }
+.heart-row { min-height: 14px; color: #f18277; font-size: 12px; letter-spacing: 3px; }
+.heart-row .empty-heart { color: #4b3835; }
+.stat-divider { height: 1px; margin: 14px 0 6px; background: #2b302d; }
+.inventory-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; min-height: 48px; }
+.inventory-icon { width: 27px; height: 27px; display: grid; place-items: center; border: 1px solid #343a35; border-radius: 4px; font-size: 13px; }
+.potion-icon { color: #9dc8ff; background: #253348; }
+.monster-icon { color: #ff9384; background: #3c2a28; }
+.inventory-name, .inventory-description { display: block; }
+.inventory-name { font-size: 11px; }
+.inventory-description { margin-top: 3px; color: #7f8780; font-size: 9px; }
+.inventory-count { color: #bbc3b8; font-size: 10px; }
+.objective-panel { padding-bottom: 13px; }
+.objective-step { color: #788078; }
+.objective-copy { display: flex; gap: 11px; align-items: center; margin: 18px 0; }
+.objective-check { width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid #667953; border-radius: 50%; color: var(--accent); font: 10px var(--mono); }
+.objective-copy h3 { margin: 0 0 4px; font-size: 11px; font-weight: 600; }
+.objective-copy p { margin: 0; color: #8b938c; font-size: 9px; line-height: 1.5; }
+.exit-hint { display: flex; align-items: center; gap: 9px; padding: 10px 0 0; border-top: 1px solid #2b302d; color: #828a83; font-size: 9px; }
+.exit-hint b { color: #d5e59a; font: 9px var(--mono); }
+.exit-symbol { color: #d5e59a; font-size: 14px; }
+.log-panel { min-height: 80px; }
+.log-indicator { color: var(--accent); font-size: 8px; }
+.log-indicator::before { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 5px 1px 0; border-radius: 50%; background: var(--accent); }
+.game-message { margin: 13px 0 0; color: #bcc3ba; font-size: 11px; line-height: 1.55; }
+.controls-panel { padding: 4px 2px; }
+.controls-panel .panel-heading { margin: 3px 0 12px; }
+.control-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; color: #8c948d; font-size: 8px; white-space: nowrap; }
+.key-group { display: flex; align-items: center; gap: 3px; color: #707871; }
+kbd { min-width: 17px; padding: 4px 3px; border: 1px solid #3a403b; border-radius: 3px; background: #202422; color: #c3cac2; text-align: center; font: 9px var(--mono); }
+.key-group > span { margin: 0 3px; }
+.page-footer { display: flex; justify-content: space-between; padding: 13px 0 17px; border-top: 1px solid #252927; color: #626b64; font-size: 8px; }
+.page-footer b { margin-left: 5px; color: var(--accent); }
+.game-overlay { position: absolute; z-index: 2; inset: 38px 0 0; display: grid; place-items: center; padding: 18px; background: #0d100ee8; backdrop-filter: blur(3px); }
+.game-overlay[hidden] { display: none; }
+.overlay-card { max-width: 300px; padding: 24px; border: 1px solid #3d4738; border-radius: 6px; background: #191e19; text-align: center; box-shadow: 0 12px 45px #0008; }
+.overlay-icon { color: var(--accent); font-size: 28px; }
+.overlay-card .eyebrow { margin: 12px 0 6px; color: var(--accent); }
+.overlay-card h2 { margin: 0; font: 600 23px var(--display); letter-spacing: -.04em; }
+.overlay-card > p:not(.eyebrow) { margin: 9px 0 19px; color: #a4aca4; font-size: 12px; line-height: 1.5; }
+.primary-button { padding: 10px 15px; border: 1px solid #c8ec8d; border-radius: 4px; background: var(--accent); color: #1c2615; cursor: pointer; font: 500 10px var(--mono); letter-spacing: .08em; }
+.primary-button span { margin-left: 8px; }
+.primary-button:hover { background: #d9f5a9; }
+.touch-controls { display: none; }
+
+@media (max-width: 790px) {
+  .game-shell { width: min(680px, calc(100% - 32px)); }
+  .game-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; padding-top: 27px; }
+  .sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .controls-panel { grid-column: 1 / -1; }
+  .controls-panel > .control-line { display: none; }
+  .touch-controls { display: flex; flex-direction: column; gap: 5px; align-items: center; margin: 10px 0 3px; }
+  .touch-controls > div { display: flex; gap: 5px; }
+  .move-button, .potion-button { min-width: 42px; min-height: 38px; border: 1px solid #39413a; border-radius: 4px; background: #232825; color: #d7dfd2; cursor: pointer; }
+  .move-button:active, .potion-button:active { background: #35422e; }
+  .potion-button { min-height: 32px; padding: 0 13px; margin-top: 5px; color: #a8c9fa; font: 9px var(--mono); }
+}
+
+@media (max-width: 480px) {
+  .game-shell { width: calc(100% - 24px); }
+  .topbar { height: 55px; }
+  .chapter-label { font-size: 8px; }
+  .heading-row { margin-bottom: 15px; }
+  .dungeon { gap: 1px; padding: 7px; }
+  .dungeon-topline { min-height: 33px; padding: 0 9px; font-size: 8px; }
+  .game-footer { gap: 12px; font-size: 7px; }
+  .sidebar { gap: 9px; }
+  .panel { padding: 12px; }
+  .page-footer { font-size: 7px; }
+}
