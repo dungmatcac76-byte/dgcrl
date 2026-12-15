@@ -1,0 +1,236 @@
+const CONSUMABLE_RARITIES = [
+  { id: "common", name: "Thô", power: 1, color: "#b9b6aa" },
+  { id: "uncommon", name: "Gia Cường", power: 1.25, color: "#76d39a" },
+  { id: "rare", name: "Hiếm", power: 1.6, color: "#73b5ff" },
+  { id: "legend", name: "Huyền Thoại", power: 2, color: "#d792ff" },
+  { id: "mythic", name: "Thần Thoại", power: 2.5, color: "#ffb951" }
+];
+
+const CONSUMABLE_TYPES = [
+  { id: "heal", name: "Thuốc Hồi Sinh Lực", short: "Bình Máu", category: "recovery", color: ["#e84f58", "#722639", "#ffc0a0"], base: 0.22, description: "Hồi một phần máu tối đa." },
+  { id: "poison", name: "Nọc Độc", short: "Độc Dược", category: "combat", color: ["#91d252", "#385829", "#e0ff8b"], base: 2, description: "Đầu độc kẻ địch gần nhất." },
+  { id: "stun", name: "Lựu Choáng", short: "Bom Choáng", category: "combat", color: ["#f0cb52", "#85532b", "#fff3a0"], base: 2, description: "Gây sát thương và choáng quái gần bạn." },
+  { id: "revive", name: "Thánh Lực Hồi Sinh", short: "Thánh Lực", category: "rare-utility", color: ["#fff0a0", "#aa6e33", "#ffffff"], base: 1, description: "Ngăn một lần gục ngã trong chuyến đi." },
+  { id: "fire", name: "Bom Lửa", short: "Bom Lửa", category: "combat", color: ["#ff813b", "#922e22", "#ffe185"], base: 3, description: "Đốt cỏ và gây bỏng quanh điểm ném." },
+  { id: "smoke", name: "Bom Khói", short: "Bom Khói", category: "rare-utility", color: ["#b395d8", "#49375f", "#e8d8ff"], base: 3, description: "Ẩn thân, khiến quái mất dấu." },
+  { id: "cleanse", name: "Thuốc Thanh Tẩy", short: "Thanh Tẩy", category: "recovery", color: ["#7be0d0", "#246767", "#dffff3"], base: 1, description: "Xóa độc, bỏng, mù và hồi máu." },
+  { id: "ward", name: "Bùa Hộ Mệnh", short: "Bùa Khiên", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." }
+];
+
+const CONSUMABLE_SUFFIXES = [
+  "Bình Sứ", "Lọ Dã Chiến", "Ống Pha Lê", "Ấn Cổ", "Dược Tinh Luyện",
+  "Bình Thợ Săn", "Di Vật Thất Lạc", "Hộp Niêm Phong"
+];
+
+CONSUMABLE_TYPES.push(
+  { id: "torch", name: "Đuốc Linh Hồn", short: "Đuốc", category: "rare-utility", color: ["#ffd16a", "#885032", "#fff4b1"], base: 6, description: "Thắp sáng vùng tối trong nhiều lượt." },
+  { id: "key", name: "Chìa Khóa Hầm Ngục", short: "Chìa Khóa", category: "dungeon-special", color: ["#f0d56f", "#71572b", "#fff4ad"], base: 1, description: "Mở một rương khóa trong dungeon." }
+);
+
+const CONSUMABLE_LOOT_TABLES = Object.freeze({
+  monster: {
+    chance: 0.2, quantity: [1, 1],
+    rarityWeights: { common: 72, uncommon: 23, rare: 5, legend: 0, mythic: 0 },
+    typeWeights: { heal: 5, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1 }
+  },
+  boss: {
+    chance: 1, quantity: [1, 2],
+    rarityWeights: { common: 25, uncommon: 35, rare: 25, legend: 12, mythic: 3 },
+    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, torch: 1 }
+  },
+  chest: {
+    chance: 1, quantity: [1, 1],
+    rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
+    typeWeights: { heal: 5, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1 }
+  },
+  rareChest: {
+    chance: 1, quantity: [1, 2],
+    rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1 }
+  },
+  exploration: {
+    chance: 0.18, quantity: [1, 1],
+    rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
+    typeWeights: { heal: 4, cleanse: 2, ward: 2, torch: 3, key: 1 }
+  },
+  milestone: {
+    chance: 1, quantity: [1, 1],
+    rarityWeights: { common: 10, uncommon: 50, rare: 30, legend: 9, mythic: 1 },
+    typeWeights: { heal: 2, cleanse: 2, ward: 2, torch: 2, key: 1 }
+  }
+});
+
+const USABLE_ITEMS = CONSUMABLE_TYPES.flatMap((type, typeIndex) =>
+  CONSUMABLE_RARITIES.flatMap((rarity, rarityIndex) =>
+    CONSUMABLE_SUFFIXES.map((suffix, suffixIndex) => {
+      const potency = 1 + rarityIndex * 0.45 + (suffixIndex % 3) * 0.08;
+      return {
+        id: `use-${type.id}-${rarity.id}-${String(suffixIndex + 1).padStart(2, "0")}`,
+        type: type.id,
+        name: `${rarity.name} ${type.name} ${suffix}`,
+        short: type.short,
+        rarity: rarity.id,
+        category: type.category,
+        color: type.color,
+        potency,
+        magnitude: type.base * rarity.power * potency,
+        description: type.description,
+        modelSeed: typeIndex * 101 + rarityIndex * 17 + suffixIndex
+      };
+    })
+  )
+);
+
+function rollConsumableLoot(source, random = Math.random) {
+  const table = CONSUMABLE_LOOT_TABLES[source];
+  if (!table || random() >= table.chance) return null;
+  const weightedChoice = weights => {
+    const entries = Object.entries(weights).filter(([, weight]) => weight > 0);
+    const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
+    let roll = random() * total;
+    for (const [value, weight] of entries) {
+      roll -= weight;
+      if (roll < 0) return value;
+    }
+    return entries[0]?.[0] || null;
+  };
+  const rarity = weightedChoice(table.rarityWeights);
+  const type = weightedChoice(table.typeWeights);
+  const candidates = USABLE_ITEMS.filter(item => item.rarity === rarity && item.type === type);
+  if (!candidates.length) return null;
+  const item = candidates[Math.floor(random() * candidates.length)];
+  const [min, max] = table.quantity;
+  return { item, quantity: min + Math.floor(random() * (max - min + 1)) };
+}
+
+function consumableHash(text) {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+  return hash >>> 0;
+}
+
+function consumableRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value += 0x6d2b79f5;
+    let result = value;
+    result = Math.imul(result ^ result >>> 15, result | 1);
+    result ^= result + Math.imul(result ^ result >>> 7, result | 61);
+    return ((result ^ result >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function createConsumableModel(item, scale = 2) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 20 * scale;
+  const context = canvas.getContext("2d");
+  context.imageSmoothingEnabled = false;
+  const [main, shadow, glow] = item.color;
+  const random = consumableRandom(consumableHash(item.id));
+  const pixel = (x, y, color, size = 1) => {
+    context.fillStyle = color;
+    context.fillRect(x * scale, y * scale, size * scale, size * scale);
+  };
+  const silhouettes = {
+    heal: [[7, 2, 6, 2], [5, 4, 10, 2], [4, 6, 12, 8], [5, 14, 10, 2], [7, 16, 6, 2]],
+    poison: [[8, 2, 4, 2], [6, 4, 8, 2], [5, 6, 10, 9], [6, 15, 8, 2], [8, 17, 4, 1]],
+    stun: [[7, 3, 6, 2], [5, 5, 10, 8], [6, 13, 8, 3], [8, 16, 4, 2]],
+    revive: [[9, 2, 2, 4], [6, 5, 8, 2], [4, 7, 12, 6], [6, 13, 8, 2], [9, 15, 2, 3]],
+    fire: [[8, 2, 4, 3], [6, 5, 8, 2], [4, 7, 12, 7], [5, 14, 10, 3], [8, 17, 4, 1]],
+    smoke: [[7, 3, 6, 2], [4, 5, 12, 3], [3, 8, 14, 4], [5, 12, 10, 4], [7, 16, 6, 2]],
+    cleanse: [[8, 2, 4, 2], [6, 4, 8, 3], [5, 7, 10, 6], [6, 13, 8, 3], [8, 16, 4, 2]],
+    ward: [[9, 2, 2, 3], [6, 5, 8, 2], [4, 7, 12, 6], [6, 13, 8, 2], [9, 15, 2, 3]],
+    torch: [[8, 2, 4, 2], [9, 4, 2, 6], [6, 9, 8, 3], [7, 12, 6, 2], [5, 14, 10, 2]],
+    key: [[7, 3, 5, 5], [10, 7, 3, 3], [11, 9, 2, 6], [8, 12, 5, 2], [7, 14, 2, 3], [12, 13, 2, 3]]
+  };
+  const silhouette = silhouettes[item.type];
+  for (const [x, y, width, height] of silhouette) {
+    for (let py = y; py < y + height; py++) {
+      for (let px = x; px < x + width; px++) {
+        pixel(px, py, px === x || px === x + width - 1 || py === y + height - 1 ? shadow : main);
+      }
+    }
+  }
+  pixel(9, 7, glow, 2);
+  pixel(8, 10, glow);
+  for (let index = 0; index < 3; index++) {
+    const x = 5 + Math.floor(random() * 10);
+    const y = 5 + Math.floor(random() * 10);
+    pixel(x, y, index % 2 ? main : glow);
+  }
+  if (item.rarity === "legend" || item.rarity === "mythic") {
+    pixel(9, 1, glow, 2);
+    pixel(8, 0, glow);
+    pixel(11, 0, glow);
+  }
+  return canvas;
+}
+
+const ACTION_ICON_THEMES = Object.freeze({
+  attack: ["#d9d4c6", "#51483c", "#fff0a8", "blade"],
+  stunStrike: ["#d8bd82", "#66502d", "#fff0a8", "mace"],
+  quake: ["#c59156", "#593b2e", "#ffe08a", "quake"],
+  whirl: ["#cfd7e5", "#44516b", "#ffffff", "crossedBlades"],
+  lunge: ["#d9d4c6", "#51483c", "#fff0a8", "thrust"],
+  pierceShot: ["#d7c89c", "#56442b", "#fff0a8", "arrow"],
+  arrowRain: ["#a9d8f6", "#38557e", "#ffffff", "arrows"],
+  fireball: ["#ff7136", "#8e3026", "#fff2a1", "flame"],
+  frost: ["#83d8f2", "#2f6398", "#f4ffff", "ice"],
+  curse: ["#8dd854", "#365326", "#eaff9b", "poison"],
+  drain: ["#9a77d0", "#37274f", "#e4caff", "siphon"],
+  holyShield: ["#f5d875", "#8e662f", "#fffbe0", "shield"],
+  judgement: ["#ffe18a", "#9d542c", "#ffffff", "holyBlade"],
+  rage: ["#f36a38", "#6f2928", "#ffe07a", "rage"],
+  leap: ["#d99b60", "#5a392d", "#ffe8a6", "impact"],
+  vanish: ["#a487d2", "#30283f", "#e8ddff", "shadow"],
+  execute: ["#d8d1e8", "#45345d", "#ff8b8b", "dagger"],
+  healing: ["#70d6ae", "#245d53", "#e1fff1", "heal"],
+  potion: ["#78bced", "#31598d", "#e6f7ff", "heal"],
+  fire: ["#ff813b", "#922e22", "#ffe185", "flame"],
+  ice: ["#83d8f2", "#2f6398", "#f4ffff", "ice"],
+  poison: ["#91d252", "#385829", "#e0ff8b", "poison"],
+  shadow: ["#a487d2", "#30283f", "#e8ddff", "shadow"],
+  shield: ["#75b9ed", "#315280", "#e8fbff", "shield"]
+});
+
+function createActionModel(actionId, scale = 2) {
+  const theme = ACTION_ICON_THEMES[actionId] || ACTION_ICON_THEMES.attack;
+  const [main, shadow, highlight, motif] = theme;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 20 * scale;
+  const context = canvas.getContext("2d");
+  context.imageSmoothingEnabled = false;
+  const pixel = (x, y, color, width = 1, height = width) => {
+    context.fillStyle = color;
+    context.fillRect(x * scale, y * scale, width * scale, height * scale);
+  };
+  const motifs = {
+    blade: [[4, 14, main, 2, 3], [6, 11, main, 2, 3], [8, 8, highlight, 2, 3], [10, 5, highlight, 2, 3], [12, 3, "#ffffff", 2, 2], [5, 15, shadow, 8, 2]],
+    mace: [[4, 4, main, 8, 5], [6, 2, highlight, 5, 2], [6, 9, shadow, 5, 2], [9, 8, shadow, 2, 9], [6, 15, main, 7, 2]],
+    quake: [[3, 11, main, 4, 3], [7, 8, highlight, 4, 3], [11, 11, main, 5, 3], [5, 15, shadow, 10, 2], [7, 5, highlight, 2, 2], [12, 5, highlight, 2, 2]],
+    crossedBlades: [[3, 5, main, 2, 11], [5, 7, highlight, 2, 8], [7, 9, main, 2, 6], [9, 5, main, 2, 11], [7, 7, highlight, 2, 8], [5, 9, main, 2, 6]],
+    thrust: [[3, 9, shadow, 5, 2], [8, 8, main, 7, 2], [14, 7, highlight, 3, 4], [4, 7, shadow, 2, 6]],
+    arrow: [[3, 9, shadow, 13, 2], [13, 7, highlight, 2, 6], [11, 6, main, 2, 3], [11, 11, main, 2, 3], [4, 11, shadow, 2, 4]],
+    arrows: [[4, 4, main, 2, 10], [3, 4, highlight, 4, 2], [9, 7, main, 2, 10], [8, 7, highlight, 4, 2], [14, 3, main, 2, 10], [13, 3, highlight, 4, 2]],
+    flame: [[8, 3, highlight, 4, 4], [6, 7, main, 8, 7], [4, 12, main, 12, 4], [8, 8, "#ffe8a0", 4, 6], [6, 16, shadow, 8, 2]],
+    ice: [[8, 2, highlight, 4, 4], [6, 6, main, 8, 8], [8, 14, main, 4, 4], [3, 9, highlight, 4, 2], [13, 9, highlight, 4, 2], [9, 7, "#ffffff", 2, 6]],
+    poison: [[7, 3, highlight, 6, 2], [5, 5, main, 10, 9], [7, 14, shadow, 6, 2], [8, 8, "#d5ff82", 2, 3], [12, 7, shadow, 2, 2]],
+    siphon: [[8, 3, highlight, 4, 3], [6, 6, main, 8, 7], [4, 10, shadow, 3, 4], [13, 10, shadow, 3, 4], [8, 13, main, 4, 4], [9, 7, "#ffffff", 2, 3]],
+    shield: [[8, 2, highlight, 4, 2], [5, 4, main, 10, 3], [4, 7, main, 12, 4], [6, 11, main, 8, 3], [8, 14, shadow, 4, 3], [9, 6, "#ffffff", 2, 6]],
+    holyBlade: [[8, 2, highlight, 4, 3], [9, 5, main, 2, 8], [5, 7, highlight, 10, 2], [8, 13, shadow, 4, 4], [7, 16, main, 6, 2]],
+    rage: [[8, 2, highlight, 4, 3], [6, 5, main, 8, 5], [5, 10, shadow, 10, 6], [8, 7, "#fff0a0", 4, 5], [6, 16, main, 8, 2]],
+    impact: [[8, 3, highlight, 4, 3], [5, 6, main, 10, 6], [3, 10, shadow, 4, 4], [13, 10, shadow, 4, 4], [6, 14, main, 8, 3], [4, 17, highlight, 3, 1], [13, 17, highlight, 3, 1]],
+    shadow: [[6, 3, shadow, 9, 3], [4, 6, main, 11, 4], [6, 10, shadow, 9, 5], [9, 7, highlight, 2, 3], [4, 15, main, 4, 2], [13, 14, main, 4, 2]],
+    dagger: [[4, 14, shadow, 3, 3], [7, 11, main, 2, 3], [9, 8, highlight, 2, 3], [11, 5, main, 2, 3], [13, 2, "#ffffff", 2, 3], [5, 15, shadow, 9, 2]],
+    heal: [[8, 3, highlight, 4, 3], [5, 6, main, 10, 8], [7, 14, shadow, 6, 2], [9, 7, "#ffffff", 2, 6], [7, 9, "#ffffff", 6, 2]]
+  };
+  for (const [x, y, color, width, height] of motifs[motif]) pixel(x, y, color, width, height);
+  return canvas;
+}
+
+const CONSUMABLE_RECIPES = Object.freeze([
+  { id: "field-healing-draught", resultId: "use-heal-common-01", amount: 2, gold: 12, materials: { scrap: 1 } },
+  { id: "antitoxin-vial", resultId: "use-cleanse-common-01", amount: 1, gold: 18, materials: { essence: 1 } },
+  { id: "stun-charge", resultId: "use-stun-uncommon-01", amount: 1, gold: 22, materials: { scrap: 2 } },
+  { id: "dungeon-key", resultId: "use-key-rare-01", amount: 1, gold: 40, materials: { rareOre: 1, essence: 1 } }
+]);

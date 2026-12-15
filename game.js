@@ -1,251 +1,4041 @@
-const MAP = [
-  "###############",
-  "#.....#.......#",
-  "#.##..#..##...#",
-  "#......#......#",
-  "###.#..####.###",
-  "#...#.........#",
-  "#.#...##.##...#",
-  "#.#...........#",
-  "#.###.##.###..#",
-  "#.............#",
-  "###############"
-];
-
+const TILE = 24;
+const MAP_WIDTH = 31;
+const MAP_HEIGHT = 23;
+const EXIT = { x: 29, y: 21 };
 const START = { x: 1, y: 1 };
-const EXIT = { x: 13, y: 9 };
-const MAX_HEALTH = 10;
+const DIRECTIONS = [
+  { x: 0, y: -1, key: "ArrowUp" },
+  { x: 1, y: 0, key: "ArrowRight" },
+  { x: 0, y: 1, key: "ArrowDown" },
+  { x: -1, y: 0, key: "ArrowLeft" }
+];
+const CAMERA_SCALE = 1.8;
+const BRANCH_IDS = ["str", "agi", "int", "def", "luck"];
+const BRANCH_LABELS = { str: "SỨC MẠNH", agi: "NHANH NHẸN", int: "TRÍ TUỆ", def: "PHÒNG NGỰ", luck: "VẬN MAY" };
+const BRANCH_COLORS = { str: "#e58b48", agi: "#83d38a", int: "#82aaff", def: "#b9c9d2", luck: "#f1d36c" };
+const CLASS_TREE_DESIGNS = {
+  mace: [["Búa Chấn Sơn", "Nắm Đấm Đồng", "Kình Lực Cổ", "Thép Rèn Lửa", "Xúc Xắc Chiến Trường"], ["Nện Xuyên Giáp", "Xoay Chùy", "Chấn Địa Tâm", "Thế Thủ Chùy", "Vận May Khai Khoáng"]],
+  swordsman: [["Kiếm Phá Trận", "Bước Chân Lướt", "Kiếm Ý Tĩnh Tâm", "Thế Kiếm Hộ Thân", "Lưỡi Kiếm May Mắn"], ["Đường Kiếm Xuyên Tâm", "Liên Hoàn Trảm", "Kiếm Khí Hồi Phong", "Phản Đòn Thép", "Kiếm Sĩ Đỏ Đen"]],
+  archer: [["Cung Kéo Cường Lực", "Bước Chân Rừng", "Mắt Ưng Tĩnh Lặng", "Áo Da Thợ Săn", "Mũi Tên Tầm Bảo"], ["Tên Xuyên Tâm", "Bắn Bồi Nhanh", "Mưa Tên Chính Xác", "Tư Thế Bắn Thủ", "Hồng Tâm May Mắn"]],
+  mage: [["Gậy Pháp Lực", "Dịch Chuyển Hồ Quang", "Cổ Ngữ Thâm Uyên", "Kết Giới Nguyên Tố", "Tinh Tú Chỉ Lối"], ["Cầu Lửa Nén", "Niệm Chú Tức Thì", "Băng Phong Vĩnh Cửu", "Hộ Thuẫn Pháp Sư", "Chí Mạng Ma Thuật"]],
+  witch: [["Giao Ước Máu", "Bước Chân Mù Sương", "Độc Kinh Cổ", "Da Thú Hắc Ám", "Lời Nguyền May Rủi"], ["Độc Huyết Lan Tràn", "Lướt Qua Bóng Tối", "Linh Hồn Cường Hóa", "Màn Đêm Che Chở", "Vận Độc Khó Lường"]],
+  crusader: [["Búa Thánh Phán Quyết", "Bước Chân Thập Giá", "Kinh Văn Sáng Thế", "Thành Lũy Đức Tin", "Phúc Lành Thiên Đàng"], ["Phán Xét Thiêu Đốt", "Xung Phong Chính Nghĩa", "Thánh Quang Kéo Dài", "Khiên Vĩnh Cửu", "Bàn Tay Quan Phòng"]],
+  berserker: [["Cơn Thịnh Nộ Bắc Cực", "Bước Chân Cuồng Phong", "Bản Năng Sát Thủ", "Da Thép Chiến Binh", "Cuộc Đời Đỏ Đen"], ["Cuồng Nộ Bùng Nổ", "Nhảy Bổ Tàn Khốc", "Máu Nóng Bất Tận", "Chịu Đòn Điên Cuồng", "Cú Chém Định Mệnh"]],
+  assassin: [["Dao Găm Tàn Nhẫn", "Bước Chân Vô Ảnh", "Ám Ảnh Tính Toán", "Giáp Da Bóng Đêm", "Kẻ Săn Vận May"], ["Ám Sát Tuyệt Mệnh", "Liên Kích Vô Hình", "Ảnh Đao Tĩnh Mịch", "Bóng Ma Phản Đòn", "Nhát Dao Định Mệnh"]]
+};
+const BRANCH_DESCRIPTIONS = {
+  str: "Mỗi điểm: +1 ATK; từ mốc 2, kỹ năng gây thêm sát thương.",
+  agi: "Mỗi điểm: +3% né; mỗi 2 điểm giảm hồi chiêu 1 lượt.",
+  int: "Mỗi điểm: +8% sát thương kỹ năng; mốc 2 kéo dài hiệu ứng khống chế.",
+  def: "Mỗi điểm: +1 giáp và +2 HP tối đa; lá phòng thủ mạnh hơn.",
+  luck: "Mỗi điểm: +4% chí mạng và +8% vàng; tăng cơ hội tìm vật phẩm."
+};
+const CLASS_BUILD_TITLES = {
+  mace: ["Bão Chùy", "Địa Chấn Pháp", "Thành Đồng", "Đập Trúng Mạch Vàng", "Bước Chân Kình Lực", "Pháo Đài May Mắn"],
+  swordsman: ["Kiếm Vũ", "Kiếm Tâm", "Thế Kiếm Bất Hoại", "Kiếm Sắc Hoàng Kim", "Bước Chém Thần Tốc", "Lưỡi Kiếm Kiên Định"],
+  archer: ["Tên Gió Xuyên Mây", "Mắt Ưng Xạ Thuật", "Thợ Săn Bất Khuất", "Tên Vàng Chí Mạng", "Bắn Nhanh Tinh Thông", "Kẻ Săn Đêm"],
+  mage: ["Bão Tố Ma Pháp", "Hỏa Tâm Huyền Bí", "Pháp Sư Hộ Thể", "Tinh Tú Tài Lộc", "Niệm Chú Bão Táp", "Kết Giới Thiên Thạch"],
+  witch: ["Độc Ảnh", "Huyết Chú", "Màn Sương Bất Diệt", "Độc Vàng", "Bóng Đêm Hút Máu", "Phù Thủy Định Mệnh"],
+  crusader: ["Thánh Kỵ Xung Phong", "Thánh Quang Phán Xét", "Thành Lũy Thần Thánh", "Phúc Lành Tài Lộc", "Thánh Binh Nhanh Nhẹn", "Khiên Thiên Mệnh"],
+  berserker: ["Cuồng Phong Đẫm Máu", "Nộ Hỏa Sát Thương", "Chiến Binh Bất Tử", "Cuồng Nộ Tài Lộc", "Máu Nóng Tốc Chiến", "Cơn Thịnh Nộ Cuối Cùng"],
+  assassin: ["Ám Sát Tốc Hành", "Độc Ảnh Chí Tử", "Bóng Ma Trường Tồn", "Dao Găm Tài Lộc", "Kẻ Săn Trong Đêm", "Ám Ảnh Không Thể Chết"]
+};
+const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "librarian"];
+const USABLE_INVENTORY_KEY = "adfb-consumables-v1";
+const QUICK_SLOT_COUNT = 3;
+const MERCENARIES = [
+  { id: "captain", name: "Rook Thiết Vệ", sprite: "mercCaptain", classId: "crusader", hp: 34, atk: 6, def: 3, gold: 70, gear: "Thành Đồng" },
+  { id: "arcanist", name: "Nyx Phù Văn", sprite: "mercArcanist", classId: "mage", hp: 20, atk: 9, def: 0, gold: 85, gear: "Bão Tố" },
+  { id: "ranger", name: "Fern Mắt Ưng", sprite: "mercRanger", classId: "archer", hp: 25, atk: 7, def: 1, gold: 75, gear: "Băng Kính" },
+  { id: "templar", name: "Aurelia Thánh Kỵ", sprite: "mercTemplar", classId: "crusader", hp: 36, atk: 6, def: 4, gold: 100, gear: "Linh Hồn" },
+  { id: "cutpurse", name: "Vex Bóng Lẻn", sprite: "mercCutpurse", classId: "assassin", hp: 22, atk: 10, def: 0, gold: 90, gear: "Bóng Đêm" }
+];
+const SYNERGIES = {
+  leech: { name: "Huyết Nguyệt", two: { leech: 0.06 }, three: { atk: 2, leech: 0.08 } },
+  regen: { name: "Rễ Sống", two: { regen: 1 }, three: { maxHp: 8, regen: 2 } },
+  tank: { name: "Thành Đồng", two: { def: 2 }, three: { def: 3, ward: 6 } },
+  crit: { name: "Bão Tố", two: { crit: 8 }, three: { crit: 12, atk: 2 } },
+  poison: { name: "Độc Xà", two: { poisonChance: 0.15 }, three: { poisonChance: 0.25, leech: 0.04 } },
+  burn: { name: "Tro Tàn", two: { atk: 2 }, three: { atk: 4, burnDamage: 2 } },
+  frost: { name: "Băng Kính", two: { def: 1 }, three: { freeze: 1, dodge: 8 } },
+  gold: { name: "Tầm Bảo", two: { goldPct: 0.2 }, three: { goldPct: 0.35, crit: 5 } },
+  dodge: { name: "Bóng Đêm", two: { dodge: 8 }, three: { dodge: 14, crit: 8 } },
+  echo: { name: "Hư Không", two: { cd: 1 }, three: { cd: 1, skillDamage: 0.15 } },
+  stagger: { name: "Khai Sơn", two: { stagger: 0.12 }, three: { atk: 2, stagger: 0.2 } },
+  ward: { name: "Linh Hồn", two: { ward: 4 }, three: { ward: 8, regen: 1 }, four: { ward: 12, damageReduction: 0.06 } }
+};
 
-const dungeon = document.querySelector("#dungeon");
-const turnCount = document.querySelector("#turn-count");
-const enemyCount = document.querySelector("#enemy-count");
-const healthValue = document.querySelector("#health-value");
-const healthBar = document.querySelector("#health-bar");
-const healthFill = healthBar.querySelector("span");
-const healthHearts = document.querySelector("#health-hearts");
-const potionCount = document.querySelector("#potion-count");
-const killCount = document.querySelector("#kill-count");
-const gameMessage = document.querySelector("#game-message");
-const gameOverlay = document.querySelector("#game-overlay");
-const touchPotion = document.querySelector("#touch-potion");
+const ui = {
+  classScreen: document.querySelector("#class-screen"),
+  menuScreen: document.querySelector("#menu-screen"),
+  settingsScreen: document.querySelector("#settings-screen"),
+  creditsScreen: document.querySelector("#credits-screen"),
+  classGrid: document.querySelector("#class-grid"),
+  classHint: document.querySelector("#class-hint"),
+  start: document.querySelector("#start-game"),
+  gameScreen: document.querySelector("#game-screen"),
+  canvas: document.querySelector("#dungeon"),
+  ctx: document.querySelector("#dungeon").getContext("2d"),
+  minimap: document.querySelector("#minimap"),
+  minimapCtx: document.querySelector("#minimap").getContext("2d"),
+  minimapShell: document.querySelector("#minimap-shell"),
+  overlay: document.querySelector("#game-overlay"),
+  overlayContent: document.querySelector("#overlay-content"),
+  floorLabel: document.querySelector("#floor-label"),
+  floorName: document.querySelector("#floor-name"),
+  floorSubtitle: document.querySelector("#floor-subtitle"),
+  biomeName: document.querySelector("#biome-name"),
+  enemyCount: document.querySelector("#enemy-count"),
+  depth: document.querySelector("#depth-value"),
+  turn: document.querySelector("#turn-value"),
+  portrait: document.querySelector("#hero-portrait"),
+  heroName: document.querySelector("#hero-name"),
+  role: document.querySelector("#class-role"),
+  level: document.querySelector("#hero-level"),
+  xp: document.querySelector("#hero-xp"),
+  health: document.querySelector("#health-value"),
+  healthFill: document.querySelector("#health-fill"),
+  attack: document.querySelector("#attack-value"),
+  defense: document.querySelector("#defense-value"),
+  crit: document.querySelector("#crit-value"),
+  potionCount: document.querySelector("#potion-count"),
+  potionButtonCount: document.querySelector("#potion-button-count"),
+  gold: document.querySelector("#gold-count"),
+  mana: document.querySelector("#mana-value"),
+  manaFill: document.querySelector("#mana-fill"),
+  kills: document.querySelector("#kill-count"),
+  potionIcon: document.querySelector("#potion-icon"),
+  goldIcon: document.querySelector("#gold-icon"),
+  skillButtons: [document.querySelector("#skill-1"), document.querySelector("#skill-2")],
+  usableCards: document.querySelector("#usable-cards"),
+  skillHint: document.querySelector("#skill-hint"),
+  treeButton: document.querySelector("#skill-tree-button"),
+  skillPoints: document.querySelector("#skill-points"),
+  stealth: document.querySelector("#stealth-indicator"),
+  lightLevel: document.querySelector("#light-level"),
+  passiveName: document.querySelector("#passive-name"),
+  passivePros: document.querySelector("#passive-pros"),
+  passiveCon: document.querySelector("#passive-con"),
+  objective: document.querySelector("#objective-text"),
+  threats: document.querySelector("#threat-priorities"),
+  progress: document.querySelector("#floor-progress"),
+  message: document.querySelector("#game-message"),
+  abandon: document.querySelector("#abandon-button"),
+  potionButton: document.querySelector("#potion-button"),
+  touchPotion: document.querySelector("#touch-potion")
+  , attackCard: document.querySelector("#attack-card")
+  , inventoryButton: document.querySelector("#inventory-button")
+  , equipmentSlots: [...document.querySelectorAll(".equip-slot")]
+  , synergyText: document.querySelector("#synergy-text")
+};
 
-let player;
-let enemies;
-let potions;
-let turns;
-let killed;
-let gameOver;
+let chosenClassId = null;
+let hero = null;
+let run = null;
+let currentFloor = null;
+let overlayAction = null;
+let gameEnded = false;
+let revealMap = false;
+let settings = loadSettings();
+let activePanel = "home";
+let itemInventory = [];
+let equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
+let merchantStock = [];
+let damageFloats = [];
+let usableInventory = [];
+let quickSlots = Array(QUICK_SLOT_COUNT).fill(null);
+let lootNotifications = [];
+let animationTime = 0;
+let animationHandle = 0;
 
-function freshState() {
-  player = { ...START, health: MAX_HEALTH, potions: 2 };
-  enemies = [
-    { x: 3, y: 3, health: 2 },
-    { x: 11, y: 5, health: 2 },
-    { x: 8, y: 7, health: 2 },
-    { x: 11, y: 9, health: 2 }
+function classById(id) {
+  return CLASSES.find(heroClass => heroClass.id === id);
+}
+
+function floorDepth() {
+  return run.biomeIndex * 4 + run.floorIndex + 1;
+}
+
+function currentBiome() {
+  return BIOMES[run.biomeIndex];
+}
+
+function currentFloorName() {
+  return currentBiome().floors[run.floorIndex];
+}
+
+function loadSettings() {
+  const defaults = {
+    difficulty: "normal", zoom: 8, minimap: true, damage: true,
+    enemyHealth: true, reducedFlash: false, uiScale: 100
+  };
+  try {
+    return { ...defaults, ...JSON.parse(localStorage.getItem("adfb-settings") || "{}") };
+  } catch {
+    return defaults;
+  }
+}
+function saveSettings() {
+  try {
+    localStorage.setItem("adfb-settings", JSON.stringify(settings));
+  } catch {
+    setMessage("Cài đặt chỉ được lưu trong phiên chơi này.");
+  }
+  document.documentElement.style.setProperty("--ui-scale", `${settings.uiScale / 100}`);
+  document.body.classList.toggle("reduced-flash", settings.reducedFlash);
+  ui.minimapShell.hidden = !settings.minimap;
+}
+
+function showPanel(panel) {
+  activePanel = panel;
+  document.body.classList.toggle("in-run", panel === "game");
+  for (const [name, element] of Object.entries({
+    home: ui.menuScreen, settings: ui.settingsScreen, credits: ui.creditsScreen,
+    classes: ui.classScreen, game: ui.gameScreen
+  })) element.hidden = name !== panel;
+}
+
+function bindSettings() {
+  const controls = {
+    difficulty: document.querySelector("#setting-difficulty"),
+    zoom: document.querySelector("#setting-zoom"),
+    minimap: document.querySelector("#setting-minimap"),
+    damage: document.querySelector("#setting-damage"),
+    enemyHealth: document.querySelector("#setting-enemy-health"),
+    reducedFlash: document.querySelector("#setting-reduced-flash"),
+    uiScale: document.querySelector("#setting-ui-scale")
+  };
+  controls.difficulty.value = settings.difficulty;
+  controls.zoom.value = settings.zoom;
+  controls.minimap.checked = settings.minimap;
+  controls.damage.checked = settings.damage;
+  controls.enemyHealth.checked = settings.enemyHealth;
+  controls.reducedFlash.checked = settings.reducedFlash;
+  controls.uiScale.value = settings.uiScale;
+  const updateLabels = () => {
+    document.querySelector("#setting-zoom-value").value = controls.zoom.value;
+    document.querySelector("#setting-ui-scale-value").value = `${controls.uiScale.value}%`;
+  };
+  const persist = () => {
+    settings = {
+      difficulty: controls.difficulty.value, zoom: Number(controls.zoom.value),
+      minimap: controls.minimap.checked, damage: controls.damage.checked,
+      enemyHealth: controls.enemyHealth.checked, reducedFlash: controls.reducedFlash.checked,
+      uiScale: Number(controls.uiScale.value)
+    };
+    updateLabels();
+    saveSettings();
+    if (hero) render();
+  };
+  Object.values(controls).forEach(control => control.addEventListener("change", persist));
+  controls.zoom.addEventListener("input", persist);
+  controls.uiScale.addEventListener("input", persist);
+  updateLabels();
+  saveSettings();
+}
+
+function randomItem(rarity = null, slot = null) {
+  const owned = new Set([
+    ...itemInventory.map(item => item.id),
+    ...equippedItems().map(item => item.id),
+    ...(currentFloor?.loot || []).filter(drop => drop.kind === "gear").map(drop => drop.item.id)
+  ]);
+  let candidates = GEAR_ITEMS.filter(item => !owned.has(item.id) && (!rarity || item.rarity === rarity) && (!slot || item.slot === slot));
+  if (!candidates.length && rarity) candidates = GEAR_ITEMS.filter(item => !owned.has(item.id) && (!slot || item.slot === slot));
+  return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+}
+
+function addItem(item, options = {}) {
+  if (!item || itemInventory.some(owned => owned.id === item.id)) return false;
+  const instance = {
+    ...item,
+    stats: { ...(item.stats || {}) },
+    affixes: (item.affixes || []).map(affix => ({ ...affix })),
+    enchantments: (item.enchantments || []).map(enchantment => ({ ...enchantment })),
+    curses: (item.curses || []).map(curse => ({ ...curse }))
+  };
+  if (options.curseChance && Math.random() < options.curseChance) {
+    const curse = RPGSystems.CURSES[Math.floor(Math.random() * RPGSystems.CURSES.length)];
+    instance.curses.push({ id: curse.id, acquiredAt: Date.now() });
+  }
+  itemInventory.push(instance);
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.markItem(item.id);
+    RPGCodex.record("item-collected", { id: item.id, title: item.name, rarity: item.rarity });
+    for (const curse of instance.curses) RPGCodex.setDiscovery(`curse:${curse.id}`, "discovered", "Nhận vật phẩm bị nguyền");
+  }
+  return true;
+}
+
+function addMaterials(reward) {
+  if (!hero) return;
+  for (const [materialId, amount] of Object.entries(reward || {})) {
+    if (!Number.isFinite(amount) || amount <= 0 || !RPGSystems.MATERIALS.some(material => material.id === materialId)) continue;
+    hero.materials[materialId] = Math.max(0, Math.floor(hero.materials[materialId] || 0)) + Math.floor(amount);
+    if (typeof RPGCodex !== "undefined") {
+      RPGCodex.setDiscovery(`material:${materialId}`, "discovered", "Nhận nguyên liệu");
+      RPGCodex.record("material-acquired", { id: materialId, amount: Math.floor(amount) });
+    }
+  }
+}
+
+function hasMaterials(costs = {}) {
+  return Object.entries(costs).every(([materialId, amount]) =>
+    RPGSystems.MATERIALS.some(material => material.id === materialId) &&
+    (hero.materials?.[materialId] || 0) >= amount);
+}
+
+function consumeMaterials(costs = {}) {
+  if (!hasMaterials(costs)) return false;
+  for (const [materialId, amount] of Object.entries(costs)) hero.materials[materialId] -= amount;
+  return true;
+}
+
+function commitService(goldCost, materialCost, apply) {
+  if (!hasMaterials(materialCost) || !canSpendGold(goldCost)) return false;
+  const purchased = purchaseWithGold(goldCost, apply);
+  if (!purchased) return false;
+  return consumeMaterials(materialCost);
+}
+
+function ownedEquipment() {
+  return [...itemInventory, ...equippedItems()].filter((item, index, list) =>
+    list.findIndex(candidate => candidate.id === item.id) === index);
+}
+
+function applyRandomCurse(item, random = Math.random) {
+  if (!item || item.curses?.length) return false;
+  const curse = RPGSystems.CURSES[Math.floor(random() * RPGSystems.CURSES.length)];
+  item.curses = [...(item.curses || []), { id: curse.id, acquiredAt: Date.now() }];
+  return true;
+}
+
+function awardMonsterMaterials(enemy) {
+  if (enemy.boss) {
+    addMaterials({ essence: 2, rareOre: 1, cursedAsh: 1 });
+    return;
+  }
+  if (Math.random() < 0.42) addMaterials({ scrap: 1 });
+  if (Math.random() < 0.08) addMaterials({ essence: 1 });
+  if (Math.random() < 0.02) addMaterials({ cursedAsh: 1 });
+}
+
+function normalizeGold() {
+  if (!hero) return 0;
+  const balance = Number(hero.gold);
+  hero.gold = Number.isFinite(balance) ? Math.max(0, Math.floor(balance)) : 0;
+  return hero.gold;
+}
+
+function grantGold(amount) {
+  if (!hero) return 0;
+  const reward = Math.floor(Number(amount));
+  if (!Number.isSafeInteger(reward) || reward <= 0) return 0;
+  hero.gold = Math.min(Number.MAX_SAFE_INTEGER, normalizeGold() + reward);
+  if (typeof RPGCodex !== "undefined") RPGCodex.record("gold-earned", { amount: reward, balance: hero.gold });
+  return reward;
+}
+
+function canSpendGold(amount) {
+  const cost = Math.ceil(Number(amount));
+  return Number.isSafeInteger(cost) && cost >= 0 && normalizeGold() >= cost;
+}
+
+function spendGold(amount) {
+  const cost = Number(amount);
+  if (!Number.isSafeInteger(cost) || cost < 0 || !canSpendGold(cost)) return false;
+  hero.gold = Math.max(0, hero.gold - cost);
+  if (typeof RPGCodex !== "undefined" && cost > 0) RPGCodex.record("gold-spent", { amount: cost, balance: hero.gold });
+  return true;
+}
+
+function purchaseWithGold(amount, completePurchase) {
+  const cost = Number(amount);
+  if (!Number.isSafeInteger(cost) || cost < 0 || !canSpendGold(cost)) return false;
+  if (completePurchase() === false) return false;
+  return spendGold(cost);
+}
+
+function randomRarity() {
+  const roll = Math.random() * 100;
+  const depth = floorDepth();
+  const mythic = Math.min(1.2, depth * 0.045);
+  const legend = Math.min(6, depth * 0.28);
+  const rare = Math.min(24, 5 + depth * 0.6);
+  const uncommon = Math.min(38, 20 + depth * 0.5);
+  if (roll < mythic) return "mythic";
+  if (roll < mythic + legend) return "legend";
+  if (roll < mythic + legend + rare) return "rare";
+  if (roll < mythic + legend + rare + uncommon) return "uncommon";
+  return "common";
+}
+
+function ownedGear() {
+  return [...Object.values(equipped).filter(Boolean), ...itemInventory];
+}
+
+function equippedItems() {
+  return Object.values(equipped).filter(Boolean);
+}
+
+function synergyCounts() {
+  const counts = {};
+  for (const item of equippedItems()) {
+    if (item.theme) counts[item.theme] = (counts[item.theme] || 0) + 1;
+    if (item.tag) counts[item.tag] = (counts[item.tag] || 0) + 1;
+  }
+  return counts;
+}
+
+function synergyBonuses() {
+  const bonus = {};
+  for (const [tag, count] of Object.entries(synergyCounts())) {
+    const synergy = SYNERGIES[tag];
+    if (!synergy || count < 2) continue;
+    const tier = count >= 4 ? synergy.four || synergy.three : count >= 3 ? synergy.three : synergy.two;
+    if (!tier) continue;
+    for (const [stat, value] of Object.entries(tier)) bonus[stat] = (bonus[stat] || 0) + value;
+  }
+  return bonus;
+}
+
+function gearStat(stat) {
+  const items = equippedItems();
+  const direct = items.reduce((total, item) => total + (item.stats?.[stat] || 0), 0);
+  const enchantments = items.reduce((total, item) =>
+    total + (item.enchantments || []).filter(enchantment => enchantment.stat === stat).reduce((sum, enchantment) => sum + enchantment.value, 0), 0);
+  const curses = items.reduce((total, item) => total + (item.curses || []).reduce((sum, curse) => {
+    const definition = RPGSystems.CURSES.find(entry => entry.id === curse.id);
+    return sum + (definition?.negativeEffects?.[stat] || 0) + (definition?.positiveEffects?.[stat] || 0);
+  }, 0), 0);
+  return direct + enchantments + curses + (synergyBonuses()[stat] || 0);
+}
+
+function equippedStatModifiers() {
+  const items = equippedItems();
+  const modifiers = items.flatMap(item => RPGSystems.modifiersFromItem(item));
+  for (const [stat, value] of Object.entries(synergyBonuses())) {
+    const percentage = ["damageReduction", "physicalDamage", "shadowDamage", "fireDamage", "iceDamage", "lightningDamage", "skillDamage"].includes(stat);
+    modifiers.push({ id: `set:${stat}`, stat, value, type: percentage ? "percentage" : "flat", source: "set" });
+  }
+  modifiers.push(...RPGSystems.crossSynergies(items));
+  return modifiers;
+}
+
+function calculateCharacterStat(stat, baseValue, extraModifiers = []) {
+  const treeValue = treeStat(stat);
+  const treeModifier = treeValue ? {
+    id: `tree:${stat}`, stat, value: treeValue,
+    type: ["skillDamage", "damageReduction", "physicalDamage", "shadowDamage", "fireDamage", "iceDamage", "lightningDamage"].includes(stat) ? "percentage" : "flat",
+    source: "skill_tree"
+  } : null;
+  return RPGSystems.calculateFinalStat(baseValue, [...equippedStatModifiers().filter(modifier => modifier.stat === stat), treeModifier, ...extraModifiers].filter(Boolean), stat);
+}
+
+function effectiveModifierValue(stat) {
+  return RPGSystems.calculateModifierValue(equippedStatModifiers().filter(modifier => modifier.stat === stat), stat);
+}
+
+function treeRank(branch) {
+  return hero?.skillTree?.[branch] || 0;
+}
+
+function treeBuilds() {
+  if (!hero) return [];
+  const pairs = [
+    ["str", "agi"], ["str", "int"], ["str", "def"], ["str", "luck"], ["agi", "int"],
+    ["agi", "def"], ["agi", "luck"], ["int", "def"], ["int", "luck"], ["def", "luck"]
   ];
-  potions = [{ x: 5, y: 5 }, { x: 1, y: 8 }];
-  turns = 0;
-  killed = 0;
-  gameOver = false;
-  gameOverlay.hidden = true;
-  setMessage("The air is cold. Find a way through.");
+  return pairs.map((pair, index) => ({ pair, index }))
+    .filter(({ pair }) => pair.every(branch => treeRank(branch) > 0));
+}
+
+function treeStat(stat) {
+  const ranks = hero?.skillTree || {};
+  const values = {
+    atk: ranks.str || 0,
+    dodge: (ranks.agi || 0) * 3,
+    skillDamage: (ranks.int || 0) * 0.08 + ((ranks.str || 0) >= 2 ? 0.1 : 0),
+    def: ranks.def || 0,
+    maxHp: (ranks.def || 0) * 2,
+    crit: (ranks.luck || 0) * 4 + ((ranks.luck || 0) >= 2 ? 3 : 0),
+    goldPct: (ranks.luck || 0) * 0.08,
+    cd: Math.floor((ranks.agi || 0) / 2)
+  };
+  const pairStats = [
+    { pair: ["str", "agi"], atk: 1, crit: 2 },
+    { pair: ["str", "int"], skillDamage: 0.08 },
+    { pair: ["str", "def"], def: 1 },
+    { pair: ["str", "luck"], crit: 3 },
+    { pair: ["agi", "int"], cd: 1, skillDamage: 0.04 },
+    { pair: ["agi", "def"], dodge: 4 },
+    { pair: ["agi", "luck"], crit: 2, goldPct: 0.05 },
+    { pair: ["int", "def"], maxHp: 4, def: 1 },
+    { pair: ["int", "luck"], skillDamage: 0.05, goldPct: 0.05 },
+    { pair: ["def", "luck"], def: 1, dodge: 2 }
+  ];
+  for (const build of treeBuilds()) {
+    const pair = pairStats.find(candidate => candidate.pair.join(",") === build.pair.join(","));
+    if (pair?.[stat]) values[stat] += pair[stat];
+  }
+  return values[stat] || 0;
+}
+
+function randomUsableItem(rarity = null) {
+  let candidates = USABLE_ITEMS.filter(item => item.type !== "key" && (!rarity || item.rarity === rarity));
+  if (!candidates.length) candidates = USABLE_ITEMS.filter(item => item.type !== "key");
+  return candidates[Math.floor(Math.random() * candidates.length)];
+}
+
+function addUsableItem(item, amount = 1) {
+  if (!item || !Number.isSafeInteger(amount) || amount <= 0) return false;
+  const owned = usableInventory.find(entry => entry.id === item.id);
+  if (owned) owned.count += amount;
+  else usableInventory.push({ ...item, count: amount });
+  saveConsumableInventory();
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.markItem(item.id);
+    RPGCodex.record("item-collected", { id: item.id, title: item.name, quantity: amount, rarity: item.rarity });
+  }
+  return true;
+}
+
+function loadConsumableInventory() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(USABLE_INVENTORY_KEY) || "null");
+    if (!saved || saved.version !== 1 || !Array.isArray(saved.items)) return null;
+    const inventory = saved.items.flatMap(entry => {
+      const definition = USABLE_ITEMS.find(item => item.id === entry.id);
+      return definition && Number.isSafeInteger(entry.count) && entry.count > 0
+        ? [{ ...definition, count: Math.min(entry.count, 99) }]
+        : [];
+    });
+    const potions = Number.isSafeInteger(saved.potions) && saved.potions >= 0 ? Math.min(saved.potions, 99) : 0;
+    const quickSlots = Array.from({ length: QUICK_SLOT_COUNT }, (_, index) => {
+      const itemId = Array.isArray(saved.quickSlots) ? saved.quickSlots[index] : null;
+      return inventory.some(item => item.id === itemId) ? itemId : null;
+    });
+    return { inventory, potions, quickSlots };
+  } catch {
+    return null;
+  }
+}
+
+function saveConsumableInventory() {
+  if (!hero) return;
+  try {
+    localStorage.setItem(USABLE_INVENTORY_KEY, JSON.stringify({
+      version: 1,
+      items: usableInventory.map(item => ({ id: item.id, count: item.count })),
+      potions: hero.potions,
+      quickSlots
+    }));
+  } catch {
+    setMessage("Không thể lưu số lượng vật phẩm trên thiết bị này.");
+  }
+}
+
+function addLootNotification(text, rarity = "common") {
+  lootNotifications.push({ text, rarity, age: 0 });
+  if (lootNotifications.length > 4) lootNotifications.shift();
+}
+
+function lootDropSpot(origin) {
+  const occupied = new Set((currentFloor.loot || []).map(drop => `${drop.x},${drop.y}`));
+  const candidates = [];
+  for (let y = 1; y < MAP_HEIGHT - 1; y++) {
+    for (let x = 1; x < MAP_WIDTH - 1; x++) {
+      if (currentFloor.grid[y][x] === "#" || occupied.has(`${x},${y}`)) continue;
+      if ((x === hero.x && y === hero.y) || (x === EXIT.x && y === EXIT.y)) continue;
+      if (currentFloor.enemies.some(enemy => enemy.x === x && enemy.y === y)) continue;
+      if (currentFloor.events.some(event => event.x === x && event.y === y)) continue;
+      candidates.push({ x, y, distance: distance(origin, { x, y }) });
+    }
+  }
+  candidates.sort((a, b) => a.distance - b.distance);
+  return candidates[0] || { x: origin.x, y: origin.y };
+}
+
+function spawnLootDrop(kind, item, amount = 1, origin = hero, metadata = {}) {
+  if (!currentFloor || !item || !origin || !Number.isSafeInteger(amount) || amount <= 0) return null;
+  const point = lootDropSpot(origin);
+  const drop = {
+    id: `drop-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    kind, item, amount, x: point.x, y: point.y,
+    spawnedAt: performance.now(), seed: Math.random() * Math.PI * 2,
+    ...metadata
+  };
+  drop.model = kind === "gear" ? createItemModel(item, 1) : createConsumableModel(item, 1);
+  currentFloor.loot.push(drop);
+  RPGCombatAnimation.emit("drop", drop.x, drop.y, rarityColor(item.rarity), item.rarity === "mythic" ? 4 : item.rarity === "legend" ? 3 : 1);
+  return drop;
+}
+
+function dropConsumableLoot(source, origin, options = {}) {
+  const loot = rollConsumableLoot(source, options.random || Math.random);
+  if (!loot) return null;
+  const drop = spawnLootDrop("consumable", loot.item, loot.quantity, origin);
+  if (drop) drop.source = source;
+  return drop;
+}
+
+function lootGearRarity(source) {
+  if (source === "rareChest" || source === "hiddenChest") {
+    if (floorDepth() >= 16) return "mythic";
+    if (floorDepth() >= 13) return "legend";
+    return "rare";
+  }
+  if (source === "boss" || source === "specialChest" || source === "lockedChest") {
+    if (floorDepth() >= 16) return "mythic";
+    if (floorDepth() >= 13) return "legend";
+    return floorDepth() >= 5 ? "rare" : "uncommon";
+  }
+  return randomRarity();
+}
+
+function dropGearLoot(source, origin) {
+  const table = GEAR_LOOT_TABLES[source];
+  if (!table || Math.random() >= table.chance) return null;
+  const rarity = table.rarity === "depth" && source !== "lockedChest" ? randomRarity() : lootGearRarity(source);
+  const item = randomItem(rarity);
+  if (!item) return null;
+  return spawnLootDrop("gear", item, 1, origin, {
+    curseChance: source === "boss" ? 0.18 : source === "monster" ? 0.04 : 0,
+    source
+  });
+}
+
+function dropTotemLoot(source, origin) {
+  const chance = source === "boss" ? 0.3 : source === "specialChest" ? 0.2 : source === "rareChest" ? 0.12 : 0;
+  if (Math.random() >= chance) return null;
+  const owned = new Set([...ownedGear().map(item => item.id), ...(currentFloor.loot || []).filter(drop => drop.kind === "gear").map(drop => drop.item.id)]);
+  const pool = TOTEMS.filter(item => !owned.has(item.id));
+  if (!pool.length) return null;
+  const item = pool[Math.floor(Math.random() * pool.length)];
+  return spawnLootDrop("gear", item, 1, origin, { source });
+}
+
+function collectLootDrop(drop) {
+  if (!drop || !currentFloor.loot.includes(drop)) return false;
+  if (drop.kind === "gear" && !addItem(drop.item, { curseChance: drop.curseChance })) return false;
+  if (drop.kind === "consumable" && !addUsableItem(drop.item, drop.amount)) return false;
+  currentFloor.loot = currentFloor.loot.filter(item => item !== drop);
+  const itemName = drop.item.name;
+  const quantity = drop.kind === "consumable" ? ` ×${drop.amount}` : "";
+  const rarity = drop.item.rarity || "common";
+  setMessage(`Nhặt được ${itemName}${quantity}.`);
+  addLootNotification(`${itemName}${quantity}`, rarity);
+  RPGCombatAnimation.play(hero, "special", {
+    effect: "pickup", x: drop.x, y: drop.y, color: rarityColor(rarity)
+  });
+  saveConsumableInventory();
   render();
+  return true;
 }
 
-function isWall(x, y) {
-  return MAP[y]?.[x] !== ".";
+function collectLootAt(x, y) {
+  const drop = currentFloor.loot.find(item => item.x === x && item.y === y);
+  return drop ? collectLootDrop(drop) : false;
 }
 
-function samePosition(a, b) {
-  return a.x === b.x && a.y === b.y;
+function collectNearbyLoot() {
+  const drop = currentFloor.loot.find(item => distance(item, hero) <= 1);
+  if (!drop) return false;
+  return collectLootDrop(drop);
+}
+
+function effectiveDefense() {
+  return Math.max(0, calculateCharacterStat("def", hero.def) + Math.round(gearStat("ward")));
+}
+
+function effectiveCrit() {
+  return calculateCharacterStat("crit", hero.crit);
+}
+
+function effectiveDodge() {
+  return calculateCharacterStat("dodge", hero.dodge);
+}
+
+function effectiveMaxHp() {
+  return calculateCharacterStat("maxHp", hero.maxHp);
+}
+
+function effectiveMaxMana() {
+  return calculateCharacterStat("maxMana", hero.maxMana || 0);
+}
+
+function effectiveManaRegen() {
+  return calculateCharacterStat("manaRegen", 1);
+}
+
+function effectiveSkillDamage() {
+  const skillIndex = hero.activeSkillIndex >= 0 ? hero.activeSkillIndex : 0;
+  const upgradeBonus = RPGSkills.skillModifiers(hero.classId, skillIndex, hero.skillTree)
+    .filter(modifier => modifier.stat === "skillDamage")
+    .reduce((sum, modifier) => sum + modifier.value, 0);
+  return effectiveModifierValue("skillDamage") + treeStat("skillDamage") + upgradeBonus;
+}
+
+function effectiveDamageReduction() {
+  return effectiveModifierValue("damageReduction");
+}
+
+function effectiveCooldownReduction() {
+  return effectiveModifierValue("cooldownReduction");
+}
+
+function effectiveStatusDuration() {
+  return Math.max(0, RPGSystems.calculateFinalStat(0, equippedStatModifiers().filter(modifier => modifier.stat === "statusDuration"), "statusDuration"));
+}
+
+function effectiveStatusChance() {
+  return Math.max(0, effectiveModifierValue("statusChance"));
+}
+
+function effectiveElementDamage(type) {
+  return effectiveModifierValue(`${type}Damage`);
+}
+
+function effectiveResistance(type) {
+  return effectiveModifierValue(`${type}Resistance`);
+}
+
+function effectiveManaCost(index) {
+  const baseCost = 3 + index * 2;
+  return Math.max(1, Math.ceil(baseCost * (1 + effectiveModifierValue("manaCost"))));
+}
+
+function skillDamageType(skillId, classId = hero?.classId) {
+  if (["fireball", "rage"].includes(skillId)) return "fire";
+  if (skillId === "frost") return "ice";
+  if (skillId === "curse") return "poison";
+  if (["drain", "vanish", "execute"].includes(skillId)) return "shadow";
+  if (skillId === "holyShield" || skillId === "judgement") return "holy";
+  if (classId === "witch") return "poison";
+  return "physical";
+}
+
+function combatEffectForDamage(type, skillId = "") {
+  if (skillId === "leap" || skillId === "quake" || skillId === "stunStrike") return "impact";
+  if (skillId === "rage") return "buff";
+  if (skillId === "pierceShot" || skillId === "arrowRain") return "impact";
+  if (skillId === "execute") return "slash";
+  if (skillId === "drain" || skillId === "vanish") return "shadow";
+  if (type === "fire") return "fire";
+  if (type === "ice") return "ice";
+  if (type === "poison") return "poison";
+  if (type === "shadow") return "shadow";
+  if (type === "holy") return "holy";
+  return "slash";
+}
+
+function skillCastEffect(skillId) {
+  if (skillId === "holyShield") return "shield";
+  if (skillId === "rage") return "buff";
+  if (skillId === "leap") return "impact";
+  if (skillId === "drain" || skillId === "vanish") return "shadow";
+  return combatEffectForDamage(skillDamageType(skillId), skillId);
+}
+
+function skillTreeModifiers() {
+  return RPGSkills.skillModifiers(hero?.classId, 0, hero?.skillTree);
+}
+
+function skillTreeUpgrade(branch) {
+  return RPGSkills.nodeFor(hero?.classId, branch, treeRank(branch));
+}
+
+function equipItem(item, spendTurn = true) {
+  if (!item) return;
+  const slot = item.slot;
+  if (slot !== "totem" && !GEAR_SLOTS.some(definition => definition.id === slot)) return;
+  const currentlyEquipped = equipped[slot];
+  if (currentlyEquipped) itemInventory.push(currentlyEquipped);
+  itemInventory = itemInventory.filter(owned => owned.id !== item.id);
+  equipped[slot] = item;
+  hero.mana = Math.min(effectiveMaxMana(), hero.mana || 0);
+  if (item.stats?.maxHp) hero.hp = Math.min(effectiveMaxHp(), hero.hp + item.stats.maxHp);
+  hero.hp = Math.min(hero.hp, effectiveMaxHp());
+  if (spendTurn && currentFloor && !gameEnded) completeTurn([...hero.cd]);
+  else render();
+}
+
+function createMercenaryGear(profile) {
+  const classStats = classById(profile.classId).stats;
+  const gearItem = GEAR_ITEMS.find(item => item.theme === profile.gear.toLowerCase() && item.rarity === "rare") ||
+    GEAR_ITEMS.find(item => item.rarity === "rare" && item.slot === "accessory");
+  return {
+    name: profile.gear,
+    atk: Math.max(1, classStats.atk - 3),
+    def: classStats.def,
+    item: gearItem ? { ...gearItem } : null
+  };
+}
+
+function assignQuickSlot(slotIndex, itemId) {
+  if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= QUICK_SLOT_COUNT) return false;
+  if (itemId && !usableInventory.some(item => item.id === itemId)) return false;
+  quickSlots = quickSlots.map((assigned, index) => assigned === itemId && index !== slotIndex ? null : assigned);
+  quickSlots[slotIndex] = itemId || null;
+  saveConsumableInventory();
+  renderUsableCards();
+  return true;
+}
+
+function openInventory(filterSlot = null, tab = "equipment") {
+  if (!hero || gameEnded) return;
+  if (GEAR_SLOTS.some(slot => slot.id === filterSlot) || filterSlot === "totem") tab = "equipment";
+  else filterSlot = null;
+  const validFilters = ["all", "helmet", "armor", "boots", "accessory", "totem"];
+  if (!validFilters.includes(filterSlot)) filterSlot = null;
+  overlayAction = { id: "inventory" };
+  ui.overlay.hidden = false;
+  const items = itemInventory.filter(item => !filterSlot || item.slot === filterSlot);
+  const slotNames = { helmet: "Mũ", armor: "Giáp", boots: "Chân", accessory: "Phụ kiện", totem: "Totem" };
+  ui.overlayContent.className = "overlay-card inventory-overlay";
+  ui.overlayContent.innerHTML = `
+    <header class="inventory-header"><div><p class="eyebrow">KHO ĐỒ HÀNH TRÌNH</p><h2>Túi đồ <small>${itemInventory.length} trang bị · ${usableInventory.reduce((total, item) => total + item.count, 0)} vật phẩm</small></h2></div><button class="overlay-close" aria-label="Đóng túi đồ">×</button></header>
+    <div class="inventory-layout">
+      <section class="inventory-bag">
+        <nav class="inventory-tabs" aria-label="Loại vật phẩm">
+          <button data-tab="equipment">TRANG BỊ</button><button data-tab="consumables">VẬT PHẨM</button>
+        </nav>
+        <div class="inventory-filters"></div>
+        <div class="build-overview"></div>
+        <div class="inventory-items"></div>
+        <small class="inventory-instructions"></small>
+      </section>
+      <aside class="inventory-character">
+        <div class="inventory-hero"><canvas width="52" height="52"></canvas><span><b></b><small></small></span></div>
+        <div class="inventory-right-content"></div>
+      </aside>
+    </div>`;
+  ui.overlayContent.querySelector(".inventory-header h2 small").textContent =
+    `${itemInventory.length} trang bị · ${usableInventory.reduce((total, item) => total + item.count, 0)} vật phẩm`;
+  SpriteCache.portrait(ui.overlayContent.querySelector(".inventory-hero canvas"), classById(hero.classId).sprite, 4);
+  ui.overlayContent.querySelector(".inventory-hero b").textContent = classById(hero.classId).name;
+  ui.overlayContent.querySelector(".inventory-hero small").textContent = `CẤP ${hero.level} · HP ${hero.hp}/${effectiveMaxHp()}`;
+  for (const button of ui.overlayContent.querySelectorAll(".inventory-tabs button")) {
+    button.classList.toggle("active", button.dataset.tab === tab);
+    button.addEventListener("click", () => openInventory(null, button.dataset.tab));
+  }
+  const filters = ui.overlayContent.querySelector(".inventory-filters");
+  if (tab === "equipment") {
+    for (const [id, label] of [["all", "Tất cả"], ...Object.entries(slotNames)]) {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.classList.toggle("active", (filterSlot || "all") === id);
+      button.addEventListener("click", () => openInventory(id === "all" ? null : id, "equipment"));
+      filters.append(button);
+    }
+  }
+  const build = RPGSystems.evaluateBuild(equippedItems())[0];
+  const activeModifiers = RPGSystems.crossSynergies(equippedItems());
+  if (typeof RPGCodex !== "undefined") {
+    if (build?.score > 0) RPGCodex.setDiscovery(`build:${build.id}`, "discovered", "Khám phá hướng build hiện tại");
+    for (const modifier of activeModifiers) {
+      if (modifier.source === "build-synergy") {
+        RPGCodex.setDiscovery(`build-synergy:${modifier.id}`, "discovered", "Kích hoạt cộng hưởng build");
+      }
+    }
+  }
+  const activeSynergies = RPGSystems.CROSS_SYNERGIES
+    .filter(synergy => activeModifiers.some(modifier => modifier.id === synergy.id))
+    .map(synergy => synergy.name);
+  const buildOverview = ui.overlayContent.querySelector(".build-overview");
+  buildOverview.hidden = tab !== "equipment";
+  buildOverview.innerHTML = `<b>BUILD HIỆN TẠI · ${build?.score ? build.name : "Chưa định hình"}</b><small>${activeSynergies.length ? `Cộng hưởng: ${activeSynergies.join(" · ")}` : "Trang bị thêm món cùng hướng để kích hoạt cộng hưởng."}</small>`;
+  const list = ui.overlayContent.querySelector(".inventory-items");
+  const instructions = ui.overlayContent.querySelector(".inventory-instructions");
+  const rightContent = ui.overlayContent.querySelector(".inventory-right-content");
+  if (tab === "equipment") {
+    instructions.textContent = "Chọn một món để trang bị, hoặc kéo vào ô trang bị tương ứng.";
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "inventory-empty";
+      empty.textContent = filterSlot ? "Chưa có vật phẩm phù hợp trong túi." : "Túi trang bị đang trống.";
+      list.append(empty);
+    }
+    for (const item of items) {
+      const card = document.createElement("button");
+      card.className = `inventory-item rarity-${item.rarity}`;
+      card.draggable = true;
+      card.innerHTML = `<canvas width="36" height="36"></canvas><span><b></b><small></small><small></small></span><i>TRANG BỊ</i>`;
+      card.querySelector("canvas").replaceWith(createItemModel(item, 2));
+      card.querySelector("b").textContent = item.name;
+      card.querySelector("span small").textContent = `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()} · ${item.description || item.pros?.join(" · ") || ""}`;
+      card.querySelectorAll("small")[1].textContent = item.con ? `Điểm yếu: ${item.con}` : "";
+      card.addEventListener("click", () => {
+        equipItem(item);
+        if (!gameEnded) openInventory(filterSlot, "equipment");
+      });
+      card.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", `gear:${item.id}`));
+      list.append(card);
+    }
+    rightContent.innerHTML = `<h3 class="inventory-section-title">TRANG BỊ NHÂN VẬT</h3><div class="inventory-equipment-grid"></div><h3 class="inventory-section-title">PHÍM NHANH</h3><div class="inventory-quick-slots"></div>`;
+    const equipmentGrid = rightContent.querySelector(".inventory-equipment-grid");
+    for (const [slot, item] of Object.entries(equipped)) {
+      const button = document.createElement("button");
+      button.className = `inventory-equip-slot${item ? " has-item" : ""}`;
+      button.dataset.slot = slot;
+      button.innerHTML = `<canvas width="34" height="34"></canvas><span></span><b></b>`;
+      button.querySelector("span").textContent = slotNames[slot];
+      button.querySelector("b").textContent = item?.name || "Trống";
+      button.querySelector("canvas").replaceWith(item
+        ? createItemModel(item, 2)
+        : cardModel(`inventory-empty-${slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
+      button.addEventListener("dragover", event => event.preventDefault());
+      button.addEventListener("drop", event => {
+        event.preventDefault();
+        const [kind, id] = event.dataTransfer.getData("text/plain").split(":");
+        const dragged = kind === "gear" ? itemInventory.find(entry => entry.id === id) : null;
+        if (dragged?.slot === slot) {
+          equipItem(dragged);
+          if (!gameEnded) openInventory(filterSlot, "equipment");
+        }
+      });
+      if (item) button.addEventListener("click", () => {
+        equipped[slot] = null;
+        itemInventory.push(item);
+        completeTurn([...hero.cd]);
+        if (!gameEnded) openInventory(filterSlot, "equipment");
+      });
+      equipmentGrid.append(button);
+    }
+  } else {
+    instructions.textContent = "Kéo vật phẩm vào ô số, hoặc chạm để gán vào ô trống. Dùng bằng phím 3–5.";
+    filters.classList.add("inventory-filters-hidden");
+    if (!usableInventory.length) {
+      const empty = document.createElement("p");
+      empty.className = "inventory-empty";
+      empty.textContent = "Chưa có vật phẩm tiêu hao. Tìm rương hoặc giao dịch với NPC.";
+      list.append(empty);
+    }
+    for (const item of usableInventory) {
+      const card = document.createElement("button");
+      card.className = `inventory-item rarity-${item.rarity}`;
+      card.draggable = true;
+      card.innerHTML = `<canvas width="36" height="36"></canvas><span><b></b><small></small></span><i></i>`;
+      card.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
+      card.querySelector("b").textContent = `${item.name} × ${item.count}`;
+      card.querySelector("span small").textContent = `${item.description} · ${item.rarity.toUpperCase()}`;
+      card.querySelector("i").textContent = "GÁN";
+      card.addEventListener("click", () => {
+        const emptySlot = quickSlots.findIndex(id => !id);
+        assignQuickSlot(emptySlot < 0 ? 0 : emptySlot, item.id);
+        openInventory(null, "consumables");
+      });
+      card.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", `consumable:${item.id}`));
+      list.append(card);
+    }
+    rightContent.innerHTML = `<h3 class="inventory-section-title">VẬT PHẨM ĐÃ GÁN</h3><div class="inventory-quick-slots"></div><p class="inventory-potion-note">Q · Bình máu × ${hero.potions}</p>`;
+  }
+  const quickSlotPanel = rightContent.querySelector(".inventory-quick-slots");
+  for (let index = 0; index < QUICK_SLOT_COUNT; index++) {
+    const item = usableInventory.find(entry => entry.id === quickSlots[index]);
+    const button = document.createElement("button");
+    button.className = `inventory-quick-slot${item ? " has-item" : ""}`;
+    button.innerHTML = `<canvas width="32" height="32"></canvas><span><kbd>${index + 3}</kbd><b></b><small></small></span><i></i>`;
+    if (item) {
+      button.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
+      button.querySelector("b").textContent = item.name;
+      button.querySelector("small").textContent = `Còn ${item.count}`;
+      button.querySelector("i").textContent = "×";
+    } else {
+      button.querySelector("canvas").replaceWith(cardModel(`quick-slot-${index}`, ["#3b403d", "#202422", "#a9b0a7"]));
+      button.querySelector("b").textContent = "Thả vật phẩm";
+      button.querySelector("small").textContent = "";
+    }
+    button.addEventListener("dragover", event => event.preventDefault());
+    button.addEventListener("drop", event => {
+      event.preventDefault();
+      const [kind, id] = event.dataTransfer.getData("text/plain").split(":");
+      if (kind === "consumable" && assignQuickSlot(index, id)) openInventory(null, "consumables");
+    });
+    button.addEventListener("click", () => {
+      if (quickSlots[index]) assignQuickSlot(index, null);
+      openInventory(tab === "consumables" ? null : filterSlot, tab);
+    });
+    quickSlotPanel.append(button);
+  }
+  ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
+}
+
+function rarityColor(rarity) {
+  return ITEM_RARITIES.find(item => item.id === rarity)?.color || "#b9b6aa";
+}
+
+function cardModel(id, palette = ["#d9b866", "#654328", "#fff0a8"]) {
+  return createItemModel({ id, slot: "accessory", colors: palette, rarity: "rare" }, 2);
+}
+
+function renderClassCards() {
+  ui.classGrid.replaceChildren();
+  for (const heroClass of CLASSES) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "class-card";
+    card.dataset.classId = heroClass.id;
+    card.setAttribute("aria-pressed", "false");
+    card.innerHTML = `
+      <div class="class-card-head">
+        <canvas width="52" height="52" aria-hidden="true"></canvas>
+        <div><h2>${heroClass.name}</h2><small>${heroClass.role}</small></div>
+      </div>
+      <p>${heroClass.lore}</p>
+      <div class="class-card-stats"><span>HP <b>${heroClass.stats.hp}</b></span><span>ATK <b>${heroClass.stats.atk}</b></span><span>GIÁP <b>${heroClass.stats.def}</b></span></div>`;
+    SpriteCache.portrait(card.querySelector("canvas"), heroClass.sprite, 3);
+    card.addEventListener("click", () => selectClass(heroClass.id));
+    ui.classGrid.append(card);
+  }
+}
+
+function selectClass(classId) {
+  chosenClassId = classId;
+  const heroClass = classById(classId);
+  if (typeof RPGCodex !== "undefined") RPGCodex.setDiscovery(`lore:class:${classId}`, "discovered", "Chọn class");
+  ui.classGrid.querySelectorAll(".class-card").forEach(card => {
+    const selected = card.dataset.classId === classId;
+    card.classList.toggle("selected", selected);
+    card.setAttribute("aria-pressed", String(selected));
+  });
+  ui.classHint.textContent = `${heroClass.name} · ${heroClass.skills[0].name}: ${heroClass.skills[0].desc} ${heroClass.skills[1].name}: ${heroClass.skills[1].desc}`;
+  ui.start.disabled = false;
+}
+
+function makeHero(classId) {
+  const heroClass = classById(classId);
+  return {
+    classId,
+    maxHp: heroClass.stats.hp,
+    hp: heroClass.stats.hp,
+    maxMana: 24,
+    mana: 24,
+    skillWard: 0,
+    skillWardTurns: 0,
+    atk: heroClass.stats.atk,
+    def: heroClass.stats.def,
+    crit: heroClass.stats.crit,
+    dodge: heroClass.stats.dodge,
+    critMult: heroClass.stats.critMult,
+    skillTree: { str: 0, agi: 0, int: 0, def: 0, luck: 0 },
+    skillPoints: 0,
+    reviveCharge: false,
+    hidden: false,
+    hiddenTurns: 0,
+    moveFrom: { x: START.x, y: START.y },
+    moveAt: 0,
+    level: 1,
+    xp: 0,
+    xpNext: 20,
+    gold: 25,
+    potions: 2,
+    kills: 0,
+    rewardedMilestones: [],
+    inventory: [],
+    materials: { scrap: 0, essence: 0, rareOre: 0, cursedAsh: 0 },
+    mercenary: null,
+    cd: [0, 0],
+    cdBonus: [0, 0],
+    shield: 0,
+    shieldTurns: 0,
+    poison: 0,
+    burn: 0,
+    blind: 0,
+    stun: 0,
+    freeze: 0,
+    rage: 0,
+    invisible: 0,
+    guaranteedCrit: false,
+    berserkerRevive: true,
+    regenRemainder: 0,
+    floorTurns: 0,
+    facing: { x: 1, y: 0 },
+    x: START.x,
+    y: START.y
+  };
+}
+
+function startRun() {
+  if (!chosenClassId) return;
+  itemInventory = [];
+  usableInventory = [];
+  quickSlots = Array(QUICK_SLOT_COUNT).fill(null);
+  equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
+  for (const slot of GEAR_SLOTS) {
+    const starter = GEAR_ITEMS.find(item => item.slot === slot.id && item.rarity === "common");
+    if (starter) addItem(starter);
+  }
+  for (let index = 0; index < 3; index++) addItem(randomItem("common"));
+  hero = makeHero(chosenClassId);
+  hero.potions = 2;
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.setDiscovery("item:starter-health-potion", "discovered", "Bình hồi máu khởi đầu");
+    RPGCodex.record("item-collected", { id: "starter-health-potion", title: "Bình hồi máu", quantity: 2, source: "run-start" });
+  }
+  run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0 };
+  lootNotifications = [];
+  saveConsumableInventory();
+  gameEnded = false;
+  revealMap = false;
+  ui.classScreen.hidden = true;
+  ui.menuScreen.hidden = true;
+  ui.settingsScreen.hidden = true;
+  ui.creditsScreen.hidden = true;
+  ui.gameScreen.hidden = false;
+  document.body.classList.add("in-run");
+  ui.overlay.hidden = true;
+  setMessage("Bạn bước vào dungeon đầu tiên. Hãy chuẩn bị.");
+  buildFloor();
+  render();
+  startAnimationLoop();
+}
+
+function makeGrid() {
+  const grid = Array.from({ length: MAP_HEIGHT }, (_, y) =>
+    Array.from({ length: MAP_WIDTH }, (_, x) =>
+      x === 0 || y === 0 || x === MAP_WIDTH - 1 || y === MAP_HEIGHT - 1 ? "#" : "#"));
+  const rooms = [];
+  const columns = 4, rows = 3;
+  for (let row = 0; row < rows; row++) {
+    rooms[row] = [];
+    for (let column = 0; column < columns; column++) {
+      const x = 1 + column * 7;
+      const y = 1 + row * 7;
+      const width = Math.min(5 + ((column + row + floorDepth()) % 2), MAP_WIDTH - 2 - x);
+      const height = Math.min(5 + ((column * 2 + row + floorDepth()) % 2), MAP_HEIGHT - 2 - y);
+      const room = { x, y, width, height, cx: x + Math.floor(width / 2), cy: y + Math.floor(height / 2) };
+      rooms[row][column] = room;
+      for (let ty = y; ty < y + height; ty++) {
+        for (let tx = x; tx < x + width; tx++) grid[ty][tx] = ".";
+      }
+    }
+  }
+  const carveHorizontal = (from, to, y) => {
+    for (let x = from; x <= to; x++) grid[y][x] = ".";
+  };
+  const carveVertical = (x, from, to) => {
+    for (let y = from; y <= to; y++) grid[y][x] = ".";
+  };
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns - 1; column++) {
+      const room = rooms[row][column], next = rooms[row][column + 1];
+      carveHorizontal(room.x + room.width - 1, next.x, room.cy);
+    }
+  }
+  for (let row = 0; row < rows - 1; row++) {
+    const column = (row * 2 + floorDepth()) % columns;
+    const room = rooms[row][column], next = rooms[row + 1][column];
+    carveVertical(room.cx, room.y + room.height - 1, next.y);
+    if (column > 0) carveHorizontal(rooms[row][column - 1].x + rooms[row][column - 1].width - 1, room.cx, room.cy);
+    for (let offset = 1; offset < columns - column; offset++) {
+      const current = rooms[row][column + offset - 1], right = rooms[row][column + offset];
+      carveHorizontal(current.x + current.width - 1, right.x, room.cy);
+    }
+  }
+  const last = rooms[rows - 1][columns - 1];
+  carveVertical(EXIT.x, last.cy, EXIT.y);
+  carveHorizontal(last.cx, EXIT.x, last.cy);
+
+  for (let roomIndex = 0; roomIndex < 7; roomIndex++) {
+    const row = (roomIndex * 3 + floorDepth()) % rows;
+    const column = (roomIndex * 5 + floorDepth()) % columns;
+    const room = rooms[row][column];
+    if (room.width < 5 || room.height < 5) continue;
+    const x = room.x + 1 + (roomIndex % 2);
+    const y = room.y + 1 + ((roomIndex + 1) % 2);
+    if (grid[y][x] === "." && !(x === START.x && y === START.y)) {
+      grid[y][x] = currentBiome().id === "hell" ? "^" : currentBiome().id === "library" ? "~" : currentBiome().id === "desert" ? "~" : "~";
+    }
+  }
+  if (currentBiome().id === "grass") {
+    for (let y = 2; y < MAP_HEIGHT - 2; y++) {
+      for (let x = 2; x < MAP_WIDTH - 2; x++) {
+        if (grid[y][x] === "." && tileHash(x, y, floorDepth() + 83) > 0.965 &&
+            distance({ x, y }, START) > 5 && distance({ x, y }, EXIT) > 4) {
+          grid[y][x] = "g";
+        }
+      }
+    }
+  }
+  grid.rooms = rooms.flat();
+  return grid;
+}
+
+function buildFloor() {
+  run.depth = floorDepth();
+  const biome = currentBiome();
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.setDiscovery(`dungeon:${biome.id}-${run.floorIndex + 1}`, "discovered", "Bước vào dungeon");
+  }
+  const bossFloor = run.floorIndex === 3;
+  hero.x = START.x;
+  hero.y = START.y;
+  hero.moveFrom = { x: START.x, y: START.y };
+  hero.moveAt = 0;
+  hero.facing = { x: 1, y: 0 };
+  hero.floorTurns = 0;
+  hero.berserkerRevive = true;
+  const grid = makeGrid();
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, explored: new Set(), explorationMilestone: 0 };
+  const openTiles = [];
+  for (let y = 1; y < MAP_HEIGHT - 1; y++) {
+    for (let x = 1; x < MAP_WIDTH - 1; x++) {
+      if (currentFloor.grid[y][x] !== "#" && (Math.abs(x - START.x) + Math.abs(y - START.y) > 5) &&
+          (Math.abs(x - EXIT.x) + Math.abs(y - EXIT.y) > 2)) openTiles.push({ x, y });
+    }
+  }
+  openTiles.sort(() => Math.random() - 0.5);
+  const occupied = new Set([`${START.x},${START.y}`, `${EXIT.x},${EXIT.y}`]);
+  const fireTypes = ["torch", "torch", "torch", "campfire", "crystal"];
+  for (const tile of openTiles) {
+    if (currentFloor.lights.length >= 6) break;
+    const key = `${tile.x},${tile.y}`;
+    if (occupied.has(key) || distance(tile, START) < 4 || distance(tile, EXIT) < 4) continue;
+    currentFloor.lights.push({
+      x: tile.x, y: tile.y,
+      kind: fireTypes[Math.floor(Math.random() * fireTypes.length)],
+      radius: 5 + Math.floor(Math.random() * 2),
+      permanent: true
+    });
+    occupied.add(key);
+  }
+  const eventCount = Math.random() < 0.18 ? 0 : (Math.random() < 0.72 ? 2 : 3);
+  const availableEvents = [...EVENT_KEYS];
+  for (let index = 0; index < eventCount; index++) {
+    const eventPool = availableEvents.filter(eventId =>
+      !currentFloor.events.some(event => event.id === eventId));
+    let eventId = eventPool[Math.floor(Math.random() * eventPool.length)];
+    if (!eventId) break;
+    if (eventId === "lockedChest" && !usableInventory.some(item => item.type === "key" && item.count > 0) && floorDepth() < 4) {
+      eventId = currentFloor.events.some(event => event.id === "chest")
+        ? eventPool.find(candidate => candidate !== "lockedChest") || "chest"
+        : "chest";
+    }
+    const spot = openTiles.find(tile => !occupied.has(`${tile.x},${tile.y}`));
+    if (!spot) continue;
+    currentFloor.events.push({ id: eventId, x: spot.x, y: spot.y, used: false });
+    occupied.add(`${spot.x},${spot.y}`);
+  }
+  const monsterIds = bossFloor
+    ? biome.monsters.slice(0, 3)
+    : biome.monsters;
+  const count = bossFloor ? 2 : 2 + run.floorIndex;
+  const encounterRooms = currentFloor.rooms.filter(room =>
+    distance(room, START) > 6 && distance(room, EXIT) > 4);
+  const encounterRoom = bossFloor
+    ? encounterRooms.sort((a, b) => distance(b, EXIT) - distance(a, EXIT))[0]
+    : encounterRooms[Math.floor(Math.random() * encounterRooms.length)];
+  for (let index = 0; index < count; index++) {
+    const roomTiles = encounterRoom && openTiles.filter(pos =>
+      pos.x >= encounterRoom.x && pos.x < encounterRoom.x + encounterRoom.width &&
+      pos.y >= encounterRoom.y && pos.y < encounterRoom.y + encounterRoom.height &&
+      !occupied.has(`${pos.x},${pos.y}`));
+    const spawn = roomTiles?.length
+      ? roomTiles[Math.floor(Math.random() * roomTiles.length)]
+      : openTiles.find(pos => !occupied.has(`${pos.x},${pos.y}`));
+    if (!spawn) break;
+    occupied.add(`${spawn.x},${spawn.y}`);
+    const monsterId = monsterIds[Math.floor(Math.random() * monsterIds.length)];
+    currentFloor.enemies.push(createMonster(monsterId, spawn.x, spawn.y));
+  }
+  if (bossFloor) {
+    const bossSpot = openTiles
+      .filter(point => !occupied.has(`${point.x},${point.y}`))
+      .sort((a, b) => distance(a, EXIT) - distance(b, EXIT))[0];
+    if (bossSpot) currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
+  }
+  if (hero.mercenary) {
+    const spot = openTiles.find(pos => !occupied.has(`${pos.x},${pos.y}`));
+    hero.mercenary.x = spot?.x || START.x + 1;
+    hero.mercenary.y = spot?.y || START.y;
+  }
+
+  revealMap = false;
+  hero.hidden = false;
+  hero.hiddenTurns = 0;
+  if (gearStat("floorShield") > 0) {
+    hero.shield += gearStat("floorShield");
+    hero.shieldTurns = 999;
+  }
+  ui.floorLabel.textContent = `BIOME ${run.biomeIndex + 1} · DUNGEON ${run.biomeIndex + 1}-${run.floorIndex + 1}`;
+  ui.floorName.textContent = currentFloorName();
+  ui.floorSubtitle.textContent = biome.subtitle;
+  ui.biomeName.textContent = biome.name.toLocaleUpperCase("vi");
+  ui.depth.textContent = `${floorDepth()} / 16`;
+  ui.objective.textContent = bossFloor
+    ? `Đánh bại ${MONSTERS[biome.boss].name}, sau đó tìm cửa thoát.`
+    : "Đánh bại quái vật, khám phá sự kiện và tìm cửa thoát.";
+  ui.progress.textContent = `DUNGEON ${run.biomeIndex + 1}-${run.floorIndex + 1}`;
+  setMessage(bossFloor ? `Trùm ${MONSTERS[biome.boss].name} đang chờ phía trước.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang ẩn trong mê cung.`);
+  revealVisible();
+}
+
+function createMonster(id, x, y) {
+  const template = MONSTERS[id];
+  const depth = floorDepth();
+  const boss = Boolean(template.boss);
+  const difficulty = settings.difficulty === "story" ? 0.78 : settings.difficulty === "hard" ? 1.28 : 1;
+  const hpScale = boss ? 0.22 : 1;
+  const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.4 : Math.floor((depth - 1) / 5) * 2)) * difficulty);
+  return {
+    id, x, y, sprite: template.sprite, name: template.name, type: template.type,
+    damageType: template.damageType || ({ demon: "fire", spirit: "shadow", undead: "shadow" }[template.type] || "physical"),
+    moveFrom: { x, y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0,
+    hp: maxHp, maxHp, atk: Math.ceil((template.atk * (boss ? 0.75 : 1) + Math.floor((depth - 1) / 8) + gearStat("enemyAtk")) * difficulty),
+    def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : 1))),
+    xp: template.xp, gold: template.gold, boss,
+    turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
+    ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
+      "slow", "regen", "thorns", "burrow", "ghost", "dodge", "lifesteal", "steal", "explode",
+      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage"]
+      .filter(key => template[key] !== undefined)
+      .map(key => [key, template[key]])),
+    fast: Boolean(template.fast || gearStat("enemyFast")),
+    effects: { poison: template.poison || 0, burn: template.burn || 0, blind: template.blind || 0 }
+  };
+}
+
+function enemyThreat(enemy) {
+  if (enemy.boss) return { score: 100, label: "TRÙM", reason: "Đòn đánh nặng" };
+  if (enemy.effects?.poison) return { score: 80, label: "ĐỘC", reason: "Gây độc theo lượt" };
+  if (enemy.effects?.burn) return { score: 72, label: "BỎNG", reason: "Thiêu đốt theo lượt" };
+  if (enemy.effects?.blind) return { score: 68, label: "LÀM MÙ", reason: "Làm giảm tầm nhìn" };
+  if (enemy.ranged) return { score: 62, label: "TẦM XA", reason: `Tấn công trong ${enemy.ranged} ô` };
+  if (enemy.charge || enemy.fast) return { score: 48, label: "LAO NHANH", reason: "Tiếp cận nhanh" };
+  if (enemy.lifesteal) return { score: 44, label: "HÚT MÁU", reason: "Hồi máu khi gây sát thương" };
+  return { score: 30, label: "CẬN CHIẾN", reason: "Tấn công khi đứng sát" };
+}
+
+function enemyIntent(enemy) {
+  const dist = distance(enemy, hero);
+  if (dist === 1 || (enemy.ranged && dist <= enemy.ranged && (dist > 1 || enemy.stationary))) return "attack";
+  if (enemy.charge && dist <= 4) return "charge";
+  return dist <= 7 ? "approach" : "dormant";
+}
+
+function renderThreatPriorities() {
+  if (!ui.threats) return;
+  const visibleEnemies = currentFloor.enemies
+    .filter(enemy => distance(enemy, hero) <= 8 && isVisible(enemy.x, enemy.y));
+  if (typeof RPGCodex !== "undefined") {
+    for (const enemy of visibleEnemies) RPGCodex.encounterMonster(enemy.id, enemy.animationSeed);
+  }
+  const threats = visibleEnemies
+    .map(enemy => ({ enemy, threat: enemyThreat(enemy), dist: distance(enemy, hero) }))
+    .sort((a, b) => b.threat.score - a.threat.score || a.dist - b.dist)
+    .slice(0, 3);
+  ui.threats.replaceChildren();
+  const heading = document.createElement("b");
+  heading.className = "threat-heading";
+  heading.textContent = "ƯU TIÊN · ! ĐÒN KẾ TIẾP";
+  ui.threats.append(heading);
+  if (!threats.length) {
+    const empty = document.createElement("small");
+    empty.textContent = "Chưa có địch trong tầm giao chiến.";
+    ui.threats.append(empty);
+    return;
+  }
+  for (const { enemy, threat, dist } of threats) {
+    const row = document.createElement("div");
+    row.className = `threat-row${enemyIntent(enemy) === "attack" ? " threat-imminent" : ""}`;
+    row.innerHTML = `<span class="threat-rank">${threat.label}</span><span><b></b><small></small></span><i></i>`;
+    row.querySelector("b").textContent = enemy.name;
+    row.querySelector("small").textContent = `${threat.reason} · ${dist} ô`;
+    row.querySelector("i").textContent = enemyIntent(enemy) === "attack" ? "!" : enemyIntent(enemy) === "charge" ? "!" : "";
+    ui.threats.append(row);
+  }
 }
 
 function setMessage(message) {
-  gameMessage.textContent = message;
+  ui.message.textContent = message;
+}
+
+function drawSprite(name, x, y, size, flip = false) {
+  const sprite = SpriteCache.get(name, { flip });
+  const ctx = ui.ctx;
+  const bob = Math.sin(animationTime * 5 + (x + y) * 0.05) * 1.15;
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#08090888";
+  ctx.beginPath();
+  ctx.ellipse(x + size / 2, y + size - 1, size * 0.34, Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.drawImage(sprite, x, y + bob, size, size);
+}
+
+function drawEnemy(enemy, x, y, size) {
+  const ctx = ui.ctx;
+  const sprite = SpriteCache.get(enemy.sprite);
+  const state = RPGCombatAnimation.stateOf(enemy);
+  const progress = RPGCombatAnimation.progressOf(enemy);
+  const phase = animationTime * (enemy.boss ? 3.8 : 5.5) + enemy.animationSeed;
+  const bob = state === "idle" ? Math.sin(phase) * (enemy.boss ? 2 : 2.8) : 0;
+  const breath = 1 + Math.sin(phase * 0.65) * (enemy.boss ? 0.035 : 0.06);
+  const attackMotion = state === "attack" ? Math.sin(progress * Math.PI) : 0;
+  const moveMotion = state === "move" ? (1 - progress) * 2.5 : 0;
+  const hitMotion = state === "hit" ? (1 - progress) * 2.5 : 0;
+  const facing = Math.sign(hero.x - enemy.x);
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#08090899";
+  ctx.beginPath();
+  ctx.ellipse(x + size / 2, y + size - 1, size * 0.36, Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(x + size / 2 + facing * (attackMotion * 4 + moveMotion + hitMotion), y + size / 2 + bob);
+  ctx.scale(state === "hit" ? 1 + (1 - progress) * 0.12 : breath, state === "hit" ? 1 - (1 - progress) * 0.1 : 1 / breath);
+  if (state === "attack") ctx.rotate(facing * attackMotion * 0.08);
+  ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+  if (state === "hit" && progress < 0.7) {
+    ctx.globalAlpha = 0.55 * (1 - progress);
+    ctx.fillStyle = "#fff4d6";
+    ctx.fillRect(-size / 2, -size / 2, size, size);
+  }
+  ctx.restore();
+  if (enemyIntent(enemy) === "attack" || enemyIntent(enemy) === "charge") {
+    const poisonThreat = Boolean(enemy.effects?.poison);
+    ctx.fillStyle = poisonThreat ? "#b9ed69" : "#ff7659";
+    ctx.fillRect(x + size / 2 - 4, y - 5, 8, 8);
+    ctx.fillStyle = "#23140e";
+    ctx.fillRect(x + size / 2 - 1, y - 3, 2, 4);
+    ctx.fillRect(x + size / 2 - 1, y + 2, 2, 1);
+  }
+}
+
+function drawHero(x, y, size) {
+  const ctx = ui.ctx;
+  const now = performance.now();
+  const attackProgress = hero.attackAt ? Math.min(1, (now - hero.attackAt) / 210) : 1;
+  const leapProgress = hero.leapAt ? Math.min(1, (now - hero.leapAt) / 360) : 1;
+  const attacking = attackProgress < 1;
+  const leaping = leapProgress < 1;
+  const dx = hero.attackTarget ? Math.sign(hero.attackTarget.x - hero.x) : hero.facing.x;
+  const dy = hero.attackTarget ? Math.sign(hero.attackTarget.y - hero.y) : hero.facing.y;
+  const swing = attacking ? Math.sin(attackProgress * Math.PI) : 0;
+  const jump = leaping ? Math.sin(leapProgress * Math.PI) * 8 : 0;
+  const sprite = SpriteCache.get(classById(hero.classId).sprite, { flip: dx < 0 });
+  const bob = Math.sin(animationTime * 5 + (x + y) * 0.05) * 1.15;
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#08090888";
+  ctx.beginPath();
+  ctx.ellipse(x + size / 2, y + size - 1, size * 0.34, Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(x + size / 2 + dx * swing * 3, y + size / 2 + bob - jump);
+  if (attacking && !hero.attackRanged) ctx.rotate((dx || dy * 0.35) * swing * 0.12);
+  ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+  if (attacking && !hero.attackRanged) {
+    ctx.globalAlpha = 1 - attackProgress;
+    ctx.strokeStyle = hero.classId === "mace" || hero.classId === "berserker" ? "#ffd078" : "#eef0db";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(dx * 7 - dy * 4, dy * 7 + dx * 4);
+    ctx.lineTo(dx * 13 + dy * 3, dy * 13 - dx * 3);
+    ctx.stroke();
+  }
+  ctx.restore();
+  if (attacking && hero.attackRanged) {
+    ctx.globalAlpha = 0.8 * (1 - attackProgress);
+    ctx.fillStyle = "#f4df9b";
+    ctx.fillRect(x + size / 2 + dx * 7 - 2, y + size / 2 + dy * 7 - 1, 4, 2);
+    ctx.globalAlpha = 1;
+  }
+  if (hero.rage > 0) {
+    ctx.globalAlpha = 0.65 + Math.sin(animationTime * 8) * 0.2;
+    ctx.strokeStyle = "#ff7447";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x + size / 2, y + size / 2 - jump, size * (0.35 + Math.sin(animationTime * 6) * 0.025), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawDyingMonster(death) {
+  const elapsed = performance.now() - death.diedAt;
+  const duration = RPGCombatAnimation.ANIMATION_CONFIGS.death.frameCount *
+    RPGCombatAnimation.ANIMATION_CONFIGS.death.frameDuration;
+  const progress = Math.min(1, elapsed / duration);
+  const size = death.enemy.boss ? TILE + 10 : TILE - 3;
+  const currentSize = size * (1 - progress * 0.55);
+  const x = death.x * TILE + (TILE - currentSize) / 2;
+  const y = death.y * TILE + (TILE - currentSize) / 2 + progress * 7;
+  const ctx = ui.ctx;
+  ctx.save();
+  ctx.globalAlpha = 1 - progress;
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(SpriteCache.get(death.enemy.sprite), x, y, currentSize, currentSize);
+  ctx.globalAlpha *= 0.65;
+  ctx.fillStyle = death.enemy.boss ? "#ffb951" : "#c8b7a3";
+  for (let index = 0; index < 4; index++) {
+    const phase = progress * 12 + index * 1.7 + death.seed;
+    ctx.fillRect(
+      death.x * TILE + TILE / 2 + Math.cos(phase) * (5 + progress * 9),
+      death.y * TILE + TILE / 2 + Math.sin(phase) * (5 + progress * 7),
+      2, 2
+    );
+  }
+  ctx.restore();
+}
+
+function monsterPosition(enemy) {
+  const progress = Math.min(1, Math.max(0, (performance.now() - enemy.moveAt) / 210));
+  return {
+    x: enemy.moveFrom.x + (enemy.x - enemy.moveFrom.x) * progress,
+    y: enemy.moveFrom.y + (enemy.y - enemy.moveFrom.y) * progress
+  };
+}
+
+function moveMonster(enemy, x, y) {
+  enemy.moveFrom = { x: enemy.x, y: enemy.y };
+  enemy.x = x;
+  enemy.y = y;
+  enemy.moveAt = performance.now();
+  RPGCombatAnimation.play(enemy, "move");
+}
+
+function drawGlow(x, y, radius, color, strength = 1) {
+  const ctx = ui.ctx;
+  const centerX = x * TILE + TILE / 2, centerY = y * TILE + TILE / 2;
+  const spread = radius * TILE;
+  const gradient = ctx.createRadialGradient(centerX, centerY, TILE * 0.2, centerX, centerY, spread);
+  gradient.addColorStop(0, color.replace("ALPHA", String(0.35 * strength)));
+  gradient.addColorStop(0.45, color.replace("ALPHA", String(0.15 * strength)));
+  gradient.addColorStop(1, color.replace("ALPHA", "0"));
+  ctx.fillStyle = gradient;
+  ctx.fillRect(centerX - spread, centerY - spread, spread * 2, spread * 2);
+}
+
+function drawLightFixture(light) {
+  const ctx = ui.ctx;
+  const x = light.x * TILE, y = light.y * TILE;
+  const flicker = 0.85 + Math.sin(animationTime * 14 + light.x * 2 + light.y) * 0.12;
+  if (light.kind === "campfire") {
+    ctx.fillStyle = "#34231b";
+    ctx.fillRect(x + 4, y + 16, 16, 4);
+    ctx.fillStyle = "#9c6037";
+    ctx.fillRect(x + 6, y + 17, 12, 2);
+    ctx.fillStyle = "#ff6d2f";
+    ctx.fillRect(x + 9, y + 9 + Math.round(flicker * 2), 6, 9);
+    ctx.fillStyle = "#ffd26e";
+    ctx.fillRect(x + 11, y + 7 + Math.round(flicker), 3, 9);
+    ctx.fillStyle = "#fff4b1";
+    ctx.fillRect(x + 12, y + 10, 2, 4);
+  } else if (light.kind === "crystal") {
+    ctx.fillStyle = "#8ae5ef";
+    ctx.fillRect(x + 10, y + 5, 5, 11);
+    ctx.fillRect(x + 7, y + 9, 3, 5);
+    ctx.fillStyle = "#e9ffff";
+    ctx.fillRect(x + 11, y + 7, 2, 5);
+  } else {
+    ctx.fillStyle = "#4d3327";
+    ctx.fillRect(x + 10, y + 9, 3, 10);
+    ctx.fillRect(x + 7, y + 17, 9, 2);
+    ctx.fillStyle = "#e36d36";
+    ctx.fillRect(x + 8, y + 5 + Math.round(flicker * 2), 7, 7);
+    ctx.fillStyle = "#ffe08a";
+    ctx.fillRect(x + 10, y + 5 + Math.round(flicker), 3, 6);
+  }
+  if (Math.sin(animationTime * 9 + light.y) > 0.8) {
+    ctx.fillStyle = light.kind === "crystal" ? "#bafaff" : "#ffd47a";
+    ctx.fillRect(x + 18, y + 4, 2, 2);
+  }
+}
+
+function tileHash(x, y, seed) {
+  const value = Math.sin((x + 1) * 127.1 + (y + 3) * 311.7 + seed * 74.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function drawMap() {
+  if (!currentFloor) return;
+  const ctx = ui.ctx;
+  const colors = currentBiome().colors;
+  const depth = floorDepth();
+  ctx.clearRect(0, 0, ui.canvas.width, ui.canvas.height);
+  const cameraZoom = CAMERA_SCALE + Math.max(0, Number(settings.zoom) - 6) * 0.075;
+  const cameraProgress = Math.min(1, Math.max(0, (performance.now() - hero.moveAt) / 180));
+  const cameraX = hero.moveFrom.x + (hero.x - hero.moveFrom.x) * cameraProgress;
+  const cameraY = hero.moveFrom.y + (hero.y - hero.moveFrom.y) * cameraProgress;
+  ctx.save();
+  ctx.translate(
+    ui.canvas.width / 2 - (cameraX * TILE + TILE / 2) * cameraZoom,
+    ui.canvas.height / 2 - (cameraY * TILE + TILE / 2) * cameraZoom
+  );
+  ctx.scale(cameraZoom, cameraZoom);
+  for (let y = 0; y < MAP_HEIGHT; y++) {
+    for (let x = 0; x < MAP_WIDTH; x++) {
+      const px = x * TILE, py = y * TILE;
+      const key = `${x},${y}`;
+      const explored = currentFloor.explored.has(key) || revealMap;
+      const visible = isVisible(x, y);
+      if (!explored) {
+        ctx.fillStyle = "#08090b";
+        ctx.fillRect(px, py, TILE, TILE);
+        continue;
+      }
+      const wall = currentFloor.grid[y][x] === "#";
+      if (wall) {
+        ctx.fillStyle = colors.wallTop;
+        ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = colors.wallFace;
+        ctx.fillRect(px + 1, py + 4, TILE - 2, TILE - 6);
+        ctx.fillStyle = colors.wallLine;
+        ctx.fillRect(px + 2, py + 13, TILE - 4, 2);
+        ctx.fillRect(px + 11, py + 5, 2, 8);
+        ctx.fillRect(px + 22, py + 15, 2, 11);
+        if (tileHash(x, y, depth) > 0.79) {
+          ctx.fillStyle = colors.wallMoss;
+          ctx.fillRect(px + 4, py + 5, 5, 2);
+        }
+      } else {
+        const terrain = currentFloor.grid[y][x];
+        ctx.fillStyle = terrain === "^" ? "#d95737" : terrain === "~" ? "#3d8793" : tileHash(x, y, depth) > 0.53 ? colors.floor2 : colors.floor;
+        ctx.fillRect(px, py, TILE, TILE);
+        if (terrain === "~") {
+          ctx.fillStyle = "#9ce3d6";
+          const ripple = Math.sin(animationTime * 4 + x + y) * 2;
+          ctx.fillRect(px + 5 + ripple, py + 7, 5, 2);
+          ctx.fillRect(px + 13 - ripple, py + 16, 7, 2);
+        }
+        if (terrain === "g") {
+          ctx.fillStyle = "#21482a";
+          ctx.fillRect(px + 3, py + 13, 18, 8);
+          ctx.fillStyle = "#75bd45";
+          const sway = Math.sin(animationTime * 5 + x * 2 + y) * 2;
+          ctx.fillRect(px + 5 + sway, py + 5, 3, 12);
+          ctx.fillRect(px + 11 - sway, py + 3, 3, 14);
+          ctx.fillRect(px + 16 + sway, py + 6, 3, 11);
+          ctx.fillStyle = "#b4e56a";
+          ctx.fillRect(px + 6 + sway, py + 6, 2, 3);
+          ctx.fillRect(px + 12 - sway, py + 4, 2, 3);
+        }
+        if (terrain === "^") {
+          ctx.fillStyle = "#ffb14f";
+          const flame = Math.round(Math.sin(animationTime * 16 + x + y) * 2);
+          ctx.fillRect(px + 4, py + 14 - flame, 4, 3 + flame);
+          ctx.fillRect(px + 15, py + 5 + flame, 5, 3);
+        }
+        ctx.fillStyle = colors.speck;
+        const variation = tileHash(x, y, depth + 11);
+        if (variation > 0.7) ctx.fillRect(px + 4 + Math.floor(variation * 12), py + 6 + Math.floor(variation * 15), 2, 2);
+        if (tileHash(x, y, depth + 31) > 0.94) {
+          ctx.fillStyle = colors.flower;
+          ctx.fillRect(px + 22, py + 8, 2, 2);
+        }
+        if (currentBiome().colors.shelves && tileHash(x, y, depth + 7) > 0.91) {
+          ctx.fillStyle = colors.wallFace;
+          ctx.fillRect(px + 5, py + 4, 21, 4);
+          ctx.fillStyle = colors.flower2;
+          ctx.fillRect(px + 7, py + 5, 3, 2);
+          ctx.fillRect(px + 16, py + 5, 4, 2);
+        }
+      }
+      ctx.strokeStyle = "#00000016";
+      ctx.strokeRect(px + .5, py + .5, TILE, TILE);
+      if (!visible) {
+        ctx.fillStyle = "#050608a8";
+        ctx.fillRect(px, py, TILE, TILE);
+      } else {
+        ctx.fillStyle = "#08090d35";
+        ctx.fillRect(px, py, TILE, TILE);
+      }
+    }
+  }
+
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  for (const light of currentFloor.lights) {
+    if (!isVisible(light.x, light.y)) continue;
+    const flicker = 0.9 + Math.sin(animationTime * 13 + light.x + light.y * 2) * 0.1;
+    const color = light.kind === "crystal" ? "rgba(80,205,255,ALPHA)" : "rgba(255,144,61,ALPHA)";
+    drawGlow(light.x, light.y, light.radius * flicker, color, flicker);
+  }
+  drawGlow(hero.x, hero.y, hero.hidden ? 1.6 : 2.7, hero.hidden ? "rgba(113,200,97,ALPHA)" : "rgba(255,185,109,ALPHA)", 0.85);
+  ctx.restore();
+  for (const light of currentFloor.lights) {
+    if (isVisible(light.x, light.y)) drawLightFixture(light);
+  }
+
+  const events = currentFloor.events.filter(event => !event.used);
+  for (const event of events) {
+    if (revealMap || isVisible(event.x, event.y)) drawSprite(EVENT_INFO[event.id].sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+  }
+  for (const drop of currentFloor.loot) {
+    if (revealMap || isVisible(drop.x, drop.y)) drawLootDrop(drop);
+  }
+  if (currentFloor.explored.has(`${EXIT.x},${EXIT.y}`) || revealMap) {
+    drawSprite(currentFloor.enemies.length === 0 ? "gold" : "statue", EXIT.x * TILE + 1, EXIT.y * TILE + 1, TILE - 2);
+  }
+  const deathDuration = RPGCombatAnimation.ANIMATION_CONFIGS.death.frameCount *
+    RPGCombatAnimation.ANIMATION_CONFIGS.death.frameDuration;
+  currentFloor.deaths = currentFloor.deaths.filter(death => performance.now() - death.diedAt < deathDuration);
+  for (const death of currentFloor.deaths) {
+    if (revealMap || isVisible(death.x, death.y)) drawDyingMonster(death);
+  }
+  for (const enemy of currentFloor.enemies) {
+    if (enemy.hp <= 0 || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
+    const size = enemy.boss ? TILE + 10 : TILE - 3;
+    const offset = (TILE - size) / 2;
+    const position = monsterPosition(enemy);
+    drawEnemy(enemy, position.x * TILE + offset, position.y * TILE + offset, size);
+    if (settings.enemyHealth && enemy.hp < enemy.maxHp) {
+      ctx.fillStyle = "#281b20";
+      ctx.fillRect(position.x * TILE + 5, position.y * TILE + 2, 22, 3);
+      ctx.fillStyle = "#eb776b";
+      ctx.fillRect(position.x * TILE + 5, position.y * TILE + 2, 22 * Math.max(0, enemy.hp / enemy.maxHp), 3);
+    }
+  }
+  if (hero.mercenary && isVisible(hero.mercenary.x, hero.mercenary.y)) {
+    drawSprite(hero.mercenary.sprite, hero.mercenary.x * TILE + 2, hero.mercenary.y * TILE + 1, TILE - 4, hero.mercenary.x < hero.x);
+  }
+  ctx.save();
+  if (hero.hidden) ctx.globalAlpha = 0.38 + Math.sin(animationTime * 5) * 0.08;
+  drawHero(cameraX * TILE + 1, cameraY * TILE, TILE - 2);
+  if (hero.hidden) {
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = "#baf18b";
+    ctx.font = "bold 12px monospace";
+    ctx.fillText("✦", hero.x * TILE + TILE / 2, hero.y * TILE - 4);
+  }
+  ctx.restore();
+  for (const floating of damageFloats) {
+    if (floating.age > 650) continue;
+    ui.ctx.fillStyle = floating.heal ? "#89e7a0" : floating.critical ? "#ffe28a" : "#f4d8c8";
+    ui.ctx.font = `${floating.critical ? "bold " : ""}12px monospace`;
+    ui.ctx.textAlign = "center";
+    ui.ctx.fillText(floating.critical ? `${floating.text}!` : floating.text,
+      floating.x * TILE + TILE / 2, floating.y * TILE - floating.age * 0.018);
+  }
+  damageFloats = damageFloats.filter(floating => floating.age <= 650);
+  for (const effect of RPGCombatAnimation.snapshot()) drawCombatEffect(effect);
+  ctx.restore();
+  drawMiniMap();
+  drawLootNotifications();
+}
+
+function drawLootDrop(drop) {
+  const ctx = ui.ctx;
+  const color = rarityColor(drop.item.rarity);
+  const x = drop.x * TILE, y = drop.y * TILE;
+  const bob = Math.sin(animationTime * 4 + drop.seed) * 1.5;
+  const centerX = x + TILE / 2, centerY = y + TILE / 2 + bob;
+  ctx.save();
+  ctx.globalAlpha = 0.35 + Math.sin(animationTime * 5 + drop.seed) * 0.08;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(centerX, y + TILE - 4, 8, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = "#08090899";
+  ctx.fillRect(x + 7, y + 22, 18, 5);
+  ctx.drawImage(drop.model, x + 6, y + 4 + bob, 20, 20);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = drop.item.rarity === "mythic" ? 2 : 1;
+  ctx.strokeRect(x + 5.5, y + 3.5 + bob, 21, 21);
+  if (drop.item.rarity === "legend" || drop.item.rarity === "mythic") {
+    ctx.fillStyle = drop.item.rarity === "mythic" ? "#fff0a8" : "#ffd58a";
+    const spark = Math.sin(animationTime * 9 + drop.seed) > 0;
+    if (spark) {
+      ctx.fillRect(x + 3, y + 6 + bob, 2, 2);
+      ctx.fillRect(x + 27, y + 19 + bob, 2, 2);
+    }
+  }
+  ctx.restore();
+}
+
+function drawLootNotifications() {
+  const ctx = ui.ctx;
+  lootNotifications = lootNotifications.filter(notification => notification.age < 1700);
+  for (let index = 0; index < lootNotifications.length; index++) {
+    const notification = lootNotifications[index];
+    const elapsed = notification.age;
+    const alpha = Math.min(1, (1700 - elapsed) / 300);
+    const y = 12 + index * 23;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "#111713e8";
+    ctx.fillRect(10, y, Math.min(ui.canvas.width - 20, 240), 19);
+    ctx.strokeStyle = rarityColor(notification.rarity);
+    ctx.strokeRect(10.5, y + .5, Math.min(ui.canvas.width - 21, 239), 18);
+    ctx.fillStyle = rarityColor(notification.rarity);
+    ctx.font = "8px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(notification.text.slice(0, 42), 16, y + 13, 226);
+    ctx.restore();
+  }
+}
+
+function drawCombatEffect(effect) {
+  const ctx = ui.ctx;
+  const progress = effect.progress;
+  const centerX = effect.x * TILE + TILE / 2;
+  const centerY = effect.y * TILE + TILE / 2;
+  const radius = 4 + progress * (effect.type === "impact" ? 22 : 15);
+  ctx.save();
+  ctx.globalAlpha = 1 - progress;
+  ctx.strokeStyle = effect.color;
+  ctx.fillStyle = effect.color;
+  ctx.lineWidth = Math.max(1, 3 * (1 - progress));
+  if (effect.type === "projectile") {
+    const fromX = Number.isFinite(effect.fromX) ? effect.fromX * TILE + TILE / 2 : centerX;
+    const fromY = Number.isFinite(effect.fromY) ? effect.fromY * TILE + TILE / 2 : centerY;
+    const toX = Number.isFinite(effect.toX) ? effect.toX * TILE + TILE / 2 : centerX;
+    const toY = Number.isFinite(effect.toY) ? effect.toY * TILE + TILE / 2 : centerY;
+    const projectileX = fromX + (toX - fromX) * progress;
+    const projectileY = fromY + (toY - fromY) * progress;
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+    ctx.save();
+    ctx.translate(projectileX, projectileY);
+    ctx.rotate(angle);
+    if (effect.projectileStyle === "arrow") {
+      ctx.fillRect(-7, -1, 11, 2);
+      ctx.fillRect(3, -3, 3, 2);
+      ctx.fillRect(3, 1, 3, 2);
+      ctx.fillStyle = "#fff2bc";
+      ctx.fillRect(5, -2, 3, 4);
+    } else {
+      ctx.fillRect(-3, -3, 7, 7);
+      ctx.fillRect(-1, -5, 4, 3);
+      ctx.fillStyle = "#fff2bc";
+      ctx.fillRect(-1, -1, 3, 3);
+      if (effect.projectileStyle === "drain") {
+        ctx.fillStyle = "#352045";
+        ctx.fillRect(-6, -1, 3, 2);
+      }
+    }
+    ctx.restore();
+  } else if (effect.type === "drain") {
+    if (Number.isFinite(effect.fromX) && Number.isFinite(effect.fromY)) {
+      const startX = effect.fromX * TILE + TILE / 2;
+      const startY = effect.fromY * TILE + TILE / 2;
+      const endX = centerX, endY = centerY;
+      const currentX = startX + (endX - startX) * progress;
+      const currentY = startY + (endY - startY) * progress;
+      ctx.strokeStyle = "#b695e8";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.lineTo(currentX, currentY);
+      ctx.stroke();
+      ctx.fillStyle = "#3e2855";
+      ctx.fillRect(currentX - 3, currentY - 3, 6, 6);
+      ctx.fillStyle = effect.color;
+      ctx.fillRect(currentX - 1, currentY - 1, 3, 3);
+    } else {
+      ctx.strokeStyle = "#b695e8";
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, radius, Math.PI * .15, Math.PI * 1.8);
+      ctx.stroke();
+    }
+  } else if (effect.type === "buff") {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius * .55, Math.PI * .2, Math.PI * 1.8);
+    ctx.stroke();
+    ctx.fillRect(centerX - radius * .6, centerY - radius - 3, 3, 4);
+    ctx.fillRect(centerX + radius * .35, centerY - radius * .55, 3, 4);
+  } else if (effect.type === "slash") {
+    ctx.translate(centerX, centerY);
+    ctx.rotate(-0.75 + progress * 0.65);
+    ctx.fillRect(-radius, -2, radius * 2, 4);
+    ctx.fillStyle = "#fff1bd";
+    ctx.fillRect(-radius * 0.65, -1, radius * 1.3, 2);
+  } else if (effect.type === "fire") {
+    ctx.fillRect(centerX - 2, centerY - radius, 4, radius);
+    ctx.fillRect(centerX - radius * 0.55, centerY - radius * 0.45, 4, radius * 0.7);
+    ctx.fillRect(centerX + radius * 0.35, centerY - radius * 0.3, 4, radius * 0.6);
+  } else if (effect.type === "ice") {
+    ctx.fillRect(centerX - 2, centerY - radius, 4, radius * 2);
+    ctx.fillRect(centerX - radius, centerY - 2, radius * 2, 4);
+    ctx.fillRect(centerX - radius * 0.6, centerY - radius * 0.6, 3, 3);
+    ctx.fillRect(centerX + radius * 0.45, centerY + radius * 0.45, 3, 3);
+  } else if (effect.type === "poison") {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillRect(centerX - 2, centerY - 2, 4, 4);
+    ctx.fillRect(centerX - radius * 0.6, centerY + radius * 0.3, 3, 3);
+  } else if (effect.type === "shield" || effect.type === "heal") {
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY - radius);
+    ctx.lineTo(centerX + radius, centerY - radius * .4);
+    ctx.lineTo(centerX + radius * .7, centerY + radius * .55);
+    ctx.lineTo(centerX, centerY + radius);
+    ctx.lineTo(centerX - radius * .7, centerY + radius * .55);
+    ctx.lineTo(centerX - radius, centerY - radius * .4);
+    ctx.closePath();
+    ctx.stroke();
+    if (effect.type === "heal") {
+      ctx.fillRect(centerX - 2, centerY - radius * .45, 4, radius * .9);
+      ctx.fillRect(centerX - radius * .45, centerY - 2, radius * .9, 4);
+    }
+  } else if (effect.type === "pickup" || effect.type === "chest-open") {
+    ctx.strokeRect(centerX - radius, centerY - radius * .6, radius * 2, radius * 1.2);
+    ctx.fillRect(centerX - 2, centerY - radius * .25, 4, radius * .5);
+  } else if (effect.type === "drop") {
+    ctx.fillRect(centerX - 2 + effect.offset * 3, centerY - radius, 4, 4);
+    ctx.fillRect(centerX - radius * .5, centerY + radius * .25, 3, 3);
+    ctx.fillRect(centerX + radius * .4, centerY + radius * .4, 3, 3);
+  } else if (effect.type === "shadow") {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, Math.PI * .15, Math.PI * 1.8);
+    ctx.stroke();
+    ctx.fillRect(centerX - 3, centerY - 2, 6, 4);
+  } else if (effect.type === "impact") {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillRect(centerX - radius * .7, centerY - 2, 4, 4);
+    ctx.fillRect(centerX + radius * .5, centerY - 2, 4, 4);
+    ctx.fillRect(centerX - 2, centerY - radius * .7, 4, 4);
+    ctx.fillRect(centerX - 2, centerY + radius * .5, 4, 4);
+  } else if (effect.type === "cast") {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillRect(centerX - radius, centerY - 1, 3, 3);
+    ctx.fillRect(centerX + radius - 3, centerY - 1, 3, 3);
+  }
+  ctx.restore();
+}
+
+function isVisible(x, y) {
+  const vision = Math.max(4, 12 - Number(settings.zoom) + (hero.classId === "archer" ? 2 : 0));
+  if (distance({ x, y }, hero) <= vision && hasLineOfSight(hero, { x, y })) return true;
+  return currentFloor.lights.some(light => distance({ x, y }, light) <= light.radius &&
+    currentFloor.explored.has(`${light.x},${light.y}`) && hasLineOfSight(light, { x, y }));
+}
+
+function revealVisible() {
+  if (!currentFloor || !hero) return;
+  for (let y = 0; y < MAP_HEIGHT; y++) {
+    for (let x = 0; x < MAP_WIDTH; x++) {
+      if (isVisible(x, y)) currentFloor.explored.add(`${x},${y}`);
+    }
+  }
+  const milestone = Math.floor(currentFloor.explored.size / 120);
+  while (currentFloor.explorationMilestone < milestone) {
+    currentFloor.explorationMilestone++;
+    grantGold(5 + floorDepth());
+    setMessage("Khám phá thêm một khu vực mới, nhận thêm vàng.");
+  }
+}
+
+function updateStealth() {
+  const canHide = currentFloor.grid[hero.y]?.[hero.x] === "g" &&
+    !currentFloor.enemies.some(enemy => distance(enemy, hero) <= 1);
+  if (canHide && !hero.hidden) hero.hiddenTurns = 0;
+  if (!canHide) hero.hiddenTurns = 0;
+  hero.hidden = canHide;
+}
+
+function igniteGrass(center) {
+  const duration = 5 + treeRank("int");
+  let ignited = 0;
+  for (let y = Math.max(1, center.y - 2); y <= Math.min(MAP_HEIGHT - 2, center.y + 2); y++) {
+    for (let x = Math.max(1, center.x - 2); x <= Math.min(MAP_WIDTH - 2, center.x + 2); x++) {
+      if (currentFloor.grid[y][x] !== "g" || distance(center, { x, y }) > 2) continue;
+      currentFloor.grid[y][x] = "^";
+      currentFloor.fireTiles[`${x},${y}`] = duration;
+      ignited++;
+      const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+      if (enemy) enemy.burn = Math.max(enemy.burn, 3);
+      if (hero.x === x && hero.y === y) {
+        hero.hidden = false;
+        hero.burn = Math.max(hero.burn, 2);
+      }
+    }
+  }
+  if (!ignited) return 0;
+  currentFloor.lights.push({ x: center.x, y: center.y, kind: "fire", radius: 5, turns: duration, permanent: false });
+  setMessage(`Lửa bén vào ${ignited} bụi cỏ; ánh lửa soi rõ khu vực.`);
+  return ignited;
+}
+
+function tickEnvironment() {
+  for (const [key, turns] of Object.entries(currentFloor.fireTiles)) {
+    const remaining = turns - 1;
+    if (remaining <= 0) {
+      const [x, y] = key.split(",").map(Number);
+      currentFloor.grid[y][x] = ".";
+      delete currentFloor.fireTiles[key];
+    } else {
+      currentFloor.fireTiles[key] = remaining;
+    }
+  }
+  for (const light of currentFloor.lights) {
+    if (light.permanent || light.turns === undefined) continue;
+    light.turns--;
+  }
+  currentFloor.lights = currentFloor.lights.filter(light => light.permanent || light.turns > 0);
+}
+
+function drawMiniMap() {
+  const ctx = ui.minimapCtx;
+  const width = ui.minimap.width, height = ui.minimap.height;
+  const cellW = width / MAP_WIDTH, cellH = height / MAP_HEIGHT;
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = "#080a0c";
+  ctx.fillRect(0, 0, width, height);
+  for (const key of currentFloor.explored) {
+    const [x, y] = key.split(",").map(Number);
+    const wall = currentFloor.grid[y][x] === "#";
+    ctx.fillStyle = wall ? "#59605a" : "#b5b6a5";
+    ctx.fillRect(x * cellW, y * cellH, Math.ceil(cellW), Math.ceil(cellH));
+  }
+  for (const event of currentFloor.events) {
+    if (!event.used && currentFloor.explored.has(`${event.x},${event.y}`)) {
+      ctx.fillStyle = "#83c7f7";
+      ctx.fillRect(event.x * cellW, event.y * cellH, Math.max(2, cellW), Math.max(2, cellH));
+    }
+  }
+  for (const enemy of currentFloor.enemies) {
+    if (isVisible(enemy.x, enemy.y)) {
+      ctx.fillStyle = enemy.boss ? "#ffb94e" : "#ef7168";
+      ctx.fillRect(enemy.x * cellW, enemy.y * cellH, Math.max(2, cellW), Math.max(2, cellH));
+    }
+  }
+  for (const drop of currentFloor.loot) {
+    if (currentFloor.explored.has(`${drop.x},${drop.y}`)) {
+      ctx.fillStyle = rarityColor(drop.item.rarity);
+      ctx.fillRect(drop.x * cellW, drop.y * cellH, Math.max(2, cellW), Math.max(2, cellH));
+    }
+  }
+  if (currentFloor.explored.has(`${EXIT.x},${EXIT.y}`)) {
+    ctx.fillStyle = "#f4db70";
+    ctx.fillRect(EXIT.x * cellW, EXIT.y * cellH, Math.max(2, cellW), Math.max(2, cellH));
+  }
+  ctx.fillStyle = "#c8ec8d";
+  ctx.fillRect(hero.x * cellW, hero.y * cellH, Math.max(3, cellW), Math.max(3, cellH));
 }
 
 function render() {
-  const enemyAt = new Map(enemies.map(enemy => [`${enemy.x},${enemy.y}`, enemy]));
-  const potionAt = new Set(potions.map(potion => `${potion.x},${potion.y}`));
-  dungeon.replaceChildren();
-
-  MAP.forEach((row, y) => {
-    [...row].forEach((cell, x) => {
-      const tile = document.createElement("div");
-      const key = `${x},${y}`;
-      tile.className = `tile ${cell === "#" ? "wall" : "floor"}`;
-      tile.setAttribute("role", "gridcell");
-
-      if (samePosition(player, { x, y })) {
-        tile.classList.add("player");
-        tile.textContent = "◆";
-        tile.setAttribute("aria-label", "You");
-      } else if (enemyAt.has(key)) {
-        tile.classList.add("enemy");
-        tile.textContent = "◆";
-        tile.setAttribute("aria-label", "Monster");
-      } else if (potionAt.has(key)) {
-        tile.classList.add("potion");
-        tile.textContent = "✦";
-        tile.setAttribute("aria-label", "Healing potion");
-      } else if (samePosition(EXIT, { x, y })) {
-        tile.classList.add("exit");
-        if (enemies.length > 0) tile.classList.add("locked");
-        tile.textContent = "↗";
-        tile.setAttribute("aria-label", enemies.length ? "Sealed exit" : "Exit");
-      } else {
-        tile.setAttribute("aria-label", cell === "#" ? "Wall" : "Floor");
-      }
-
-      dungeon.append(tile);
-    });
+  if (!hero || !run || !currentFloor) return;
+  drawMap();
+  renderEquipment();
+  const heroClass = classById(hero.classId);
+  SpriteCache.portrait(ui.portrait, heroClass.sprite, 4);
+  SpriteCache.portrait(ui.potionIcon, "potion", 1);
+  SpriteCache.portrait(ui.goldIcon, "gold", 1);
+  ui.heroName.textContent = heroClass.name;
+  ui.role.textContent = heroClass.role;
+  ui.level.textContent = hero.level;
+  ui.xp.textContent = `${hero.xp} / ${hero.xpNext}`;
+  ui.health.textContent = `${hero.hp} / ${effectiveMaxHp()}`;
+  ui.healthFill.style.width = `${Math.max(0, hero.hp / effectiveMaxHp() * 100)}%`;
+  ui.healthFill.style.background = hero.hp / effectiveMaxHp() <= 0.25 ? "var(--danger)" : "#a7d879";
+  ui.mana.textContent = `${hero.mana || 0} / ${effectiveMaxMana()}`;
+  ui.manaFill.style.width = `${Math.max(0, (hero.mana || 0) / effectiveMaxMana() * 100)}%`;
+  ui.attack.textContent = effectiveAttack();
+  ui.defense.textContent = effectiveDefense();
+  ui.crit.textContent = `${effectiveCrit()}%`;
+  ui.potionCount.textContent = hero.potions;
+  ui.potionButtonCount.textContent = `× ${hero.potions}`;
+  ui.gold.textContent = normalizeGold();
+  ui.kills.textContent = hero.kills;
+  ui.turn.textContent = run.turns || 0;
+  ui.enemyCount.textContent = `${currentFloor.enemies.length} QUÁI CÒN LẠI`;
+  renderThreatPriorities();
+  ui.passiveName.textContent = heroClass.passive.name;
+  const treePros = BRANCH_IDS.filter(branch => treeRank(branch) > 0)
+    .map(branch => `${BRANCH_LABELS[branch]} ${treeRank(branch)}/5 · ${CLASS_TREE_DESIGNS[hero.classId][0][BRANCH_IDS.indexOf(branch)]}`);
+  const buildPros = skillTreeSummary().builds.map(build => `Cộng hưởng: ${build.name}`);
+  ui.passivePros.replaceChildren(...[...heroClass.passive.pros, ...treePros, ...buildPros].map(pro => {
+    const line = document.createElement("span");
+    line.textContent = pro;
+    return line;
+  }));
+  ui.passiveCon.textContent = heroClass.passive.con;
+  ui.stealth.hidden = !hero.hidden;
+  ui.skillPoints.textContent = hero.skillPoints || 0;
+  ui.treeButton.textContent = hero.skillPoints > 0 ? "✦ NÂNG CẤP CÂY KỸ NĂNG" : "✦ XEM CÂY KỸ NĂNG";
+  ui.treeButton.setAttribute("aria-label", `Mở cây kỹ năng, ${hero.skillPoints || 0} điểm chưa dùng`);
+  ui.treeButton.classList.toggle("tree-ready", hero.skillPoints > 0);
+  const nearestLight = currentFloor.lights
+    .map(light => ({ light, distance: distance(light, hero) }))
+    .filter(entry => entry.distance <= entry.light.radius)
+    .sort((a, b) => a.distance - b.distance)[0];
+  ui.lightLevel.textContent = nearestLight ? (nearestLight.light.kind === "crystal" ? "PHA LÊ PHÁT SÁNG" : nearestLight.light.kind === "campfire" ? "ÁNH LỬA TRẠI" : "ÁNH ĐUỐC") : "BÓNG TỐI";
+  ui.attackCard.querySelector("canvas").replaceWith(createActionModel("attack", 2));
+  ui.attackCard.onclick = attackBasic;
+  ui.skillButtons.forEach((button, index) => {
+    const skill = heroClass.skills[index];
+    const cooldown = hero.cd[index];
+    button.querySelector(".card-art canvas").replaceWith(createActionModel(skill.id, 2));
+    button.querySelector("b").textContent = skill.name;
+    button.querySelector("small").textContent = skill.desc;
+    button.querySelector("em").textContent = cooldown ? `HỒI ${cooldown}` : "SẴN SÀNG";
+    button.disabled = Boolean(cooldown) || gameEnded || Boolean(overlayAction);
+    button.classList.toggle("ready", !cooldown);
   });
-
-  turnCount.textContent = turns;
-  enemyCount.textContent = `${enemies.length} ${enemies.length === 1 ? "CREATURE" : "CREATURES"} REMAIN`;
-  healthValue.textContent = `${player.health} / ${MAX_HEALTH}`;
-  healthBar.setAttribute("aria-valuenow", player.health);
-  healthFill.style.width = `${player.health / MAX_HEALTH * 100}%`;
-  healthFill.style.background = player.health <= 3 ? "#ef7c74" : "#a7d879";
-  healthHearts.innerHTML = `${"♥".repeat(player.health)}<span class="empty-heart">${"♥".repeat(MAX_HEALTH - player.health)}</span>`;
-  healthHearts.setAttribute("aria-label", `${player.health} health`);
-  potionCount.textContent = `× ${player.potions}`;
-  killCount.textContent = `${killed} / 4`;
+  ui.potionButton.disabled = hero.potions <= 0 || hero.hp >= effectiveMaxHp() || gameEnded || overlayAction;
+  ui.potionButton.querySelector(".card-art canvas").replaceWith(createActionModel("potion", 2));
+  ui.potionButton.querySelector("b").textContent = `× ${hero.potions}`;
+  renderUsableCards();
+  if (hero.mercenary) {
+    ui.objective.dataset.mercenary = `Đồng hành: ${hero.mercenary.name} · ${classById(hero.mercenary.classId).name} · ${hero.mercenary.gear.name}`;
+  } else {
+    delete ui.objective.dataset.mercenary;
+  }
 }
 
-function finish(won) {
-  gameOver = true;
-  document.querySelector("#overlay-icon").textContent = won ? "✦" : "☠";
-  document.querySelector("#overlay-kicker").textContent = won ? "DUNGEON CLEARED" : "ADVENTURE OVER";
-  document.querySelector("#overlay-title").textContent = won ? "You made it out." : "The dungeon claims you.";
-  document.querySelector("#overlay-copy").textContent = won
-    ? `You defeated every creature in ${turns} turns. The catacombs will remember your name.`
-    : `You made it through ${turns} turns and defeated ${killed} creatures. Take another run?`;
-  gameOverlay.hidden = false;
+function renderUsableCards() {
+  ui.usableCards.replaceChildren();
+  for (let index = 0; index < QUICK_SLOT_COUNT; index++) {
+    const item = usableInventory.find(entry => entry.id === quickSlots[index]);
+    if (!item) {
+      const empty = document.createElement("button");
+      empty.type = "button";
+      empty.className = "skill-button action-card quick-slot-empty";
+      empty.disabled = true;
+      empty.innerHTML = `<span class="card-art"><canvas width="42" height="42"></canvas><kbd>${index + 3}</kbd></span><span><b>Ô trống</b><small>Gán từ túi đồ</small></span>`;
+      empty.querySelector("canvas").replaceWith(cardModel(`quick-slot-empty-${index}`, ["#3b403d", "#202422", "#a9b0a7"]));
+      ui.usableCards.append(empty);
+      continue;
+    }
+    const button = document.createElement("button");
+    button.className = `skill-button action-card consumable-card rarity-${item.rarity}`;
+    button.disabled = gameEnded || Boolean(overlayAction);
+    button.title = `${item.name}: ${item.description}`;
+    button.innerHTML = `<span class="card-art"><canvas width="42" height="42"></canvas><kbd>${index + 3}</kbd></span><span><b>${item.short}</b><small>${item.name}</small></span><em>× ${item.count}</em>`;
+    button.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
+    button.addEventListener("click", () => useQuickSlot(index));
+    ui.usableCards.append(button);
+  }
+}
+
+function useQuickSlot(slotIndex) {
+  const itemId = quickSlots[slotIndex];
+  const itemIndex = usableInventory.findIndex(item => item.id === itemId);
+  if (itemIndex >= 0) useConsumable(itemIndex);
+  else setMessage("Ô phím nhanh này chưa được gán vật phẩm.");
+}
+
+function renderEquipment() {
+  for (const button of ui.equipmentSlots) {
+    const item = equipped[button.dataset.slot];
+    const canvas = button.querySelector("canvas");
+    const title = button.querySelector("b");
+    if (item) {
+      canvas.replaceWith(createItemModel(item, 1));
+      button.querySelector("canvas").className = `equipped-model rarity-${item.rarity}`;
+      title.textContent = item.name;
+      button.style.setProperty("--rarity-color", rarityColor(item.rarity));
+    } else {
+      canvas.replaceWith(cardModel(`empty-${button.dataset.slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
+      title.textContent = "Trống";
+      button.style.removeProperty("--rarity-color");
+    }
+  }
+  const active = Object.entries(synergyCounts()).filter(([, count]) => count >= 2)
+    .map(([tag, count]) => `${SYNERGIES[tag]?.name || tag} ${count >= 3 ? "III" : "II"}`);
+  ui.synergyText.textContent = active.length ? `CỘNG HƯỞNG: ${active.join(" · ")}` : `${itemInventory.length} vật phẩm trong túi · 512 trang bị được tạo`;
+}
+
+function drawSkillIcon(branch, classId, size = 40) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const cell = size / 16;
+  const color = BRANCH_COLORS[branch];
+  const shadow = "#251b20";
+  ctx.fillStyle = shadow;
+  ctx.fillRect(cell * 2, cell * 2, cell * 12, cell * 12);
+  ctx.fillStyle = color;
+  const shapes = {
+    str: [[4, 5, 3, 7], [7, 4, 5, 2], [9, 6, 3, 6], [4, 11, 8, 2], [3, 6, 2, 4]],
+    agi: [[8, 2, 4, 4], [6, 6, 4, 3], [4, 9, 4, 4], [3, 12, 4, 2], [7, 11, 6, 2]],
+    int: [[4, 4, 8, 2], [3, 6, 2, 7], [5, 7, 2, 5], [8, 6, 2, 6], [11, 7, 2, 5], [5, 12, 8, 2]],
+    def: [[7, 3, 4, 2], [5, 5, 8, 2], [4, 7, 10, 4], [5, 11, 8, 2], [7, 13, 4, 2]],
+    luck: [[7, 3, 2, 4], [5, 6, 6, 2], [3, 8, 4, 4], [9, 8, 4, 4], [6, 12, 4, 2]]
+  };
+  for (const [x, y, width, height] of shapes[branch]) ctx.fillRect(x * cell, y * cell, width * cell, height * cell);
+  ctx.fillStyle = "#fff2c7";
+  ctx.fillRect(cell * (5 + (classById(classId).sprite.length % 5)), cell * 6, cell * 2, cell * 2);
+  return canvas;
+}
+
+function branchData(branch) {
+  const classIndex = CLASSES.findIndex(heroClass => heroClass.id === hero.classId);
+  const branchIndex = BRANCH_IDS.indexOf(branch);
+  const [names, upgrades] = CLASS_TREE_DESIGNS[hero.classId];
+  return {
+    id: branch,
+    name: names[branchIndex],
+    upgrade: RPGSkills.CLASS_FLAVOR[hero.classId]?.[branchIndex] || upgrades[branchIndex],
+    description: BRANCH_DESCRIPTIONS[branch],
+    rank: treeRank(branch),
+    color: BRANCH_COLORS[branch],
+    icon: drawSkillIcon(branch, hero.classId, 48),
+    classIndex
+  };
+}
+
+function skillTreeSummary() {
+  const branches = BRANCH_IDS.filter(branch => treeRank(branch) > 0);
+  const builds = treeBuilds().slice(0, 6);
+  return {
+    branches,
+    upgrades: RPGSkills.activeUpgrades(hero.classId, hero.skillTree),
+    builds: builds.map(build => ({
+      name: `${CLASS_BUILD_TITLES[hero.classId][build.index % 6]}${build.index >= 6 ? " +" : ""}`,
+      pair: build.pair
+    }))
+  };
+}
+
+function openSkillTree() {
+  if (!hero) return;
+  overlayAction = { id: "skill-tree" };
+  ui.overlay.hidden = false;
+  const data = BRANCH_IDS.map(branchData);
+  const builds = skillTreeSummary().builds;
+  ui.overlayContent.className = "overlay-card skill-tree-overlay";
+  const spentPoints = Object.values(hero.skillTree || {}).reduce((sum, rank) => sum + rank, 0);
+  const respecCost = RPGSkills.respecCost(hero.skillTree);
+  ui.overlayContent.innerHTML = `<p class="eyebrow">CẤP ${hero.level} · ${hero.skillPoints || 0} ĐIỂM CHƯA DÙNG</p><h2>Cây kỹ năng</h2><p>Chọn một nút để cộng điểm. Cấp 2 mở nâng cấp kỹ năng thực tế; điểm có thể hoàn lại bằng cách đặt lại cây.</p><div class="tree-core"><span>✦</span><b>${classById(hero.classId).name}</b><small>${hero.skillPoints ? "CHỌN NÚT ĐỂ NÂNG" : "CHƯA CÓ ĐIỂM NÂNG CẤP"}</small></div><div class="tree-branches"></div><div class="tree-builds"></div><button class="event-action tree-respec" ${spentPoints ? "" : "disabled"}><span>Đặt lại cây kỹ năng</span><small>${spentPoints} điểm hoàn lại · ${respecCost} vàng</small></button><button class="overlay-close">ĐÓNG CÂY KỸ NĂNG</button>`;
+  const branchList = ui.overlayContent.querySelector(".tree-branches");
+  for (const branch of data) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = `tree-branch tree-choice ${branch.rank ? "branch-active" : ""}`;
+    option.disabled = !hero.skillPoints || branch.rank >= 5;
+    const upgrade = skillTreeUpgrade(branch.id);
+    const upgradeCopy = upgrade
+      ? `<small class="tree-unlocked">MỞ KHÓA · ${upgrade.name}: ${upgrade.text}</small>`
+      : `<small>MỐC 2 · ${branch.upgrade}</small>`;
+    const nodes = Array.from({ length: 5 }, (_, index) =>
+      `<i class="tree-node ${index < branch.rank ? "node-filled" : ""}">${index + 1}</i>`
+    ).join("");
+    option.innerHTML = `<canvas width="38" height="38"></canvas><span class="tree-branch-copy"><b>${branch.name}</b><small>${branch.description}</small>${upgradeCopy}<span class="tree-rank-track">${nodes}</span></span><i class="tree-rank">${branch.rank}/5</i>`;
+    option.querySelector("canvas").replaceWith(branch.icon);
+    option.addEventListener("click", () => chooseTreeBranch(branch.id));
+    branchList.append(option);
+  }
+  ui.overlayContent.querySelector(".tree-builds").innerHTML = builds.length
+    ? `CỘNG HƯỞNG: ${builds.map(build => `<span>${build.name}</span>`).join(" · ")}`
+    : "CỘNG HƯỞNG: đầu tư ít nhất một điểm vào hai nhánh khác nhau.";
+  ui.overlayContent.querySelector(".tree-respec").addEventListener("click", () => {
+    if (!spentPoints || !purchaseWithGold(respecCost, () => {
+      hero.skillTree = { str: 0, agi: 0, int: 0, def: 0, luck: 0 };
+      hero.skillPoints += spentPoints;
+      return true;
+    })) {
+      setMessage(`Cần ${respecCost} vàng để đặt lại cây kỹ năng.`);
+      return;
+    }
+    setMessage(`Đã hoàn lại ${spentPoints} điểm kỹ năng.`);
+    render();
+    openSkillTree();
+  });
+  ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
+}
+
+function chooseTreeBranch(branch) {
+  if (!hero || !hero.skillPoints || treeRank(branch) >= 5) return;
+  hero.skillTree[branch]++;
+  hero.skillPoints--;
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.setDiscovery(`tree:${hero.classId}:${branch}`, "discovered", "Nâng nhánh cây kỹ năng");
+    RPGCodex.record("skill-tree-upgraded", { id: branch, title: branchData(branch).name, rank: treeRank(branch) });
+  }
+  hero.hp = Math.min(effectiveMaxHp(), hero.hp + (branch === "def" ? 2 : 0));
+  setMessage(`${branchData(branch).name} đạt cấp ${treeRank(branch)}. Nội tại mới đã được kích hoạt.`);
   render();
+  openSkillTree();
 }
 
-function shortestStep(enemy, occupied) {
-  const queue = [{ x: enemy.x, y: enemy.y, firstStep: null }];
-  const visited = new Set([`${enemy.x},${enemy.y}`]);
-  const directions = [{ x: 0, y: -1 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }];
+function addDamageFloat(x, y, amount, critical = false) {
+  if (settings.damage) damageFloats.push({ x, y, text: String(amount), critical, age: 0 });
+}
 
+function startAnimationLoop() {
+  if (animationHandle) cancelAnimationFrame(animationHandle);
+  let lastFrame = 0;
+  const frame = timestamp => {
+    if (!hero || !currentFloor || ui.gameScreen.hidden) {
+      animationHandle = 0;
+      return;
+    }
+    if (timestamp - lastFrame >= 45) {
+      const elapsed = lastFrame ? timestamp - lastFrame : 45;
+      animationTime = timestamp / 1000;
+      for (const floating of damageFloats) floating.age += elapsed;
+      for (const notification of lootNotifications) notification.age += elapsed;
+      RPGCombatAnimation.update(elapsed);
+      drawMap();
+      lastFrame = timestamp;
+    }
+    animationHandle = requestAnimationFrame(frame);
+  };
+  animationHandle = requestAnimationFrame(frame);
+}
+
+function attackBasic() {
+  if (!hero || gameEnded || overlayAction) return;
+  const target = monsterOnRay(1);
+  if (!target) {
+    setMessage("Không có kẻ địch ngay phía trước.");
+    return;
+  }
+  const previous = [...hero.cd];
+  attackMonster(target.enemy, 1, { skill: false });
+  completeTurn(previous);
+}
+
+function inBounds(x, y) {
+  return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
+}
+
+function isWall(x, y) {
+  return !inBounds(x, y) || currentFloor.grid[y][x] === "#";
+}
+
+function distance(a, b) {
+  return Math.abs(a.x - b.x) + Math.abs(a.y - b.y);
+}
+
+function findPathStep(start, goal, occupied = new Set()) {
+  const queue = [{ x: start.x, y: start.y, first: null }];
+  const visited = new Set([`${start.x},${start.y}`]);
   for (let index = 0; index < queue.length; index++) {
-    const current = queue[index];
-    if (samePosition(current, player)) return current.firstStep;
-
-    for (const direction of directions) {
-      const next = { x: current.x + direction.x, y: current.y + direction.y };
+    const point = queue[index];
+    if (point.x === goal.x && point.y === goal.y) return point.first;
+    for (const direction of DIRECTIONS) {
+      const next = { x: point.x + direction.x, y: point.y + direction.y };
       const key = `${next.x},${next.y}`;
-      if (isWall(next.x, next.y) || visited.has(key) || (occupied.has(key) && !samePosition(next, player))) continue;
+      if (isWall(next.x, next.y) || visited.has(key) || (occupied.has(key) && !(next.x === goal.x && next.y === goal.y))) continue;
       visited.add(key);
-      queue.push({ ...next, firstStep: current.firstStep ?? next });
+      queue.push({ ...next, first: point.first || next });
     }
   }
   return null;
 }
 
-function advanceEnemies() {
-  for (const enemy of enemies) {
-    if (Math.abs(enemy.x - player.x) + Math.abs(enemy.y - player.y) === 1) {
-      player.health = Math.max(0, player.health - 1);
-      setMessage(`A creature strikes you. ${player.health} health remaining.`);
-      if (player.health === 0) {
-        finish(false);
+function effectiveAttack() {
+  let attack = calculateCharacterStat("atk", hero.atk);
+  if (hero.hp / effectiveMaxHp() >= 0.75) attack += Math.round(gearStat("highHpAtk"));
+  if (hero.classId === "berserker") attack += Math.floor((1 - hero.hp / effectiveMaxHp()) * 5 + 0.0001);
+  if (hero.rage > 0) attack = Math.ceil(attack * 1.6);
+  return attack;
+}
+
+function rollCrit(extraChance = 0) {
+  if (hero.guaranteedCrit) {
+    hero.guaranteedCrit = false;
+    return true;
+  }
+  return Math.random() * 100 < Math.min(75, effectiveCrit() + extraChance);
+}
+
+function heroDamage(enemy, multiplier = 1, options = {}) {
+  let damage = effectiveAttack() * multiplier;
+  if (options.skill && hero.classId === "mage") damage *= 1.25;
+  if (hero.classId === "swordsman" && hero.hp / effectiveMaxHp() >= 0.8) damage *= 1.2;
+  if (hero.classId === "archer" && enemy.hp === enemy.maxHp) damage *= 1.5;
+  if (hero.classId === "archer" && !options.skill) damage *= 0.75;
+  if (hero.classId === "crusader" && (enemy.type === "undead" || enemy.type === "demon")) damage *= 1.5;
+  if (enemy.boss) damage *= 1 + gearStat("bossDamage");
+  if (options.skill) damage *= Math.max(0.25, 1 + effectiveSkillDamage());
+  const skillId = options.skill && hero.activeSkillIndex >= 0
+    ? classById(hero.classId).skills[hero.activeSkillIndex]?.id
+    : null;
+  const damageType = options.damageType || (options.skill
+    ? skillDamageType(skillId, hero.classId)
+    : "physical");
+  damage *= 1 + effectiveElementDamage(damageType);
+  const skillCrit = options.skill
+    ? RPGSkills.skillModifiers(hero.classId, options.skillIndex || 0, hero.skillTree)
+      .filter(modifier => modifier.stat === "skillCrit")
+      .reduce((sum, modifier) => sum + modifier.value, 0)
+    : 0;
+  const critical = rollCrit(skillCrit);
+  if (critical) damage *= RPGSystems.calculateFinalStat(hero.critMult, equippedStatModifiers().filter(modifier => modifier.stat === "critDamage"), "critDamage");
+  const penetrationStat = damageType === "physical" ? "armorPenetration" : "elementalPenetration";
+  const penetration = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === penetrationStat), penetrationStat) - 1;
+  const defense = Math.ceil(enemy.def * (1 - penetration));
+  damage = Math.max(1, Math.floor(damage) - defense);
+  enemy.hp -= damage;
+  addDamageFloat(enemy.x, enemy.y, damage, critical);
+
+  const leech = Math.min(0.35, Math.max(0, gearStat("leech") + gearStat("lifeSteal")));
+  healHero(Math.floor(damage * (hero.classId === "berserker" ? 0.1 : 0) + damage * leech + gearStat("lifeOnHit")));
+  if (hero.rage > 0) healHero(Math.floor(damage * 0.2));
+  const statusDuration = effectiveStatusDuration();
+  if (hero.classId === "witch" && !options.skill && Math.random() < Math.min(0.9, 0.35 + gearStat("poisonChance") + effectiveStatusChance())) enemy.poison = Math.max(enemy.poison, 3 + statusDuration);
+  if (gearStat("poisonChance") > 0 && Math.random() < Math.min(0.9, gearStat("poisonChance") + effectiveStatusChance())) enemy.poison = Math.max(enemy.poison, 2 + statusDuration);
+  if (gearStat("burnDamage") > 0 && Math.random() < Math.min(0.9, 0.25 + effectiveStatusChance())) enemy.burn = Math.max(enemy.burn, 2 + statusDuration);
+  if (gearStat("stagger") > 0 && Math.random() < Math.min(0.9, gearStat("stagger") + effectiveStatusChance())) enemy.stun = Math.max(enemy.stun, 1 + statusDuration);
+  if (gearStat("attackCostHp") > 0) hero.hp = Math.max(1, hero.hp - gearStat("attackCostHp"));
+  if (hero.classId === "mace" && !options.skill && Math.random() < 0.2) {
+    enemy.stun = Math.max(enemy.stun, 1);
+    healHero(2);
+  }
+  return { damage, critical };
+}
+
+function healHero(amount) {
+  if (amount > 0) {
+    const healingBonus = effectiveModifierValue("healingBonus");
+    hero.hp = Math.min(effectiveMaxHp(), hero.hp + Math.ceil(amount * Math.max(0, 1 + healingBonus)));
+  }
+}
+
+function damageHero(amount, source = "quái vật", options = {}) {
+  hero.hidden = false;
+  if (hero.invisible > 0 && !options.ignoreInvisible) return false;
+  if (hero.classId === "berserker") amount = Math.ceil(amount * 1.15);
+  if (Math.random() * 100 < effectiveDodge()) {
+    setMessage(`Bạn né được đòn đánh từ ${source}.`);
+    return false;
+  }
+  const attacker = currentFloor.enemies.find(enemy => enemy.name === source);
+  const damageType = options.damageType || attacker?.damageType || "physical";
+  const resistance = Math.max(-0.5, Math.min(0.75, effectiveResistance(damageType)));
+  const mitigated = Math.ceil(amount * (1 + gearStat("taken")) * (1 - Math.min(0.85, effectiveDamageReduction() + resistance)));
+  const reduced = Math.max(1, mitigated - effectiveDefense() - (hero.skillWardTurns > 0 ? hero.skillWard : 0));
+  const blocked = Math.min(hero.shield, reduced);
+  hero.shield -= blocked;
+  const hit = reduced - blocked;
+  hero.hp = Math.max(0, hero.hp - hit);
+  if (hero.classId === "swordsman" && Math.random() < 0.25) {
+    const reflected = Math.max(1, Math.floor(amount * 0.6));
+    const attacker = currentFloor.enemies.find(enemy => enemy.name === source);
+    if (attacker) {
+      attacker.hp -= reflected;
+      if (attacker.hp <= 0) killMonster(attacker);
+    }
+  }
+  if (hero.hp <= 0 && hero.classId === "berserker" && hero.berserkerRevive) {
+    hero.hp = 1;
+    hero.berserkerRevive = false;
+    setMessage("Máu Chiến giữ bạn đứng vững với 1 HP!");
+    return true;
+  }
+  if (hero.hp <= 0 && hero.reviveCharge) {
+    hero.reviveCharge = false;
+    hero.hp = Math.max(1, Math.ceil(effectiveMaxHp() * 0.35));
+    setMessage("Thánh lực bùng sáng, kéo bạn trở lại với 35% HP!");
+    return true;
+  }
+  if (hero.hp <= 0) {
+    endRun(false);
+    return true;
+  }
+  return true;
+}
+
+function attackMonster(enemy, multiplier = 1, options = {}) {
+  if (!enemy || !currentFloor.enemies.includes(enemy)) return false;
+  const skillId = options.skill && hero.activeSkillIndex >= 0
+    ? classById(hero.classId).skills[hero.activeSkillIndex]?.id || ""
+    : "";
+  const rangedVisual = Boolean(options.ranged && skillId !== "execute");
+  hero.attackAt = performance.now();
+  hero.attackTarget = { x: enemy.x, y: enemy.y };
+  hero.attackRanged = rangedVisual;
+  hero.facing = { x: Math.sign(enemy.x - hero.x), y: Math.sign(enemy.y - hero.y) };
+  RPGCombatAnimation.play(hero, "attack");
+  if (skillId === "pierceShot") {
+    RPGCombatAnimation.emitProjectile(hero, enemy, "#e6d38e", { style: "arrow", duration: 250 });
+  } else if (skillId === "arrowRain") {
+    RPGCombatAnimation.emitProjectile(
+      { x: enemy.x, y: enemy.y - 5 },
+      enemy,
+      "#e6d38e",
+      { style: "arrow", count: 3, spread: 3, duration: 300 }
+    );
+    RPGCombatAnimation.emit("impact", enemy.x, enemy.y, "#e8d494", 1, { duration: 300 });
+  } else if (skillId === "fireball") {
+    RPGCombatAnimation.emitProjectile(hero, enemy, "#ff813b", { style: "orb", duration: 280 });
+  } else if (skillId === "drain") {
+    RPGCombatAnimation.emit("drain", hero.x, hero.y, "#a487d2", 1, {
+      fromX: enemy.x, fromY: enemy.y, duration: 360
+    });
+  }
+  if (hero.blind > 0 && Math.random() < 0.5) {
+    setMessage("Bị mù, bạn đánh trượt mục tiêu.");
+    return true;
+  }
+  if (enemy.dodge && Math.random() * 100 < enemy.dodge) {
+    setMessage(`${enemy.name} né được đòn đánh của bạn.`);
+    return true;
+  }
+  hero.hidden = false;
+  const result = heroDamage(enemy, multiplier, options);
+  const damageType = options.damageType || (options.skill ? skillDamageType(skillId, hero.classId) : "physical");
+  RPGCombatAnimation.play(enemy, "hit", {
+    effect: combatEffectForDamage(damageType, skillId), x: enemy.x, y: enemy.y,
+    color: result.critical ? "#ffe28a" : damageType === "fire" ? "#ff813b" :
+      damageType === "ice" ? "#83d8f2" : damageType === "poison" ? "#91d252" :
+        damageType === "shadow" ? "#a487d2" : damageType === "holy" ? "#ffe18a" : "#f08c76",
+    count: result.critical ? 3 : 1
+  });
+  let text = `${enemy.name} nhận ${result.damage} sát thương${result.critical ? " chí mạng" : ""}.`;
+  if (enemy.thorns && !options.ranged) {
+    damageHero(enemy.thorns, `${enemy.name}`);
+    text += ` Gai phản lại ${enemy.thorns} sát thương.`;
+  }
+  if (enemy.hp <= 0) {
+    const goldBeforeKill = hero.gold;
+    const killed = killMonster(enemy);
+    text += ` ${enemy.name} bị hạ!`;
+    const goldReward = hero.gold - goldBeforeKill;
+    if (killed && goldReward > 0) text += ` Nhận ${goldReward} vàng.`;
+  }
+  setMessage(text);
+  return true;
+}
+
+function killMonster(enemy) {
+  if (!enemy || !currentFloor.enemies.includes(enemy)) return false;
+  RPGCombatAnimation.play(enemy, "death", { effect: "impact", x: enemy.x, y: enemy.y, color: enemy.boss ? "#ffb951" : "#d9c4a8", count: enemy.boss ? 5 : 2 });
+  currentFloor.deaths.push({ enemy, x: enemy.x, y: enemy.y, diedAt: performance.now(), seed: Math.random() * Math.PI * 2 });
+  currentFloor.enemies = currentFloor.enemies.filter(candidate => candidate !== enemy);
+  if (enemy.mercenaryId) {
+    const profile = MERCENARIES.find(mercenary => mercenary.id === enemy.mercenaryId);
+    if (profile) {
+      hero.mercenary = { ...profile, hp: profile.hp, maxHp: profile.hp, gear: createMercenaryGear(profile) };
+      setMessage(`${profile.name} công nhận sức mạnh của bạn và gia nhập đội.`);
+      return true;
+    }
+  }
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.setDiscovery(`${enemy.boss ? "boss" : "monster"}:${enemy.id}`, "discovered", "Đánh bại trong dungeon");
+    if (enemy.boss) RPGCodex.setDiscovery(`dungeon-boss:${enemy.id}`, "discovered", "Đánh bại trùm");
+    RPGCodex.record(enemy.boss ? "boss-killed" : "monster-killed", {
+      id: enemy.id, title: enemy.name, depth: run.depth
+    });
+  }
+  hero.kills++;
+  awardMonsterMaterials(enemy);
+  grantGold(Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
+    (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct"))));
+  gainXp(enemy.xp);
+  if (hero.classId === "witch" && enemy.poison > 0) healHero(2);
+  healHero(gearStat("killHeal"));
+  if (hero.classId === "assassin") hero.cd = hero.cd.map(cooldown => Math.max(0, cooldown - 1));
+  if (enemy.poison > 0 && hero.classId === "witch") {
+    const nearby = currentFloor.enemies.find(other => distance(other, enemy) <= 1);
+    if (nearby) nearby.poison = Math.max(nearby.poison, 2);
+  }
+  if (enemy.explode) {
+    if (distance(hero, enemy) <= 1) damageHero(enemy.explode, `${enemy.name} phát nổ`, { ignoreInvisible: true, damageType: enemy.damageType });
+    for (const other of [...currentFloor.enemies]) {
+      if (distance(other, enemy) <= 1) {
+        other.hp -= enemy.explode;
+        if (other.hp <= 0) killMonster(other);
+      }
+    }
+  }
+  return true;
+}
+
+function gainXp(amount) {
+  if (!amount) return;
+  hero.xp += amount;
+  while (hero.xp >= hero.xpNext) {
+    hero.xp -= hero.xpNext;
+    hero.level++;
+    hero.xpNext = Math.ceil(hero.xpNext * 1.35);
+    hero.maxHp += 3;
+    hero.atk += 1;
+    hero.hp = Math.min(hero.maxHp, hero.hp + 5);
+    hero.skillPoints++;
+    let milestoneReward = false;
+    if (hero.level % 3 === 0 && !hero.rewardedMilestones.includes(hero.level)) {
+      hero.rewardedMilestones.push(hero.level);
+      grantGold(10 + hero.level * 2);
+      milestoneReward = true;
+    }
+    setMessage(`Lên cấp ${hero.level}! +1 ATK, +3 HP tối đa và một điểm nội tại.${milestoneReward ? " Thưởng mốc: thêm vàng." : ""}`);
+  }
+}
+
+function randomBetween(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function adjacentMonster(x = hero.x, y = hero.y) {
+  return currentFloor.enemies.find(enemy => Math.abs(enemy.x - x) + Math.abs(enemy.y - y) === 1);
+}
+
+function monsterOnRay(maxRange, includeStart = false) {
+  const direction = hero.facing;
+  for (let step = includeStart ? 0 : 1; step <= maxRange; step++) {
+    const x = hero.x + direction.x * step, y = hero.y + direction.y * step;
+    if (isWall(x, y)) return null;
+    const enemy = currentFloor.enemies.find(candidate => candidate.x === x && candidate.y === y);
+    if (enemy) return { enemy, x, y, step };
+  }
+  return null;
+}
+
+function nearestMonster(range) {
+  return currentFloor.enemies
+    .map(enemy => ({ enemy, distance: distance(hero, enemy) }))
+    .filter(item => item.distance <= range)
+    .sort((a, b) => a.distance - b.distance)[0]?.enemy || null;
+}
+
+function skillCooldown(index) {
+  const skill = classById(hero.classId).skills[index];
+  const mageBonus = hero.classId === "mage" ? 1 : 0;
+  const treeCd = RPGSkills.skillModifiers(hero.classId, index, hero.skillTree)
+    .filter(modifier => modifier.stat === "cooldownReduction")
+    .reduce((sum, modifier) => sum + modifier.value, 0);
+  const equipmentCd = Math.round(gearStat("cd")) + Math.floor(skill.cd * Math.min(0.4, Math.max(0, effectiveCooldownReduction())));
+  const attackSpeedCd = Math.floor(skill.cd * Math.min(0.2, Math.max(0, effectiveModifierValue("attackSpeed"))));
+  return Math.max(1, skill.cd - mageBonus - hero.cdBonus[index] - equipmentCd - attackSpeedCd - Math.round(treeStat("cd")) - treeCd);
+}
+
+function useSkill(index) {
+  if (!hero || gameEnded || overlayAction || hero.cd[index] > 0) return;
+  const manaCost = effectiveManaCost(index);
+  if ((hero.mana || 0) < manaCost) {
+    setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
+    return;
+  }
+  hero.hidden = false;
+  const previousCooldowns = [...hero.cd];
+  hero.activeSkillIndex = index;
+  const success = performSkill(index);
+  hero.activeSkillIndex = -1;
+  if (!success) return;
+  hero.mana = Math.max(0, hero.mana - manaCost);
+  hero.cd[index] = skillCooldown(index);
+  if (treeRank("def") >= 2) {
+    hero.skillWard = Math.max(hero.skillWard || 0, 2);
+    hero.skillWardTurns = Math.max(hero.skillWardTurns || 0, 2);
+  }
+  const skillId = classById(hero.classId).skills[index].id;
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.setDiscovery(`skill:${hero.classId}:${skillId}`, "discovered", "Sử dụng kỹ năng");
+    RPGCodex.record("skill-used", { id: skillId, title: classById(hero.classId).skills[index].name, classId: hero.classId });
+  }
+  const effect = skillCastEffect(skillId);
+  const effectColor = effect === "fire" ? "#ff813b" : effect === "ice" ? "#83d8f2" :
+    effect === "poison" ? "#91d252" : effect === "shadow" ? "#a487d2" :
+      effect === "shield" || effect === "holy" ? "#ffe18a" : "#f08c76";
+  if (!["pierceShot", "arrowRain", "fireball", "leap", "drain", "curse", "execute"].includes(skillId)) {
+    RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, count: effect === "shield" ? 3 : 1 });
+  }
+  if (hero.classId === "mage") healHero(1);
+  completeTurn(previousCooldowns);
+}
+
+function performSkill(index) {
+  const id = classById(hero.classId).skills[index].id;
+  let enemy, target, center, hit = false;
+  switch (id) {
+    case "stunStrike":
+      target = monsterOnRay(2);
+      enemy = target?.enemy || adjacentMonster();
+      if (!enemy) return noTarget();
+      attackMonster(enemy, 1.6, { skill: true });
+      applyStun(enemy, 2);
+      return true;
+    case "quake":
+      target = currentFloor.enemies.filter(item => distance(hero, item) <= 2);
+      if (!target.length) return noTarget();
+      target.forEach(item => {
+        attackMonster(item, 1.1, { skill: true });
+        applyStun(item, 1);
+      });
+      setMessage("Địa chấn làm choáng kẻ địch quanh bạn.");
+      return true;
+    case "whirl":
+      target = currentFloor.enemies.filter(item => distance(hero, item) <= 1);
+      if (!target.length) return noTarget();
+      target.forEach(item => attackMonster(item, 1.2, { skill: true }));
+      return true;
+    case "lunge":
+      for (let step = 1; step <= 4; step++) {
+        const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+        if (isWall(x, y)) break;
+        enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+        if (enemy) {
+          hero.x = x - hero.facing.x;
+          hero.y = y - hero.facing.y;
+          attackMonster(enemy, 2.2, { skill: true });
+          return true;
+        }
+      }
+      return noTarget();
+    case "pierceShot":
+      for (let step = 1; step <= 7; step++) {
+        const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+        if (isWall(x, y)) break;
+        enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+        if (enemy) {
+          attackMonster(enemy, 1.4, { skill: true, ranged: true });
+          hit = true;
+        }
+      }
+      if (!hit) return noTarget();
+      return true;
+    case "arrowRain":
+      target = currentFloor.enemies.filter(item => distance(hero, item) <= 5 && hasLineOfSight(hero, item));
+      if (!target.length) return noTarget();
+      target.forEach(item => attackMonster(item, 0.8, { skill: true, ranged: true }));
+      return true;
+    case "fireball":
+      target = monsterOnRay(6);
+      center = target || { x: hero.x, y: hero.y };
+      if (!target) {
+        for (let step = 1; step <= 6; step++) {
+          const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+          if (isWall(x, y)) break;
+          center = { x, y };
+        }
+      }
+      for (const item of [...currentFloor.enemies]) {
+        if (Math.abs(item.x - center.x) <= 1 && Math.abs(item.y - center.y) <= 1) {
+          attackMonster(item, 2, { skill: true, ranged: true });
+          item.burn = Math.max(item.burn, 2);
+          hit = true;
+        }
+      }
+      if (!hit && !igniteGrass(center)) return noTarget();
+      return true;
+    case "frost":
+      target = currentFloor.enemies.filter(item => distance(hero, item) <= 3);
+      if (!target.length) return noTarget();
+      target.forEach(item => {
+        attackMonster(item, 1, { skill: true });
+        item.freeze = Math.max(item.freeze, 2 + Math.floor(gearStat("freeze")) + (treeRank("int") >= 2 ? 1 : 0));
+      });
+      return true;
+    case "curse":
+      enemy = nearestMonster(5);
+      if (!enemy) return noTarget();
+      enemy.poison = Math.max(enemy.poison, 5);
+      enemy.atk = Math.max(1, Math.floor(enemy.atk * 0.7));
+      RPGCombatAnimation.emit("poison", enemy.x, enemy.y, "#91d252", 1);
+      setMessage(`${enemy.name} bị nguyền độc, giảm sức tấn công.`);
+      return true;
+    case "drain":
+      enemy = nearestMonster(5);
+      if (!enemy) return noTarget();
+      {
+        const before = enemy.hp;
+        attackMonster(enemy, 1.6, { skill: true, ranged: true });
+        const hpBeforeHeal = hero.hp;
+        healHero(Math.floor(Math.max(0, before - Math.max(0, enemy.hp)) * 0.6));
+        const healed = hero.hp - hpBeforeHeal;
+        if (healed > 0) {
+          RPGCombatAnimation.emit("heal", hero.x, hero.y, "#8de3a1", 1);
+          if (settings.damage) damageFloats.push({ x: hero.x, y: hero.y, text: `+${healed}`, critical: false, heal: true, age: 0 });
+        }
+      }
+      return true;
+    case "holyShield":
+      hero.shield = Math.max(hero.shield, 6 + 2 * hero.def);
+      hero.shieldTurns = 5;
+      hero.poison = 0;
+      hero.burn = 0;
+      setMessage(`Khiên Thánh hấp thụ ${hero.shield} sát thương.`);
+      return true;
+    case "judgement":
+      enemy = adjacentMonster();
+      if (!enemy) return noTarget();
+      attackMonster(enemy, 1.7, { skill: true });
+      {
+        const hpBefore = hero.hp;
+        healHero(3 + hero.level);
+        const healed = hero.hp - hpBefore;
+        if (healed > 0) {
+          RPGCombatAnimation.emit("heal", hero.x, hero.y, "#8de3a1", 1);
+          if (settings.damage) damageFloats.push({ x: hero.x, y: hero.y, text: `+${healed}`, critical: false, heal: true, age: 0 });
+        }
+      }
+      return true;
+    case "rage":
+      hero.rage = 5;
+      setMessage("Cuồng Nộ: +60% tấn công và hút máu trong 4 lượt.");
+      return true;
+    case "leap":
+      target = { x: hero.x, y: hero.y };
+      for (let step = 1; step <= 3; step++) {
+        const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+        if (isWall(x, y) || currentFloor.enemies.some(item => item.x === x && item.y === y)) break;
+        target = { x, y };
+      }
+      if (target.x === hero.x && target.y === hero.y) return noTarget();
+      hero.leapAt = performance.now();
+      hero.moveFrom = { x: hero.x, y: hero.y };
+      hero.moveAt = hero.leapAt;
+      hero.x = target.x;
+      hero.y = target.y;
+      RPGCombatAnimation.emit("impact", target.x, target.y, "#ffd078", 1, { duration: 360 });
+      target = currentFloor.enemies.filter(item => distance(hero, item) <= 1);
+      if (!target.length) setMessage("Bạn đáp xuống trong tiếng động dữ dội.");
+      target.forEach(item => {
+        attackMonster(item, 1.5, { skill: true });
+        item.stun = Math.max(item.stun, 1);
+      });
+      return true;
+    case "vanish":
+      hero.invisible = 4;
+      hero.guaranteedCrit = true;
+      setMessage("Bạn tan vào bóng tối. Đòn kế tiếp chắc chắn chí mạng.");
+      return true;
+    case "execute":
+      enemy = nearestMonster(5);
+      if (!enemy) return noTarget();
+      {
+        const step = findPathStep(enemy, hero, new Set(currentFloor.enemies.map(item => `${item.x},${item.y}`)));
+        if (step) {
+          hero.x = step.x;
+          hero.y = step.y;
+        }
+        const lethal = enemy.hp / enemy.maxHp < 0.35;
+        attackMonster(enemy, lethal && enemy.boss ? 3 : 2, { skill: true, ranged: true });
+        if (lethal && !enemy.boss && currentFloor.enemies.includes(enemy)) {
+          enemy.hp = 0;
+          killMonster(enemy);
+          setMessage(`${enemy.name} bị kết liễu!`);
+        }
+      }
+      return true;
+    default:
+      return false;
+  }
+}
+
+function applyStun(enemy, duration) {
+  if (!currentFloor.enemies.includes(enemy)) return;
+  const newlyStunned = enemy.stun === 0;
+  enemy.stun = Math.max(enemy.stun, duration + (treeRank("int") >= 2 ? 1 : 0) + effectiveStatusDuration());
+  if (newlyStunned && hero.classId === "mace") healHero(2);
+}
+
+function noTarget() {
+  setMessage("Không có mục tiêu phù hợp trong tầm kỹ năng.");
+  return false;
+}
+
+function hasLineOfSight(from, to) {
+  const dx = Math.sign(to.x - from.x), dy = Math.sign(to.y - from.y);
+  let x = from.x, y = from.y;
+  while (x !== to.x || y !== to.y) {
+    x += dx;
+    y += dy;
+    if (x === to.x && y === to.y) return true;
+    if (isWall(x, y)) return false;
+  }
+  return true;
+}
+
+function movePlayer(dx, dy) {
+  if (!hero || gameEnded || overlayAction) return;
+  if (dx !== 0 || dy !== 0) hero.facing = { x: dx, y: dy };
+  const x = hero.x + dx, y = hero.y + dy;
+  if (isWall(x, y)) {
+    setMessage("Bức tường chắn lối đi.");
+    return;
+  }
+  const previousCooldowns = [...hero.cd];
+  const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+  let lootCollected = false;
+  if (enemy) {
+    attackMonster(enemy, 1, { skill: false });
+  } else {
+    const speed = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === "moveSpeed"), "moveSpeed");
+    hero.moveRemainder = (hero.moveRemainder || 0) + Math.max(0, speed - 1);
+    const extraSteps = hero.moveRemainder >= 1 ? 1 : 0;
+    for (let step = 0; step <= extraSteps; step++) {
+      const nextX = hero.x + dx, nextY = hero.y + dy;
+      if (isWall(nextX, nextY)) {
+        if (step === 0) setMessage("Bức tường chắn lối đi.");
+        break;
+      }
+      if (currentFloor.enemies.some(item => item.x === nextX && item.y === nextY)) break;
+      hero.moveFrom = { x: hero.x, y: hero.y };
+      hero.moveAt = performance.now();
+      hero.x = nextX;
+      hero.y = nextY;
+      if (step > 0) hero.moveRemainder -= 1;
+      updateStealth();
+      if (collectLootAt(nextX, nextY)) {
+        lootCollected = true;
+        break;
+      }
+      const event = currentFloor.events.find(item => !item.used && item.x === nextX && item.y === nextY);
+      if (event) {
+        setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
+        break;
+      }
+      if (nextX === EXIT.x && nextY === EXIT.y && currentFloor.enemies.length) {
+        setMessage("Cửa thoát bị khóa. Hãy đánh bại toàn bộ quái vật.");
+        break;
+      }
+    }
+    if (hero.x === x && hero.y === y && currentFloor.enemies.some(item => item.x === x + dx && item.y === y + dy) && extraSteps) {
+      setMessage("Bạn áp sát kẻ địch, nhưng không thể bước xuyên qua.");
+    } else if (!lootCollected && (hero.x !== x || hero.y !== y || !isWall(x, y))) {
+      const event = currentFloor.events.find(item => !item.used && item.x === hero.x && item.y === hero.y);
+      if (!event && !(hero.x === EXIT.x && hero.y === EXIT.y && currentFloor.enemies.length)) setMessage("Bạn thận trọng tiến sâu vào dungeon.");
+    }
+  }
+  completeTurn(previousCooldowns);
+  const event = currentFloor.events.find(item => !item.used && item.x === hero.x && item.y === hero.y);
+  if (event && !gameEnded) openEvent(event);
+}
+
+function usePotion() {
+  if (!hero || gameEnded || overlayAction || hero.potions <= 0 || hero.hp >= effectiveMaxHp()) {
+    if (hero && hero.hp >= effectiveMaxHp()) setMessage("HP của bạn đã đầy.");
+    else if (hero && hero.potions <= 0) setMessage("Bạn đã dùng hết bình hồi máu.");
+    return;
+  }
+  hero.hidden = false;
+  const previousCooldowns = [...hero.cd];
+  hero.potions--;
+  if (typeof RPGCodex !== "undefined") RPGCodex.record("item-used", { id: "starter-health-potion", title: "Bình hồi máu" });
+  saveConsumableInventory();
+  const recovery = hero.classId === "swordsman" ? 0.28 : 0.4;
+  healHero(Math.ceil(effectiveMaxHp() * recovery));
+  setMessage("Bạn dùng bình hồi máu.");
+  completeTurn(previousCooldowns);
+}
+
+function useConsumable(index, fromInventory = false) {
+  if (!hero || gameEnded || (overlayAction && (!fromInventory || overlayAction.id !== "inventory"))) return;
+  const item = usableInventory[index];
+  if (!item) return;
+  const enemies = currentFloor.enemies.filter(enemy => enemy.hp > 0);
+  const nearby = enemies
+    .filter(enemy => distance(enemy, hero) <= 7 && hasLineOfSight(hero, enemy))
+    .sort((a, b) => distance(a, hero) - distance(b, hero));
+  const previousCooldowns = [...hero.cd];
+  let used = true;
+  let message = "";
+  switch (item.type) {
+    case "heal":
+      if (hero.hp >= effectiveMaxHp()) return setMessage("HP của bạn đã đầy.");
+      healHero(Math.ceil(effectiveMaxHp() * Math.min(0.9, item.magnitude)));
+      message = `${item.name} hồi máu cho bạn.`;
+      break;
+    case "poison": {
+      const target = nearby[0];
+      if (!target) return setMessage("Không có kẻ địch trong tầm ném.");
+      target.poison = Math.max(target.poison, Math.min(9, Math.ceil(item.magnitude)));
+      target.hp -= Math.ceil(2 * item.potency);
+      if (target.hp <= 0) killMonster(target);
+      message = `${target.name} bị trúng ${item.short.toLowerCase()}.`;
+      break;
+    }
+    case "stun": {
+      const targets = nearby.filter(enemy => distance(enemy, hero) <= 2);
+      if (!targets.length) return setMessage("Không có mục tiêu gần để ném bom choáng.");
+      for (const enemy of targets) {
+        const damage = Math.max(1, Math.ceil(item.magnitude * 1.5) - enemy.def);
+        enemy.hp -= damage;
+        enemy.stun = Math.max(enemy.stun, Math.min(5, Math.ceil(item.magnitude)));
+        addDamageFloat(enemy.x, enemy.y, damage, true);
+        if (enemy.hp <= 0) killMonster(enemy);
+      }
+      message = `Bom choáng làm choáng ${targets.length} kẻ địch.`;
+      break;
+    }
+    case "revive":
+      if (hero.reviveCharge) return setMessage("Thánh lực hồi sinh đã được kích hoạt.");
+      hero.reviveCharge = true;
+      message = "Thánh lực sẽ hồi sinh bạn một lần nếu gục ngã.";
+      break;
+    case "fire": {
+      const target = monsterOnRay(5);
+      let center = target || { x: hero.x, y: hero.y };
+      if (!target) {
+        for (let step = 1; step <= 4; step++) {
+          const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+          if (isWall(x, y)) break;
+          center = { x, y };
+        }
+      }
+      const targets = enemies.filter(enemy => Math.abs(enemy.x - center.x) <= 2 && Math.abs(enemy.y - center.y) <= 2);
+      for (const enemy of targets) {
+        const damage = Math.max(1, Math.ceil(item.magnitude * 1.6) - enemy.def);
+        enemy.hp -= damage;
+        enemy.burn = Math.max(enemy.burn, Math.min(6, Math.ceil(item.magnitude)));
+        addDamageFloat(enemy.x, enemy.y, damage, true);
+        if (enemy.hp <= 0) killMonster(enemy);
+      }
+      igniteGrass(center);
+      message = `Bom lửa phát nổ${targets.length ? `, thiêu đốt ${targets.length} quái` : ""}.`;
+      break;
+    }
+    case "smoke":
+      hero.invisible = Math.max(hero.invisible, Math.min(8, Math.ceil(item.magnitude)));
+      hero.hidden = true;
+      hero.hiddenTurns = 0;
+      message = "Làn khói che khuất bạn; quái mất dấu trong vài lượt.";
+      break;
+    case "cleanse": {
+      const hadStatus = hero.poison || hero.burn || hero.blind;
+      if (!hadStatus && hero.hp >= effectiveMaxHp()) return setMessage("Bạn không có hiệu ứng xấu cần thanh tẩy.");
+      hero.poison = hero.burn = hero.blind = 0;
+      healHero(Math.ceil(effectiveMaxHp() * Math.min(0.25, 0.06 * item.potency)));
+      message = "Độc tố và hiệu ứng bất lợi đã được thanh tẩy.";
+      break;
+    }
+    case "ward":
+      hero.shield += Math.ceil(item.magnitude);
+      hero.shieldTurns = Math.max(hero.shieldTurns, 3 + Math.floor(item.potency));
+      message = `Bùa hộ mệnh tạo ${Math.ceil(item.magnitude)} điểm khiên.`;
+      break;
+    case "torch":
+      currentFloor.lights.push({
+        x: hero.x, y: hero.y, kind: "torch",
+        radius: 5 + Math.min(4, Math.floor(item.potency)),
+        turns: 6 + Math.ceil(item.magnitude), permanent: false
+      });
+      revealVisible();
+      message = "Đuốc linh hồn soi sáng các căn phòng chưa được khám phá.";
+      break;
+    case "key": {
+      const chest = currentFloor.events.find(event => event.id === "lockedChest" && !event.used && distance(event, hero) <= 1);
+      if (!chest) return setMessage("Chìa khóa chỉ mở được rương khóa ở gần bạn.");
+      if (!openChest(chest)) return;
+      message = ui.message.textContent;
+      break;
+    }
+    default:
+      used = false;
+  }
+  if (!used) return;
+  if (item.type !== "smoke") hero.hidden = false;
+  if (item.type !== "key") {
+    item.count--;
+    if (item.count <= 0) {
+      usableInventory.splice(index, 1);
+      quickSlots = quickSlots.map(itemId => itemId === item.id ? null : itemId);
+    }
+  }
+  if (typeof RPGCodex !== "undefined") RPGCodex.record("item-used", { id: item.id, title: item.name, type: item.type });
+  saveConsumableInventory();
+  const effectType = {
+    heal: "heal", poison: "poison", stun: "impact", revive: "heal", fire: "fire",
+    smoke: "shadow", cleanse: "heal", ward: "shield", torch: "fire", key: "holy"
+  }[item.type];
+  if (effectType) RPGCombatAnimation.emit(effectType, hero.x, hero.y, item.color[0], 3);
+  if (fromInventory) {
+    ui.overlay.hidden = true;
+    overlayAction = null;
+  }
+  setMessage(message);
+  completeTurn(previousCooldowns);
+  if (fromInventory && !gameEnded && !overlayAction) openInventory();
+}
+
+function completeTurn(previousCooldowns = [...hero.cd]) {
+  if (gameEnded) return;
+  run.turns = (run.turns || 0) + 1;
+  hero.floorTurns++;
+  hero.mana = Math.min(effectiveMaxMana(), (hero.mana || 0) + Math.max(0, effectiveManaRegen()));
+  if (hero.classId === "crusader" && hero.floorTurns % 3 === 0) healHero(1);
+  if (gearStat("regen") > 0) {
+    hero.regenRemainder += gearStat("regen");
+    const recovery = Math.floor(hero.regenRemainder);
+    hero.regenRemainder -= recovery;
+    healHero(recovery);
+  }
+  if (gearStat("skillHeal") && hero.cd.some((cooldown, index) => cooldown !== previousCooldowns[index])) healHero(gearStat("skillHeal"));
+  if (gearStat("selfBurn") && hero.floorTurns % gearStat("selfBurn") === 0) {
+    hero.hp = Math.max(1, hero.hp - 1);
+    setMessage("Than Tim Quỷ thiêu đốt bạn để đổi lấy sức mạnh.");
+  }
+  if (hero.shield === 0 && gearStat("floorShield") > 0 && hero.floorTurns === 1) {
+    hero.shield += gearStat("floorShield");
+    hero.shieldTurns = 999;
+  }
+  actEnemies();
+  if (gameEnded) return;
+  tickHeroStatuses();
+  tickEnemyStatuses();
+  hero.cd = hero.cd.map((cooldown, index) => previousCooldowns[index] > 0 ? Math.max(0, cooldown - 1) : cooldown);
+  if (hero.skillWardTurns > 0 && --hero.skillWardTurns === 0) hero.skillWard = 0;
+  for (const key of ["rage", "invisible"]) {
+    if (hero[key] > 0) hero[key]--;
+  }
+  if (hero.hidden) hero.hiddenTurns++;
+  if (hero.mercenary && hero.mercenary.hp > 0) {
+    const target = nearestMonster(5);
+    if (target && hasLineOfSight(hero.mercenary, target)) {
+      target.hp -= Math.max(1, hero.mercenary.atk - target.def);
+      addDamageFloat(target.x, target.y, Math.max(1, hero.mercenary.atk - target.def));
+      if (target.hp <= 0) killMonster(target);
+    }
+  }
+  if (hero.shieldTurns > 0 && --hero.shieldTurns === 0) hero.shield = 0;
+  tickEnvironment();
+  revealVisible();
+  render();
+  if (hero.x === EXIT.x && hero.y === EXIT.y && currentFloor.enemies.length === 0) advanceFloor();
+}
+
+function tickHeroStatuses() {
+  for (const [status, value] of [["poison", 2], ["burn", 2]]) {
+    if (hero[status] > 0) {
+      hero[status]--;
+      hero.hp = Math.max(0, hero.hp - value);
+      if (hero.hp === 0) {
+        endRun(false);
         return;
+      }
+    }
+  }
+  if (hero.blind > 0) hero.blind--;
+}
+
+function tickEnemyStatuses() {
+  for (const enemy of [...currentFloor.enemies]) {
+    for (const [status, damage] of [["poison", 2], ["burn", 2]]) {
+      if (enemy[status] > 0) {
+        enemy[status]--;
+        enemy.hp -= damage + (status === "burn" ? Math.floor(gearStat("burnDamage")) : 0);
+      }
+    }
+    if (enemy.regen && enemy.hp > 0) enemy.hp = Math.min(enemy.maxHp, enemy.hp + enemy.regen);
+    if (enemy.hp <= 0) killMonster(enemy);
+  }
+}
+
+function actEnemies() {
+  for (const enemy of [...currentFloor.enemies]) {
+    if (gameEnded) return;
+    if (distance(enemy, hero) > 7) continue;
+    enemy.turns++;
+    if (enemy.hp <= 0) continue;
+    if (hero.hidden && hero.hiddenTurns <= 2) continue;
+    if (hero.hidden) {
+      hero.hidden = false;
+      setMessage("Cỏ lay động, kẻ địch đã phát hiện ra bạn!");
+    }
+    if (enemy.stun > 0 || enemy.freeze > 0) {
+      if (enemy.stun > 0) enemy.stun--;
+      if (enemy.freeze > 0) enemy.freeze--;
+      continue;
+    }
+    if (hero.invisible > 0) continue;
+
+    if (enemy.boss && enemy.summon && enemy.summonEvery && enemy.turns % enemy.summonEvery === 0) {
+      summonMinion(enemy);
+    }
+    if (enemy.boss && enemy.slamEvery && enemy.turns % enemy.slamEvery === 0 && distance(enemy, hero) <= 2) {
+      damageHero(enemy.atk + 3, enemy.name);
+      if (gameEnded) return;
+      setMessage(`${enemy.name} giáng đòn diện rộng!`);
+      continue;
+    }
+    if (enemy.boss && enemy.teleportEvery && enemy.turns % enemy.teleportEvery === 0) {
+      const spot = adjacentOpenSpot(hero.x, hero.y);
+      if (spot) {
+        moveMonster(enemy, spot.x, spot.y);
+      }
+    }
+    if (enemy.burrow && enemy.turns % enemy.burrow === 0) {
+      const spot = adjacentOpenSpot(hero.x, hero.y);
+      if (spot) {
+        moveMonster(enemy, spot.x, spot.y);
+        setMessage(`${enemy.name} độn thổ rồi trồi lên cạnh bạn!`);
+      }
+    }
+    if (enemy.boss && enemy.enrage && enemy.hp / enemy.maxHp < 0.5 && !enemy.enraged) {
+      enemy.atk = Math.ceil(enemy.atk * 1.35);
+      enemy.enraged = true;
+      setMessage(`${enemy.name} nổi điên, tấn công mạnh hơn!`);
+    }
+
+    const dist = distance(enemy, hero);
+    if (enemy.ranged && dist <= enemy.ranged && (dist > 1 || enemy.stationary)) {
+      monsterAttack(enemy, true);
+      if (gameEnded) return;
+      continue;
+    }
+    if (dist === 1) {
+      monsterAttack(enemy, false);
+      if (gameEnded) return;
+      continue;
+    }
+    if (enemy.stationary) continue;
+    if (enemy.ghost) {
+      const dx = Math.sign(hero.x - enemy.x), dy = Math.sign(hero.y - enemy.y);
+      const first = Math.abs(hero.x - enemy.x) >= Math.abs(hero.y - enemy.y) ? [{ x: dx, y: 0 }, { x: 0, y: dy }] : [{ x: 0, y: dy }, { x: dx, y: 0 }];
+      const step = first.map(direction => ({ x: enemy.x + direction.x, y: enemy.y + direction.y }))
+        .find(point => inBounds(point.x, point.y) && !monsterOccupies(point.x, point.y, enemy));
+      if (step) {
+        moveMonster(enemy, step.x, step.y);
+        if (distance(enemy, hero) === 1) monsterAttack(enemy, false);
       }
       continue;
     }
-
-    const occupied = new Set(enemies.filter(other => other !== enemy).map(other => `${other.x},${other.y}`));
-    const step = shortestStep(enemy, occupied);
-    if (step) {
-      enemy.x = step.x;
-      enemy.y = step.y;
+    if (enemy.erratic && Math.random() < 0.25) {
+      const direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+      const x = enemy.x + direction.x, y = enemy.y + direction.y;
+      if (!isWall(x, y) && !monsterOccupies(x, y, enemy)) {
+        moveMonster(enemy, x, y);
+      }
+      continue;
+    }
+    let steps = enemy.fast && !enemy.slow ? 2 : 1;
+    if (enemy.charge && dist > 2) steps = Math.max(steps, 2);
+    while (steps-- > 0) {
+      const occupied = new Set(currentFloor.enemies.filter(other => other !== enemy).map(other => `${other.x},${other.y}`));
+      const step = findPathStep(enemy, hero, occupied);
+      if (!step || (step.x === hero.x && step.y === hero.y)) break;
+      moveMonster(enemy, step.x, step.y);
+      if (distance(enemy, hero) === 1) {
+        monsterAttack(enemy, false, Boolean(enemy.charge));
+        break;
+      }
     }
   }
 }
 
-function move(dx, dy) {
-  if (gameOver) return;
-  const next = { x: player.x + dx, y: player.y + dy };
-  if (isWall(next.x, next.y)) return;
-
-  turns++;
-  const enemy = enemies.find(candidate => samePosition(candidate, next));
-  if (enemy) {
-    enemy.health--;
-    setMessage(enemy.health === 0 ? "The creature falls. The path is clear." : "You strike the creature. It snarls and fights back.");
-    if (enemy.health === 0) {
-      enemies = enemies.filter(candidate => candidate !== enemy);
-      killed++;
-    }
+function monsterAttack(enemy, ranged = false, charge = false) {
+  enemy.attackAt = performance.now();
+  RPGCombatAnimation.play(enemy, "attack");
+  if (ranged) {
+    RPGCombatAnimation.emitProjectile(enemy, hero, "#ef9b79", { style: "orb", duration: 230 });
+  }
+  let damage = enemy.atk + (charge ? 2 : 0);
+  if (enemy.ranged && ranged) damage = Math.max(1, damage - 1);
+  const applied = damageHero(damage, enemy.name);
+  if (!applied || gameEnded) return;
+  if (enemy.effects.poison) hero.poison = Math.max(hero.poison, enemy.effects.poison);
+  if (enemy.effects.burn) hero.burn = Math.max(hero.burn, enemy.effects.burn);
+  if (enemy.effects.blind) hero.blind = Math.max(hero.blind, enemy.effects.blind);
+  if (enemy.lifesteal) healEnemy(enemy, Math.floor(damage * enemy.lifesteal));
+  if (enemy.steal && hero.gold > 0) {
+    const stolen = Math.min(3, hero.gold);
+    if (spendGold(stolen)) setMessage(`${enemy.name} đánh cắp ${stolen} vàng!`);
   } else {
-    player.x = next.x;
-    player.y = next.y;
-    const potionIndex = potions.findIndex(potion => samePosition(potion, player));
-    if (potionIndex !== -1) {
-      potions.splice(potionIndex, 1);
-      player.potions++;
-      setMessage("You found a healing potion.");
-    } else {
-      setMessage("You step carefully through the darkness.");
-    }
+    setMessage(`${enemy.name} ${ranged ? "tấn công từ xa" : "đánh trúng"} bạn.`);
   }
-
-  if (samePosition(player, EXIT)) {
-    if (enemies.length === 0) {
-      finish(true);
-      return;
-    }
-    setMessage("The exit is sealed. Defeat every creature to unlock it.");
-  }
-
-  advanceEnemies();
-  if (!gameOver) render();
 }
 
-function drinkPotion() {
-  if (gameOver || player.potions === 0 || player.health === MAX_HEALTH) {
-    if (!gameOver) setMessage(player.potions === 0 ? "You have no healing potions left." : "Your health is already full.");
+function healEnemy(enemy, amount) {
+  enemy.hp = Math.min(enemy.maxHp, enemy.hp + amount);
+}
+
+function monsterOccupies(x, y, except) {
+  return currentFloor.enemies.some(enemy => enemy !== except && enemy.x === x && enemy.y === y);
+}
+
+function adjacentOpenSpot(x, y) {
+  return DIRECTIONS.map(direction => ({ x: x + direction.x, y: y + direction.y }))
+    .find(point => !isWall(point.x, point.y) && !monsterOccupies(point.x, point.y) && !(point.x === hero.x && point.y === hero.y));
+}
+
+function summonMinion(boss) {
+  const point = adjacentOpenSpot(boss.x, boss.y);
+  const id = boss.summon[Math.floor(Math.random() * boss.summon.length)];
+  if (!point) return;
+  currentFloor.enemies.push(createMonster(id, point.x, point.y));
+  setMessage(`${boss.name} triệu hồi ${MONSTERS[id].name}!`);
+}
+
+function advanceFloor() {
+  if (!hero || !currentFloor || gameEnded || currentFloor.enemies.length ||
+      hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
+  currentFloor.completionRewardClaimed = true;
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.setDiscovery(`dungeon:${currentBiome().id}-${run.floorIndex + 1}`, "fully_researched", "Hoàn thành dungeon");
+    RPGCodex.record("dungeon-cleared", { id: `${currentBiome().id}-${run.floorIndex + 1}`, title: currentFloorName(), depth: run.depth });
+  }
+  const floorReward = 10 + run.depth * 5;
+  grantGold(floorReward);
+  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1) {
+    endRun(true);
     return;
   }
-  player.potions--;
-  player.health = Math.min(MAX_HEALTH, player.health + 4);
-  turns++;
-  setMessage("You drink a potion and recover 4 health.");
-  advanceEnemies();
-  if (!gameOver) render();
+  if (run.floorIndex < 3) {
+    run.floorIndex++;
+  } else {
+    run.biomeIndex++;
+    run.floorIndex = 0;
+  }
+  hero.hp = Math.min(effectiveMaxHp(), hero.hp + Math.ceil(effectiveMaxHp() * 0.12));
+  hero.poison = 0;
+  hero.burn = 0;
+  buildFloor();
+  const floorMessage = currentFloor.bossFloor
+    ? `Trùm ${MONSTERS[currentBiome().boss].name} đang chờ phía trước.`
+    : `${currentBiome().name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang ẩn trong mê cung.`;
+  setMessage(`${floorMessage} Thưởng vượt tầng: +${floorReward} vàng.`);
+  render();
 }
 
-const moveByKey = {
-  ArrowUp: [0, -1], w: [0, -1],
-  ArrowRight: [1, 0], d: [1, 0],
-  ArrowDown: [0, 1], s: [0, 1],
-  ArrowLeft: [-1, 0], a: [-1, 0]
-};
-
-document.addEventListener("keydown", event => {
-  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-  if (moveByKey[key]) {
-    event.preventDefault();
-    move(...moveByKey[key]);
-  } else if (key === "q") {
-    drinkPotion();
-  } else if (key === "Enter" && gameOver) {
-    freshState();
+function endRun(won) {
+  gameEnded = true;
+  if (typeof RPGCodex !== "undefined") {
+    RPGCodex.record(won ? "run-won" : "run-ended", { kills: hero.kills, level: hero.level, depth: run.depth });
   }
-});
+  ui.overlay.hidden = false;
+  const title = won ? "Bạn đã chinh phục vực sâu!" : "Dungeon đã đánh bại bạn.";
+  const copy = won
+    ? `Bạn đã vượt qua 16 dungeon với ${hero.kills} chiến công, cấp ${hero.level} và ${hero.gold} vàng.`
+    : `Bạn đã đi đến dungeon ${run.biomeIndex + 1}-${run.floorIndex + 1}, hạ ${hero.kills} quái và đạt cấp ${hero.level}.`;
+  ui.overlayContent.className = "overlay-card centered";
+  ui.overlayContent.innerHTML = `<span class="overlay-sprite">✦</span><p class="eyebrow">${won ? "CHIẾN THẮNG" : "KẾT THÚC HÀNH TRÌNH"}</p><h2>${title}</h2><p>${copy}</p><button id="restart-run" class="primary-button">CHỌN CLASS KHÁC <span>↗</span></button>`;
+  document.querySelector("#restart-run").addEventListener("click", returnToClassSelect);
+  render();
+}
 
+function resourceSummary() {
+  return RPGSystems.MATERIALS.map(material => `${material.name}: ${hero.materials?.[material.id] || 0}`).join(" · ");
+}
+
+function salvageYield(item) {
+  const index = Math.max(0, ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity));
+  const yields = [
+    { scrap: 2 },
+    { scrap: 3, essence: 1 },
+    { scrap: 4, essence: 2, rareOre: 1 },
+    { scrap: 6, essence: 3, rareOre: 2 },
+    { scrap: 8, essence: 4, rareOre: 3 }
+  ];
+  const result = { ...yields[index] };
+  if (item.curses?.length) result.cursedAsh = item.curses.length;
+  const bonus = Math.max(0, 1 + gearStat("salvageYield"));
+  for (const [materialId, amount] of Object.entries(result)) result[materialId] = Math.max(1, Math.floor(amount * bonus));
+  return result;
+}
+
+function formatMaterials(materials) {
+  return Object.entries(materials || {}).map(([id, amount]) => {
+    const material = RPGSystems.MATERIALS.find(entry => entry.id === id);
+    return `${amount} ${material?.name || id}`;
+  }).join(" · ") || "Không cần vật liệu";
+}
+
+function serviceAction(label, detail, run, options = {}) {
+  return {
+    label, detail, run, disabled: Boolean(options.disabled), item: options.item || null,
+    selectOptions: options.selectOptions || null, recipeId: options.recipeId || null,
+    curseId: options.curseId || null
+  };
+}
+
+function workshopActions(event, tab) {
+  if (tab === "craft") {
+    const gearRecipes = RPGSystems.CRAFT_RECIPES.map(recipe => {
+      const item = GEAR_ITEMS.find(definition => definition.id === recipe.resultItemId);
+      const locked = floorDepth() < recipe.requiredDepth;
+      const alreadyOwned = ownedEquipment().some(owned => owned.id === recipe.resultItemId);
+      const materials = recipe.materials;
+      return serviceAction(
+        `Rèn: ${recipe.name}`,
+        `${recipe.gold} vàng · ${formatMaterials(materials)} · mở ở tầng ${recipe.requiredDepth}`,
+        () => {
+          if (!item || alreadyOwned || !commitService(recipe.gold, materials, () => addItem(item))) return false;
+          setMessage(`Đã rèn ${recipe.name}.`);
+          return true;
+        },
+        { item, recipeId: recipe.id, disabled: locked || alreadyOwned || !hasMaterials(materials) || !canSpendGold(recipe.gold) }
+      );
+    });
+    const consumableRecipes = CONSUMABLE_RECIPES.map(recipe => {
+      const item = USABLE_ITEMS.find(definition => definition.id === recipe.resultId);
+      return serviceAction(
+        `Chế tạo ${item?.name || recipe.resultId} ×${recipe.amount}`,
+        `${recipe.gold} vàng · ${formatMaterials(recipe.materials)} · ${item?.category || "vật phẩm"}`,
+        () => {
+          if (!item || !commitService(recipe.gold, recipe.materials, () => addUsableItem(item, recipe.amount))) return false;
+          setMessage(`Đã chế tạo ${item.name} ×${recipe.amount}.`);
+          return true;
+        },
+        { item, recipeId: recipe.id, disabled: !item || !hasMaterials(recipe.materials) || !canSpendGold(recipe.gold) }
+      );
+    });
+    return [...gearRecipes, ...consumableRecipes];
+  }
+  if (tab === "enhance") {
+    return ownedEquipment().map(item => {
+      const level = item.enhancementLevel || 0;
+      const gold = 20 + level * 15;
+      const materials = { scrap: 2 + level, ...(level >= 3 ? { rareOre: 1 } : {}) };
+      const stat = ["atk", "def", "maxHp", "crit"].find(key => Number.isFinite(item.stats?.[key])) || "atk";
+      const amount = stat === "maxHp" ? 3 : 1;
+      return serviceAction(
+        `Cường hóa ${item.name} · Cấp ${level}/5`,
+        `+${amount} ${stat} · ${gold} vàng · ${formatMaterials(materials)}`,
+        () => {
+          if (level >= 5 || !commitService(gold, materials, () => {
+            item.stats[stat] = (item.stats[stat] || 0) + amount;
+            item.enhancementLevel = level + 1;
+            return true;
+          })) return false;
+          setMessage(`${item.name} được cường hóa lên cấp ${item.enhancementLevel}.`);
+          return true;
+        },
+        { item, disabled: level >= 5 || !hasMaterials(materials) || !canSpendGold(gold) }
+      );
+    });
+  }
+  if (tab === "salvage") {
+    return itemInventory.map(item => {
+      const rewards = salvageYield(item);
+      return serviceAction(
+        `Tháo dỡ ${item.name}`,
+        `${item.rarity.toUpperCase()} · nhận ${formatMaterials(rewards)}`,
+        () => {
+          if (!itemInventory.some(owned => owned.id === item.id)) return false;
+          itemInventory = itemInventory.filter(owned => owned.id !== item.id);
+          addMaterials(rewards);
+          setMessage(`Đã tháo dỡ ${item.name}: ${formatMaterials(rewards)}.`);
+          return true;
+        },
+        { item }
+      );
+    });
+  }
+  if (tab === "reforge") {
+    return ownedEquipment().map(item => {
+      const stats = Object.keys(item.stats || {}).filter(stat => Number.isFinite(item.stats[stat]));
+      const stat = stats[0];
+      const gold = 25 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 15;
+      const materials = { essence: 1 };
+      const nextValue = stat ? Number(Math.max(0.1, item.stats[stat] * (0.8 + Math.random() * 0.4)).toFixed(2)) : 0;
+      return serviceAction(
+        `Rèn lại ${item.name}`,
+        stat ? `${stat}: ${item.stats[stat]} → ${nextValue} · ${gold} vàng · ${formatMaterials(materials)}` : "Không có thuộc tính phù hợp để rèn lại.",
+        () => {
+          if (!stat || !commitService(gold, materials, () => {
+            item.stats[stat] = nextValue;
+            return true;
+          })) return false;
+          setMessage(`${item.name}: thuộc tính ${stat} đã được rèn lại.`);
+          return true;
+        },
+        { item, disabled: !stat || !hasMaterials(materials) || !canSpendGold(gold) }
+      );
+    });
+  }
+  if (tab === "random") {
+    return ownedEquipment().map(item => {
+      const available = (RPGSystems.ENCHANTABLE_STATS[item.slot] || []).filter(stat => RPGSystems.canEnchant(item, stat));
+      const gold = 25 + Math.max(0, ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity)) * 20;
+      const materials = { essence: item.rarity === "mythic" ? 3 : item.rarity === "legend" ? 2 : 1 };
+      return serviceAction(
+        `Phù phép ngẫu nhiên: ${item.name}`,
+        `${available.length ? available.length + " nhóm chỉ số hợp lệ" : "Đã đủ phù phép"} · ${gold} vàng · ${formatMaterials(materials)}`,
+        () => {
+          if (!available.length || !commitService(gold, materials, () => {
+            const stat = available[Math.floor(Math.random() * available.length)];
+            const enchantment = RPGSystems.ENCHANT_RNG.create(stat, "random");
+            if (!enchantment) return false;
+            enchantment.type = RPGSystems.PERCENT_STATS.has(stat) ? "percentage" : "flat";
+            item.enchantments = [...(item.enchantments || []), enchantment];
+            return true;
+          })) return false;
+          const enchantment = item.enchantments[item.enchantments.length - 1];
+          setMessage(`${item.name} nhận ${enchantment.stat} ${enchantment.value} (${enchantment.tier}).`);
+          return true;
+        },
+        { item, disabled: !available.length || !hasMaterials(materials) || !canSpendGold(gold) }
+      );
+    });
+  }
+  if (tab === "targeted") {
+    return ownedEquipment().map(item => {
+      const available = (RPGSystems.ENCHANTABLE_STATS[item.slot] || []).filter(stat => RPGSystems.canEnchant(item, stat));
+      const gold = 65 + Math.max(0, ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity)) * 35;
+      const materials = { essence: 2 };
+      return serviceAction(
+        `Phù phép chỉ định: ${item.name}`,
+        `Chọn nhóm chỉ số; bậc và giá trị vẫn ngẫu nhiên · ${gold} vàng · ${formatMaterials(materials)}`,
+        selectedStat => {
+          if (!available.includes(selectedStat) || !commitService(gold, materials, () => {
+            const enchantment = RPGSystems.ENCHANT_RNG.create(selectedStat, "targeted");
+            if (!enchantment) return false;
+            enchantment.type = RPGSystems.PERCENT_STATS.has(selectedStat) ? "percentage" : "flat";
+            item.enchantments = [...(item.enchantments || []), enchantment];
+            return true;
+          })) return false;
+          const enchantment = item.enchantments[item.enchantments.length - 1];
+          setMessage(`${item.name} nhận ${enchantment.stat} ${enchantment.value} (${enchantment.tier}).`);
+          return true;
+        },
+        { item, selectOptions: available, disabled: !available.length || !hasMaterials(materials) || !canSpendGold(gold) }
+      );
+    });
+  }
+  if (tab === "cleanse") {
+    return ownedEquipment().flatMap(item => (item.curses || []).map(curse => {
+      const definition = RPGSystems.CURSES.find(entry => entry.id === curse.id);
+      if (!definition) return null;
+      return serviceAction(
+        `Tẩy ${definition.name} · ${item.name}`,
+        `${definition.severity.toUpperCase()} · ${definition.cleanseCost} vàng · ${formatMaterials(definition.cleanseMaterials)}`,
+        () => {
+          if (!commitService(definition.cleanseCost, definition.cleanseMaterials, () => {
+            item.curses = item.curses.filter(entry => entry.id !== curse.id);
+            return true;
+          })) return false;
+          setMessage(`Đã tẩy ${definition.name} khỏi ${item.name}.`);
+          return true;
+        },
+        { item, curseId: definition.id, disabled: !hasMaterials(definition.cleanseMaterials) || !canSpendGold(definition.cleanseCost) }
+      );
+    }).filter(Boolean));
+  }
+  return [];
+}
+
+function renderWorkshop(event, service, tab) {
+  const info = EVENT_INFO[event.id];
+  const blacksmithTabs = [
+    ["craft", "Rèn"], ["enhance", "Cường hóa"], ["salvage", "Tháo dỡ"], ["reforge", "Rèn lại"]
+  ];
+  const enchanterTabs = [
+    ["random", "Phù phép ngẫu nhiên"], ["targeted", "Chỉ định"], ["cleanse", "Tẩy lời nguyền"]
+  ];
+  const tabs = service === "blacksmith" ? blacksmithTabs : enchanterTabs;
+  const currentTab = tabs.some(([id]) => id === tab) ? tab : tabs[0][0];
+  const actions = workshopActions(event, currentTab);
+  const materialStatus = resourceSummary();
+  ui.overlayContent.className = "overlay-card workshop-overlay";
+  ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · DỊCH VỤ</p><h2>${info.name}</h2><p>${service === "blacksmith" ? "Chọn một dịch vụ rèn. Tài nguyên chỉ bị trừ khi giao dịch thành công." : "Phù phép chỉ định đảm bảo nhóm chỉ số, không đảm bảo bậc hoặc giá trị cao."}</p><div class="service-tabs"></div><p class="service-materials">${materialStatus}</p><div class="overlay-actions service-actions"></div><button class="overlay-close">RỜI ĐI</button>`;
+  SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), info.sprite, 3);
+  const tabList = ui.overlayContent.querySelector(".service-tabs");
+  for (const [id, label] of tabs) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `service-tab ${id === currentTab ? "active" : ""}`;
+    button.textContent = label;
+    button.addEventListener("click", () => renderWorkshop(event, service, id));
+    tabList.append(button);
+  }
+  const actionList = ui.overlayContent.querySelector(".service-actions");
+  if (!actions.length) {
+    const empty = document.createElement("p");
+    empty.className = "inventory-empty";
+    empty.textContent = currentTab === "craft" ? "Chưa có công thức phù hợp." : "Không có vật phẩm phù hợp trong túi hoặc đang trang bị.";
+    actionList.append(empty);
+  }
+  for (const action of actions) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "service-action-wrap";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "event-action";
+    button.disabled = action.disabled;
+    button.innerHTML = `<span>${action.label}</span><small>${action.detail}</small>`;
+    if (action.item) button.prepend(action.item.type ? createConsumableModel(action.item, 1) : createItemModel(action.item, 1));
+    let selector = null;
+    if (action.selectOptions) {
+      selector = document.createElement("select");
+      selector.className = "service-stat-select";
+      for (const stat of action.selectOptions) {
+        const option = document.createElement("option");
+        option.value = stat;
+        option.textContent = stat;
+        selector.append(option);
+      }
+      wrapper.append(selector);
+    }
+    button.addEventListener("click", () => {
+      if (event.used) return;
+      if (button.dataset.confirmed !== "yes") {
+        button.dataset.confirmed = "yes";
+        button.querySelector("span").textContent = `XÁC NHẬN · ${action.label}`;
+        return;
+      }
+      if (action.run(selector?.value) === false) {
+        setMessage("Không đủ vàng hoặc vật liệu cho giao dịch này.");
+        render();
+        return;
+      }
+      if (typeof RPGCodex !== "undefined") {
+        const detail = { id: action.item?.id, title: action.item?.name || action.label, service, action: currentTab };
+        if (currentTab === "craft") {
+          if (action.recipeId) RPGCodex.setDiscovery(`recipe:${action.recipeId}`, "discovered", "Thực hiện công thức");
+          RPGCodex.record("item-crafted", { ...detail, recipeId: action.recipeId });
+        }
+        else if (currentTab === "enhance") RPGCodex.record("item-enhanced", detail);
+        else if (currentTab === "random" || currentTab === "targeted") {
+          const enchantment = action.item?.enchantments?.[action.item.enchantments.length - 1];
+          if (enchantment) {
+            RPGCodex.setDiscovery(`enchant-slot:${enchantment.stat}`, "discovered", "Tạo phù phép");
+            RPGCodex.setDiscovery(`enchant-tier:${enchantment.tier}`, "discovered", "Tạo phù phép");
+          }
+          RPGCodex.record("enchanted", detail);
+        } else if (currentTab === "cleanse") {
+          if (action.curseId) RPGCodex.setDiscovery(`curse:${action.curseId}`, "discovered", "Tẩy lời nguyền");
+          RPGCodex.record("curse-cleansed", { ...detail, curseId: action.curseId });
+        }
+      }
+      event.used = true;
+      closeOverlay();
+      completeTurn([...hero.cd]);
+    });
+    wrapper.append(button);
+    actionList.append(wrapper);
+  }
+  ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
+}
+
+function openEvent(event) {
+  const info = EVENT_INFO[event.id];
+  if (!info || event.used) return;
+  overlayAction = event;
+  if (typeof RPGCodex !== "undefined" && !event.codexEncountered) {
+    event.codexEncountered = true;
+    RPGCodex.setDiscovery(`event:${event.id}`, "discovered", "Tương tác trong dungeon");
+    RPGCodex.record("event-encountered", { id: event.id, title: info.name, depth: run.depth });
+  }
+  ui.overlay.hidden = false;
+  renderEvent(event);
+  render();
+}
+
+function renderEvent(event) {
+  const info = EVENT_INFO[event.id];
+  if (event.id === "blacksmith" || event.id === "enchanter") {
+    renderWorkshop(event, event.id);
+    return;
+  }
+  const spriteMarkup = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas>`;
+  let description = "";
+  let actions = [];
+  switch (event.id) {
+    case "librarian": {
+      description = "Người thủ thư ghi chép mọi sinh vật, kỹ năng và di vật. Hãy xem những gì bạn đã khám phá trong chuyến đi.";
+      actions = [{
+        label: "Mở Thư Viện Vĩ Đại",
+        detail: "Tra cứu hồ sơ đã khám phá, vật phẩm, quái vật, kỹ năng và dungeon",
+        run: () => {
+          if (typeof RPGCodex !== "undefined") {
+            RPGCodex.record("librarian-opened", { depth: run.depth });
+            RPGCodex.openLibrarian();
+          }
+        }
+      }];
+      break;
+    }
+    case "chest":
+    case "rareChest":
+    case "lockedChest":
+    case "specialChest":
+    case "hiddenChest": {
+      const key = usableInventory.find(item => item.type === "key" && item.count > 0);
+      description = event.id === "lockedChest"
+        ? key ? "Ổ khóa cổ có thể mở bằng chìa khóa dungeon. Bên trong có một phần thưởng đáng giá." : "Rương bị khóa. Tìm chìa khóa từ khám phá, rương hiếm hoặc chế tạo tại thợ rèn."
+        : event.id === "specialChest" ? "Rương dungeon được niêm phong bằng phù văn cổ, chứa phần thưởng hiếm." :
+          event.id === "hiddenChest" ? "Một chiếc rương bí mật bị bụi và dây leo che phủ; dấu tích khám phá dẫn đến kho báu." :
+            event.id === "rareChest" ? "Chiếc rương viền xanh lam tỏa ánh sáng khác thường. Bên trong có thể có trang bị quý." :
+              "Chiếc rương phủ bụi nằm im trong góc tối. Bên trong có thể là kho báu... hoặc thứ gì đó đang chờ bạn.";
+      actions = [{
+        label: event.id === "lockedChest" ? "Dùng chìa khóa và mở rương" : "Mở rương",
+        detail: event.id === "lockedChest" && !key ? "Cần 1 Chìa Khóa Hầm Ngục" : "Kho báu sẽ xuất hiện trên mặt đất — hãy nhặt bằng E hoặc bước tới",
+        disabled: event.id === "lockedChest" && !key,
+        run: () => openChest(event)
+      }];
+      break;
+    }
+    case "mailman": {
+      description = "Người đưa thư bí ẩn trao cho bạn một phong thư niêm sáp. Có vẻ lá thư này đã chờ người nhận từ rất lâu.";
+      const alreadyHasKey = usableInventory.some(item => item.type === "key");
+      actions = [{ label: "Nhận thư", detail: `+25 XP · +12 vàng · 1 bình hồi phục${alreadyHasKey ? "" : " · chìa khóa"}`, run: () => {
+        gainXp(25);
+        grantGold(12);
+        hero.potions++;
+        const key = USABLE_ITEMS.find(item => item.id === "use-key-common-01");
+        const receivedKey = Boolean(key && !usableInventory.some(item => item.type === "key"));
+        if (receivedKey) addUsableItem(key);
+        saveConsumableInventory();
+        event.used = true;
+        setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình hồi phục${receivedKey ? " và chìa khóa dungeon" : ""}.`);
+      } }];
+      break;
+    }
+    case "peddler":
+      description = "Người bán hàng rong mở chiếc túi da. Chỉ kịp chọn một món trước khi ông ta rời đi.";
+      actions = WARES.slice(0, 4).map(ware => {
+        const price = Math.ceil(ware.price * (1 + gearStat("shop")));
+        return {
+        label: ware.name, detail: `${ware.desc} · ${price} vàng`,
+        disabled: hero.gold < price,
+        run: () => {
+          if (!purchaseWithGold(price, () => ware.buy(hero, run, { revealMap: () => { revealMap = true; } }))) return;
+          if (typeof RPGCodex !== "undefined") RPGCodex.setDiscovery(`ware:${ware.id}`, "discovered", "Mua từ thương nhân");
+          saveConsumableInventory();
+          event.used = true;
+          setMessage(`Đã mua ${ware.name}.`);
+        }
+      };
+      }).concat(Array.from({ length: 2 }, () => {
+        const item = randomItem(randomRarity());
+        const price = item ? Math.ceil((20 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 30) * (1 + gearStat("shop"))) : 20;
+        return {
+          label: item ? `Trang bị: ${item.name}` : "Hết hàng",
+          detail: `${item?.rarity?.toUpperCase() || ""} · ${price} vàng`,
+          disabled: !item || hero.gold < price,
+          run: () => {
+            if (!item || !purchaseWithGold(price, () => addItem(item))) return;
+            event.used = true;
+            setMessage(`Đã mua ${item.name}.`);
+          }
+        };
+      }));
+      actions.push(...Array.from({ length: 2 }, () => {
+        const item = randomUsableItem(randomRarity());
+        const price = Math.ceil(12 + item.magnitude * 6);
+        return {
+          label: `Vật phẩm: ${item.name}`,
+          detail: `${item.rarity.toUpperCase()} · ${price} vàng · ×1`,
+          disabled: hero.gold < price,
+          run: () => {
+            if (!purchaseWithGold(price, () => { addUsableItem(item); return true; })) return;
+            event.used = true;
+            setMessage(`Đã mua ${item.name}.`);
+          }
+        };
+      }));
+      break;
+    case "blacksmith":
+      description = "Thợ rèn già nhận sửa trang bị. Ông chỉ đủ thời gian nâng cấp một món.";
+      actions = [
+        { label: "Rèn vũ khí", detail: "+2 ATK · 25 vàng", disabled: hero.gold < 25, run: () => {
+          if (!purchaseWithGold(25, () => { hero.atk += 2; return true; })) return;
+          event.used = true;
+          setMessage("Lưỡi vũ khí của bạn sắc bén hơn.");
+        } },
+        { label: "Gia cố giáp", detail: "+1 giáp · +3 HP · 25 vàng", disabled: hero.gold < 25, run: () => {
+          if (!purchaseWithGold(25, () => {
+            hero.def += 1;
+            hero.maxHp += 3;
+            hero.hp = Math.min(effectiveMaxHp(), hero.hp + 3);
+            return true;
+          })) return;
+          event.used = true;
+          setMessage("Giáp được gia cố chắc chắn.");
+        } },
+        ...equippedItems().map(item => ({ label: `Cường hóa ${item.name}`, detail: `${item.description} · +1 chỉ số chính · 20 vàng`, disabled: hero.gold < 20, run: () => {
+          if (!purchaseWithGold(20, () => {
+            const stat = ["atk", "def", "maxHp", "crit"].find(key => item.stats?.[key]) || "atk";
+            item.stats[stat] = (item.stats[stat] || 0) + 1;
+            return true;
+          })) return;
+          event.used = true;
+          setMessage(`${item.name} được cường hóa.`);
+        } }))
+      ];
+      break;
+    case "spring":
+      description = "Dòng suối tiên trong vắt tỏa ánh sáng dịu dàng. Nước có thể chữa lành vết thương và xua tan độc tố.";
+      actions = [{ label: "Tắm suối", detail: `Hồi ${Math.round((hero.classId === "witch" ? 0.25 : 0.5) * 100 + gearStat("spring") * 100)}% HP · giải độc`, run: () => { healHero(Math.ceil(effectiveMaxHp() * (hero.classId === "witch" ? 0.25 : 0.5) + effectiveMaxHp() * gearStat("spring"))); hero.poison = 0; hero.burn = 0; event.used = true; setMessage("Suối tiên chữa lành cơ thể bạn."); } }];
+      break;
+    case "statue":
+      description = "Tượng sáu vị thần nhìn xuống bạn. Hãy dâng lễ vật để nhận một lời ban phước.";
+      actions = GODS.map(god => ({
+        label: god.name, detail: `${god.desc} · ${god.cost.gold ? `${Math.ceil(god.cost.gold * (hero.classId === "witch" ? 2 : 1) * (1 + gearStat("godCost")))} vàng` : god.cost.maxHp ? `${Math.ceil(god.cost.maxHp * (1 + gearStat("godCost")))} HP tối đa` : "hiến máu"}`,
+        disabled: !canAffordGod(god),
+        run: () => worship(god, event)
+      }));
+      break;
+    case "sacrifice": {
+      description = "Bàn tế đổi một món trang bị lấy một món ngẫu nhiên có độ hiếm tương đương hoặc cao hơn.";
+      const offerings = [...itemInventory, ...equippedItems()];
+      actions = offerings.length ? offerings.map(item => ({
+        label: `Hiến tế ${item.name}`,
+        detail: `${item.rarity.toUpperCase()} · nhận vật phẩm ngẫu nhiên`,
+        run: () => {
+          itemInventory = itemInventory.filter(owned => owned.id !== item.id);
+          for (const [slot, equippedItem] of Object.entries(equipped)) {
+            if (equippedItem?.id === item.id) equipped[slot] = null;
+          }
+          const rank = ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity);
+          const possible = ITEM_RARITIES.slice(Math.max(0, rank)).map(rarity => rarity.id);
+          const reward = randomItem(possible[Math.floor(Math.random() * possible.length)]);
+          if (reward) {
+            addItem(reward);
+            setMessage(`Bàn tế nhận ${item.name} và ban cho bạn ${reward.name}.`);
+          } else {
+            grantGold(25);
+            setMessage("Bàn tế không tìm thấy vật phẩm mới, nhưng để lại 25 vàng.");
+          }
+          event.used = true;
+        }
+      })) : [{ label: "Rời bàn tế", detail: "Túi đồ đang trống", disabled: true, run: () => {} }];
+      break;
+    }
+    case "mercenary": {
+      const base = MERCENARIES[Math.floor(Math.random() * MERCENARIES.length)];
+      const mercClass = CLASSES[Math.floor(Math.random() * CLASSES.length)];
+      const profile = {
+        ...base,
+        classId: mercClass.id,
+        hp: mercClass.stats.hp + randomBetween(3, 8),
+        atk: mercClass.stats.atk + 2,
+        def: mercClass.stats.def,
+        gold: 55 + mercClass.stats.hp * 2
+      };
+      description = `${profile.name}, ${classById(profile.classId).name} cấp cao, đang mang ${profile.gear}. Bạn có thể trả vàng để thuê hoặc thách đấu.`;
+      actions = [
+        { label: `Thuê ${profile.name}`, detail: `${profile.gold} vàng · đồng hành trong chuyến đi`, disabled: hero.gold < profile.gold || Boolean(hero.mercenary), run: () => {
+          if (!purchaseWithGold(profile.gold, () => {
+            hero.mercenary = { ...profile, hp: profile.hp, maxHp: profile.hp, gear: createMercenaryGear(profile) };
+            return true;
+          })) return;
+          event.used = true;
+          setMessage(`${profile.name} gia nhập đội với ${profile.gear}.`);
+        } },
+        { label: "Thách đấu để chiêu mộ", detail: "Đánh bại để tuyển miễn phí", disabled: Boolean(hero.mercenary), run: () => {
+          const point = adjacentOpenSpot(event.x, event.y);
+          if (!point) return;
+          const opponent = {
+            id: `merc-${profile.id}`, x: point.x, y: point.y,
+            name: profile.name, sprite: profile.sprite, type: "humanoid",
+            hp: profile.hp, maxHp: profile.hp, atk: profile.atk, def: profile.def,
+            gold: [0, 0], xp: 0, boss: false, turns: 0,
+            poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
+            effects: {}, mercenaryId: profile.id
+          };
+          currentFloor.enemies.push(opponent);
+          event.used = true;
+          setMessage(`${profile.name} chấp nhận lời thách đấu. Hạ gục họ để chiêu mộ.`);
+        } }
+      ];
+      break;
+    }
+  }
+  ui.overlayContent.className = `overlay-card ${event.id.toLowerCase().includes("chest") ? `chest-event chest-${event.id}` : ""}`;
+  ui.overlayContent.innerHTML = `${spriteMarkup}<p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · SỰ KIỆN</p><h2>${info.name}</h2><p>${description}</p><div class="overlay-actions"></div><button class="overlay-close">RỜI ĐI</button>`;
+  SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), event.opened ? "chestOpen" : info.sprite, 3);
+  const actionList = ui.overlayContent.querySelector(".overlay-actions");
+  actions.forEach(action => {
+    const button = document.createElement("button");
+    button.className = "event-action";
+    button.disabled = Boolean(action.disabled);
+    button.innerHTML = `<span>${action.label}</span><small>${action.detail}</small>`;
+    button.addEventListener("click", () => {
+      if (event.used) return;
+      const previousCooldowns = [...hero.cd];
+      action.run();
+      if (event.used) {
+        if (event.id.toLowerCase().includes("chest")) {
+          const chestSprite = ui.overlayContent.querySelector(".overlay-sprite");
+          if (chestSprite) SpriteCache.portrait(chestSprite, "chestOpen", 3);
+          ui.overlayContent.classList.add("chest-opening");
+          completeTurn(previousCooldowns);
+          window.setTimeout(() => {
+            if (overlayAction === event) closeOverlay();
+          }, 320);
+          return;
+        }
+        closeOverlay();
+        completeTurn(previousCooldowns);
+      } else {
+        renderEvent(event);
+        render();
+      }
+    });
+    actionList.append(button);
+  });
+  ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
+}
+
+function openChest(event) {
+  if (!event || event.used) return false;
+  if (event.id === "lockedChest") {
+    const keyIndex = usableInventory.findIndex(item => item.type === "key" && item.count > 0);
+    if (keyIndex < 0) {
+      setMessage("Rương cần chìa khóa dungeon.");
+      return false;
+    }
+    usableInventory[keyIndex].count--;
+    if (usableInventory[keyIndex].count <= 0) {
+      const consumedKey = usableInventory[keyIndex].id;
+      usableInventory.splice(keyIndex, 1);
+      quickSlots = quickSlots.map(itemId => itemId === consumedKey ? null : itemId);
+    }
+    saveConsumableInventory();
+  }
+  event.used = true;
+  event.opened = true;
+  if (typeof RPGCodex !== "undefined") RPGCodex.record("chest-opened", { id: event.id, title: EVENT_INFO[event.id]?.name, depth: run.depth });
+  RPGCombatAnimation.emit("chest-open", event.x, event.y,
+    event.id === "specialChest" || event.id === "rareChest" ? "#8ecbff" : "#ffd47a", 3);
+  if (event.id === "chest" && Math.random() < 0.15) {
+    const point = adjacentOpenSpot(event.x, event.y);
+    if (point) currentFloor.enemies.push(createMonster("mimic", point.x, point.y));
+    setMessage("Rương bật mở và để lộ hàm răng! Rương Ma xuất hiện.");
+    return true;
+  }
+  const source = event.id === "hiddenChest" ? "hiddenChest" :
+    event.id === "lockedChest" ? "lockedChest" :
+      ["rareChest", "specialChest"].includes(event.id) ? event.id : "chest";
+  const goldRange = event.id === "specialChest" ? [55, 85] :
+    event.id === "rareChest" || event.id === "lockedChest" ? [35, 60] :
+      event.id === "hiddenChest" ? [28, 48] : [18, 35];
+  const gold = Math.floor(randomBetween(goldRange[0], goldRange[1]) * (1 + gearStat("goldPct")));
+  grantGold(gold);
+  const gearDrop = dropGearLoot(source, event);
+  const totemDrop = dropTotemLoot(source, event);
+  const consumableDrop = dropConsumableLoot(
+    ["rareChest", "specialChest", "lockedChest", "hiddenChest"].includes(event.id) ? "rareChest" : "chest",
+    event
+  );
+  if (event.id === "specialChest" && !consumableDrop) {
+    const guaranteed = rollConsumableLoot("boss");
+    if (guaranteed) spawnLootDrop("consumable", guaranteed.item, guaranteed.quantity, event);
+  }
+  setMessage(`Mở ${EVENT_INFO[event.id].name}: nhận ${gold} vàng${gearDrop || totemDrop || consumableDrop ? ". Phần thưởng nằm ngay cạnh rương — nhặt bằng E hoặc bước tới." : ". Không tìm thấy vật phẩm trong rương."}`);
+  return true;
+}
+
+function canAffordGod(god) {
+  const cost = god.cost;
+  if (hero.classId === "crusader") return true;
+  if (cost.gold) return canSpendGold(Math.ceil(cost.gold * (hero.classId === "witch" ? 2 : 1) * (1 + gearStat("godCost"))));
+  if (cost.maxHp) return hero.maxHp > Math.ceil(cost.maxHp * (1 + gearStat("godCost"))) + 5;
+  if (cost.hpPct) return hero.hp > Math.ceil(hero.hp * cost.hpPct) + 2;
+  return true;
+}
+
+function worship(god, event) {
+  if (event.used || !canAffordGod(god)) return false;
+  const cost = god.cost;
+  const goldCost = hero.classId === "crusader" || !cost.gold
+    ? 0
+    : Math.ceil(cost.gold * (hero.classId === "witch" ? 2 : 1) * (1 + gearStat("godCost")));
+  const applyBlessing = () => {
+    if (hero.classId !== "crusader") {
+      if (cost.maxHp) {
+        hero.maxHp -= Math.ceil(cost.maxHp * (1 + gearStat("godCost")));
+        hero.hp = Math.min(hero.hp, hero.maxHp);
+      }
+      if (cost.hpPct) hero.hp -= Math.ceil(hero.hp * cost.hpPct);
+    }
+    const reward = god.gift(hero, run, grantGold);
+    event.used = true;
+    if (typeof RPGCodex !== "undefined") {
+      RPGCodex.setDiscovery(`lore:god:${god.id}`, "discovered", "Nhận ban phước");
+      RPGCodex.record("god-blessed", { id: god.id, title: god.name, reward });
+    }
+    setMessage(`${god.name} ban phước: ${reward}.`);
+    return true;
+  };
+  if (goldCost > 0) return purchaseWithGold(goldCost, applyBlessing);
+  return applyBlessing();
+}
+
+function closeOverlay() {
+  ui.overlay.hidden = true;
+  overlayAction = null;
+  render();
+}
+
+function interact() {
+  if (!hero || gameEnded || overlayAction) return;
+  if (collectNearbyLoot()) return;
+  const event = currentFloor.events.find(item => !item.used && distance(item, hero) <= 1);
+  if (event) {
+    openEvent(event);
+    return;
+  }
+  if (distance(hero, EXIT) <= 1) {
+    if (currentFloor.enemies.length) setMessage("Cửa thoát vẫn bị khóa. Hãy hạ hết quái vật.");
+    else setMessage("Cửa thoát đã mở. Bước lên cửa để sang tầng tiếp theo.");
+    return;
+  }
+  setMessage("Không có vật phẩm hoặc sự kiện nào ở gần để tương tác.");
+}
+
+function returnToClassSelect() {
+  gameEnded = false;
+  overlayAction = null;
+  ui.overlay.hidden = true;
+  ui.gameScreen.hidden = true;
+  showPanel("classes");
+}
+
+function revealEntireMap() {
+  revealMap = true;
+  drawMap();
+  setMessage("Bản đồ tầng này đã được mở hoàn toàn.");
+}
+
+function handleKey(event) {
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (ui.classScreen.hidden === false && !ui.start.disabled && key === "Enter") {
+    startRun();
+    return;
+  }
+  if (!hero || gameEnded) {
+    if (gameEnded && key === "Enter") returnToClassSelect();
+    return;
+  }
+  if (overlayAction) {
+    if (key === "Escape") closeOverlay();
+    return;
+  }
+  const directions = {
+    ArrowUp: [0, -1], w: [0, -1],
+    ArrowRight: [1, 0], d: [1, 0],
+    ArrowDown: [0, 1], s: [0, 1],
+    ArrowLeft: [-1, 0], a: [-1, 0]
+  };
+  if (directions[key]) {
+    event.preventDefault();
+    movePlayer(...directions[key]);
+  } else if (key === "q") {
+    usePotion();
+  } else if (key === "e") {
+    interact();
+  } else if (key === "r") {
+    revealEntireMap();
+  } else if (key === "1") {
+    useSkill(0);
+  } else if (key === "2") {
+    useSkill(1);
+  } else if (["3", "4", "5"].includes(key)) {
+    useQuickSlot(Number(key) - 3);
+  } else if (key === " ") {
+    event.preventDefault();
+    attackBasic();
+  } else if (key === "Escape") {
+    setMessage("Dùng nút bỏ cuộc nếu bạn muốn chọn class khác.");
+  }
+}
+
+renderClassCards();
+bindSettings();
+RPGCodex.init();
+document.querySelectorAll("[data-menu]").forEach(button => button.addEventListener("click", () => {
+  const destination = button.dataset.menu;
+  showPanel(destination === "play" ? "classes" : destination);
+}));
+document.querySelector("[data-home]").addEventListener("click", event => {
+  event.preventDefault();
+  showPanel("home");
+});
+ui.start.addEventListener("click", startRun);
+ui.attackCard.addEventListener("click", attackBasic);
+ui.skillButtons.forEach((button, index) => button.addEventListener("click", () => useSkill(index)));
+ui.potionButton.addEventListener("click", usePotion);
+ui.touchPotion.addEventListener("click", usePotion);
 document.querySelectorAll(".move-button").forEach(button => {
   button.addEventListener("click", () => {
-    const direction = button.dataset.move;
     const moves = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
-    move(...moves[direction]);
+    movePlayer(...moves[button.dataset.move]);
   });
 });
-
-touchPotion.addEventListener("click", drinkPotion);
-document.querySelector("#restart-button").addEventListener("click", freshState);
-freshState();
+ui.abandon.addEventListener("click", returnToClassSelect);
+ui.treeButton.addEventListener("click", openSkillTree);
+ui.inventoryButton.addEventListener("click", () => openInventory());
+ui.equipmentSlots.forEach(button => button.addEventListener("click", () => openInventory(button.dataset.slot)));
+document.addEventListener("keydown", handleKey);

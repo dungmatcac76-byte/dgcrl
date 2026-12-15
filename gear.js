@@ -1,0 +1,213 @@
+const ITEM_RARITIES = [
+  { id: "common", name: "THƯỜNG", color: "#b9b6aa", power: 1 },
+  { id: "uncommon", name: "BẤT THƯỜNG", color: "#76d39a", power: 1.35 },
+  { id: "rare", name: "HIẾM", color: "#73b5ff", power: 1.8 },
+  { id: "legend", name: "HUYỀN THOẠI", color: "#d792ff", power: 2.45 },
+  { id: "mythic", name: "THẦN THOẠI", color: "#ffb951", power: 3.3 }
+];
+
+const GEAR_SLOTS = [
+  { id: "helmet", name: "Mũ", models: ["helm", "crown", "mask", "hood", "horns", "circlet", "cap", "visor"] },
+  { id: "armor", name: "Giáp", models: ["chest", "robe", "plate", "coat", "scale", "mantle", "leather", "mail"] },
+  { id: "boots", name: "Chân", models: ["boots", "greaves", "sandals", "shoes", "sabaton", "treads", "wraps", "steps"] },
+  { id: "accessory", name: "Phụ kiện", models: ["ring", "amulet", "orb", "charm", "relic", "brooch", "crystal", "seal"] }
+];
+
+const GEAR_THEMES = [
+  { name: "Huyết Nguyệt", tag: "leech", colors: ["#e34d56", "#741d34", "#ffb36b"] },
+  { name: "Rễ Sống", tag: "regen", colors: ["#79cf64", "#28583b", "#d0f18a"] },
+  { name: "Thành Đồng", tag: "tank", colors: ["#a6b0bd", "#4d586b", "#f0d47a"] },
+  { name: "Bão Tố", tag: "crit", colors: ["#7ad7ed", "#315e9c", "#e7f8ff"] },
+  { name: "Độc Xà", tag: "poison", colors: ["#a8e260", "#456426", "#e9c45d"] },
+  { name: "Tro Tàn", tag: "burn", colors: ["#ff8745", "#8d382d", "#ffd56d"] },
+  { name: "Băng Kính", tag: "frost", colors: ["#92d9ff", "#416baf", "#e8fbff"] },
+  { name: "Tầm Bảo", tag: "gold", colors: ["#f1d466", "#96702a", "#fff1a1"] },
+  { name: "Bóng Đêm", tag: "dodge", colors: ["#ba8bf4", "#4b326f", "#ece0ff"] },
+  { name: "Hư Không", tag: "echo", colors: ["#ef77cb", "#753e84", "#ffe4fa"] },
+  { name: "Khai Sơn", tag: "stagger", colors: ["#e29b61", "#774733", "#ffe0a2"] },
+  { name: "Linh Hồn", tag: "ward", colors: ["#75dbc4", "#276765", "#d6fff5"] }
+];
+
+const GEAR_BASE_NAMES = {
+  helmet: ["Mũ", "Vương Miện", "Mặt Nạ", "Trùm Đầu", "Sừng", "Vòng Trán", "Nón", "Giáp Trán"],
+  armor: ["Áo Giáp", "Áo Choàng", "Giáp Tấm", "Chiến Bào", "Vảy Giáp", "Mantle", "Giáp Da", "Xích Giáp"],
+  boots: ["Ủng", "Hộ Chân", "Dép", "Giày", "Giáp Ống", "Bước Chân", "Băng Quấn", "Chiến Ngoa"],
+  accessory: ["Nhẫn", "Bùa Cổ", "Pháp Cầu", "Bùa Hộ Mệnh", "Di Vật", "Trâm Cài", "Tinh Thạch", "Ấn Chú"]
+};
+
+const GEAR_MODIFIERS = [
+  "Vô Danh", "Cổ Đại", "Lưu Đày", "Can Trường", "Rực Cháy", "Mộng Du", "Bất Khuất", "Lạc Lối",
+  "Thiên Thạch", "Hoàng Hôn", "Hắc Ám", "Bình Minh", "Linh Thiêng", "Hoang Dã", "Tĩnh Lặng", "Cuồng Phong"
+];
+
+const GEAR_COUNTS = { common: 220, uncommon: 150, rare: 90, legend: 40, mythic: 12 };
+
+function gearHash(text) {
+  let hash = 2166136261;
+  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
+  return hash >>> 0;
+}
+
+function gearRandom(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value += 0x6d2b79f5;
+    let result = value;
+    result = Math.imul(result ^ result >>> 15, result | 1);
+    result ^= result + Math.imul(result ^ result >>> 7, result | 61);
+    return ((result ^ result >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const GEAR_RARITY_BY_ID = (() => {
+  const rarityPool = ITEM_RARITIES.flatMap(rarity => Array(GEAR_COUNTS[rarity.id]).fill(rarity.id));
+  const random = gearRandom(gearHash("adfb-gear-rarity-v1"));
+  for (let index = rarityPool.length - 1; index > 0; index--) {
+    const target = Math.floor(random() * (index + 1));
+    [rarityPool[index], rarityPool[target]] = [rarityPool[target], rarityPool[index]];
+  }
+  const rarityById = {};
+  let globalIndex = 0;
+  for (const slot of GEAR_SLOTS) {
+    for (let index = 0; index < 128; index++) {
+      rarityById[`gear-${slot.id}-${String(index + 1).padStart(3, "0")}`] = rarityPool[globalIndex++];
+    }
+  }
+  return Object.freeze(rarityById);
+})();
+
+function makeGearItem(id, slot, index) {
+  const rarityId = GEAR_RARITY_BY_ID[id];
+  const rarity = ITEM_RARITIES.find(item => item.id === rarityId);
+  if (!rarity || !GEAR_SLOTS.some(item => item.id === slot)) {
+    throw new Error(`Unknown gear definition: ${id}`);
+  }
+  const theme = GEAR_THEMES[(index * 7 + slot.length * 3) % GEAR_THEMES.length];
+  const base = GEAR_BASE_NAMES[slot][index % GEAR_BASE_NAMES[slot].length];
+  const modifier = GEAR_MODIFIERS[Math.floor(index / GEAR_BASE_NAMES[slot].length) % GEAR_MODIFIERS.length];
+  const scale = rarity.power;
+  const roll = gearRandom(gearHash(id));
+  const stats = {};
+  const candidates = [
+    ["atk", 1.2], ["def", 1], ["maxHp", 3.2], ["crit", 1.8], ["dodge", 1.4],
+    ["leech", 0.025], ["regen", 0.25], ["ward", 1.3], ["goldPct", 0.05]
+  ];
+  const statCount = rarityId === "common" ? 1 : rarityId === "uncommon" ? 2 : 2 + Math.floor(roll() * 2);
+  const available = candidates.slice();
+  for (let candidateIndex = available.length - 1; candidateIndex > 0; candidateIndex--) {
+    const target = Math.floor(roll() * (candidateIndex + 1));
+    [available[candidateIndex], available[target]] = [available[target], available[candidateIndex]];
+  }
+  for (const [stat, amount] of available.slice(0, statCount)) {
+    const raw = amount * scale * (0.8 + roll() * 0.45);
+    stats[stat] = stat === "leech" || stat === "regen" || stat === "goldPct"
+      ? Number(raw.toFixed(2))
+      : Math.max(1, Math.round(raw));
+  }
+  const slotIcon = GEAR_SLOTS.find(item => item.id === slot).models[index % 8];
+  return {
+    id, slot, rarity: rarityId, name: `${modifier} ${theme.name} ${base} ${String(index + 1).padStart(3, "0")}`,
+    theme: theme.tag, colors: theme.colors, model: slotIcon, stats,
+    description: Object.entries(stats).map(([key, value]) => `${key === "atk" ? "+" + value + " ATK" : key === "def" ? "+" + value + " GIÁP" : key === "maxHp" ? "+" + value + " HP" : key === "crit" ? "+" + value + "% CHÍ MẠNG" : key === "dodge" ? "+" + value + "% NÉ" : key === "leech" ? "+" + Math.round(value * 100) + "% HÚT MÁU" : key === "regen" ? "+" + value + " HỒI MÁU/LƯỢT" : key === "ward" ? "+" + value + " KHIÊN" : "+" + Math.round(value * 100) + "% VÀNG"}`).join(" · ")
+  };
+}
+
+const GEAR_ITEMS = (() => {
+  const inventory = [];
+  for (const slot of GEAR_SLOTS) {
+    for (let index = 0; index < 128; index++) {
+      const id = `gear-${slot.id}-${String(index + 1).padStart(3, "0")}`;
+      inventory.push(makeGearItem(id, slot.id, index));
+    }
+  }
+  return inventory;
+})();
+
+const GEAR_LOOT_TABLES = Object.freeze({
+  monster: { chance: 0.14, rarity: "depth", allowTotem: false },
+  boss: { chance: 1, rarity: "boss-depth", allowTotem: true },
+  chest: { chance: 0.55, rarity: "depth", allowTotem: false },
+  rareChest: { chance: 1, rarity: "rare-depth", allowTotem: true },
+  lockedChest: { chance: 1, rarity: "depth", allowTotem: false },
+  specialChest: { chance: 1, rarity: "boss-depth", allowTotem: true },
+  hiddenChest: { chance: 0.75, rarity: "rare-depth", allowTotem: false }
+});
+
+const TOTEM_DEFINITIONS = [
+  { name: "Tim Sói Trăng", tag: "leech", pros: ["Hút máu +8%"], con: "Nhận thêm 8% sát thương.", stats: { leech: 0.08, taken: 0.08 } },
+  { name: "Hạt Mầm Bất Diệt", tag: "regen", pros: ["Hồi 1 HP mỗi lượt"], con: "Giảm 1 ATK.", stats: { regen: 1, atk: -1 } },
+  { name: "Mai Rùa Cổ", tag: "tank", pros: ["+3 giáp"], con: "−10% né tránh.", stats: { def: 3, dodge: -10 } },
+  { name: "Mắt Bão", tag: "crit", pros: ["+12% chí mạng"], con: "−2 giáp.", stats: { crit: 12, def: -2 } },
+  { name: "Nanh Độc", tag: "poison", pros: ["Đòn đánh có 20% gây độc"], con: "−10% máu tối đa.", stats: { poisonChance: 0.2, maxHpPct: -0.1 } },
+  { name: "Than Tim Quỷ", tag: "burn", pros: ["+3 ATK"], con: "Mất 1 HP sau mỗi 5 lượt.", stats: { atk: 3, selfBurn: 5 } },
+  { name: "Gương Băng", tag: "frost", pros: ["Kỹ năng đóng băng lâu hơn 1 lượt"], con: "−15% vàng nhặt được.", stats: { freeze: 1, goldPct: -0.15 } },
+  { name: "Đồng Xu Tham Lam", tag: "gold", pros: ["+35% vàng từ mọi nguồn"], con: "Quái vật có thêm 1 ATK.", stats: { goldPct: 0.35, enemyAtk: 1 } },
+  { name: "Lông Quạ Đêm", tag: "dodge", pros: ["+15% né tránh"], con: "−3 HP tối đa.", stats: { dodge: 15, maxHp: -3 } },
+  { name: "Bánh Răng Thời Gian", tag: "echo", pros: ["Hồi chiêu kỹ năng nhanh hơn 1"], con: "−15% sát thương kỹ năng.", stats: { cd: 1, skillDamage: -0.15 } },
+  { name: "Chuông Choáng", tag: "stagger", pros: ["+20% làm choáng"], con: "−1 ATK.", stats: { stagger: 0.2, atk: -1 } },
+  { name: "Giọt Sương Tiên", tag: "ward", pros: ["Suối tiên hồi thêm 25% HP"], con: "Giá cửa hàng tăng 20%.", stats: { spring: 0.25, shop: 0.2 } },
+  { name: "Mặt Nạ Thợ Săn", tag: "crit", pros: ["+2 ATK khi ở trên 75% HP"], con: "−5% né tránh.", stats: { highHpAtk: 2, dodge: -5 } },
+  { name: "Xương Cá Voi", tag: "tank", pros: ["Khiên đầu tầng +8"], con: "−2 ATK.", stats: { floorShield: 8, atk: -2 } },
+  { name: "Con Mắt Slime", tag: "leech", pros: ["Hút 3 HP khi tiêu diệt quái"], con: "Nhặt ít hơn 20% vàng.", stats: { killHeal: 3, goldPct: -0.2 } },
+  { name: "Hạt Hư Không", tag: "echo", pros: ["Dùng kỹ năng hồi 1 HP"], con: "Quái vật di chuyển nhanh hơn.", stats: { skillHeal: 1, enemyFast: true } },
+  { name: "Bùa Đôi", tag: "regen", pros: ["+2 ATK, +2 giáp"], con: "Mỗi đòn đánh mất 1 HP.", stats: { atk: 2, def: 2, attackCostHp: 1 } },
+  { name: "Tàn Tích Thần Mặt Trời", tag: "ward", pros: ["+20% sát thương lên boss"], con: "Mọi giá phải trả ở tượng thần tăng gấp đôi.", stats: { bossDamage: 0.2, godCost: 2 } }
+];
+
+const TOTEMS = TOTEM_DEFINITIONS.map((definition, index) => ({
+  ...definition,
+  id: `totem-${String(index + 1).padStart(2, "0")}`,
+  sprite: "totem",
+  colors: GEAR_THEMES[index % GEAR_THEMES.length].colors,
+  rarity: index < 6 ? "rare" : index < 14 ? "legend" : "mythic"
+}));
+
+function createItemModel(item, scale = 2) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 20 * scale;
+  canvas.height = 20 * scale;
+  const context = canvas.getContext("2d");
+  context.imageSmoothingEnabled = false;
+  const [main, shadow, highlight] = item.colors || ["#d9b866", "#654328", "#fff0a8"];
+  const hash = gearHash(item.id);
+  const random = gearRandom(hash);
+  const draw = (x, y, color) => {
+    context.fillStyle = color;
+    context.fillRect(x * scale, y * scale, scale, scale);
+  };
+  const slot = item.slot || "totem";
+  const shapes = {
+    helmet: [[6, 4, 8, 2], [4, 6, 12, 4], [5, 10, 10, 3], [3, 8, 3, 2], [14, 8, 3, 2], [8, 13, 4, 3]],
+    armor: [[6, 3, 8, 2], [4, 5, 12, 3], [3, 7, 14, 6], [5, 13, 10, 3], [7, 16, 6, 2]],
+    boots: [[5, 4, 4, 7], [11, 4, 4, 7], [4, 10, 6, 3], [10, 10, 6, 3], [3, 13, 7, 3], [10, 13, 7, 3]],
+    accessory: [[8, 3, 4, 3], [5, 6, 10, 2], [4, 8, 12, 5], [6, 13, 8, 2], [8, 15, 4, 2]],
+    totem: [[7, 3, 6, 3], [5, 6, 10, 2], [7, 8, 6, 7], [5, 15, 10, 2]]
+  };
+  const shape = shapes[slot] || shapes.totem;
+  for (const [x, y, width, height] of shape) {
+    for (let py = y; py < y + height; py++) {
+      for (let px = x; px < x + width; px++) {
+        const edge = px === x || px === x + width - 1 || py === y || py === y + height - 1;
+        draw(px, py, edge ? shadow : main);
+      }
+    }
+  }
+  for (let index = 0; index < 8; index++) {
+    const x = 5 + Math.floor(random() * 10);
+    const y = 5 + Math.floor(random() * 10);
+    draw(x, y, index % 3 === 0 ? highlight : main);
+  }
+  draw(9, 8, highlight);
+  draw(10, 8, highlight);
+  if ((hash & 1) === 0) {
+    draw(9, 9, shadow);
+    draw(10, 9, shadow);
+  }
+  if (item.rarity === "mythic" || item.rarity === "legend") {
+    draw(9, 2, highlight);
+    draw(10, 2, highlight);
+    draw(9, 1, main);
+    draw(10, 1, main);
+  }
+  return canvas;
+}

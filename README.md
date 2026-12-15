@@ -1,9 +1,43 @@
-# Dungeon Delver
+# AI Dungeon Final Boss
 
-A tiny turn-based dungeon crawler that runs directly in a web browser. No build step or dependencies are required.
+A Vietnamese pixel-art, turn-based dungeon crawler that runs directly in a browser. No dependencies or build step are needed.
 
 ## Play
 
-Open `index.html` in a browser. Move with **WASD** or the **arrow keys**; press **Q** to drink a healing potion. On touch screens, use the on-screen direction buttons.
+Open `index.html` in a browser. From the main menu choose **Vào trận**, select one of eight classes, then start the run. Explore four biomes with four dungeons each; each biome's fourth dungeon contains its boss. Defeat all enemies and reach the gold exit to progress. Beat the final boss in dungeon 4-4 to win.
 
-Walk into a creature to attack it. Creatures move or attack after each move and potion use. Find potions in the dungeon, defeat every creature to unseal the exit, and step onto the exit tile to win. Your adventure ends if your health reaches zero; restart from the result screen.
+### Controls
+
+- **WASD / arrow keys:** move one tile; movement-speed bonuses can grant an extra step. Walking into an enemy attacks it.
+- **Space:** use the basic-attack card against an enemy directly ahead.
+- **1 / 2:** use the selected class's two skill cards.
+- **Q:** use a healing-potion card (two at the start of each run); **3 / 4 / 5:** use the consumable assigned to that quick slot.
+- **E:** interact with a nearby event.
+- **R:** reveal the current map (debug/assist).
+- Each level grants a skill point shown in the character panel. Open **Cây kỹ năng** when you want to spend it; the branching tree is optional and never interrupts a turn.
+- Click a card or use the on-screen directional buttons on touch devices.
+- Every move, attack, skill, potion, and completed event advances one turn; visible enemies act after the player.
+
+## Game systems
+
+- Eight class-specific pixel sprites, two active skills, and a passive with three benefits and a drawback per class.
+- Four biomes (grassland, desert, library, hell), multi-room floors, unexplored fog of war, and a minimap. Floors use smaller enemy groups, with visible threat priorities and attack telegraphs to help plan target order.
+- Events include treasure chests, a mail carrier, traveling merchant, blacksmith, healing spring, deity statues, sacrifice altar, and mercenary encounters.
+- Hire one of five mercenaries with gold or challenge one to recruit them; a companion attacks nearby enemies each turn.
+- 512 generated pixel-art equipment items across helmet, armor, boots, and accessory slots; five rarity tiers; 18 equipable totems; themed equipment sets activate synergies.
+- The blacksmith can craft unlocked recipes, enhance equipment up to five times, salvage spare gear into materials, or reforge an item's primary stat. The enchanter offers random or stat-targeted enchantments and can cleanse curses; each service transaction checks and deducts its gold and materials together.
+- Gear, enchantments, curses, and set bonuses feed a capped stat pipeline for combat, elemental damage and resistance, armor penetration, status effects, healing, mana costs, and turn-based movement/cooldowns.
+- Earn gold from combat, chests, events, and clearing each dungeon; use the shared balance at shops, altars, and to hire companions. Equipment rarity is fixed by item ID across reloads. Equip items from the inventory panel; each item shows its stats and totems also list their drawback.
+- A 400-item consumable pool includes healing, poison, stun, revive, fire, smoke, cleansing, shielding, light, and dungeon-key items. Items are earned from chests and related event/NPC interactions rather than dropped by defeated monsters or scattered by exploration milestones. Open the inventory to browse equipment and consumables separately; drag consumables to quick slots **3 / 4 / 5** (or tap an item to assign it). Each run starts with two healing potions and no carried consumables. Fire abilities can ignite grass; standing in unburnt grass hides you from nearby enemies.
+- The dungeon camera follows the hero closely. Torch, fire, and crystal light reveal nearby rooms; the viewport, minimap, and animated pixel sprites keep exploration focused on the current room.
+- The HUD uses a dark, brass-trimmed pixel-RPG layout: character and passive panels sit to the left of the dungeon, with objectives, inventory, and log to the right; combat cards form a compact action bar beneath the map. Mobile layouts stack these regions for readability.
+- Enemies have animated idle, movement, and attack motions.
+- The main menu includes seven persisted settings and credits the game to `dungmatcac76-byte`.
+
+## Grand Codex
+
+Open the **GRAND CODEX** button in the top bar at any time, or interact with the Librarian event inside a dungeon. Its ten sections are assembled from the game's current item, monster, skill, crafting, class, biome, event, and rules data. Search and filters only return entries that have been encountered or discovered.
+
+Codex discovery history is stored separately in `localStorage` under `adfb-grand-codex-v1`; existing game saves are not migrated into it, and no pre-installation discoveries or run history are invented. Enemies are recorded when they become visible, items and materials when acquired, skills when used, and a dungeon when entered or completed. Loot source probabilities are derived from active loot tables where the game exposes enough information; item-specific equipment chances are labeled as source-level chances when ownership and eligibility affect the result.
+
+This is a static site and can be deployed from the repository root on Netlify without a build command.

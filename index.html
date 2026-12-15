@@ -1,109 +1,197 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111313">
-    <title>Dungeon Delver</title>
+    <meta name="theme-color" content="#0a0808">
+    <meta name="description" content="AI Dungeon Final Boss - pixel-art dungeon crawler roguelike.">
+    <title>AI Dungeon Final Boss</title>
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <main class="game-shell">
+    <main class="app-shell">
       <header class="topbar">
-        <a class="brand" href="#" aria-label="Dungeon Delver home">
-          <span class="brand-mark" aria-hidden="true">✦</span>
-          <span>DUNGEON <b>DELVER</b></span>
+        <a class="brand" href="#" aria-label="AI Dungeon Final Boss" data-home>
+          <span class="brand-mark">✦</span><span>AI <b>DUNGEON</b> FINAL BOSS</span>
         </a>
-        <span class="chapter-label"><span class="live-dot"></span> THE FORGOTTEN DEPTHS</span>
+        <span class="chapter-label">A TURN-BASED PIXEL ROGUELIKE</span>
+        <button id="open-codex-button" class="codex-top-button" type="button">✦ GRAND CODEX</button>
       </header>
 
-      <section class="game-layout" aria-label="Dungeon game">
-        <div class="game-column">
-          <div class="heading-row">
-            <div>
-              <p class="eyebrow">FLOOR 01 <span>—</span> THE OLD CATACOMBS</p>
-              <h1>Find your way out.</h1>
-            </div>
-            <div class="turn-badge"><span aria-hidden="true">◷</span> <span id="turn-count">0</span> TURNS</div>
-          </div>
+      <section id="menu-screen" class="menu-screen">
+        <div class="fire-field" aria-hidden="true"><div class="fire-glow"></div><div class="ember ember-one"></div><div class="ember ember-two"></div><div class="ember ember-three"></div><div class="ember ember-four"></div></div>
+        <div class="ai-whispers" aria-label="AI collaborators"><span>GPT</span><span>CLAUDE</span><span>GEMINI</span><span>DEEPSEEK</span><span>LLAMA</span></div>
+        <div class="title-lockup">
+          <p class="eyebrow">4 BIOME · 16 DUNGEON · 1 CHUYẾN ĐI</p>
+          <h1 class="game-title"><span>AI DUNGEON</span><b>FINAL BOSS</b></h1>
+          <p class="title-subtitle">Lửa chờ dưới lòng đất. Hãy chuẩn bị build của bạn.</p>
+        </div>
+        <nav class="main-menu" aria-label="Menu chính">
+          <button data-menu="play"><span class="menu-index">01</span><span><b>VÀO TRẬN</b><small>Chọn nhân vật và bắt đầu</small></span><i>↗</i></button>
+          <button data-menu="settings"><span class="menu-index">02</span><span><b>CÀI ĐẶT</b><small>Điều chỉnh trải nghiệm</small></span><i>↗</i></button>
+          <button data-menu="credits"><span class="menu-index">03</span><span><b>CREDIT</b><small>Những người tạo nên trò chơi</small></span><i>↗</i></button>
+        </nav>
+        <p class="menu-edition">DELVERS WANTED <span>✦</span> BUILD 0.2</p>
+      </section>
 
-          <div class="dungeon-frame">
-            <div class="dungeon-topline">
-              <span><span class="live-dot"></span> DUNGEON 01</span>
-              <span id="enemy-count">4 CREATURES REMAIN</span>
-            </div>
-            <div id="dungeon" class="dungeon" role="grid" aria-label="Dungeon map"></div>
-            <div id="game-overlay" class="game-overlay" hidden>
-              <div class="overlay-card">
-                <span id="overlay-icon" class="overlay-icon" aria-hidden="true">✦</span>
-                <p id="overlay-kicker" class="eyebrow">DUNGEON CLEARED</p>
-                <h2 id="overlay-title">You made it out.</h2>
-                <p id="overlay-copy">The catacombs will remember your name.</p>
-                <button id="restart-button" class="primary-button">PLAY AGAIN <span aria-hidden="true">↗</span></button>
-              </div>
-            </div>
-          </div>
+      <section id="settings-screen" class="subscreen" hidden>
+        <button class="back-button" data-menu="home">← MENU CHÍNH</button>
+        <div class="subscreen-heading"><p class="eyebrow">TÙY CHỈNH TRẢI NGHIỆM</p><h1>Cài đặt</h1></div>
+        <div class="settings-grid">
+          <label class="setting-row"><span><b>Độ khó</b><small>Điều chỉnh sức mạnh quái vật</small></span><select id="setting-difficulty"><option value="story">Cốt truyện</option><option value="normal" selected>Phiêu lưu</option><option value="hard">Ác mộng</option></select></label>
+          <label class="setting-row range-row"><span><b>Độ phóng bản đồ</b><small>Điều chỉnh tầm nhìn của dungeon</small></span><input id="setting-zoom" type="range" min="6" max="12" value="8"><output id="setting-zoom-value">8</output></label>
+          <label class="setting-row"><span><b>Minimap</b><small>Hiện bản đồ thu nhỏ trong dungeon</small></span><input id="setting-minimap" type="checkbox" checked></label>
+          <label class="setting-row"><span><b>Sát thương nổi</b><small>Hiện lượng sát thương trên bản đồ</small></span><input id="setting-damage" type="checkbox" checked></label>
+          <label class="setting-row"><span><b>Thanh máu quái</b><small>Hiện máu của kẻ địch đã phát hiện</small></span><input id="setting-enemy-health" type="checkbox" checked></label>
+          <label class="setting-row"><span><b>Giảm hiệu ứng chớp</b><small>Hạn chế nhấp nháy khi đánh trúng</small></span><input id="setting-reduced-flash" type="checkbox"></label>
+          <label class="setting-row"><span><b>Kích thước giao diện</b><small>Phóng to chữ và bảng thông tin</small></span><input id="setting-ui-scale" type="range" min="90" max="115" value="100"><output id="setting-ui-scale-value">100%</output></label>
+        </div>
+        <button class="primary-button" data-menu="home">LƯU VÀ QUAY LẠI</button>
+      </section>
 
-          <div class="game-footer">
-            <span class="legend-item"><span class="legend-swatch wall"></span> WALL</span>
-            <span class="legend-item"><span class="legend-swatch floor"></span> FLOOR</span>
-            <span class="legend-item"><span class="legend-token hero-token">◆</span> YOU</span>
-            <span class="legend-item"><span class="legend-token enemy-token">◆</span> ENEMY</span>
+      <section id="credits-screen" class="subscreen credits-screen" hidden>
+        <button class="back-button" data-menu="home">← MENU CHÍNH</button>
+        <div class="credits-content"><p class="eyebrow">MADE IN THE DEPTHS</p><h1>Credit</h1><div class="credit-star">✦</div><p class="credit-label">THIẾT KẾ · LẬP TRÌNH · Ý TƯỞNG</p><h2>dungmatcac76-byte</h2><p class="credit-note">Trò chơi này được tạo bởi bạn.<br>Tất cả vinh danh thuộc về bạn.</p><div class="credit-line"></div><p class="credit-small">CẢM ƠN BẠN ĐÃ CHƠI</p></div>
+      </section>
+
+      <section id="class-screen" class="class-screen" hidden>
+        <button class="back-button" data-menu="home">← MENU CHÍNH</button>
+        <div class="intro">
+          <p class="eyebrow">MỘT CHUYẾN PHIÊU LƯU 16 TẦNG</p>
+          <h1>Chọn con đường<br>của bạn.</h1>
+          <p class="intro-copy">Bốn vùng đất. Mười sáu dungeon. Một chuyến đi không có đường lui.</p>
+        </div>
+        <div id="class-grid" class="class-grid" aria-label="Chọn class"></div>
+        <div class="class-footer">
+          <p id="class-hint">Chọn một class để xem chỉ số, kỹ năng và nội tại.</p>
+          <button id="start-game" class="primary-button" disabled>BẮT ĐẦU HÀNH TRÌNH <span>↗</span></button>
+        </div>
+      </section>
+
+      <section id="game-screen" class="game-screen" hidden>
+        <div class="game-heading">
+          <div>
+            <p id="floor-label" class="eyebrow">BIOME 1 · DUNGEON 1-1</p>
+            <h1 id="floor-name">Bìa Rừng</h1>
+            <p id="floor-subtitle" class="floor-subtitle"></p>
+          </div>
+          <div class="run-badges">
+            <span class="turn-badge">TẦNG <b id="depth-value">1 / 16</b></span>
+            <span class="turn-badge">PIXEL TIME <b id="turn-value">0</b></span>
           </div>
         </div>
 
-        <aside class="sidebar">
-          <section class="panel status-panel">
-            <div class="panel-heading"><span>YOUR ADVENTURER</span><span class="panel-icon">✳</span></div>
-            <div class="hero-card">
-              <div class="hero-avatar" aria-hidden="true">♟</div>
-              <div><h2>The Delver</h2><p>WANDERER · LEVEL 1</p></div>
-            </div>
-            <div class="stat-block">
-              <div class="stat-label"><span>HEALTH</span><span id="health-value">10 / 10</span></div>
-              <div id="health-bar" class="health-bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
-                <span></span>
+        <div class="game-layout">
+          <aside class="sidebar sidebar-left">
+            <section class="panel hero-panel">
+              <div class="panel-heading"><span>NHÂN VẬT</span><span id="class-role" class="role-label"></span></div>
+              <div class="hero-card">
+                <canvas id="hero-portrait" width="56" height="56" aria-label="Chân dung nhân vật"></canvas>
+                <div class="hero-copy"><h2 id="hero-name"></h2><p>CẤP <b id="hero-level">1</b> · <span id="hero-xp"></span> XP</p><span id="stealth-indicator" hidden>🌿 ĐANG LẨN TRỐN</span></div>
               </div>
-              <div id="health-hearts" class="heart-row" aria-label="10 health"></div>
+              <div class="skill-point-readout"><span>ĐIỂM KỸ NĂNG</span><b id="skill-points">0</b></div>
+              <button id="skill-tree-button" class="tree-button">✦ MỞ CÂY KỸ NĂNG</button>
+              <div class="health-label"><span>HP</span><b id="health-value"></b></div>
+              <div class="health-bar"><span id="health-fill"></span></div>
+              <div class="mana-label"><span>MP</span><b id="mana-value"></b></div>
+              <div class="mana-bar"><span id="mana-fill"></span></div>
+              <div class="stats-row"><span>⚔ <b id="attack-value"></b></span><span>⬡ <b id="defense-value"></b></span><span>✦ <b id="crit-value"></b></span></div>
+              <div class="resources-row">
+                <span class="resource"><canvas id="potion-icon" width="20" height="20"></canvas> <b id="potion-count"></b></span>
+                <span class="resource"><canvas id="gold-icon" width="20" height="20"></canvas> <b id="gold-count"></b></span>
+                <span class="resource"><span aria-hidden="true">☠</span> <b id="kill-count"></b></span>
+              </div>
+            </section>
+            <section class="panel passive-panel">
+              <div class="panel-heading"><span>NỘI TẠI · <span id="passive-name"></span></span><span class="passive-mark">✳</span></div>
+              <div id="passive-pros" class="passive-list"></div>
+              <p class="drawback"><span>ĐIỂM YẾU</span><span id="passive-con"></span></p>
+            </section>
+          </aside>
+
+          <section class="game-column">
+            <div class="dungeon-frame">
+              <div class="dungeon-topline">
+                <span><span class="live-dot"></span><span id="biome-name">ĐỒNG CỎ XANH</span></span>
+                <span><b id="enemy-count">0 QUÁI CÒN LẠI</b> · <span id="light-level">LỬA ĐUỐC</span></span>
+              </div>
+              <canvas id="dungeon" width="1200" height="520" aria-label="Bản đồ dungeon" tabindex="0"></canvas>
+              <div id="minimap-shell" class="minimap-shell" aria-label="Minimap">
+                <span>MINIMAP</span><canvas id="minimap" width="172" height="124" aria-label="Bản đồ thu nhỏ"></canvas>
+              </div>
+              <div id="game-overlay" class="game-overlay" hidden>
+                <div id="overlay-content" class="overlay-card"></div>
+              </div>
             </div>
-            <div class="stat-divider"></div>
-            <div class="inventory-row">
-              <div class="inventory-icon potion-icon" aria-hidden="true">✦</div>
-              <div><span class="inventory-name">Healing potion</span><span class="inventory-description">Restores 4 health</span></div>
-              <span id="potion-count" class="inventory-count">× 2</span>
+            <div class="map-legend">
+              <span><i class="legend-dot player-dot"></i> BẠN</span>
+              <span><i class="legend-dot enemy-dot"></i> QUÁI</span>
+              <span><i class="legend-dot event-dot"></i> SỰ KIỆN</span>
+              <span><i class="legend-dot exit-dot"></i> CỬA RA</span>
+              <span id="map-hint">Di chuyển: WASD / phím mũi tên</span>
             </div>
-            <div class="inventory-row">
-              <div class="inventory-icon monster-icon" aria-hidden="true">♨</div>
-              <div><span class="inventory-name">Monsters slain</span><span class="inventory-description">Clear the floor to unlock the exit</span></div>
-              <span id="kill-count" class="inventory-count">0 / 4</span>
+            <section class="panel skills-panel">
+              <div class="panel-heading"><span>BỘ BÀI CHIẾN ĐẤU</span><span class="panel-note">MỖI LÁ = 1 LƯỢT</span></div>
+              <div class="skill-buttons card-hand">
+                <button id="attack-card" class="skill-button action-card"><span class="card-art"><canvas width="42" height="42"></canvas><kbd>SPACE</kbd></span><span><b>Đánh thường</b><small>Đánh kẻ địch phía trước.</small></span></button>
+                <button id="skill-1" class="skill-button action-card"><span class="card-art"><canvas width="42" height="42"></canvas><kbd>1</kbd></span><span><b></b><small></small></span><em></em></button>
+                <button id="skill-2" class="skill-button action-card"><span class="card-art"><canvas width="42" height="42"></canvas><kbd>2</kbd></span><span><b></b><small></small></span><em></em></button>
+                <button id="potion-button" class="skill-button action-card item-card"><span class="card-art"><canvas width="42" height="42"></canvas><kbd>Q</kbd></span><span><b>Bình hồi máu</b><small>Hồi phục 40% HP.</small></span><em id="potion-button-count">× 2</em></button>
+                <div id="usable-cards" class="usable-cards" aria-label="Thẻ vật phẩm dùng được"></div>
+              </div>
+              <p id="skill-hint" class="skill-hint">Chọn thẻ hoặc phím tắt để hành động. Mỗi thẻ đẩy thời gian tiến một lượt.</p>
+            </section>
+            <div class="touch-controls" aria-label="Điều khiển cảm ứng">
+              <div>
+                <button class="move-button" data-move="up" aria-label="Đi lên">↑</button>
+                <button class="move-button" data-move="left" aria-label="Đi trái">←</button>
+                <button class="move-button" data-move="down" aria-label="Đi xuống">↓</button>
+                <button class="move-button" data-move="right" aria-label="Đi phải">→</button>
+              </div>
+              <button id="touch-potion" class="potion-button">✦ HỒI MÁU</button>
             </div>
           </section>
 
-          <section class="panel objective-panel">
-            <div class="panel-heading"><span>YOUR OBJECTIVE</span><span class="objective-step">01 / 01</span></div>
-            <div class="objective-copy"><span class="objective-check">1</span><div><h3>Escape the catacombs</h3><p>Defeat every creature, then find the exit.</p></div></div>
-            <div class="exit-hint"><span class="exit-symbol" aria-hidden="true">↗</span><span>The sealed door is marked <b>EXIT</b></span></div>
-          </section>
+          <aside class="sidebar sidebar-right">
+            <section class="panel objective-panel">
+              <div class="panel-heading"><span>MỤC TIÊU</span><span id="floor-progress" class="panel-note"></span></div>
+              <p id="objective-text" class="objective-text"></p>
+              <div id="threat-priorities" class="threat-priorities" aria-live="polite"></div>
+              <p class="event-hint"><kbd>E</kbd> tương tác · <kbd>R</kbd> xem bản đồ</p>
+            </section>
 
-          <section class="panel log-panel">
-            <div class="panel-heading"><span>FIELD NOTES</span><span class="log-indicator">LIVE</span></div>
-            <p id="game-message" class="game-message" aria-live="polite">The air is cold. Find a way through.</p>
-          </section>
+            <section class="panel equipment-panel">
+              <div class="panel-heading"><span>TRANG BỊ & TOTEM</span><button id="inventory-button" class="inventory-open">TÚI ĐỒ ▦</button></div>
+              <div class="equipment-grid">
+                <button class="equip-slot" data-slot="helmet"><canvas width="32" height="32"></canvas><span>MŨ</span><b>Trống</b></button>
+                <button class="equip-slot" data-slot="armor"><canvas width="32" height="32"></canvas><span>GIÁP</span><b>Trống</b></button>
+                <button class="equip-slot" data-slot="boots"><canvas width="32" height="32"></canvas><span>CHÂN</span><b>Trống</b></button>
+                <button class="equip-slot" data-slot="accessory"><canvas width="32" height="32"></canvas><span>PHỤ KIỆN</span><b>Trống</b></button>
+                <button class="equip-slot totem-slot" data-slot="totem"><canvas width="32" height="32"></canvas><span>TOTEM</span><b>Trống</b></button>
+              </div>
+              <p id="synergy-text" class="synergy-text">Trang bị vật phẩm cùng hệ để kích hoạt cộng hưởng.</p>
+            </section>
 
-          <section class="controls-panel">
-            <div class="panel-heading"><span>CONTROLS</span></div>
-            <div class="control-line"><span>MOVE</span><span class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>or</span> <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></span></div>
-            <div class="control-line"><span>DRINK POTION</span><span class="key-group"><kbd>Q</kbd></span></div>
-            <div class="touch-controls" aria-label="Touch controls">
-              <button class="move-button" data-move="up" aria-label="Move up">↑</button>
-              <div><button class="move-button" data-move="left" aria-label="Move left">←</button><button class="move-button" data-move="down" aria-label="Move down">↓</button><button class="move-button" data-move="right" aria-label="Move right">→</button></div>
-              <button id="touch-potion" class="potion-button">✦ DRINK POTION</button>
-            </div>
-          </section>
-        </aside>
+            <section class="panel log-panel">
+              <div class="panel-heading"><span>NHẬT KÝ</span><span class="log-indicator">LIVE</span></div>
+              <p id="game-message" aria-live="polite"></p>
+            </section>
+
+            <button id="abandon-button" class="text-button">BỎ CUỘC / CHỌN CLASS KHÁC</button>
+          </aside>
+        </div>
       </section>
-      <footer class="page-footer"><span>ONE STEP AT A TIME.</span><span>A LITTLE ADVENTURE FOR A LONG NIGHT <b>✦</b></span></footer>
+      <footer class="page-footer"><span>ĐI TỪNG BƯỚC. SỐNG SÓT TỪNG TẦNG.</span><span>ĐƯỢC TẠO BẰNG PIXEL <b>✦</b></span></footer>
     </main>
+    <div id="codex-root" class="codex-root" hidden></div>
+    <script src="data.js"></script>
+    <script src="sprites.js"></script>
+    <script src="gear.js"></script>
+    <script src="consumables.js"></script>
+    <script src="rpg-systems.js"></script>
+    <script src="rpg-skills.js"></script>
+    <script src="combat-animation.js"></script>
+    <script src="grand-codex.js"></script>
     <script src="game.js"></script>
   </body>
 </html>

@@ -120,6 +120,7 @@ const MONSTERS = {
   // Grass
   slime:   { name: "Slime Xanh", sprite: "slime", type: "beast", hp: 7, atk: 2, def: 0, xp: 3, gold: [1, 3], desc: "Dẻo dai, chậm chạp." },
   goblin:  { name: "Yêu Tinh Cỏ", sprite: "goblin", type: "beast", hp: 9, atk: 3, def: 0, xp: 4, gold: [2, 5], desc: "Tham lam, hay cướp vàng." , steal: true },
+  snake:   { name: "Rắn Độc", sprite: "snake", type: "beast", hp: 8, atk: 3, def: 0, xp: 5, gold: [2, 4], poison: 3, desc: "Răng nanh tẩm độc; hạ gục trước khi độc bào mòn HP." },
   bee:     { name: "Ong Bắp Cày", sprite: "bee", type: "beast", hp: 5, atk: 2, def: 0, xp: 3, gold: [0, 2], fast: true, erratic: true, poison: 2, flying: true, desc: "Bay loạn xạ, chích có độc." },
   wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, desc: "Di chuyển 2 ô mỗi lượt." },
   mushroom:{ name: "Nấm Độc", sprite: "mushroom", type: "plant", hp: 12, atk: 3, def: 1, xp: 5, gold: [1, 4], stationary: true, ranged: 3, poison: 3, desc: "Đứng yên, phun bào tử độc 3 ô." },
@@ -165,7 +166,7 @@ const BIOMES = [
   {
     id: "grass", name: "Đồng Cỏ Xanh", subtitle: "Nơi khởi đầu của mọi chuyến phiêu lưu",
     floors: ["Bìa Rừng", "Thảo Nguyên Gió", "Thung Lũng Nấm", "Hang Lão Mộc"],
-    monsters: ["slime", "goblin", "bee", "wolf", "mushroom", "boar"], boss: "treantKing",
+    monsters: ["slime", "goblin", "snake", "bee", "wolf", "mushroom", "boar"], boss: "treantKing",
     colors: { floor: "#3f6b34", floor2: "#467a39", speck: "#5f9a48", flower: "#f4e27a", flower2: "#f08cb0",
       wallTop: "#2a4a2c", wallFace: "#5c6b4a", wallLine: "#46533a", wallMoss: "#4f8a3c", fog: "#0c140d", accent: "#c8ec8d" }
   },
@@ -198,7 +199,7 @@ const GODS = [
   { id: "life", name: "Sylvara — Thần Sự Sống", eye: "#8cf05a", desc: "Dâng 35 vàng để nhận +5 HP tối đa và hồi đầy máu.", cost: { gold: 35 }, gift: h => { h.maxHp += 5; h.hp = h.maxHp; return "+5 HP tối đa, hồi đầy"; } },
   { id: "time", name: "Chronis — Thần Thời Gian", eye: "#d0a0ff", desc: "Dâng 40 vàng để làm mới kỹ năng và giảm vĩnh viễn 1 lượt hồi của kỹ năng 2.", cost: { gold: 40 }, gift: h => { h.cdBonus[1] = (h.cdBonus[1] || 0) + 1; h.cd = [0, 0]; return "Kỹ năng 2 hồi nhanh hơn 1 lượt"; } },
   { id: "shadow", name: "Umbra — Thần Bóng Tối", eye: "#c070ff", desc: "Dâng 3 HP tối đa để nhận +6% chí mạng và +5% né tránh.", cost: { maxHp: 3 }, gift: h => { h.crit += 6; h.dodge += 5; return "+6% chí mạng, +5% né"; } },
-  { id: "fortune", name: "Aurum — Thần Tài Lộc", eye: "#ffe46a", desc: "Dâng 15% HP hiện tại để nhận vàng (40 + 15 mỗi tầng).", cost: { hpPct: 0.15 }, gift: (h, run) => { const g = 40 + 15 * run.depth; run.gold += g; return `+${g} vàng`; } }
+  { id: "fortune", name: "Aurum — Thần Tài Lộc", eye: "#ffe46a", desc: "Dâng 15% HP hiện tại để nhận vàng (40 + 15 mỗi tầng).", cost: { hpPct: 0.15 }, gift: (h, run, grantGold) => { const g = 40 + 15 * run.depth; grantGold(g); return `+${g} vàng`; } }
 ];
 
 const WARES = [
@@ -213,9 +214,17 @@ const WARES = [
 
 const EVENT_INFO = {
   chest: { name: "Rương Báu", sprite: "chest" },
+  rareChest: { name: "Rương Hiếm", sprite: "chest" },
+  lockedChest: { name: "Rương Khóa", sprite: "chest" },
+  specialChest: { name: "Rương Hầm Ngục", sprite: "chest" },
+  hiddenChest: { name: "Rương Bí Mật", sprite: "chest" },
   mailman: { name: "Người Đưa Thư", sprite: "mailman" },
   peddler: { name: "Người Bán Hàng Rong", sprite: "peddler" },
   blacksmith: { name: "Thợ Rèn", sprite: "blacksmith" },
+  enchanter: { name: "Pháp Sư Phù Phép", sprite: "enchanter" },
   spring: { name: "Hồ Suối Tiên", sprite: "spring" },
-  statue: { name: "Tượng Thần", sprite: "statue" }
+  statue: { name: "Tượng Thần", sprite: "statue" },
+  sacrifice: { name: "Bàn Tế Giao Hoán", sprite: "statue" },
+  mercenary: { name: "Lính Đánh Thuê", sprite: "mercCaptain" },
+  librarian: { name: "Thủ Thư", sprite: "librarian" }
 };
