@@ -68,19 +68,19 @@ const SPRITES = {
     "..BbbbbB.n..",
     "..BBBBBB...."
   ]},
-  witch: { pal: { P: "#4a2470", p: "#8d55c9", h: "#24122e", g: "#8cf05a", s: "#e9d6c8" }, rows: [
-    "......PPp...",
-    ".....PPP....",
-    "....PPPPP...",
-    "...PgggggP..",
-    ".PPPPPPPPPP.",
-    "..hsksksh.gy",
-    "..hsssssh.n.",
-    "..hPpppPhn..",
-    "..sPpppPsn..",
-    "..PpppppP...",
-    ".PpppppppP..",
-    ".PPPPPPPPP.."
+  witch: { pal: { P: "#43235f", p: "#9664bd", h: "#21182e", g: "#b6f27a", s: "#f0d4c2", G: "#6b3c8b", y: "#d8bd72", w: "#d8d0f0" }, rows: [
+    "....PPPP....",
+    "...PPPPPP...",
+    "..PPPPPPPP..",
+    "..hssssssh..",
+    "..hskssskh..",
+    "..hssssssh..",
+    "...GPPPPG...",
+    "..GPPPPPPG..",
+    ".GPPpPPpPPG.",
+    ".GPPPPPPPPG.",
+    "..hh..hh..y.",
+    "..pp..pp..y."
   ]},
   crusader: { pal: {}, rows: [
     "...aaaaa..l.",
