@@ -1370,7 +1370,7 @@ function createMonster(id, x, y) {
     rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
     ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
       "slow", "regen", "thorns", "burrow", "ghost", "dodge", "lifesteal", "steal", "explode",
-      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage", "howl", "deathBurst", "deathPoison"]
+      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage", "howl", "deathBurst", "deathPoison", "sticky"]
       .filter(key => template[key] !== undefined)
       .map(key => [key, template[key]])),
     fast: Boolean(template.fast || gearStat("enemyFast")),
@@ -3177,7 +3177,7 @@ function movePlayer(dx, dy) {
   if (enemy) {
     attackMonster(enemy, 1, { skill: false });
   } else {
-    const speed = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === "moveSpeed"), "moveSpeed");
+    const speed = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === "moveSpeed"), "moveSpeed") * (hero.stickyTurns > 0 ? 0.5 : 1);
     hero.moveRemainder = (hero.moveRemainder || 0) + Math.max(0, speed - 1);
     const extraSteps = hero.moveRemainder >= 1 ? 1 : 0;
     for (let step = 0; step <= extraSteps; step++) {
@@ -3390,6 +3390,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   }
   actEnemies();
   if (gameEnded) return;
+  if (hero.stickyTurns > 0) hero.stickyTurns--;
   tickHeroStatuses();
   tickEnemyStatuses();
   hero.cd = hero.cd.map((cooldown, index) => previousCooldowns[index] > 0 ? Math.max(0, cooldown - 1) : cooldown);
@@ -3558,11 +3559,6 @@ function actEnemies() {
     if (distance(enemy, hero) > 7) continue;
     enemy.turns++;
     if (enemy.hp <= 0) continue;
-    if (!enemy.alerted) {
-      enemy.alerted = true;
-      setMessage(`${enemy.name} đã phát hiện ra bạn!`);
-      if (typeof RPGSound !== "undefined") RPGSound.SFX.alert();
-    }
     if (enemy.howl) {
       enemy.howlCooldown = Math.max(0, enemy.howlCooldown - 1);
       if (enemy.howlCooldown === 0 && distance(enemy, hero) <= 5 && currentFloor.enemies.length < 9) {
@@ -3579,6 +3575,11 @@ function actEnemies() {
     if (hero.hidden) {
       hero.hidden = false;
       setMessage("Cỏ lay động, kẻ địch đã phát hiện ra bạn!");
+    }
+    if (!enemy.alerted && !hero.hidden && isVisible(enemy.x, enemy.y)) {
+      enemy.alerted = true;
+      setMessage(`${enemy.name} đã phát hiện ra bạn!`);
+      if (typeof RPGSound !== "undefined") RPGSound.SFX.alert();
     }
     if (enemy.stun > 0 || enemy.freeze > 0) {
       if (enemy.stun > 0) enemy.stun--;
@@ -3668,6 +3669,10 @@ function monsterAttack(enemy, ranged = false, charge = false) {
   if (enemy.effects.poison) hero.poison = Math.max(hero.poison, enemy.effects.poison);
   if (enemy.effects.burn) hero.burn = Math.max(hero.burn, enemy.effects.burn);
   if (enemy.effects.blind) hero.blind = Math.max(hero.blind, enemy.effects.blind);
+  if (enemy.sticky) {
+    hero.stickyTurns = Math.max(hero.stickyTurns || 0, 2);
+    setMessage(`${enemy.name} bám chất nhầy vào chân bạn; di chuyển bị chậm trong lượt kế tiếp.`);
+  }
   if (enemy.lifesteal) healEnemy(enemy, Math.floor(damage * enemy.lifesteal));
   if (enemy.steal && hero.gold > 0) {
     const stolen = Math.min(3, hero.gold);
