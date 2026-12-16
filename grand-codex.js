@@ -648,8 +648,6 @@
     }
     if (query) {
       result = result.filter(entry => {
-        const discovery = stateOf(entry);
-        if (discovery === "unknown") return false;
         const searchable = [
           entry.title, entry.id, entry.sourceId, entry.summary, entry.description,
           entry.category, entry.slot, ...(entry.tags || []), ...Object.keys(entry.stats || {})
@@ -866,23 +864,20 @@
     list.replaceChildren();
     for (const entry of results.slice(0, view.limit)) {
       const discovery = stateOf(entry);
-      const locked = discovery === "unknown";
-      const card = makeButton("", `codex-entry-card${locked ? " codex-unknown" : ""}${view.selected === entry.id ? " selected" : ""}`, () => {
-        if (locked) return;
+      const card = makeButton("", `codex-entry-card${view.selected === entry.id ? " selected" : ""}`, () => {
         view.selected = entry.id;
         if (discovery === "encountered" || discovery === "discovered") {
           setDiscovery(entry.id, "fully_researched", "Đọc hồ sơ trong Codex");
         }
         render();
       });
-      card.setAttribute("aria-label", locked ? "Mục chưa khám phá" : `${entry.title}, ${STATE_LABELS[discovery]}`);
+      card.setAttribute("aria-label", `${entry.title}, ${STATE_LABELS[discovery]}`);
       card.innerHTML = `<span class="codex-entry-icon"></span><span class="codex-entry-copy"><b></b><small></small></span><span class="codex-entry-state"></span>`;
-      if (!locked) createPreview(entry, card.querySelector(".codex-entry-icon"));
-      else card.querySelector(".codex-entry-icon").textContent = "?";
-      card.querySelector(".codex-entry-copy b").textContent = locked ? "Chưa khám phá" : entry.title;
-      card.querySelector(".codex-entry-copy small").textContent = locked ? "Tìm thấy trong thế giới" : `${entry.category}${entry.rarity ? ` · ${entry.rarity.toUpperCase()}` : ""}`;
+      createPreview(entry, card.querySelector(".codex-entry-icon"));
+      card.querySelector(".codex-entry-copy b").textContent = entry.title;
+      card.querySelector(".codex-entry-copy small").textContent = `${entry.category}${entry.rarity ? ` · ${entry.rarity.toUpperCase()}` : ""}`;
       card.querySelector(".codex-entry-state").textContent = STATE_LABELS[discovery];
-      if (!locked) bindTooltip(card, entry);
+      bindTooltip(card, entry);
       list.append(card);
     }
     const more = shell.querySelector(".codex-more");
@@ -911,13 +906,6 @@
       empty.className = "codex-detail-empty";
       empty.innerHTML = "<span>✦</span><b>Chọn một trang để đọc</b><small>Những bí mật chưa khám phá sẽ được ghi lại khi bạn chạm trán chúng.</small>";
       target.append(empty);
-      return;
-    }
-    if (stateOf(entry) === "unknown") {
-      const unknown = document.createElement("div");
-      unknown.className = "codex-detail-empty";
-      unknown.innerHTML = "<span>?</span><b>Trang chưa được mở khóa</b><small>Gặp sinh vật, thu thập vật phẩm hoặc khám phá khu vực để tiết lộ dữ liệu.</small>";
-      target.append(unknown);
       return;
     }
     const page = document.createElement("div");
