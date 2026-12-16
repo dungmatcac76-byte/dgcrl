@@ -2059,9 +2059,18 @@ function drawMap() {
   for (const event of events) {
     if (revealMap || isVisible(event.x, event.y)) {
       const sprite = event.sprite || EVENT_INFO[event.id].sprite;
+      ctx.save();
+      if (event.exhausted) ctx.globalAlpha = 0.5;
       if (event.id === "spring" || event.id === "statue" || event.id === "sacrifice") {
         drawSprite(sprite, event.x * TILE - TILE / 2 + 2, event.y * TILE - TILE / 2 + 1, TILE * 2 - 4);
-      } else drawSprite(sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+      } else drawSprite(event.opened ? "chestOpen" : sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+      ctx.restore();
+      if (event.exhausted) {
+        ctx.fillStyle = "#d4d4d4";
+        ctx.fillRect(event.x * TILE + TILE - 7, event.y * TILE + 2, 5, 5);
+        ctx.fillStyle = "#35443c";
+        ctx.fillRect(event.x * TILE + TILE - 6, event.y * TILE + 4, 2, 2);
+      }
     }
   }
   for (const drop of currentFloor.loot) {
