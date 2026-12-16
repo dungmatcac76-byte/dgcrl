@@ -878,3 +878,20 @@ body.in-run .inventory-tabs button.active,body.in-run .inventory-filters button.
 .god-mode-button:hover { background: #b66b2b; transform: translateY(-1px); }
 .god-mode-active .god-mode-indicator { border-color: #d18a3c; background: #6f3d1c; color: #ffe0a4; }
 .god-mode-indicator { padding: 7px 10px; border: 1px solid #80532d; border-radius: 3px; background: #2a1a11; color: #f1c47d; cursor: pointer; font: 700 9px var(--mono); letter-spacing: .04em; }
+
+
+/* Combat card polish */
+.skills-panel { border-color: #5a4030; background: linear-gradient(155deg, #1b1714, #111514 72%); }
+.skills-panel .panel-heading { color: #d6b58c; }
+.action-card { overflow: hidden; border-color: #4b4136; background: linear-gradient(115deg, #28251f, #171b1a 72%); box-shadow: inset 0 1px 0 #ffffff0b, 0 3px 9px #0005; transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, filter .16s ease; }
+.action-card::before { position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--skill-accent, #c99b68); content: ""; opacity: .9; }
+.action-card .card-art { display: grid; place-items: center; border: 1px solid color-mix(in srgb, var(--skill-accent, #c99b68) 55%, #302a24); border-radius: 4px; background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--skill-accent, #c99b68) 25%, #201b18), #111514 75%); box-shadow: inset 0 0 12px #0008, 0 0 10px color-mix(in srgb, var(--skill-accent, #c99b68) 15%, transparent); }
+.action-card .card-art canvas { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--skill-accent, #c99b68) 40%, transparent)); }
+.action-card b { color: #f1e3cc; letter-spacing: .015em; }
+.action-card small { color: #a99e8d; line-height: 1.35; }
+.action-card em { color: var(--skill-accent, #d5ad76); }
+.action-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--skill-accent, #d2a56d); box-shadow: inset 0 1px 0 #ffffff12, 0 5px 16px #0008, 0 0 12px color-mix(in srgb, var(--skill-accent, #d2a56d) 18%, transparent); }
+.action-card.ready { border-color: color-mix(in srgb, var(--skill-accent, #d2a56d) 50%, #494039); }
+.block-card { --skill-accent: #83cde3; background: linear-gradient(115deg, #1a3037, #171d20 75%); }
+.block-card.block-ready { border-color: #78c5dc; }
+.block-card:disabled { filter: saturate(.55); }
