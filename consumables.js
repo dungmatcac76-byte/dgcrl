@@ -253,6 +253,16 @@ function createActionModel(actionId, scale = 2) {
     context.fillStyle = color;
     context.fillRect(x * scale, y * scale, width * scale, height * scale);
   };
+  const frameGradient = context.createLinearGradient(0, 0, canvas.width, canvas.height);
+  frameGradient.addColorStop(0, shadow);
+  frameGradient.addColorStop(1, "#111718");
+  context.fillStyle = frameGradient;
+  context.fillRect(1 * scale, 1 * scale, 18 * scale, 18 * scale);
+  context.strokeStyle = main;
+  context.lineWidth = Math.max(1, scale * 0.65);
+  context.strokeRect(1.5 * scale, 1.5 * scale, 17 * scale, 17 * scale);
+  context.fillStyle = highlight;
+  pixel(2, 2, highlight, 2, 1); pixel(16, 17, main, 2, 1);
   const motifs = {
     blade: [[4, 14, main, 2, 3], [6, 11, main, 2, 3], [8, 8, highlight, 2, 3], [10, 5, highlight, 2, 3], [12, 3, "#ffffff", 2, 2], [5, 15, shadow, 8, 2]],
     mace: [[4, 4, main, 8, 5], [6, 2, highlight, 5, 2], [6, 9, shadow, 5, 2], [9, 8, shadow, 2, 9], [6, 15, main, 7, 2]],
