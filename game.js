@@ -3260,9 +3260,13 @@ function bossSkillTiles(enemy, skill, target) {
   if (skill.shape === "line") {
     const dx = Math.sign(target.x - enemy.x), dy = Math.sign(target.y - enemy.y);
     const axis = Math.abs(target.x - enemy.x) >= Math.abs(target.y - enemy.y) ? { x: dx, y: 0 } : { x: 0, y: dy };
-    return Array.from({ length: skill.length }, (_, index) => ({
-      x: enemy.x + axis.x * (index + 1), y: enemy.y + axis.y * (index + 1)
-    })).filter(point => inBounds(point.x, point.y) && !isWall(point.x, point.y));
+    const tiles = [];
+    for (let step = 1; step <= skill.length; step++) {
+      const point = { x: enemy.x + axis.x * step, y: enemy.y + axis.y * step };
+      if (!inBounds(point.x, point.y) || isWall(point.x, point.y)) break;
+      tiles.push(point);
+    }
+    return tiles;
   }
   const tiles = [];
   for (let y = target.y - skill.radius; y <= target.y + skill.radius; y++) {
@@ -3324,7 +3328,7 @@ function runBossTurn(enemy) {
     const index = (enemy.bossSkillCursor + offset) % skills.length;
     const skill = skills[index];
     const cooldown = enemy.bossCooldowns[skill.id] || 0;
-    if (cooldown > 0 || distance(enemy, hero) > skill.range) continue;
+    if (cooldown > 0 || distance(enemy, hero) > skill.range || !hasLineOfSight(enemy, hero)) continue;
     const tiles = bossSkillTiles(enemy, skill, { x: hero.x, y: hero.y });
     if (!tiles.length) continue;
     enemy.bossCooldowns[skill.id] = Math.max(2, skill.cooldown - (enemy.bossPhase > 1 ? 1 : 0));
