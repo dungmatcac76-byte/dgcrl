@@ -1800,6 +1800,7 @@ function tileHash(x, y, seed) {
 
 function enemyTelegraphTiles(enemy) {
   if (enemy.bossPending?.tiles?.length) return enemy.bossPending.tiles;
+  if (enemy.rangedPending?.path?.length) return enemy.rangedPending.path.slice(enemy.rangedPending.index);
   if (enemy.rangedPending) return [{ x: enemy.rangedPending.x, y: enemy.rangedPending.y }];
   const dist = distance(enemy, hero);
   if (dist === 1) return [{ x: hero.x, y: hero.y }];
@@ -2187,15 +2188,21 @@ function drawCombatEffect(effect) {
       ctx.fillRect(3, 1, 3, 2);
       ctx.fillStyle = "#fff2bc";
       ctx.fillRect(5, -2, 3, 4);
+    } else if (effect.projectileStyle === "spore") {
+      ctx.beginPath(); ctx.arc(-1, 0, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(4, -3, 2.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e6ffad"; ctx.fillRect(-2, -2, 2, 2);
+    } else if (effect.projectileStyle === "fire") {
+      ctx.fillRect(-3, -3, 7, 7); ctx.fillRect(-1, -6, 4, 4);
+      ctx.fillStyle = "#fff2bc"; ctx.fillRect(-1, -1, 3, 3);
+      ctx.fillStyle = "#f65a2d"; ctx.fillRect(-6, -1, 3, 2);
+    } else if (effect.projectileStyle === "bolt") {
+      ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(-1, -5); ctx.lineTo(1, -1); ctx.lineTo(6, -4); ctx.lineTo(2, 2); ctx.lineTo(0, 6); ctx.lineTo(-1, 1); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f6efff"; ctx.fillRect(-1, -2, 2, 4);
     } else {
-      ctx.fillRect(-3, -3, 7, 7);
-      ctx.fillRect(-1, -5, 4, 3);
-      ctx.fillStyle = "#fff2bc";
-      ctx.fillRect(-1, -1, 3, 3);
-      if (effect.projectileStyle === "drain") {
-        ctx.fillStyle = "#352045";
-        ctx.fillRect(-6, -1, 3, 2);
-      }
+      ctx.fillRect(-3, -3, 7, 7); ctx.fillRect(-1, -5, 4, 3);
+      ctx.fillStyle = "#fff2bc"; ctx.fillRect(-1, -1, 3, 3);
+      if (effect.projectileStyle === "drain") { ctx.fillStyle = "#352045"; ctx.fillRect(-6, -1, 3, 2); }
     }
     ctx.restore();
   } else if (effect.type === "drain") {
@@ -2792,11 +2799,11 @@ function blockAction() {
   if (hero.blockTurns > 0) { setMessage("Bạn đang giữ thế thủ."); return; }
   const previous = [...hero.cd];
   hero.blockTurns = 1;
-  hero.blockReduction = 0.65;
+  hero.blockReduction = 0.55;
   hero.blockAt = performance.now();
   RPGCombatAnimation.play(hero, "special", { effect: "shield", color: "#8ed7ef", count: 3 });
   RPGCombatAnimation.emit("shield", hero.x, hero.y, "#8ed7ef", 2, { duration: 420 });
-  setMessage("Bạn dựng thế thủ! Đòn đánh tiếp theo trong lượt quái bị giảm 65% sát thương.");
+  setMessage("Bạn dựng thế thủ! mọi đòn đánh của quái trong lượt này bị giảm 55% sát thương.");
   completeTurn(previous);
 }
 
@@ -2928,11 +2935,9 @@ function damageHero(amount, source = "quái vật", options = {}) {
     return false;
   }
   if (hero.blockTurns > 0) {
-    amount = Math.max(1, Math.ceil(amount * (1 - (hero.blockReduction || 0.65))));
-    hero.blockTurns = 0;
-    hero.blockReduction = 0;
-    RPGCombatAnimation.emit("shield", hero.x, hero.y, "#8ed7ef", 3, { duration: 360 });
-    setMessage("Đỡ đòn thành công! Khiên hấp thụ phần lớn lực đánh.");
+    amount = Math.max(1, Math.ceil(amount * (1 - (hero.blockReduction || 0.55))));
+    RPGCombatAnimation.emit("shield", hero.x, hero.y, "#8ed7ef", 2, { duration: 300 });
+    setMessage("Thế thủ hấp thụ một phần sát thương từ đợt tấn công.");
   }
   const attacker = currentFloor.enemies.find(enemy => enemy.name === source);
   const damageType = options.damageType || attacker?.damageType || "physical";
@@ -3871,10 +3876,26 @@ function runBossTurn(enemy) {
   return false;
 }
 
+function projectilePath(from, to) {
+  const points = [];
+  let x = from.x, y = from.y;
+  const dx = Math.abs(to.x - x), sx = x < to.x ? 1 : -1;
+  const dy = -Math.abs(to.y - y), sy = y < to.y ? 1 : -1;
+  let error = dx + dy;
+  while (x !== to.x || y !== to.y) {
+    const twice = 2 * error;
+    if (twice >= dy) { error += dy; x += sx; }
+    if (twice <= dx) { error += dx; y += sy; }
+    if (isWall(x, y)) break;
+    points.push({ x, y });
+  }
+  return points;
+}
+
 function actEnemies() {
   for (const enemy of [...currentFloor.enemies]) {
     if (gameEnded) return;
-    if (distance(enemy, hero) > 7 && !enemy.packHunt) continue;
+    if (distance(enemy, hero) > 7 && !enemy.packHunt && !enemy.rangedPending) continue;
     enemy.turns++;
     if (enemy.packHuntTurns > 0 && --enemy.packHuntTurns <= 0) enemy.packHunt = false;
     if (enemy.hp <= 0) continue;
@@ -3906,19 +3927,28 @@ function actEnemies() {
       if (enemy.freeze > 0) enemy.freeze--;
       continue;
     }
-    if (hero.invisible > 0) continue;
-
     if (enemy.rangedPending) {
       const pending = enemy.rangedPending;
-      enemy.rangedPending = null;
-      const color = pending.color || "#ef9b79";
-      const hit = hero.x === pending.x && hero.y === pending.y;
-      RPGCombatAnimation.emitProjectile(enemy, pending, color, { style: pending.style || "orb", duration: pending.duration || 360 });
-      if (hit) monsterAttack(enemy, true, false, { projectileAlreadyEmitted: true, target: pending });
-      else setMessage(`${enemy.name} bắn trượt! Bạn đã rời khỏi ô bị nhắm tới.`);
+      let hit = false;
+      for (let step = 0; step < pending.speed && pending.index < pending.path.length; step++) {
+        const previous = pending.index > 0 ? pending.path[pending.index - 1] : { x: enemy.x, y: enemy.y };
+        const tile = pending.path[pending.index++];
+        RPGCombatAnimation.emitProjectile(previous, tile, pending.color || "#ef9b79", { style: pending.style || "orb", duration: pending.duration || 180 });
+        if (hero.x === tile.x && hero.y === tile.y) { hit = true; break; }
+      }
+      if (hit) {
+        enemy.rangedPending = null;
+        monsterAttack(enemy, true, false, { projectileAlreadyEmitted: true, target: pending });
+      } else if (pending.index >= pending.path.length) {
+        enemy.rangedPending = null;
+        setMessage(`${enemy.name}'s projectile passed by without hitting you.`);
+      } else {
+        setMessage(`${enemy.name}'s projectile is travelling toward you. Keep moving!`);
+      }
       if (gameEnded) return;
       continue;
     }
+    if (hero.invisible > 0) continue;
 
     if (enemy.boss) {
       for (const key of Object.keys(enemy.bossCooldowns || {})) {
@@ -3944,13 +3974,16 @@ function actEnemies() {
     const dist = distance(enemy, hero);
     if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero) && (dist > 1 || enemy.stationary)) {
       if (!enemy.boss || enemy.rangedCooldown <= 0) {
-        const style = ({ mushroom:"spore", wisp:"orb", pharaoh:"orb", archivist:"orb", imp:"orb", inkblob:"spore" })[enemy.id] || "orb";
+        const style = ({ mushroom:"spore", wisp:"fire", pharaoh:"orb", archivist:"bolt", imp:"fire", inkblob:"spore" })[enemy.id] || "orb";
         const color = ({ mushroom:"#a5d65f", wisp:"#ffb45e", pharaoh:"#e5c16b", archivist:"#9d8be4", imp:"#ff7040", inkblob:"#9b6bc7" })[enemy.id] || "#ef9b79";
-        enemy.rangedPending = { x: hero.x, y: hero.y, style, color, duration: enemy.boss ? 300 : enemy.id === "mushroom" ? 520 : 380 };
+        const path = projectilePath(enemy, hero);
+        if (!path.length) continue;
+        const speed = enemy.boss ? 3 : enemy.id === "mushroom" || enemy.id === "inkblob" ? 1 : 2;
+        enemy.rangedPending = { x: hero.x, y: hero.y, path, index: 0, speed, style, color, duration: speed === 1 ? 210 : speed === 2 ? 155 : 115 };
         enemy.attackAt = performance.now();
         RPGCombatAnimation.play(enemy, "windup", { effect: "cast", color, x: enemy.x, y: enemy.y });
         if (enemy.boss) enemy.rangedCooldown = Math.max(1, enemy.rangedEvery || 1);
-        setMessage(`${enemy.name} đang ngắm vào ô của bạn! Hãy di chuyển trước khi đạn tới.`);
+        setMessage(`${enemy.name} đang ngắm bắn! Đường đạn đã hiện ra — né trước khi nó áp sát.`);
         continue;
       }
     }
