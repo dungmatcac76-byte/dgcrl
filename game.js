@@ -167,7 +167,7 @@ function currentFloorName() {
 function loadSettings() {
   const defaults = {
     difficulty: "normal", zoom: 8, minimap: true, damage: true,
-    enemyHealth: true, reducedFlash: false, uiScale: 100
+    enemyHealth: true, reducedFlash: false, uiScale: 100, sound: true, volume: 70
   };
   try {
     return { ...defaults, ...JSON.parse(localStorage.getItem("adfb-settings") || "{}") };
@@ -184,6 +184,10 @@ function saveSettings() {
   document.documentElement.style.setProperty("--ui-scale", `${settings.uiScale / 100}`);
   document.body.classList.toggle("reduced-flash", settings.reducedFlash);
   ui.minimapShell.hidden = !settings.minimap;
+  if (typeof RPGSound !== "undefined") {
+    RPGSound.setMuted(settings.sound === false);
+    RPGSound.setVolume((settings.volume ?? 70) / 100);
+  }
 }
 
 function showPanel(panel) {
@@ -203,7 +207,9 @@ function bindSettings() {
     damage: document.querySelector("#setting-damage"),
     enemyHealth: document.querySelector("#setting-enemy-health"),
     reducedFlash: document.querySelector("#setting-reduced-flash"),
-    uiScale: document.querySelector("#setting-ui-scale")
+    uiScale: document.querySelector("#setting-ui-scale"),
+    sound: document.querySelector("#setting-sound"),
+    volume: document.querySelector("#setting-volume")
   };
   controls.difficulty.value = settings.difficulty;
   controls.zoom.value = settings.zoom;
@@ -212,16 +218,20 @@ function bindSettings() {
   controls.enemyHealth.checked = settings.enemyHealth;
   controls.reducedFlash.checked = settings.reducedFlash;
   controls.uiScale.value = settings.uiScale;
+  controls.sound.checked = settings.sound !== false;
+  controls.volume.value = settings.volume ?? 70;
   const updateLabels = () => {
     document.querySelector("#setting-zoom-value").value = controls.zoom.value;
     document.querySelector("#setting-ui-scale-value").value = `${controls.uiScale.value}%`;
+    document.querySelector("#setting-volume-value").value = `${controls.volume.value}%`;
   };
   const persist = () => {
     settings = {
       difficulty: controls.difficulty.value, zoom: Number(controls.zoom.value),
       minimap: controls.minimap.checked, damage: controls.damage.checked,
       enemyHealth: controls.enemyHealth.checked, reducedFlash: controls.reducedFlash.checked,
-      uiScale: Number(controls.uiScale.value)
+      uiScale: Number(controls.uiScale.value), sound: controls.sound.checked,
+      volume: Number(controls.volume.value)
     };
     updateLabels();
     saveSettings();
@@ -230,6 +240,8 @@ function bindSettings() {
   Object.values(controls).forEach(control => control.addEventListener("change", persist));
   controls.zoom.addEventListener("input", persist);
   controls.uiScale.addEventListener("input", persist);
+  controls.volume.addEventListener("input", persist);
+  controls.sound.addEventListener("change", persist);
   updateLabels();
   saveSettings();
 }
@@ -4375,8 +4387,158 @@ function handleKey(event) {
 }
 
 renderClassCards();
+// Audio integration: wrappers keep the existing game logic intact.
+function installAudioHooks() {
+  if (typeof RPGSound === "undefined") return;
+  const wrap = (name, factory) => { const original = window[name]; if (typeof original === "function") window[name] = factory(original); };
+  wrap("showPanel", original => function(panel) {
+    RPGSound.SFX.uiClick();
+    const result = original(panel);
+    if (panel !== "game") RPGSound.startBgm("menu");
+    return result;
+  });
+  wrap("startRun", original => function(...args) {
+    const result = original.apply(this, args);
+    RPGSound.startBgm(currentFloor?.bossFloor ? "boss" : currentBiome().id);
+    return result;
+  });
+  wrap("advanceFloor", original => function(...args) {
+    const before = run?.depth;
+    const result = original.apply(this, args);
+    if (run?.depth !== before && !gameEnded) {
+      RPGSound.SFX.floorClear();
+      RPGSound.startBgm(currentFloor?.bossFloor ? "boss" : currentBiome().id);
+    }
+    return result;
+  });
+  wrap("endRun", original => function(won, ...args) {
+    RPGSound.stopBgm();
+    const result = original.call(this, won, ...args);
+    won ? RPGSound.SFX.victory() : RPGSound.SFX.defeat();
+    return result;
+  });
+  wrap("movePlayer", original => function(dx, dy, ...args) {
+    const beforeX = hero?.x, beforeY = hero?.y;
+    const result = original.call(this, dx, dy, ...args);
+    if (hero && (hero.x !== beforeX || hero.y !== beforeY)) RPGSound.SFX.step(currentBiome().id);
+    else if (hero && isWall(beforeX + dx, beforeY + dy)) RPGSound.SFX.error();
+    return result;
+  });
+  wrap("attackMonster", original => function(enemy, multiplier, options={}) {
+    const beforeHp = enemy?.hp;
+    const result = original.call(this, enemy, multiplier, options);
+    if (!options.skill && result) {
+      if (enemy && enemy.hp < beforeHp) RPGSound.SFX.attack(hero.classId);
+      else RPGSound.SFX.miss();
+    }
+    return result;
+  });
+  wrap("damageHero", original => function(...args) {
+    const beforeHp = hero?.hp, beforeShield = hero?.shield;
+    const result = original.apply(this, args);
+    if (hero && hero.hp < beforeHp) RPGSound.SFX.hurt();
+    else if (hero && hero.shield < beforeShield) RPGSound.SFX.shieldBlock();
+    else if (result === false) RPGSound.SFX.dodge();
+    return result;
+  });
+  wrap("monsterAttack", original => function(enemy, ranged, ...args) {
+    RPGSound.SFX.monsterAttack(Boolean(ranged));
+    return original.call(this, enemy, ranged, ...args);
+  });
+  wrap("killMonster", original => function(enemy, ...args) {
+    const valid = Boolean(enemy && currentFloor?.enemies.includes(enemy));
+    const result = original.call(this, enemy, ...args);
+    if (valid && result) RPGSound.SFX.monsterDeath(Boolean(enemy.boss));
+    return result;
+  });
+  wrap("summonMinion", original => function(...args) {
+    const result = original.apply(this, args);
+    RPGSound.SFX.bossAbility();
+    return result;
+  });
+  wrap("gainXp", original => function(...args) {
+    const level = hero?.level;
+    const result = original.apply(this, args);
+    if (hero && hero.level > level) RPGSound.SFX.levelUp();
+    return result;
+  });
+  wrap("performSkill", original => function(index, ...args) {
+    const skillId = hero ? classById(hero.classId).skills[index]?.id : null;
+    const result = original.call(this, index, ...args);
+    if (result && skillId) RPGSound.SFX.skill(skillId);
+    return result;
+  });
+  wrap("noTarget", original => function(...args) {
+    RPGSound.SFX.error();
+    return original.apply(this, args);
+  });
+  wrap("usePotion", original => function(...args) {
+    const before = hero?.potions;
+    const result = original.apply(this, args);
+    if (hero && hero.potions < before) RPGSound.SFX.potion();
+    return result;
+  });
+  wrap("useConsumable", original => function(index, ...args) {
+    const item = usableInventory[index], before = item?.count, type = item?.type;
+    const result = original.call(this, index, ...args);
+    if (item && item.count < before) RPGSound.SFX.consumable(type);
+    return result;
+  });
+  wrap("collectLootDrop", original => function(drop, ...args) {
+    const rarity = drop?.item?.rarity || "common";
+    const result = original.call(this, drop, ...args);
+    if (result) RPGSound.SFX.pickup(rarity);
+    return result;
+  });
+  wrap("equipItem", original => function(item, ...args) {
+    const before = item && equipped[item.slot];
+    const result = original.call(this, item, ...args);
+    if (item && equipped[item.slot] === item && before !== item) RPGSound.SFX.equip();
+    return result;
+  });
+  wrap("grantGold", original => function(...args) {
+    const result = original.apply(this, args);
+    if (result > 0) RPGSound.SFX.gold();
+    return result;
+  });
+  wrap("igniteGrass", original => function(...args) {
+    const result = original.apply(this, args);
+    if (result > 0) RPGSound.SFX.ignite();
+    return result;
+  });
+  wrap("openChest", original => function(event, ...args) {
+    const before = currentFloor?.enemies.length || 0;
+    const result = original.call(this, event, ...args);
+    if (result) {
+      if ((currentFloor?.enemies.length || 0) > before) RPGSound.SFX.mimic();
+      else RPGSound.SFX.chestOpen(["rareChest", "specialChest", "lockedChest"].includes(event?.id));
+    }
+    return result;
+  });
+  wrap("worship", original => function(...args) {
+    const result = original.apply(this, args);
+    if (result) RPGSound.SFX.blessing();
+    return result;
+  });
+  wrap("openEvent", original => function(...args) { RPGSound.SFX.uiOpen(); return original.apply(this, args); });
+  wrap("openInventory", original => function(...args) { RPGSound.SFX.uiOpen(); return original.apply(this, args); });
+  wrap("openSkillTree", original => function(...args) { RPGSound.SFX.uiOpen(); return original.apply(this, args); });
+  wrap("closeOverlay", original => function(...args) { RPGSound.SFX.uiClose(); return original.apply(this, args); });
+}
+
+installAudioHooks();
 bindSettings();
 RPGCodex.init();
+const soundToggleButton = document.querySelector("#toggle-sound-button");
+if (soundToggleButton) {
+  soundToggleButton.addEventListener("click", () => {
+    const muted = RPGSound.toggleMute();
+    settings.sound = !muted;
+    saveSettings();
+    soundToggleButton.textContent = muted ? "🔇 TẮT TIẾNG" : "🔊 ÂM THANH";
+  });
+  soundToggleButton.textContent = settings.sound === false ? "🔇 TẮT TIẾNG" : "🔊 ÂM THANH";
+}
 document.querySelectorAll("[data-menu]").forEach(button => button.addEventListener("click", () => {
   const destination = button.dataset.menu;
   showPanel(destination === "play" ? "classes" : destination);
