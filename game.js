@@ -1376,6 +1376,7 @@ function buildFloor() {
   for (const tile of openTiles) {
     if (currentFloor.lights.length >= 6) break;
     if (bossArenaRoom && tile.x === bossArenaRoom.cx && tile.y === bossArenaRoom.cy) continue;
+    if (miniBossRoom && tile.x > miniBossRoom.x && tile.x < miniBossRoom.x + miniBossRoom.width - 1 && tile.y > miniBossRoom.y && tile.y < miniBossRoom.y + miniBossRoom.height - 1) continue;
     const key = `${tile.x},${tile.y}`;
     if (occupied.has(key) || distance(tile, START) < 4 || distance(tile, EXIT) < 4) continue;
     const kind = fireTypes[Math.floor(Math.random() * fireTypes.length)];
@@ -2067,7 +2068,7 @@ function drawMap() {
     if (revealMap || isVisible(drop.x, drop.y)) drawLootDrop(drop);
   }
   if (currentFloor.explored.has(`${EXIT.x},${EXIT.y}`) || revealMap) {
-    drawSprite(currentFloor.enemies.length === 0 ? "gold" : "statue", EXIT.x * TILE + 1, EXIT.y * TILE + 1, TILE - 2);
+    drawSprite("gold", EXIT.x * TILE + 1, EXIT.y * TILE + 1, TILE - 2);
   }
   const deathDuration = RPGCombatAnimation.ANIMATION_CONFIGS.death.frameCount *
     RPGCombatAnimation.ANIMATION_CONFIGS.death.frameDuration;
@@ -3932,6 +3933,7 @@ function resolveBossTelegraph(enemy) {
   const pending = enemy.bossPending;
   if (!pending) return false;
   enemy.bossPending = null;
+  enemy.bossActionCooldown = enemy.miniBoss ? 2 : 1;
   const hit = pending.tiles.some(tile => tile.x === hero.x && tile.y === hero.y);
   if (!hit) {
     setMessage(`${enemy.name}: ${pending.name} trượt mục tiêu!`);
@@ -3974,6 +3976,7 @@ function updateBossPhase(enemy) {
 function runBossTurn(enemy) {
   updateBossPhase(enemy);
   if (enemy.bossPending) return resolveBossTelegraph(enemy);
+  if (enemy.bossActionCooldown > 0) { enemy.bossActionCooldown--; return false; }
 
   const skills = enemy.miniBoss ? (MINI_BOSS_SKILLS[enemy.id] || []) : (BOSS_SKILLS[enemy.id] || []);
   if (!skills.length) return false;
@@ -4211,7 +4214,8 @@ function summonMinion(boss) {
 function advanceFloor() {
   if (!hero || !currentFloor || gameEnded || hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
   const floorCleared = currentFloor.enemies.length === 0;
-  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && !floorCleared) {
+  const finalBossDefeated = !currentFloor.enemies.some(enemy => enemy.boss && enemy.id === currentBiome().boss);
+  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && !finalBossDefeated) {
     setMessage("Đây là tầng cuối cùng. Bạn có thể rút khỏi giao tranh, nhưng phải đánh bại Malgrath để hoàn thành hành trình.");
     return;
   }
@@ -4231,7 +4235,7 @@ function advanceFloor() {
       mercenaryDismissed = true;
     }
   }
-  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && floorCleared) {
+  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && finalBossDefeated) {
     endRun(true);
     return;
   }
@@ -5037,7 +5041,7 @@ function installAudioHooks() {
   });
   wrap("startRun", original => function(...args) {
     const result = original.apply(this, args);
-    RPGSound.startBgm(currentFloor?.bossFloor ? "boss" : currentBiome().id);
+    RPGSound.startBgm(currentFloor?.bossFloor || currentFloor?.miniBossFloor ? "boss" : currentBiome().id);
     return result;
   });
   wrap("advanceFloor", original => function(...args) {
@@ -5045,7 +5049,7 @@ function installAudioHooks() {
     const result = original.apply(this, args);
     if (run?.depth !== before && !gameEnded) {
       RPGSound.SFX.floorClear();
-      RPGSound.startBgm(currentFloor?.bossFloor ? "boss" : currentBiome().id);
+      RPGSound.startBgm(currentFloor?.bossFloor || currentFloor?.miniBossFloor ? "boss" : currentBiome().id);
     }
     return result;
   });
@@ -5089,7 +5093,7 @@ function installAudioHooks() {
   wrap("killMonster", original => function(enemy, ...args) {
     const valid = Boolean(enemy && currentFloor?.enemies.includes(enemy));
     const result = original.call(this, enemy, ...args);
-    if (valid && result) RPGSound.SFX.monsterDeath(Boolean(enemy.boss));
+    if (valid && result) RPGSound.SFX.monsterDeath(Boolean(enemy.boss || enemy.miniBoss));
     return result;
   });
   wrap("runBossTurn", original => function(...args) {
