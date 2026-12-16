@@ -20,19 +20,29 @@
       </header>
 
       <section id="menu-screen" class="menu-screen">
-        <div class="fire-field" aria-hidden="true"><div class="fire-glow"></div><div class="ember ember-one"></div><div class="ember ember-two"></div><div class="ember ember-three"></div><div class="ember ember-four"></div></div>
-        <div class="ai-whispers" aria-label="AI collaborators"><span>GPT</span><span>CLAUDE</span><span>GEMINI</span><span>DEEPSEEK</span><span>LLAMA</span></div>
-        <div class="title-lockup">
-          <p class="eyebrow">4 BIOME · 16 DUNGEON · 1 CHUYẾN ĐI</p>
-          <h1 class="game-title"><span>AI DUNGEON</span><b>FINAL BOSS</b></h1>
-          <p class="title-subtitle">Lửa chờ dưới lòng đất. Hãy chuẩn bị build của bạn.</p>
+        <div class="menu-backdrop" aria-hidden="true">
+          <div class="menu-ruin menu-ruin-left"></div><div class="menu-ruin menu-ruin-right"></div>
+          <div class="fire-field"><div class="fire-glow"></div><div class="ember ember-one"></div><div class="ember ember-two"></div><div class="ember ember-three"></div><div class="ember ember-four"></div></div>
         </div>
-        <nav class="main-menu" aria-label="Menu chính">
-          <button data-menu="play"><span class="menu-index">01</span><span><b>VÀO TRẬN</b><small>Chọn nhân vật và bắt đầu</small></span><i>↗</i></button>
-          <button data-menu="settings"><span class="menu-index">02</span><span><b>CÀI ĐẶT</b><small>Điều chỉnh trải nghiệm</small></span><i>↗</i></button>
-          <button data-menu="credits"><span class="menu-index">03</span><span><b>CREDIT</b><small>Những người tạo nên trò chơi</small></span><i>↗</i></button>
-        </nav>
-        <p class="menu-edition">DELVERS WANTED <span>✦</span> BUILD 0.2</p>
+        <div class="menu-content">
+          <div class="title-lockup">
+            <p class="eyebrow">A TURN-BASED PIXEL ROGUELIKE</p>
+            <h1 class="game-title"><span>AI DUNGEON</span><b>FINAL BOSS</b></h1>
+            <p class="title-subtitle">Bốn vùng đất. Mười sáu tầng sâu. Một chuyến đi không có đường lui.</p>
+          </div>
+          <nav class="main-menu" aria-label="Menu chính">
+            <div class="menu-feature-row">
+              <button class="menu-button menu-button-primary" data-menu="play"><span class="menu-icon" aria-hidden="true">▣</span><span><b>VÀO DUNGEON</b><small>Chọn nhân vật và bắt đầu hành trình</small></span><i>↗</i></button>
+              <button class="menu-button menu-button-support" id="open-codex-button" type="button"><span class="menu-icon" aria-hidden="true">✥</span><span><b>GRAND CODEX</b><small>Tri thức, quái vật và vật phẩm</small></span><i>↗</i></button>
+            </div>
+            <div class="menu-utility-row">
+              <button class="menu-button" data-menu="settings"><span class="menu-icon" aria-hidden="true">⚙</span><span><b>CÀI ĐẶT</b></span></button>
+              <button class="menu-button" data-menu="credits"><span class="menu-icon" aria-hidden="true">✦</span><span><b>CREDIT</b></span></button>
+              <button class="menu-button" id="toggle-sound-button" type="button"><span class="menu-icon" aria-hidden="true">♫</span><span><b>ÂM THANH</b></span></button>
+            </div>
+          </nav>
+          <p class="menu-edition">DELVERS WANTED <span>✦</span> BUILD 0.2</p>
+        </div>
       </section>
 
       <section id="settings-screen" class="subscreen" hidden>
