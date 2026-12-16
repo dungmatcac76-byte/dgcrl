@@ -118,7 +118,7 @@ const CLASSES = [
 // type: beast | undead | demon | construct | spirit | plant
 const MONSTERS = {
   // Grass
-  slime:   { name: "Slime Xanh", sprite: "slime", type: "beast", hp: 7, atk: 2, def: 0, xp: 3, gold: [1, 3], desc: "Dẻo dai, chậm chạp." },
+  slime:   { name: "Slime Xanh", sprite: "slime", type: "beast", hp: 7, atk: 2, def: 0, xp: 3, gold: [1, 3], sticky: true, desc: "Dẻo dai, chậm chạp. Chất nhầy làm chậm bước di chuyển của mục tiêu." },
   goblin:  { name: "Yêu Tinh Cỏ", sprite: "goblin", type: "beast", hp: 9, atk: 3, def: 0, xp: 4, gold: [2, 5], desc: "Tham lam, hay cướp vàng." , steal: true },
   snake:   { name: "Rắn Độc", sprite: "snake", type: "beast", hp: 8, atk: 3, def: 0, xp: 5, gold: [2, 4], poison: 3, desc: "Răng nanh tẩm độc; hạ gục trước khi độc bào mòn HP." },
   bee:     { name: "Ong Bắp Cày", sprite: "bee", type: "beast", hp: 5, atk: 2, def: 0, xp: 3, gold: [0, 2], fast: true, erratic: true, poison: 1, flying: true, deathBurst: 3, deathPoison: 2, desc: "Bay loạn xạ, chích độc nhẹ. Khi bị hạ, phát nổ trong phạm vi 1 ô và để lại độc." },
