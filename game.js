@@ -1171,7 +1171,8 @@ function makeGrid() {
         if (!best || score < best.score) best = { fromIndex, toIndex, score };
       }
     }
-    carveWinding(rooms[best.fromIndex], rooms[best.toIndex]);
+    carveWinding({ x: rooms[best.fromIndex].cx, y: rooms[best.fromIndex].cy },
+      { x: rooms[best.toIndex].cx, y: rooms[best.toIndex].cy });
     connected.push(best.toIndex);
     remaining.delete(best.toIndex);
   }
@@ -1181,15 +1182,16 @@ function makeGrid() {
     const a = rooms[Math.floor(random() * rooms.length)];
     let b = rooms[Math.floor(random() * rooms.length)];
     if (a === b) b = rooms[(rooms.indexOf(a) + 4) % rooms.length];
-    carveWinding(a, b);
+    carveWinding({ x: a.cx, y: a.cy }, { x: b.cx, y: b.cy });
   }
 
   // Stable entrance/exit coordinates preserve the existing game controls and floor flow.
   const nearestTo = point => rooms.reduce((best, room) =>
     Math.abs(room.cx - point.x) + Math.abs(room.cy - point.y) <
     Math.abs(best.cx - point.x) + Math.abs(best.cy - point.y) ? room : best, rooms[0]);
-  carveWinding(START, nearestTo(START));
-  carveWinding(nearestTo(EXIT), EXIT);
+  const startRoom = nearestTo(START), exitRoom = nearestTo(EXIT);
+  carveWinding(START, { x: startRoom.cx, y: startRoom.cy });
+  carveWinding({ x: exitRoom.cx, y: exitRoom.cy }, EXIT);
   grid[START.y][START.x] = ".";
   grid[EXIT.y][EXIT.x] = ".";
 
