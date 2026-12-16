@@ -1180,10 +1180,10 @@ function startRun() {
   equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
   // Roguelike start: no free random gear; equipment is earned during the run.
   hero = makeHero(chosenClassId);
-  hero.potions = godMode ? 99 : 0;
+  hero.potions = 0;
   const starterMysteryPotion = USABLE_ITEMS.find(item => item.type === "heal" && item.rarity === "common");
-  if (!godMode && starterMysteryPotion) {
-    addUsableItem(starterMysteryPotion, 2);
+  if (starterMysteryPotion) {
+    addUsableItem(starterMysteryPotion, godMode ? 99 : 2);
     quickSlots[0] = starterMysteryPotion.id;
   }
   if (godMode) {
@@ -5037,13 +5037,17 @@ function renderEvent(event) {
       actions = [{ label: "Nhận thư", detail: `+25 XP · +12 vàng · 1 bình hồi phục${alreadyHasKey ? "" : " · chìa khóa"}`, run: () => {
         gainXp(25);
         grantGold(12);
-        hero.potions++;
+        const recoveryPotion = USABLE_ITEMS.find(item => item.type === "heal" && item.rarity === "common");
+        if (recoveryPotion) {
+          addUsableItem(recoveryPotion, 1);
+          if (!quickSlots[0]) quickSlots[0] = recoveryPotion.id;
+        }
         const key = USABLE_ITEMS.find(item => item.id === "use-key-common-01");
         const receivedKey = Boolean(key && !usableInventory.some(item => item.type === "key"));
         if (receivedKey) addUsableItem(key);
         saveConsumableInventory();
         event.exhausted = true;
-        setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình hồi phục${receivedKey ? " và chìa khóa dungeon" : ""}.`);
+        setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình thuốc chưa rõ${receivedKey ? " và chìa khóa dungeon" : ""}.`);
       } }];
       break;
     }
