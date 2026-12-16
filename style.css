@@ -321,6 +321,7 @@ body { background: #090707; }
 .inventory-item b, .inventory-item small { display: block; }
 .inventory-item b { font-size: 9px; }
 .inventory-item small { margin-top: 3px; color: #a8968b; font: 7px/1.4 var(--mono); }
+.inventory-item small + small { color: #d8b77b; }
 .inventory-item i { color: #d98966; font: normal 7px var(--mono); }
 .rarity-common { --rarity-color: #b9b6aa; }.rarity-uncommon { --rarity-color: #76d39a; }.rarity-rare { --rarity-color: #73b5ff; }.rarity-legend { --rarity-color: #d792ff; }.rarity-mythic { --rarity-color: #ffb951; }
 .inventory-empty { padding: 18px; color: #94877f; font-size: 10px; text-align: center; }
