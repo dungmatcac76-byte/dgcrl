@@ -1141,14 +1141,13 @@ function startRun() {
     hero.gold = 999999;
     hero.materials = Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 99]));
     hero.skillPoints = 75;
-    hero.hp = effectiveMaxHp();
-    hero.mana = effectiveMaxMana();
   }
   if (typeof RPGCodex !== "undefined") {
     RPGCodex.setDiscovery("item:starter-health-potion", "discovered", "Bình hồi máu khởi đầu");
     RPGCodex.record("item-collected", { id: "starter-health-potion", title: "Bình hồi máu", quantity: 2, source: "run-start" });
   }
   run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0 };
+  if (godMode) { hero.hp = effectiveMaxHp(); hero.mana = effectiveMaxMana(); }
   lootNotifications = [];
   saveConsumableInventory();
   gameEnded = false;
@@ -1158,6 +1157,7 @@ function startRun() {
   ui.settingsScreen.hidden = true;
   ui.creditsScreen.hidden = true;
   ui.gameScreen.hidden = false;
+  activePanel = "game";
   document.body.classList.add("in-run");
   ui.overlay.hidden = true;
   setMessage("Bạn bước vào dungeon đầu tiên. Hãy chuẩn bị.");
