@@ -1797,19 +1797,6 @@ function enemyTelegraphTiles(enemy) {
   return [];
 }
 
-function drawDirectionMarker(tileX, tileY, dx, dy, color) {
-  if (!dx && !dy) return;
-  const ctx = ui.ctx;
-  const cx = tileX * TILE + TILE - 5, cy = tileY * TILE + TILE - 5;
-  const ex = cx + Math.sign(dx) * 4, ey = cy + Math.sign(dy) * 4;
-  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
-  const angle = Math.atan2(ey - cy, ex - cx);
-  ctx.translate(ex, ey); ctx.rotate(angle);
-  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, -2.5); ctx.lineTo(-4, 2.5); ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
-
 function drawMap() {
   if (!currentFloor) return;
   const ctx = ui.ctx;
