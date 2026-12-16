@@ -149,6 +149,7 @@ let quickSlots = Array(QUICK_SLOT_COUNT).fill(null);
 let lootNotifications = [];
 let animationTime = 0;
 let animationHandle = 0;
+let combatPreview = { type: "attack", index: -1 };
 
 function classById(id) {
   return CLASSES.find(heroClass => heroClass.id === id);
@@ -1237,8 +1238,10 @@ function makeGrid(bossArena = false) {
   for (const site of selectedSites) {
     const cx = Math.max(3, Math.min(MAP_WIDTH - 4, site.cx + Math.round((random() - 0.5) * 3)));
     const cy = Math.max(3, Math.min(MAP_HEIGHT - 4, site.cy + Math.round((random() - 0.5) * 2)));
-    const rx = 3 + Math.floor(random() * 2);
-    const ry = 2 + Math.floor(random() * 2);
+    // Room footprints deliberately vary: cramped chambers, long halls and broad
+    // junction rooms coexist instead of every room sharing one generous template.
+    const rx = 2 + Math.floor(random() * 3);
+    const ry = 1 + Math.floor(random() * 3);
     const left = Math.max(1, cx - rx - 1), top = Math.max(1, cy - ry - 1);
     const right = Math.min(MAP_WIDTH - 2, cx + rx + 1), bottom = Math.min(MAP_HEIGHT - 2, cy + ry + 1);
     const room = { x: left, y: top, width: right - left + 1, height: bottom - top + 1, cx, cy, role: "unassigned" };
@@ -1268,12 +1271,16 @@ function makeGrid(bossArena = false) {
       if (moveX) x += Math.sign(to.x - x);
       else y += Math.sign(to.y - y);
       grid[y][x] = ".";
-      const sideX = moveX ? 0 : (random() < 0.5 ? -1 : 1);
-      const sideY = moveX ? (random() < 0.5 ? -1 : 1) : 0;
-      if (x + sideX > 0 && y + sideY > 0 && x + sideX < MAP_WIDTH - 1 && y + sideY < MAP_HEIGHT - 1) grid[y + sideY][x + sideX] = ".";
-      if (random() < 0.16) {
-        const otherX = moveX ? 0 : -sideX, otherY = moveX ? -sideY : 0;
-        if (x + otherX > 0 && y + otherY > 0 && x + otherX < MAP_WIDTH - 1 && y + otherY < MAP_HEIGHT - 1) grid[y + otherY][x + otherX] = ".";
+      // Corridors are usually one tile wide; occasional shoulders create
+      // wider pockets without turning every route into a broad hallway.
+      if (random() < 0.24) {
+        const sideX = moveX ? 0 : (random() < 0.5 ? -1 : 1);
+        const sideY = moveX ? (random() < 0.5 ? -1 : 1) : 0;
+        if (x + sideX > 0 && y + sideY > 0 && x + sideX < MAP_WIDTH - 1 && y + sideY < MAP_HEIGHT - 1) grid[y + sideY][x + sideX] = ".";
+        if (random() < 0.22) {
+          const otherX = moveX ? 0 : -sideX, otherY = moveX ? -sideY : 0;
+          if (x + otherX > 0 && y + otherY > 0 && x + otherX < MAP_WIDTH - 1 && y + otherY < MAP_HEIGHT - 1) grid[y + otherY][x + otherX] = ".";
+        }
       }
       // Small side nooks make corridors feel less like ruler-drawn lines.
       if (random() < 0.10) {
@@ -1303,7 +1310,7 @@ function makeGrid(bossArena = false) {
   }
 
   // A few extra links create loops and alternate routes instead of one corridor tree.
-  for (let loop = 0; loop < 4 + Math.floor(random() * 3); loop++) {
+  for (let loop = 0; loop < 2 + Math.floor(random() * 4); loop++) {
     const a = rooms[Math.floor(random() * rooms.length)];
     let b = rooms[Math.floor(random() * rooms.length)];
     if (a === b) b = rooms[(rooms.indexOf(a) + 4) % rooms.length];
@@ -1447,15 +1454,52 @@ function buildFloor() {
       currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
     }
   }
-  const trapCandidates = bossFloor ? [] : openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 3 && !(miniBossRoom && tile.x > miniBossRoom.x && tile.x < miniBossRoom.x + miniBossRoom.width - 1 && tile.y > miniBossRoom.y && tile.y < miniBossRoom.y + miniBossRoom.height - 1));
-  const trapCount = bossFloor ? 0 : Math.min(trapCandidates.length, 2 + Math.floor(floorRandom() * 4));
+  // Trap placement is topology-aware, not a handful of random floor decals.
+  // Prefer narrow passages, room thresholds and retreat routes; keep spacing so
+  // one unlucky step never chains several invisible traps at once.
+  const trapCandidates = openTiles.filter(tile =>
+    !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 5 && distance(tile, EXIT) > 2 &&
+    (!bossFloor || (bossArenaRoom && tile.x > bossArenaRoom.x + 1 && tile.x < bossArenaRoom.x + bossArenaRoom.width - 2 && tile.y > bossArenaRoom.y + 1 && tile.y < bossArenaRoom.y + bossArenaRoom.height - 2)) &&
+    !(miniBossRoom && tile.x > miniBossRoom.x && tile.x < miniBossRoom.x + miniBossRoom.width - 1 && tile.y > miniBossRoom.y && tile.y < miniBossRoom.y + miniBossRoom.height - 1)
+  );
+  const walkableDegree = tile => DIRECTIONS.reduce((count, direction) =>
+    count + (currentFloor.grid[tile.y + direction.y]?.[tile.x + direction.x] !== undefined && currentFloor.grid[tile.y + direction.y][tile.x + direction.x] !== "#" ? 1 : 0), 0);
+  const scoredTrapTiles = trapCandidates.map(tile => {
+    const degree = walkableDegree(tile);
+    const nearThreat = currentFloor.enemies.some(enemy => distance(enemy, tile) >= 2 && distance(enemy, tile) <= 5);
+    const nearEventDoor = currentFloor.events.some(event => distance(event, tile) <= 2);
+    const score = (degree === 2 ? 7 : degree === 1 ? 4 : degree === 3 ? 2 : 0) +
+      (nearThreat ? 2 : 0) + (nearEventDoor ? 1 : 0) + (tile.x % 2 === 0 ? 0.2 : 0);
+    return { ...tile, score, degree };
+  }).sort((a, b) => b.score - a.score);
+  const trapCount = Math.min(scoredTrapTiles.length, bossFloor ? 2 + Math.floor(floorRandom() * 2) : 3 + Math.floor(floorRandom() * 3));
+  const trapKindsByBiome = {
+    grass: ["snare", "snare", "poison", "spikes", "alarm"],
+    desert: ["spikes", "spikes", "flame", "poison", "alarm"],
+    library: ["snare", "poison", "alarm", "snare", "spikes"],
+    hell: ["flame", "flame", "spikes", "poison", "alarm"]
+  };
+  const trapPool = trapKindsByBiome[biome.id] || ["spikes", "flame", "poison", "snare", "alarm"];
+  const placedTrapTiles = [];
   for (let index = 0; index < trapCount; index++) {
-    const pick = Math.floor(floorRandom() * trapCandidates.length);
-    const tile = trapCandidates.splice(pick, 1)[0];
-    if (!tile) break;
-    const roll=floorRandom(),kind=roll<0.28?"spikes":roll<0.48?"flame":roll<0.68?"poison":roll<0.84?"snare":"alarm";
-    const damage=kind==="spikes"?Math.max(3,Math.ceil(effectiveMaxHp()*0.10)):kind==="flame"?Math.max(4,Math.ceil(effectiveMaxHp()*0.12)):kind==="poison"?Math.max(1,Math.ceil(effectiveMaxHp()*0.035)):0;
-    currentFloor.traps.push({x:tile.x,y:tile.y,kind,damage,armed:true,revealed:false,sprung:false});
+    const eligible = scoredTrapTiles.filter(tile => !placedTrapTiles.some(other => distance(tile, other) < 3));
+    if (!eligible.length) break;
+    // Randomize among the best structural positions to preserve unpredictability.
+    const shortlist = eligible.slice(0, Math.min(eligible.length, Math.max(4, Math.ceil(eligible.length * 0.42))));
+    const weighted = shortlist.reduce((sum, tile) => sum + Math.max(1, tile.score), 0);
+    let roll = floorRandom() * weighted;
+    let selected = shortlist[0];
+    for (const candidate of shortlist) { roll -= Math.max(1, candidate.score); if (roll <= 0) { selected = candidate; break; } }
+    const tileIndex = scoredTrapTiles.findIndex(tile => tile.x === selected.x && tile.y === selected.y);
+    if (tileIndex >= 0) scoredTrapTiles.splice(tileIndex, 1);
+    const tile = selected;
+    const kind = trapPool[Math.floor(floorRandom() * trapPool.length)];
+    const damage = kind === "spikes" ? Math.max(3, Math.ceil(effectiveMaxHp() * 0.10)) :
+      kind === "flame" ? Math.max(4, Math.ceil(effectiveMaxHp() * 0.12)) :
+      kind === "poison" ? Math.max(1, Math.ceil(effectiveMaxHp() * 0.035)) : 0;
+    currentFloor.traps.push({ x: tile.x, y: tile.y, kind, damage, armed: true, revealed: false, sprung: false,
+      placement: tile.degree <= 2 ? "chokepoint" : "junction", biome: biome.id, hiddenUntilDetected: true });
+    placedTrapTiles.push(tile);
     occupied.add(`${tile.x},${tile.y}`);
   }
   if (hero.mercenary) {
@@ -2106,6 +2150,7 @@ function drawMap() {
       ctx.stroke(); ctx.restore();
     }
   }
+  drawCombatTargetPreview();
   for (const enemy of currentFloor.enemies) {
     if (enemy.hp <= 0 || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
     const size = enemy.boss ? TILE + 10 : enemy.miniBoss ? TILE + 4 : TILE - 3;
@@ -3165,6 +3210,9 @@ function killMonster(enemy) {
   }
   hero.kills++;
   awardMonsterMaterials(enemy);
+  // Ordinary enemies have a restrained drop chance; mini-bosses and bosses
+  // guarantee a useful consumable reward for surviving the encounter.
+  dropConsumableLoot(enemy.boss || enemy.miniBoss ? "boss" : "monster", enemy);
   const goldScale = enemy.boss || enemy.miniBoss ? 0.25 : 0.3;
   grantGold(Math.max(1, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
     goldScale * (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct")))));
@@ -3246,6 +3294,78 @@ function nearestMonster(range) {
     .map(enemy => ({ enemy, distance: distance(hero, enemy) }))
     .filter(item => item.distance <= range)
     .sort((a, b) => a.distance - b.distance)[0]?.enemy || null;
+}
+
+function previewSkillTiles(index) {
+  if (!hero || !currentFloor) return [];
+  const skill = classById(hero.classId).skills[index];
+  if (!skill) return [];
+  const id = skill.id, tiles = [], add = (x, y) => { if (inBounds(x, y) && !tiles.some(tile => tile.x === x && tile.y === y)) tiles.push({ x, y }); };
+  const ray = (range, stopAtEnemy = true) => {
+    let last = null;
+    for (let step = 1; step <= range; step++) {
+      const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+      if (isWall(x, y)) break;
+      last = { x, y }; add(x, y);
+      if (stopAtEnemy && currentFloor.enemies.some(enemy => enemy.x === x && enemy.y === y)) break;
+    }
+    return last;
+  };
+  const addEnemies = predicate => currentFloor.enemies.filter(predicate).forEach(enemy => add(enemy.x, enemy.y));
+  switch (id) {
+    case "stunStrike": ray(2); addEnemies(enemy => distance(enemy, hero) === 1); break;
+    case "quake": addEnemies(enemy => distance(enemy, hero) <= 2); break;
+    case "whirl": addEnemies(enemy => Math.max(Math.abs(enemy.x - hero.x), Math.abs(enemy.y - hero.y)) <= 1 + skillComboValue(id, "radiusBonus")); break;
+    case "lunge": ray(4 + skillComboValue(id, "rangeBonus")); break;
+    case "pierceShot": ray(7 + skillComboValue(id, "rangeBonus"), false); break;
+    case "arrowRain": addEnemies(enemy => distance(enemy, hero) <= 5 + skillComboValue(id, "rangeBonus") && hasLineOfSight(hero, enemy)); break;
+    case "fireball": {
+      const line = ray(6, true); const center = line || { x: hero.x, y: hero.y };
+      add(center.x, center.y);
+      const radius = 1 + skillComboValue(id, "radiusBonus");
+      for (let y = center.y - radius; y <= center.y + radius; y++) for (let x = center.x - radius; x <= center.x + radius; x++) add(x, y);
+      break;
+    }
+    case "frost": addEnemies(enemy => distance(enemy, hero) <= 3); break;
+    case "curse": case "drain": case "execute": { const enemy = nearestMonster(5); if (enemy) add(enemy.x, enemy.y); break; }
+    case "judgement": addEnemies(enemy => distance(enemy, hero) === 1); break;
+    case "leap": {
+      let landing = { x: hero.x, y: hero.y };
+      for (let step = 1; step <= 3 + skillComboValue(id, "rangeBonus"); step++) {
+        const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+        if (isWall(x, y) || currentFloor.enemies.some(enemy => enemy.x === x && enemy.y === y)) break;
+        landing = { x, y };
+      }
+      add(landing.x, landing.y); addEnemies(enemy => Math.max(Math.abs(enemy.x - landing.x), Math.abs(enemy.y - landing.y)) <= 1); break;
+    }
+    default: add(hero.x, hero.y); break;
+  }
+  return tiles;
+}
+
+function drawCombatTargetPreview() {
+  if (!hero || !currentFloor) return;
+  const ctx = ui.ctx;
+  const isSkill = combatPreview?.type === "skill";
+  const tiles = isSkill ? previewSkillTiles(combatPreview.index) : (() => {
+    const target = monsterOnRay(1);
+    return target ? [{ x: target.x, y: target.y }] : [{ x: hero.x + hero.facing.x, y: hero.y + hero.facing.y }];
+  })();
+  if (!tiles.length) return;
+  ctx.save();
+  for (const tile of tiles) {
+    if (isWall(tile.x, tile.y) || (!revealMap && !isVisible(tile.x, tile.y))) continue;
+    const enemy = currentFloor.enemies.some(candidate => candidate.x === tile.x && candidate.y === tile.y);
+    const px = tile.x * TILE, py = tile.y * TILE;
+    ctx.fillStyle = enemy ? "rgba(255, 91, 74, 0.30)" : "rgba(105, 190, 235, 0.20)";
+    ctx.strokeStyle = enemy ? "#ff9a78" : "#9bdcff";
+    ctx.lineWidth = 1.8;
+    ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
+    ctx.strokeRect(px + 2, py + 2, TILE - 4, TILE - 4);
+    ctx.fillStyle = enemy ? "#ffe0bf" : "#d8f3ff";
+    ctx.fillRect(px + 10, py + 10, 4, 4);
+  }
+  ctx.restore();
 }
 
 function skillCooldown(index) {
@@ -5252,7 +5372,17 @@ document.querySelector("[data-home]").addEventListener("click", event => {
 });
 ui.start.addEventListener("click", startRun);
 ui.attackCard.addEventListener("click", attackBasic);
-ui.skillButtons.forEach((button, index) => button.addEventListener("click", () => useSkill(index)));
+ui.attackCard.addEventListener("pointerenter", () => { combatPreview = { type: "attack", index: -1 }; });
+ui.attackCard.addEventListener("focus", () => { combatPreview = { type: "attack", index: -1 }; });
+ui.skillButtons.forEach((button, index) => {
+  button.addEventListener("click", () => useSkill(index));
+  button.addEventListener("pointerenter", () => { combatPreview = { type: "skill", index }; });
+  button.addEventListener("focus", () => { combatPreview = { type: "skill", index }; });
+});
+document.querySelectorAll(".action-card").forEach(button => {
+  button.addEventListener("pointerleave", () => { combatPreview = { type: "attack", index: -1 }; });
+  button.addEventListener("blur", () => { combatPreview = { type: "attack", index: -1 }; });
+});
 ui.potionButton.addEventListener("click", usePotion);
 ui.touchPotion.addEventListener("click", usePotion);
 document.querySelectorAll(".move-button").forEach(button => {
