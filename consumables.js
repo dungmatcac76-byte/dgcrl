@@ -24,39 +24,42 @@ const CONSUMABLE_SUFFIXES = [
 
 CONSUMABLE_TYPES.push(
   { id: "torch", name: "Đuốc Linh Hồn", short: "Đuốc", category: "rare-utility", color: ["#ffd16a", "#885032", "#fff4b1"], base: 6, description: "Thắp sáng vùng tối trong nhiều lượt." },
-  { id: "key", name: "Chìa Khóa Hầm Ngục", short: "Chìa Khóa", category: "dungeon-special", color: ["#f0d56f", "#71572b", "#fff4ad"], base: 1, description: "Mở một rương khóa trong dungeon." }
+  { id: "key", name: "Chìa Khóa Hầm Ngục", short: "Chìa Khóa", category: "dungeon-special", color: ["#f0d56f", "#71572b", "#fff4ad"], base: 1, description: "Mở một rương khóa trong dungeon." },
+  { id: "antidote", name: "Thuốc Giải Độc", short: "Giải Độc", category: "recovery", color: ["#a3c95c", "#405b2a", "#efffa8"], base: 1, description: "Loại bỏ độc tố khỏi cơ thể." },
+  { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để soi sáng khu vực, phát hiện bẫy và lối bí mật." },
+  { id: "purge", name: "Dược Tẩy Uế", short: "Tẩy Uế", category: "recovery", color: ["#c6b8d9", "#57476c", "#f1e7ff"], base: 1, description: "Xóa độc, bỏng, mù và làm chậm." }
 );
 
 const CONSUMABLE_LOOT_TABLES = Object.freeze({
   monster: {
     chance: 0.2, quantity: [1, 1],
     rarityWeights: { common: 72, uncommon: 23, rare: 5, legend: 0, mythic: 0 },
-    typeWeights: { heal: 5, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1 }
   },
   boss: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 25, uncommon: 35, rare: 25, legend: 12, mythic: 3 },
-    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, torch: 1 }
+    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, purge: 1 }
   },
   chest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
-    typeWeights: { heal: 5, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, purge: 1 }
   },
   rareChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
-    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1 }
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1, antidote: 2, scout: 3, purge: 2 }
   },
   exploration: {
     chance: 0.18, quantity: [1, 1],
     rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
-    typeWeights: { heal: 4, cleanse: 2, ward: 2, torch: 3, key: 1 }
+    typeWeights: { heal: 3, cleanse: 2, ward: 2, torch: 3, key: 1, antidote: 2, scout: 4, purge: 1 }
   },
   milestone: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 10, uncommon: 50, rare: 30, legend: 9, mythic: 1 },
-    typeWeights: { heal: 2, cleanse: 2, ward: 2, torch: 2, key: 1 }
+    typeWeights: { heal: 2, cleanse: 2, ward: 2, torch: 2, key: 1, antidote: 2, scout: 3, purge: 2 }
   }
 });
 
@@ -183,6 +186,9 @@ function createConsumableModel(item, scale = 2) {
     case "torch":
       px(8,4,shadow,4,12); px(7,12,shadow,6,3); px(8,5,main,2,9);
       px(7,4,main,6,3); px(8,1,glow,4,4); px(6,4,glow,2,3); px(12,4,glow,2,3); break;
+    case "scout": bottle(); px(8,7,"#d7f4ff",4,5); px(5,9,glow,2,2); px(13,9,glow,2,2); break;
+    case "antidote": bottle(); px(8,8,"#e5ff9b",4,4); px(9,7,"#ffffff",2,6); break;
+    case "purge": bottle(); px(8,8,"#f1e7ff",4,4); px(7,9,"#ffffff",6,2); break;
     case "key":
       px(5,4,shadow,8,2); px(4,6,shadow,2,6); px(6,6,main,6,2); px(6,8,shadow,2,4);
       px(8,10,main,8,2); px(13,12,shadow,2,4); px(15,12,main,2,2); px(8,2,glow,2,2); break;
@@ -274,5 +280,8 @@ const CONSUMABLE_RECIPES = Object.freeze([
   { id: "field-healing-draught", resultId: "use-heal-common-01", amount: 2, gold: 12, materials: { scrap: 1 } },
   { id: "antitoxin-vial", resultId: "use-cleanse-common-01", amount: 1, gold: 18, materials: { essence: 1 } },
   { id: "stun-charge", resultId: "use-stun-uncommon-01", amount: 1, gold: 22, materials: { scrap: 2 } },
-  { id: "dungeon-key", resultId: "use-key-rare-01", amount: 1, gold: 40, materials: { rareOre: 1, essence: 1 } }
+  { id: "dungeon-key", resultId: "use-key-rare-01", amount: 1, gold: 40, materials: { rareOre: 1, essence: 1 } },
+  { id: "antidote-craft", resultId: "use-antidote-common-01", amount: 2, gold: 14, materials: { venomSac: 1, slimeGel: 1 } },
+  { id: "scout-flask-craft", resultId: "use-scout-uncommon-01", amount: 1, gold: 26, materials: { sporeSac: 1, essence: 1 } },
+  { id: "purge-draught-craft", resultId: "use-purge-rare-01", amount: 1, gold: 34, materials: { cursedAsh: 1, essence: 2 } }
 ]);
