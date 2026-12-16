@@ -1963,46 +1963,112 @@ function enemyTelegraphTiles(enemy) {
 
 function drawTrap(trap) {
   const ctx = ui.ctx, x = trap.x * TILE, y = trap.y * TILE;
-  const pulse = 0.5 + Math.sin(animationTime * 5 + trap.x * 1.7 + trap.y) * 0.5;
+  const phase = animationTime * 6 + trap.x * 1.37 + trap.y * 0.91;
+  const pulse = 0.5 + Math.sin(phase) * 0.5;
   const age = trap.triggeredAt ? Math.max(0, performance.now() - trap.triggeredAt) : 9999;
-  const burst = Math.max(0, 1 - age / 560);
-  ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = "#080a0b99"; ctx.beginPath(); ctx.ellipse(12, 20, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#252a2b"; ctx.fillRect(2, 3, 20, 18);
-  ctx.fillStyle = "#6a6255"; ctx.fillRect(3, 4, 18, 1); ctx.fillRect(3, 19, 18, 1);
-  ctx.fillStyle = "#111718"; ctx.fillRect(5, 6, 14, 12);
-  if (trap.armed) { ctx.globalAlpha = 0.25 + pulse * 0.35; ctx.strokeStyle = trap.kind === "poison" ? "#9cdb62" : trap.kind === "flame" ? "#ff8b45" : "#e0b76f"; ctx.lineWidth = 1; ctx.strokeRect(1.5, 2.5, 21, 19); ctx.globalAlpha = 1; }
+  const burst = Math.max(0, 1 - age / 900);
+  const active = trap.armed && !trap.sprung;
+  const bob = Math.sin(phase * 1.4) * 0.7;
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Every trap has its own silhouette and material language. No text labels:
+  // the player identifies the mechanism from its shape and animation.
+  ctx.fillStyle = "#05070899";
+  ctx.beginPath(); ctx.ellipse(12, 21, 9, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+
   if (trap.kind === "spikes") {
-    ctx.fillStyle = "#4d5559"; ctx.fillRect(4, 14, 16, 4); ctx.fillStyle = "#aebbc0";
-    for (let i = 0; i < 4; i++) { const sx = 5 + i * 4; const lift = trap.sprung ? Math.max(0, 8 * (1 - burst)) : 2 + pulse * 1.2; ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx + 1.5, 7 - lift); ctx.lineTo(sx + 3, 16); ctx.closePath(); ctx.fill(); }
-    ctx.fillStyle = "#e5f1ed"; ctx.fillRect(6, 7, 1, 3); ctx.fillRect(14, 7, 1, 3);
+    // A cracked stone pressure plate with four retractable iron teeth.
+    ctx.fillStyle = "#20282a"; ctx.fillRect(2, 5, 20, 15);
+    ctx.fillStyle = "#687174"; ctx.fillRect(3, 6, 18, 2);
+    ctx.fillStyle = "#101719"; ctx.fillRect(5, 9, 14, 8);
+    ctx.strokeStyle = "#8a9694"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(4, 8); ctx.lineTo(8, 12); ctx.lineTo(6, 17); ctx.moveTo(18, 8); ctx.lineTo(15, 12); ctx.lineTo(18, 18); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const sx = 5 + i * 4.5;
+      const rise = trap.sprung ? 8 * burst : active ? 1.5 + pulse * 2 : 0;
+      ctx.fillStyle = "#313b40"; ctx.fillRect(sx, 15 - rise, 3, 3 + rise);
+      ctx.fillStyle = "#c3d0d2";
+      ctx.beginPath(); ctx.moveTo(sx, 15 - rise); ctx.lineTo(sx + 1.5, 5 - rise + (trap.sprung ? 0 : bob)); ctx.lineTo(sx + 3, 15 - rise); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#f0f4e8"; ctx.fillRect(sx + 1, 6 - rise + (trap.sprung ? 0 : bob), 1, 2);
+    }
+    if (active) { ctx.globalAlpha = 0.22 + pulse * 0.2; ctx.fillStyle = "#d4e1e0"; ctx.fillRect(4, 3, 16, 2); }
   } else if (trap.kind === "flame") {
-    ctx.fillStyle = "#76513a"; ctx.fillRect(4, 13, 16, 5); ctx.fillStyle = "#25201c"; ctx.fillRect(6, 14, 12, 3);
-    ctx.fillStyle = "#b16b37"; ctx.fillRect(7, 11, 2, 5); ctx.fillRect(15, 11, 2, 5);
-    if (trap.armed || burst > 0) { ctx.fillStyle = "#f15b2d"; ctx.fillRect(9, 8 - Math.round(pulse * 2), 5, 7); ctx.fillStyle = "#ffd16c"; ctx.fillRect(10, 9 - Math.round(pulse * 2), 2, 5); ctx.fillStyle = "#fff0b4"; ctx.fillRect(11, 10, 1, 3); }
+    // Brass floor vents and a recessed furnace throat.
+    ctx.fillStyle = "#4b3022"; ctx.fillRect(3, 12, 18, 7);
+    ctx.fillStyle = "#b47a3d"; ctx.fillRect(4, 10, 16, 3); ctx.fillRect(5, 18, 14, 2);
+    ctx.fillStyle = "#e1b56a"; ctx.fillRect(5, 11, 3, 1); ctx.fillRect(16, 11, 3, 1);
+    ctx.fillStyle = "#171a19"; ctx.fillRect(7, 13, 10, 5);
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = i % 2 ? "#6d5034" : "#d39a51"; ctx.fillRect(7 + i * 3, 13, 1, 5); }
+    if (active || burst > 0) {
+      const strength = active ? 0.55 + pulse * 0.45 : burst;
+      ctx.globalAlpha = strength;
+      ctx.fillStyle = "#ed4d20";
+      ctx.beginPath(); ctx.moveTo(8, 13); ctx.lineTo(7 + pulse * 2, 7 - pulse * 2); ctx.lineTo(11, 10); ctx.lineTo(13, 3 - pulse * 2); ctx.lineTo(16, 10); ctx.lineTo(18 - pulse, 7); ctx.lineTo(17, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ffb33f";
+      ctx.beginPath(); ctx.moveTo(10, 13); ctx.lineTo(11, 8); ctx.lineTo(13, 11); ctx.lineTo(15, 7); ctx.lineTo(16, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#fff0a5"; ctx.fillRect(12, 10, 2, 3);
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < 3; i++) { const rise = (animationTime * 12 + i * 2.7) % 8; ctx.globalAlpha = strength * 0.8; ctx.fillStyle = "#ffce70"; ctx.fillRect(6 + i * 6, 8 - rise, 1, 2); }
+      ctx.globalAlpha = 1;
+    }
   } else if (trap.kind === "poison") {
-    ctx.fillStyle = "#536c36"; ctx.fillRect(5, 12, 14, 5); ctx.fillStyle = "#1c2d20"; ctx.fillRect(7, 8, 10, 7); ctx.fillStyle = "#9bd45b";
-    for (let i = 0; i < 3; i++) { const rise = (animationTime * 7 + i * 3) % 7; ctx.globalAlpha = trap.armed ? 0.3 + pulse * 0.4 : burst * 0.7; ctx.fillRect(7 + i * 4, 7 - rise, 2, 2); }
-    ctx.globalAlpha = 1; ctx.fillStyle = "#d8ef9d"; ctx.fillRect(9, 10, 2, 2); ctx.fillRect(14, 12, 2, 2);
+    // Broken green glass ampoule leaking a bubbling toxic puddle.
+    ctx.fillStyle = "#243b2b"; ctx.beginPath(); ctx.ellipse(12, 17, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#648b3f"; ctx.fillRect(5, 15, 13, 3); ctx.fillRect(7, 13, 10, 2);
+    ctx.fillStyle = "#9cce58"; ctx.fillRect(6, 16, 4, 1); ctx.fillRect(13, 15, 4, 1);
+    ctx.fillStyle = "#8bc6a0"; ctx.fillRect(8, 6, 7, 8); ctx.fillRect(10, 4, 3, 3);
+    ctx.fillStyle = "#c3e5b1"; ctx.fillRect(9, 7, 2, 3);
+    ctx.fillStyle = "#3c6b46"; ctx.fillRect(7, 10, 9, 4);
+    ctx.fillStyle = "#b2e66b"; ctx.fillRect(8, 12, 3, 2); ctx.fillRect(13, 11, 3, 2);
+    for (let i = 0; i < 4; i++) {
+      const rise = (animationTime * (active ? 5 : 2.5) + i * 2.1) % 10;
+      const bx = 6 + ((i * 5 + Math.floor(phase)) % 13);
+      ctx.globalAlpha = (active ? 0.5 : 0.18) + (1 - rise / 10) * (active ? 0.45 : 0.22);
+      ctx.strokeStyle = "#b9ed70"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(bx, 13 - rise, 1 + (i % 2), 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   } else if (trap.kind === "snare") {
-    ctx.strokeStyle = "#b99a6d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(12, 12, 7, 0.2, Math.PI * 1.85); ctx.stroke();
-    ctx.strokeStyle = "#e1c28a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 5); ctx.lineTo(19, 19); ctx.moveTo(19, 5); ctx.lineTo(5, 19); ctx.stroke();
-    ctx.fillStyle = "#7c6348"; ctx.fillRect(10, 10, 5, 5);
-    if (trap.sprung) { ctx.strokeStyle = "#d8bc8d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(12, 12, 10 + burst * 3, 0, Math.PI * 2); ctx.stroke(); }
+    // A taut rope loop, anchor pegs and a sprung catch mechanism.
+    ctx.fillStyle = "#4a3829"; ctx.fillRect(3, 17, 4, 3); ctx.fillRect(17, 17, 4, 3);
+    ctx.fillStyle = "#a17a4b"; ctx.fillRect(4, 15, 2, 4); ctx.fillRect(18, 15, 2, 4);
+    ctx.strokeStyle = "#513b28"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(12, 13, 7, trap.sprung ? 3 + burst * 4 : 6 + pulse * 0.8, -0.15, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#d0ad78"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(12, 12, 6, trap.sprung ? 2 + burst * 4 : 5 + pulse * 0.8, -0.15, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#8e6942"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(5, 17); ctx.lineTo(10, 11); ctx.lineTo(18, 17); ctx.stroke();
+    ctx.fillStyle = "#d6bd8c"; ctx.fillRect(11, 10, 3, 3);
+    if (active) { ctx.globalAlpha = 0.2 + pulse * 0.25; ctx.strokeStyle = "#e2c28e"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(12, 12, 9 + pulse * 2, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
   } else {
-    ctx.fillStyle = "#715437"; ctx.fillRect(8, 8, 8, 10); ctx.fillStyle = "#d0a65c"; ctx.beginPath(); ctx.arc(12, 8, 5, Math.PI, 0); ctx.fill();
-    ctx.fillStyle = "#f3d48b"; ctx.fillRect(11, 6, 2, 5); ctx.strokeStyle = "#b88b4b"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(12, 0); ctx.moveTo(5, 5); ctx.lineTo(3, 3); ctx.moveTo(19, 5); ctx.lineTo(21, 3); ctx.stroke();
-    if (trap.sprung) { ctx.globalAlpha = burst; ctx.strokeStyle = "#f1d58b"; ctx.beginPath(); ctx.arc(12, 8, 7 + (1 - burst) * 8, 0, Math.PI * 2); ctx.stroke(); }
+    // A low tripwire and hanging bronze alarm bell; the wire is the tell.
+    ctx.strokeStyle = "#51402c"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(2, 17); ctx.lineTo(22, 8 + bob); ctx.stroke();
+    ctx.strokeStyle = "#d4b16a"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(2, 16); ctx.lineTo(22, 7 + bob); ctx.stroke();
+    ctx.fillStyle = "#654526"; ctx.fillRect(10, 5, 4, 4);
+    ctx.fillStyle = "#c18d42"; ctx.beginPath(); ctx.moveTo(8, 8); ctx.lineTo(16, 8); ctx.lineTo(18, 15); ctx.lineTo(6, 15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f1d28a"; ctx.fillRect(8, 9, 8, 1); ctx.fillRect(11, 15, 2, 2);
+    ctx.fillStyle = "#6e4a27"; ctx.fillRect(5, 17, 3, 3); ctx.fillRect(17, 17, 3, 3);
+    if (trap.sprung && burst > 0) {
+      ctx.globalAlpha = burst; ctx.strokeStyle = "#f6d88b"; ctx.lineWidth = 1;
+      for (let i = 0; i < 2; i++) { const r = 5 + (1 - burst) * (9 + i * 4); ctx.beginPath(); ctx.arc(12, 11, r, -Math.PI * 0.85, -Math.PI * 0.15); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    } else if (active) {
+      ctx.globalAlpha = 0.25 + pulse * 0.45; ctx.strokeStyle = "#f4d88e"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(12, 11, 7 + pulse * 2, -Math.PI * 0.8, -Math.PI * 0.2); ctx.stroke(); ctx.globalAlpha = 1;
+    }
   }
-  if (trap.revealed) {
-    const trapLabels = { spikes: "GAI", flame: "LUA", poison: "DOC", snare: "KEO", alarm: "BAO DONG" };
-    const trapColors = { spikes: "#c5d3d8", flame: "#ffb46f", poison: "#b9eb75", snare: "#e0c18f", alarm: "#f0d18a" };
-    ctx.fillStyle = "#080b0ddd"; ctx.fillRect(2, 1, 20, 6);
-    ctx.fillStyle = trapColors[trap.kind] || "#ffffff"; ctx.font = "bold 5px monospace";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(trapLabels[trap.kind] || "TRAP", 12, 4);
+
+  // A short, type-independent trigger flash ties the mechanism animation to its effect.
+  if (burst > 0) {
+    ctx.globalAlpha = burst * 0.75;
+    ctx.strokeStyle = trap.kind === "poison" ? "#a9e76a" : trap.kind === "flame" ? "#ff9b49" : trap.kind === "alarm" ? "#f1d58b" : "#d9e4df";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(12, 12, 4 + (1 - burst) * 15, 0, Math.PI * 2); ctx.stroke();
+    ctx.globalAlpha = 1;
   }
-  if (burst > 0) { ctx.globalAlpha = burst; ctx.strokeStyle = "#f7d88d"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(12, 12, 5 + (1 - burst) * 12, 0, Math.PI * 2); ctx.stroke(); }
   ctx.restore();
 }
 
