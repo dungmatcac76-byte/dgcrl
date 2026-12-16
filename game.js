@@ -927,7 +927,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       card.querySelector("canvas").replaceWith(createItemModel(item, 2));
       card.querySelector("b").textContent = item.name;
       card.querySelector("span small").textContent = `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()} · ${item.description || item.pros?.join(" · ") || ""}`;
-      card.querySelectorAll("small")[1].textContent = [item.affix ? `ĐẶC TÍNH · ${item.affix}` : "", item.con ? `Điểm yếu: ${item.con}` : ""].filter(Boolean).join(" · ");
+      card.querySelectorAll("small")[1].textContent = [item.affix ? `(${item.affix})` : "", item.con ? `Điểm yếu: ${item.con}` : ""].filter(Boolean).join(" · ");
       card.addEventListener("click", () => {
         equipItem(item);
         if (!gameEnded) openInventory(filterSlot, "equipment");
