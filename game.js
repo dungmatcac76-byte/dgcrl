@@ -155,7 +155,7 @@ function classById(id) {
 }
 
 function floorDepth() {
-  return run.biomeIndex * 4 + run.floorIndex + 1;
+  return run.biomeIndex * 10 + run.floorIndex + 1;
 }
 
 function currentBiome() {
@@ -636,13 +636,13 @@ function dropConsumableLoot(source, origin, options = {}) {
 
 function lootGearRarity(source) {
   if (source === "rareChest" || source === "hiddenChest") {
-    if (floorDepth() >= 16) return "mythic";
-    if (floorDepth() >= 13) return "legend";
+    if (floorDepth() >= 40) return "mythic";
+    if (floorDepth() >= 33) return "legend";
     return "rare";
   }
   if (source === "boss" || source === "specialChest" || source === "lockedChest") {
-    if (floorDepth() >= 16) return "mythic";
-    if (floorDepth() >= 13) return "legend";
+    if (floorDepth() >= 40) return "mythic";
+    if (floorDepth() >= 33) return "legend";
     return floorDepth() >= 5 ? "rare" : "uncommon";
   }
   return randomRarity();
@@ -1347,7 +1347,8 @@ function buildFloor() {
   if (typeof RPGCodex !== "undefined") {
     RPGCodex.setDiscovery(`dungeon:${biome.id}-${run.floorIndex + 1}`, "discovered", "Bước vào dungeon");
   }
-  const bossFloor = run.floorIndex === 3;
+  const bossFloor = run.floorIndex === 9;
+  const miniBossFloor = run.floorIndex === 4;
   hero.x = START.x;
   hero.y = START.y;
   hero.moveFrom = { x: START.x, y: START.y };
@@ -1356,7 +1357,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
   const openTiles = [];
   for (let y = 1; y < MAP_HEIGHT - 1; y++) {
     for (let x = 1; x < MAP_WIDTH - 1; x++) {
@@ -1368,6 +1369,10 @@ function buildFloor() {
   const occupied = new Set([`${START.x},${START.y}`, `${EXIT.x},${EXIT.y}`]);
   const fireTypes = ["torch", "torch", "torch", "campfire", "crystal"];
   const bossArenaRoom = bossFloor ? currentFloor.rooms.find(room => room.role === "bossArena") : null;
+  const miniBossRoom = miniBossFloor
+    ? currentFloor.rooms.filter(room => room.role === "unassigned").sort((a, b) => distance({ x: b.cx, y: b.cy }, START) - distance({ x: a.cx, y: a.cy }, START))[0] || null
+    : null;
+  if (miniBossRoom) miniBossRoom.role = "miniBoss";
   for (const tile of openTiles) {
     if (currentFloor.lights.length >= 6) break;
     if (bossArenaRoom && tile.x === bossArenaRoom.cx && tile.y === bossArenaRoom.cy) continue;
@@ -1386,10 +1391,9 @@ function buildFloor() {
     occupied.add(key);
   }
   const floorRandom = grid.random || Math.random;
-  const eventCount = bossFloor ? 0 : Math.min(3, Math.max(1, 1 + Math.floor((currentFloor.rooms.length - 5) / 2)));
+  const eventCount = bossFloor ? 0 : Math.min(5, 3 + Math.floor(floorRandom() * 3));
   const availableEvents = [...EVENT_KEYS];
-  const protectedRooms = currentFloor.rooms.filter(room => room.role === "entrance" || room.role === "exit");
-  const eventRooms = currentFloor.rooms.filter(room => !protectedRooms.includes(room));
+  const eventRooms = currentFloor.rooms.filter(room => room.role === "unassigned");
   for (let i = eventRooms.length - 1; i > 0; i--) {
     const j = Math.floor(floorRandom() * (i + 1));
     [eventRooms[i], eventRooms[j]] = [eventRooms[j], eventRooms[i]];
@@ -1404,7 +1408,7 @@ function buildFloor() {
     const spot = candidates.find(tile => tile.x === room.cx && tile.y === room.cy) || candidates[Math.floor(floorRandom() * candidates.length)];
     if (!spot) continue;
     room.role = "event";
-    const eventData = { id: eventId, x: spot.x, y: spot.y, used: false, roomIndex: currentFloor.rooms.indexOf(room) };
+    const eventData = { id: eventId, x: spot.x, y: spot.y, exhausted: false, uses: 0, roomIndex: currentFloor.rooms.indexOf(room) };
     if (eventId === "statue") {
       const deity = GODS[Math.floor(floorRandom() * GODS.length)];
       eventData.godId = deity.id;
@@ -1415,7 +1419,7 @@ function buildFloor() {
   }
   const monsterIds = bossFloor ? biome.monsters.slice(0, 3) : biome.monsters;
   const combatRooms = currentFloor.rooms.filter(room => room.role === "unassigned");
-  const monstersPerRoom = bossFloor ? 1 : Math.min(4, 2 + Math.floor((floorDepth() - 1) / 6));
+  const monstersPerRoom = bossFloor || miniBossFloor ? 1 : Math.min(4, 2 + Math.floor((floorDepth() - 1) / 10));
   for (const room of combatRooms) {
     room.role = "combat";
     const roomTiles = openTiles.filter(pos => pos.x > room.x && pos.x < room.x + room.width - 1 && pos.y > room.y && pos.y < room.y + room.height - 1 && !occupied.has(`${pos.x},${pos.y}`));
@@ -1429,6 +1433,11 @@ function buildFloor() {
       currentFloor.enemies.push(createMonster(monsterId, spawn.x, spawn.y));
     }
   }
+  if (miniBossFloor && miniBossRoom) {
+    const miniBossSpot = { x: miniBossRoom.cx, y: miniBossRoom.cy };
+    occupied.add(`${miniBossSpot.x},${miniBossSpot.y}`);
+    currentFloor.enemies.push(createMonster(biome.boss, miniBossSpot.x, miniBossSpot.y, { miniBoss: true }));
+  }
   if (bossFloor) {
     const bossRoom = currentFloor.rooms.find(room => room.role === "bossArena");
     const bossSpot = bossRoom ? { x: bossRoom.cx, y: bossRoom.cy } : null;
@@ -1437,7 +1446,7 @@ function buildFloor() {
       currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
     }
   }
-  const trapCandidates = bossFloor ? [] : openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 3);
+  const trapCandidates = bossFloor ? [] : openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 3 && !(miniBossRoom && tile.x > miniBossRoom.x && tile.x < miniBossRoom.x + miniBossRoom.width - 1 && tile.y > miniBossRoom.y && tile.y < miniBossRoom.y + miniBossRoom.height - 1));
   const trapCount = bossFloor ? 0 : Math.min(trapCandidates.length, 2 + Math.floor(floorRandom() * 4));
   for (let index = 0; index < trapCount; index++) {
     const pick = Math.floor(floorRandom() * trapCandidates.length);
@@ -1469,29 +1478,31 @@ function buildFloor() {
   ui.floorName.textContent = currentFloorName();
   ui.floorSubtitle.textContent = biome.subtitle;
   ui.biomeName.textContent = biome.name.toLocaleUpperCase("vi");
-  ui.depth.textContent = `${floorDepth()} / 16`;
+  ui.depth.textContent = `${floorDepth()} / 40`;
   ui.objective.textContent = bossFloor
     ? `Đánh bại ${MONSTERS[biome.boss].name}, sau đó tìm cửa thoát.`
-    : "Đánh bại quái vật, khám phá sự kiện và tìm cửa thoát.";
+    : miniBossFloor ? `Đánh bại thủ lĩnh ${MONSTERS[biome.boss].name} hoặc rút lui qua cửa thoát.`
+      : "Đánh bại quái vật, khám phá sự kiện và tìm cửa thoát.";
   ui.progress.textContent = `DUNGEON ${run.biomeIndex + 1}-${run.floorIndex + 1}`;
-  setMessage(bossFloor ? `Trùm ${MONSTERS[biome.boss].name} đang chờ phía trước.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang ẩn trong mê cung.`);
+  setMessage(bossFloor ? `TRÙM TẦNG 10 · ${MONSTERS[biome.boss].name} đang chờ phía trước.` : miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[biome.boss].name} đang canh giữ một căn phòng.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`);
   revealVisible();
 }
 
-function createMonster(id, x, y) {
+function createMonster(id, x, y, options = {}) {
   const template = MONSTERS[id];
   const depth = floorDepth();
-  const boss = Boolean(template.boss);
+  const miniBoss = Boolean(options.miniBoss);
+  const boss = Boolean(template.boss) && !miniBoss;
   const difficulty = settings.difficulty === "story" ? 0.78 : settings.difficulty === "hard" ? 1.28 : 1;
-  const hpScale = boss ? 0.22 : 1;
-  const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.4 : Math.floor((depth - 1) / 5) * 2)) * difficulty);
+  const hpScale = boss ? 0.26 : miniBoss ? 0.18 : 1;
+  const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.3 : miniBoss ? depth * 0.8 : Math.floor((depth - 1) / 10) * 2)) * difficulty);
   return {
-    id, x, y, sprite: template.sprite, name: template.name, type: template.type,
+    id, x, y, sprite: template.sprite, name: miniBoss ? `Thủ lĩnh ${template.name}` : template.name, type: template.type,
     damageType: template.damageType || ({ demon: "fire", spirit: "shadow", undead: "shadow" }[template.type] || "physical"),
     moveFrom: { x, y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0,
-    hp: maxHp, maxHp, atk: Math.min(depth === 1 && !boss ? 3 : Infinity, Math.ceil((template.atk * (boss ? 0.75 : 1) + Math.floor((depth - 1) / 8) + gearStat("enemyAtk")) * difficulty)),
-    def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : 1))),
-    xp: template.xp, gold: template.gold, boss,
+    hp: maxHp, maxHp, atk: Math.min(depth === 1 && !boss && !miniBoss ? 3 : Infinity, Math.ceil((template.atk * (boss ? 0.65 : miniBoss ? 0.5 : 1) + Math.floor((depth - 1) / 10) + gearStat("enemyAtk")) * difficulty)),
+    def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : miniBoss ? 0.45 : 1))),
+    xp: template.xp, gold: template.gold, boss, miniBoss,
     turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0, alerted: false, howlCooldown: 0,
     rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
     ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
@@ -1500,12 +1511,14 @@ function createMonster(id, x, y) {
       .filter(key => template[key] !== undefined)
       .map(key => [key, template[key]])),
     fast: Boolean(template.fast || gearStat("enemyFast")),
+    ...(miniBoss ? { summonEvery: template.summonEvery ? template.summonEvery + 3 : undefined, rangedEvery: template.rangedEvery ? template.rangedEvery + 2 : undefined } : {}),
     effects: { poison: template.poison || 0, burn: template.burn || 0, blind: template.blind || 0 }
   };
 }
 
 function enemyThreat(enemy) {
   if (enemy.boss) return { score: 100, label: "TRÙM", reason: "Đòn đánh nặng" };
+  if (enemy.miniBoss) return { score: 88, label: "MINI-BOSS", reason: "Kỹ năng có cảnh báo vùng đánh" };
   if (enemy.effects?.poison) return { score: 80, label: "ĐỘC", reason: "Gây độc theo lượt" };
   if (enemy.effects?.burn) return { score: 72, label: "BỎNG", reason: "Thiêu đốt theo lượt" };
   if (enemy.effects?.blind) return { score: 68, label: "LÀM MÙ", reason: "Làm giảm tầm nhìn" };
@@ -1722,7 +1735,7 @@ function drawDyingMonster(death) {
   const duration = RPGCombatAnimation.ANIMATION_CONFIGS.death.frameCount *
     RPGCombatAnimation.ANIMATION_CONFIGS.death.frameDuration;
   const progress = Math.min(1, elapsed / duration);
-  const size = death.enemy.boss ? TILE + 10 : TILE - 3;
+  const size = death.enemy.boss ? TILE + 10 : death.enemy.miniBoss ? TILE + 4 : TILE - 3;
   const currentSize = size * (1 - progress * 0.55);
   const x = death.x * TILE + (TILE - currentSize) / 2;
   const y = death.y * TILE + (TILE - currentSize) / 2 + progress * 7;
@@ -2041,7 +2054,7 @@ function drawMap() {
     if (!trap.revealed && !revealMap) continue;
     drawTrap(trap);
   }
-  const events = currentFloor.events.filter(event => !event.used);
+  const events = currentFloor.events;
   for (const event of events) {
     if (revealMap || isVisible(event.x, event.y)) {
       const sprite = event.sprite || EVENT_INFO[event.id].sprite;
@@ -2067,14 +2080,14 @@ function drawMap() {
     const tiles = enemy.bossPending?.tiles || enemyTelegraphTiles(enemy);
     if (!tiles.length) continue;
     const pulse = 0.16 + (Math.sin(animationTime * 12 + enemy.animationSeed) + 1) * 0.11;
-    ctx.fillStyle = enemy.boss ? `rgba(255, 190, 62, ${pulse})` : `rgba(255, 48, 48, ${pulse})`;
-    ctx.strokeStyle = enemy.boss ? "#ffe08a" : "#ff8585";
-    ctx.lineWidth = enemy.boss ? 2.4 : 1.6;
+    ctx.fillStyle = (enemy.boss || enemy.miniBoss) ? `rgba(255, 190, 62, ${pulse})` : `rgba(255, 48, 48, ${pulse})`;
+    ctx.strokeStyle = (enemy.boss || enemy.miniBoss) ? "#ffe08a" : "#ff8585";
+    ctx.lineWidth = (enemy.boss || enemy.miniBoss) ? 2.4 : 1.6;
     for (const tile of tiles) {
       ctx.fillRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
       ctx.strokeRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
     }
-    if (!enemy.boss && enemy.ranged && distance(enemy, hero) > 1) {
+    if (!enemy.boss && !enemy.miniBoss && enemy.ranged && distance(enemy, hero) > 1) {
       ctx.save(); ctx.setLineDash([3, 4]);
       ctx.strokeStyle = `rgba(255, 90, 90, ${pulse + 0.12})`; ctx.lineWidth = 1.4;
       ctx.beginPath();
@@ -2085,7 +2098,7 @@ function drawMap() {
   }
   for (const enemy of currentFloor.enemies) {
     if (enemy.hp <= 0 || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
-    const size = enemy.boss ? TILE + 10 : TILE - 3;
+    const size = enemy.boss ? TILE + 10 : enemy.miniBoss ? TILE + 4 : TILE - 3;
     const offset = (TILE - size) / 2;
     const position = monsterPosition(enemy);
     drawEnemy(enemy, position.x * TILE + offset, position.y * TILE + offset, size);
@@ -3511,8 +3524,7 @@ function movePlayer(dx, dy) {
         break;
       }
       if (nextX === EXIT.x && nextY === EXIT.y && currentFloor.enemies.length) {
-        setMessage("Cửa thoát bị khóa. Hãy đánh bại toàn bộ quái vật.");
-        break;
+        setMessage(`Bạn đang rút lui khỏi tầng với ${currentFloor.enemies.length} quái còn sống.`);
       }
     }
     if (hero.x === x && hero.y === y && currentFloor.enemies.some(item => item.x === x + dx && item.y === y + dy) && extraSteps) {
@@ -3750,7 +3762,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   tickEnvironment();
   revealVisible();
   render();
-  if (hero.x === EXIT.x && hero.y === EXIT.y && currentFloor.enemies.length === 0) advanceFloor();
+  if (hero.x === EXIT.x && hero.y === EXIT.y) advanceFloor();
 }
 
 function tickHeroStatuses() {
@@ -3970,7 +3982,7 @@ function actEnemies() {
     }
     if (hero.invisible > 0) continue;
 
-    if (enemy.boss) {
+    if (enemy.boss || enemy.miniBoss) {
       for (const key of Object.keys(enemy.bossCooldowns || {})) {
         enemy.bossCooldowns[key] = Math.max(0, enemy.bossCooldowns[key] - 1);
       }
@@ -3993,16 +4005,16 @@ function actEnemies() {
 
     const dist = distance(enemy, hero);
     if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero) && (dist > 1 || enemy.stationary)) {
-      if (!enemy.boss || enemy.rangedCooldown <= 0) {
+      if ((!enemy.boss && !enemy.miniBoss) || enemy.rangedCooldown <= 0) {
         const style = ({ mushroom:"spore", wisp:"fire", pharaoh:"orb", archivist:"bolt", imp:"fire", inkblob:"spore" })[enemy.id] || "orb";
         const color = ({ mushroom:"#a5d65f", wisp:"#ffb45e", pharaoh:"#e5c16b", archivist:"#9d8be4", imp:"#ff7040", inkblob:"#9b6bc7" })[enemy.id] || "#ef9b79";
         const path = projectilePath(enemy, hero);
         if (!path.length) continue;
-        const speed = enemy.boss ? 3 : enemy.id === "mushroom" || enemy.id === "inkblob" ? 1 : 2;
+        const speed = enemy.boss ? 2 : enemy.miniBoss ? 1 : enemy.id === "mushroom" || enemy.id === "inkblob" ? 1 : 2;
         enemy.rangedPending = { x: hero.x, y: hero.y, path, index: 0, speed, style, color, duration: speed === 1 ? 210 : speed === 2 ? 155 : 115 };
         enemy.attackAt = performance.now();
         RPGCombatAnimation.play(enemy, "windup", { effect: "cast", color, x: enemy.x, y: enemy.y });
-        if (enemy.boss) enemy.rangedCooldown = Math.max(1, enemy.rangedEvery || 1);
+        if (enemy.boss || enemy.miniBoss) enemy.rangedCooldown = Math.max(1, enemy.rangedEvery || 1);
         setMessage(`${enemy.name} đang ngắm bắn! Đường đạn đã hiện ra — né trước khi nó áp sát.`);
         continue;
       }
@@ -4103,14 +4115,19 @@ function summonMinion(boss) {
 }
 
 function advanceFloor() {
-  if (!hero || !currentFloor || gameEnded || currentFloor.enemies.length ||
-      hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
+  if (!hero || !currentFloor || gameEnded || hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
+  const floorCleared = currentFloor.enemies.length === 0;
+  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && !floorCleared) {
+    setMessage("Đây là tầng cuối cùng. Bạn có thể rút khỏi giao tranh, nhưng phải đánh bại Malgrath để hoàn thành hành trình.");
+    return;
+  }
   currentFloor.completionRewardClaimed = true;
   if (typeof RPGCodex !== "undefined") {
-    RPGCodex.setDiscovery(`dungeon:${currentBiome().id}-${run.floorIndex + 1}`, "fully_researched", "Hoàn thành dungeon");
-    RPGCodex.record("dungeon-cleared", { id: `${currentBiome().id}-${run.floorIndex + 1}`, title: currentFloorName(), depth: run.depth });
+    if (floorCleared) RPGCodex.setDiscovery(`dungeon:${currentBiome().id}-${run.floorIndex + 1}`, "fully_researched", "Hoàn thành dungeon");
+    RPGCodex.record(floorCleared ? "dungeon-cleared" : "dungeon-escaped", { id: `${currentBiome().id}-${run.floorIndex + 1}`, title: currentFloorName(), depth: run.depth, enemiesLeft: currentFloor.enemies.length });
   }
-  const floorReward = 10 + run.depth * 5;
+  const fullFloorReward = 10 + run.depth * 5;
+  const floorReward = floorCleared ? fullFloorReward : Math.floor(fullFloorReward * 0.25);
   grantGold(floorReward);
   let mercenaryDismissed = false;
   if (hero.mercenary) {
@@ -4120,11 +4137,11 @@ function advanceFloor() {
       mercenaryDismissed = true;
     }
   }
-  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1) {
+  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && floorCleared) {
     endRun(true);
     return;
   }
-  if (run.floorIndex < 3) {
+  if (run.floorIndex < 9) {
     run.floorIndex++;
   } else {
     run.biomeIndex++;
@@ -4135,9 +4152,11 @@ function advanceFloor() {
   hero.burn = 0;
   buildFloor();
   const floorMessage = currentFloor.bossFloor
-    ? `Trùm ${MONSTERS[currentBiome().boss].name} đang chờ phía trước.`
-    : `${currentBiome().name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang ẩn trong mê cung.`;
-  setMessage(`${floorMessage} Thưởng vượt tầng: +${floorReward} vàng.${mercenaryDismissed ? " Lính đánh thuê đã hoàn thành hợp đồng hai dungeon và rời đội." : hero.mercenary ? ` Lính đánh thuê còn ${hero.mercenary.remainingDungeons} dungeon.` : ""}`);
+    ? `TRÙM TẦNG 10 · ${MONSTERS[currentBiome().boss].name} đang chờ phía trước.`
+    : currentFloor.miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[currentBiome().boss].name} đang canh giữ căn phòng.`
+      : `${currentBiome().name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`;
+  const escapeNote = floorCleared ? "" : ` Bạn đã rút lui, còn ${currentFloor.enemies.length} quái ở tầng trước; thưởng thăm dò chỉ còn 25%.`;
+  setMessage(`${floorMessage} Thưởng vượt tầng: +${floorReward} vàng.${escapeNote}${mercenaryDismissed ? " Lính đánh thuê đã hoàn thành hợp đồng hai dungeon và rời đội." : hero.mercenary ? ` Lính đánh thuê còn ${hero.mercenary.remainingDungeons} dungeon.` : ""}`);
   render();
 }
 
@@ -4149,7 +4168,7 @@ function endRun(won) {
   ui.overlay.hidden = false;
   const title = won ? "Bạn đã chinh phục vực sâu!" : "Dungeon đã đánh bại bạn.";
   const copy = won
-    ? `Bạn đã vượt qua 16 dungeon với ${hero.kills} chiến công, cấp ${hero.level} và ${hero.gold} vàng.`
+    ? `Bạn đã vượt qua 40 dungeon với ${hero.kills} chiến công, cấp ${hero.level} và ${hero.gold} vàng.`
     : `Bạn đã đi đến dungeon ${run.biomeIndex + 1}-${run.floorIndex + 1}, hạ ${hero.kills} quái và đạt cấp ${hero.level}.`;
   ui.overlayContent.className = "overlay-card centered";
   ui.overlayContent.innerHTML = `<span class="overlay-sprite">✦</span><p class="eyebrow">${won ? "CHIẾN THẮNG" : "KẾT THÚC HÀNH TRÌNH"}</p><h2>${title}</h2><p>${copy}</p><button id="restart-run" class="primary-button">CHỌN CLASS KHÁC <span>↗</span></button>`;
@@ -4842,7 +4861,7 @@ function interact() {
     return;
   }
   if (distance(hero, EXIT) <= 1) {
-    if (currentFloor.enemies.length) setMessage("Cửa thoát vẫn bị khóa. Hãy hạ hết quái vật.");
+    if (currentFloor.enemies.length) setMessage(`Cửa thoát luôn mở. Bạn có thể rút lui dù còn ${currentFloor.enemies.length} quái sống.`);
     else setMessage("Cửa thoát đã mở. Bước lên cửa để sang tầng tiếp theo.");
     return;
   }
