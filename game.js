@@ -124,6 +124,7 @@ const ui = {
   potionButton: document.querySelector("#potion-button"),
   touchPotion: document.querySelector("#touch-potion")
   , attackCard: document.querySelector("#attack-card")
+  , blockCard: document.querySelector("#block-card")
   , inventoryButton: document.querySelector("#inventory-button")
   , equipmentSlots: [...document.querySelectorAll(".equip-slot")]
   , synergyText: document.querySelector("#synergy-text")
@@ -785,11 +786,13 @@ function combatEffectForDamage(type, skillId = "") {
 }
 
 function skillCastEffect(skillId) {
-  if (skillId === "holyShield") return "shield";
-  if (skillId === "rage") return "buff";
-  if (skillId === "leap") return "impact";
-  if (skillId === "drain" || skillId === "vanish") return "shadow";
-  return combatEffectForDamage(skillDamageType(skillId), skillId);
+  const effects = {
+    stunStrike: "impact", quake: "quake", whirl: "whirl", lunge: "wind",
+    pierceShot: "arrow", arrowRain: "rain", fireball: "fire", frost: "ice",
+    curse: "poison", drain: "drain", holyShield: "shield", judgement: "holy",
+    rage: "buff", leap: "impact", vanish: "shadow", execute: "slash"
+  };
+  return effects[skillId] || combatEffectForDamage(skillDamageType(skillId), skillId);
 }
 
 function skillTreeModifiers() {
@@ -1223,7 +1226,7 @@ function makeGrid(bossArena = false) {
   for (let row = 0; row < 3; row++) for (let column = 0; column < 3; column++) {
     sites.push({ column, row, cx: xSites[column], cy: ySites[row] });
   }
-  const roomCount = 5 + Math.floor(random() * 5);
+  const roomCount = 6 + Math.floor(random() * 3);
   const requiredSites = [sites[0], sites[8]];
   const optionalSites = sites.filter(site => site !== sites[0] && site !== sites[8]);
   for (let i = optionalSites.length - 1; i > 0; i--) {
@@ -1234,8 +1237,8 @@ function makeGrid(bossArena = false) {
   for (const site of selectedSites) {
     const cx = Math.max(3, Math.min(MAP_WIDTH - 4, site.cx + Math.round((random() - 0.5) * 3)));
     const cy = Math.max(3, Math.min(MAP_HEIGHT - 4, site.cy + Math.round((random() - 0.5) * 2)));
-    const rx = 2 + Math.floor(random() * 2);
-    const ry = 1 + Math.floor(random() * 2);
+    const rx = 3 + Math.floor(random() * 2);
+    const ry = 2 + Math.floor(random() * 2);
     const left = Math.max(1, cx - rx - 1), top = Math.max(1, cy - ry - 1);
     const right = Math.min(MAP_WIDTH - 2, cx + rx + 1), bottom = Math.min(MAP_HEIGHT - 2, cy + ry + 1);
     const room = { x: left, y: top, width: right - left + 1, height: bottom - top + 1, cx, cy, role: "unassigned" };
@@ -1245,7 +1248,7 @@ function makeGrid(bossArena = false) {
       for (let x = left; x <= right; x++) {
         const nx = (x - cx) / (rx + 0.45), ny = (y - cy) / (ry + 0.45);
         const edgeNoise = (random() - 0.5) * irregularity;
-        if (nx * nx + ny * ny + edgeNoise < 1.08) grid[y][x] = ".";
+        if (Math.pow(Math.abs(nx), 4) + Math.pow(Math.abs(ny), 4) + edgeNoise < 1.24) grid[y][x] = ".";
       }
     }
     grid[cy][cx] = ".";
@@ -1265,6 +1268,13 @@ function makeGrid(bossArena = false) {
       if (moveX) x += Math.sign(to.x - x);
       else y += Math.sign(to.y - y);
       grid[y][x] = ".";
+      const sideX = moveX ? 0 : (random() < 0.5 ? -1 : 1);
+      const sideY = moveX ? (random() < 0.5 ? -1 : 1) : 0;
+      if (x + sideX > 0 && y + sideY > 0 && x + sideX < MAP_WIDTH - 1 && y + sideY < MAP_HEIGHT - 1) grid[y + sideY][x + sideX] = ".";
+      if (random() < 0.16) {
+        const otherX = moveX ? 0 : -sideX, otherY = moveX ? -sideY : 0;
+        if (x + otherX > 0 && y + otherY > 0 && x + otherX < MAP_WIDTH - 1 && y + otherY < MAP_HEIGHT - 1) grid[y + otherY][x + otherX] = ".";
+      }
       // Small side nooks make corridors feel less like ruler-drawn lines.
       if (random() < 0.10) {
         const side = random() < 0.5 ? -1 : 1;
@@ -1293,7 +1303,7 @@ function makeGrid(bossArena = false) {
   }
 
   // A few extra links create loops and alternate routes instead of one corridor tree.
-  for (let loop = 0; loop < 2 + Math.floor(random() * 3); loop++) {
+  for (let loop = 0; loop < 4 + Math.floor(random() * 3); loop++) {
     const a = rooms[Math.floor(random() * rooms.length)];
     let b = rooms[Math.floor(random() * rooms.length)];
     if (a === b) b = rooms[(rooms.indexOf(a) + 4) % rooms.length];
@@ -1790,11 +1800,50 @@ function tileHash(x, y, seed) {
 
 function enemyTelegraphTiles(enemy) {
   if (enemy.bossPending?.tiles?.length) return enemy.bossPending.tiles;
+  if (enemy.rangedPending) return [{ x: enemy.rangedPending.x, y: enemy.rangedPending.y }];
   const dist = distance(enemy, hero);
   if (dist === 1) return [{ x: hero.x, y: hero.y }];
   if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero)) return [{ x: hero.x, y: hero.y }];
   if ((enemy.charge && dist <= 4) || (enemy.fast && dist <= 2)) return [{ x: hero.x, y: hero.y }];
   return [];
+}
+
+function drawTrap(trap) {
+  const ctx = ui.ctx, x = trap.x * TILE, y = trap.y * TILE;
+  const pulse = 0.5 + Math.sin(animationTime * 5 + trap.x * 1.7 + trap.y) * 0.5;
+  const age = trap.triggeredAt ? Math.max(0, performance.now() - trap.triggeredAt) : 9999;
+  const burst = Math.max(0, 1 - age / 560);
+  ctx.save(); ctx.translate(x, y);
+  ctx.fillStyle = "#080a0b99"; ctx.beginPath(); ctx.ellipse(12, 20, 10, 3, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#252a2b"; ctx.fillRect(2, 3, 20, 18);
+  ctx.fillStyle = "#6a6255"; ctx.fillRect(3, 4, 18, 1); ctx.fillRect(3, 19, 18, 1);
+  ctx.fillStyle = "#111718"; ctx.fillRect(5, 6, 14, 12);
+  if (trap.armed) { ctx.globalAlpha = 0.25 + pulse * 0.35; ctx.strokeStyle = trap.kind === "poison" ? "#9cdb62" : trap.kind === "flame" ? "#ff8b45" : "#e0b76f"; ctx.lineWidth = 1; ctx.strokeRect(1.5, 2.5, 21, 19); ctx.globalAlpha = 1; }
+  if (trap.kind === "spikes") {
+    ctx.fillStyle = "#4d5559"; ctx.fillRect(4, 14, 16, 4); ctx.fillStyle = "#aebbc0";
+    for (let i = 0; i < 4; i++) { const sx = 5 + i * 4; const lift = trap.sprung ? Math.max(0, 8 * (1 - burst)) : 2 + pulse * 1.2; ctx.beginPath(); ctx.moveTo(sx, 16); ctx.lineTo(sx + 1.5, 7 - lift); ctx.lineTo(sx + 3, 16); ctx.closePath(); ctx.fill(); }
+    ctx.fillStyle = "#e5f1ed"; ctx.fillRect(6, 7, 1, 3); ctx.fillRect(14, 7, 1, 3);
+  } else if (trap.kind === "flame") {
+    ctx.fillStyle = "#76513a"; ctx.fillRect(4, 13, 16, 5); ctx.fillStyle = "#25201c"; ctx.fillRect(6, 14, 12, 3);
+    ctx.fillStyle = "#b16b37"; ctx.fillRect(7, 11, 2, 5); ctx.fillRect(15, 11, 2, 5);
+    if (trap.armed || burst > 0) { ctx.fillStyle = "#f15b2d"; ctx.fillRect(9, 8 - Math.round(pulse * 2), 5, 7); ctx.fillStyle = "#ffd16c"; ctx.fillRect(10, 9 - Math.round(pulse * 2), 2, 5); ctx.fillStyle = "#fff0b4"; ctx.fillRect(11, 10, 1, 3); }
+  } else if (trap.kind === "poison") {
+    ctx.fillStyle = "#536c36"; ctx.fillRect(5, 12, 14, 5); ctx.fillStyle = "#1c2d20"; ctx.fillRect(7, 8, 10, 7); ctx.fillStyle = "#9bd45b";
+    for (let i = 0; i < 3; i++) { const rise = (animationTime * 7 + i * 3) % 7; ctx.globalAlpha = trap.armed ? 0.3 + pulse * 0.4 : burst * 0.7; ctx.fillRect(7 + i * 4, 7 - rise, 2, 2); }
+    ctx.globalAlpha = 1; ctx.fillStyle = "#d8ef9d"; ctx.fillRect(9, 10, 2, 2); ctx.fillRect(14, 12, 2, 2);
+  } else if (trap.kind === "snare") {
+    ctx.strokeStyle = "#b99a6d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(12, 12, 7, 0.2, Math.PI * 1.85); ctx.stroke();
+    ctx.strokeStyle = "#e1c28a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 5); ctx.lineTo(19, 19); ctx.moveTo(19, 5); ctx.lineTo(5, 19); ctx.stroke();
+    ctx.fillStyle = "#7c6348"; ctx.fillRect(10, 10, 5, 5);
+    if (trap.sprung) { ctx.strokeStyle = "#d8bc8d"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(12, 12, 10 + burst * 3, 0, Math.PI * 2); ctx.stroke(); }
+  } else {
+    ctx.fillStyle = "#715437"; ctx.fillRect(8, 8, 8, 10); ctx.fillStyle = "#d0a65c"; ctx.beginPath(); ctx.arc(12, 8, 5, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = "#f3d48b"; ctx.fillRect(11, 6, 2, 5); ctx.strokeStyle = "#b88b4b"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(12, 0); ctx.moveTo(5, 5); ctx.lineTo(3, 3); ctx.moveTo(19, 5); ctx.lineTo(21, 3); ctx.stroke();
+    if (trap.sprung) { ctx.globalAlpha = burst; ctx.strokeStyle = "#f1d58b"; ctx.beginPath(); ctx.arc(12, 8, 7 + (1 - burst) * 8, 0, Math.PI * 2); ctx.stroke(); }
+  }
+  if (burst > 0) { ctx.globalAlpha = burst; ctx.strokeStyle = "#f7d88d"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(12, 12, 5 + (1 - burst) * 12, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
 }
 
 function drawMap() {
@@ -1968,13 +2017,9 @@ function drawMap() {
     if (isVisible(light.mountX ?? light.x, light.mountY ?? light.y) || isVisible(light.x, light.y)) drawLightFixture(light);
   }
 
-  for(const trap of currentFloor.traps||[]){
-    if(!trap.revealed&&!revealMap)continue;const tx=trap.x*TILE,ty=trap.y*TILE;
-    if(trap.kind==="spikes"){ctx.fillStyle="#17191a";ctx.beginPath();ctx.ellipse(tx+15,ty+17,11,6,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#66584a";ctx.stroke();if(trap.sprung){ctx.fillStyle="#9aa5a8";for(let n=0;n<4;n++){const sx=tx+3+n*7;ctx.beginPath();ctx.moveTo(sx,ty+21);ctx.lineTo(sx+3,ty+4);ctx.lineTo(sx+6,ty+21);ctx.closePath();ctx.fill();}}else{ctx.fillStyle="#4a3c32";ctx.fillRect(tx+8,ty+15,14,3);}}
-    else if(trap.kind==="flame"){ctx.fillStyle="#4d261f";ctx.fillRect(tx+6,ty+15,12,5);ctx.strokeStyle="#98633d";ctx.strokeRect(tx+7,ty+14,10,5);if(trap.sprung){ctx.fillStyle="#ff9a42";ctx.fillRect(tx+9,ty+7,7,10);}}
-    else if(trap.kind==="poison"){ctx.fillStyle="#27351f";ctx.beginPath();ctx.ellipse(tx+15,ty+16,9,5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#8db957";ctx.stroke();}
-    else if(trap.kind==="snare"){ctx.strokeStyle="#9b805d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx+5,ty+7);ctx.lineTo(tx+25,ty+22);ctx.moveTo(tx+25,ty+7);ctx.lineTo(tx+5,ty+22);ctx.stroke();}
-    else{ctx.fillStyle="#57452f";ctx.fillRect(tx+12,ty+7,6,13);ctx.fillStyle="#b38a4e";ctx.beginPath();ctx.arc(tx+15,ty+7,5,0,Math.PI*2);ctx.fill();}
+  for (const trap of currentFloor.traps || []) {
+    if (!trap.revealed && !revealMap) continue;
+    drawTrap(trap);
   }
   const events = currentFloor.events.filter(event => !event.used);
   for (const event of events) {
@@ -2244,6 +2289,31 @@ function drawCombatEffect(effect) {
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
     ctx.stroke();
+  } else if (effect.type === "quake" || effect.type === "slam") {
+    ctx.lineWidth = 2.5 * (1 - progress);
+    ctx.beginPath(); ctx.ellipse(centerX, centerY + 5, radius * 1.35, radius * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 4; i++) { const angle = i * Math.PI / 2 + progress * 0.3; ctx.fillRect(centerX + Math.cos(angle) * radius - 2, centerY + Math.sin(angle) * radius - 2, 4, 4); }
+  } else if (effect.type === "whirl" || effect.type === "wind") {
+    ctx.translate(centerX, centerY); ctx.rotate(progress * Math.PI * 1.8);
+    ctx.beginPath(); ctx.arc(0, 0, radius, -1.2, 1.2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, radius * 0.62, 1.8, 4.1); ctx.stroke();
+  } else if (effect.type === "rain") {
+    for (let i = 0; i < 5; i++) { const px = centerX - radius + i * radius * 0.5; ctx.save(); ctx.translate(px, centerY - radius * 0.7 + (i % 2) * 4); ctx.rotate(0.35); ctx.fillRect(-1, -5, 2, 11); ctx.restore(); }
+  } else if (effect.type === "arrow") {
+    ctx.translate(centerX, centerY); ctx.rotate(-0.65 + progress * 0.35); ctx.fillRect(-radius, -1, radius * 2, 2); ctx.fillRect(radius * 0.55, -4, 4, 8);
+  } else if (effect.type === "holy" || effect.type === "rune") {
+    ctx.beginPath(); ctx.moveTo(centerX, centerY - radius); ctx.lineTo(centerX + radius * 0.8, centerY); ctx.lineTo(centerX, centerY + radius); ctx.lineTo(centerX - radius * 0.8, centerY); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(centerX, centerY, radius * 0.48, 0, Math.PI * 2); ctx.stroke();
+  } else if (effect.type === "bite" || effect.type === "claw" || effect.type === "sting" || effect.type === "slash") {
+    ctx.translate(centerX, centerY); ctx.rotate(progress * 0.8 - 0.4);
+    const strokes = effect.type === "claw" ? 3 : effect.type === "sting" ? 1 : 2;
+    for (let i = 0; i < strokes; i++) { ctx.beginPath(); ctx.moveTo(-radius * 0.6, -radius * 0.5 + i * 5); ctx.lineTo(radius * 0.7, radius * 0.45 + i * 3); ctx.stroke(); }
+  } else if (effect.type === "spore" || effect.type === "flare" || effect.type === "spike") {
+    for (let i = 0; i < 6; i++) { const angle = i * Math.PI / 3 + progress * 0.4; const distanceOut = radius * (0.45 + (i % 2) * 0.25); ctx.beginPath(); ctx.arc(centerX + Math.cos(angle) * distanceOut, centerY + Math.sin(angle) * distanceOut, 2 + (1 - progress) * 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(centerX, centerY, radius * 0.35, 0, Math.PI * 2); ctx.stroke();
+  } else if (effect.type === "shadow") {
+    ctx.beginPath(); ctx.arc(centerX, centerY, radius, Math.PI * 0.15, Math.PI * 1.8); ctx.stroke();
+    ctx.fillRect(centerX - 3, centerY - 2, 6, 4);
   } else {
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
@@ -2470,12 +2540,20 @@ function render() {
   ui.lightLevel.textContent = nearestLight ? (nearestLight.light.kind === "crystal" ? "PHA LÊ PHÁT SÁNG" : nearestLight.light.kind === "campfire" ? "ÁNH LỬA TRẠI" : "ÁNH ĐUỐC") : "BÓNG TỐI";
   ui.attackCard.querySelector("canvas").replaceWith(createActionModel("attack", 2));
   ui.attackCard.onclick = attackBasic;
+  ui.blockCard.querySelector("canvas").replaceWith(createActionModel("block", 2));
+  ui.blockCard.onclick = blockAction;
+  ui.blockCard.disabled = gameEnded || Boolean(overlayAction) || Boolean(hero.blockTurns);
+  ui.blockCard.classList.toggle("block-ready", !ui.blockCard.disabled);
   ui.skillButtons.forEach((button, index) => {
     const skill = heroClass.skills[index];
     const cooldown = hero.cd[index];
     button.querySelector(".card-art canvas").replaceWith(createActionModel(skill.id, 2));
     button.querySelector("b").textContent = skill.name;
     button.querySelector("small").textContent = skill.desc;
+    button.classList.add("skill-card");
+    const skillAccents = { stunStrike:"#d6a45e", quake:"#d58b4f", whirl:"#c5d4e8", lunge:"#d7d6bd", pierceShot:"#d8c58e", arrowRain:"#8ec8ed", fireball:"#ff813b", frost:"#83d8f2", curse:"#9bd45b", drain:"#b49ae5", holyShield:"#f1d47b", judgement:"#ffe18a", rage:"#ef7448", leap:"#d99b60", vanish:"#a487d2", execute:"#d8b8e8" };
+    button.style.setProperty("--skill-accent", skillAccents[skill.id] || "#d9b77a");
+    button.title = skill.desc;
     button.querySelector("em").textContent = cooldown ? `HỒI ${cooldown}` : "SẴN SÀNG";
     button.disabled = Boolean(cooldown) || gameEnded || Boolean(overlayAction);
     button.classList.toggle("ready", !cooldown);
@@ -2709,6 +2787,19 @@ function attackBasic() {
   completeTurn(previous);
 }
 
+function blockAction() {
+  if (!hero || gameEnded || overlayAction) return;
+  if (hero.blockTurns > 0) { setMessage("Bạn đang giữ thế thủ."); return; }
+  const previous = [...hero.cd];
+  hero.blockTurns = 1;
+  hero.blockReduction = 0.65;
+  hero.blockAt = performance.now();
+  RPGCombatAnimation.play(hero, "special", { effect: "shield", color: "#8ed7ef", count: 3 });
+  RPGCombatAnimation.emit("shield", hero.x, hero.y, "#8ed7ef", 2, { duration: 420 });
+  setMessage("Bạn dựng thế thủ! Đòn đánh tiếp theo trong lượt quái bị giảm 65% sát thương.");
+  completeTurn(previous);
+}
+
 function inBounds(x, y) {
   return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
 }
@@ -2835,6 +2926,13 @@ function damageHero(amount, source = "quái vật", options = {}) {
   if (Math.random() * 100 < effectiveDodge()) {
     setMessage(`Bạn né được đòn đánh từ ${source}.`);
     return false;
+  }
+  if (hero.blockTurns > 0) {
+    amount = Math.max(1, Math.ceil(amount * (1 - (hero.blockReduction || 0.65))));
+    hero.blockTurns = 0;
+    hero.blockReduction = 0;
+    RPGCombatAnimation.emit("shield", hero.x, hero.y, "#8ed7ef", 3, { duration: 360 });
+    setMessage("Đỡ đòn thành công! Khiên hấp thụ phần lớn lực đánh.");
   }
   const attacker = currentFloor.enemies.find(enemy => enemy.name === source);
   const damageType = options.damageType || attacker?.damageType || "physical";
@@ -3092,9 +3190,7 @@ function useSkill(index) {
   const effectColor = effect === "fire" ? "#ff813b" : effect === "ice" ? "#83d8f2" :
     effect === "poison" ? "#91d252" : effect === "shadow" ? "#a487d2" :
       effect === "shield" || effect === "holy" ? "#ffe18a" : "#f08c76";
-  if (!["pierceShot", "arrowRain", "fireball", "leap", "drain", "curse", "execute"].includes(skillId)) {
-    RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, count: effect === "shield" ? 3 : 1 });
-  }
+  RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, count: ["shield", "rain", "whirl", "holy"].includes(effect) ? 3 : 1 });
   if (hero.classId === "mage") healHero(1);
   completeTurn(previousCooldowns);
 }
@@ -3325,7 +3421,9 @@ function triggerTrapAt(x, y) {
   if (!trap) return false;
   trap.armed = false;
   trap.revealed = true;
-  trap.sprung=true;
+  trap.sprung = true;
+  trap.triggeredAt = performance.now();
+  RPGCombatAnimation.emit(trap.kind === "flame" ? "flare" : trap.kind === "poison" ? "spore" : trap.kind === "alarm" ? "rune" : "impact", x, y, trap.kind === "flame" ? "#ff8b43" : trap.kind === "poison" ? "#9bd45b" : "#d6b47b", 4, { duration: 520 });
   const names={spikes:"bẫy chông",flame:"bẫy lửa",poison:"bẫy khí độc",snare:"bẫy dây siết",alarm:"bẫy chuông báo động"};
   damageHero(trap.damage,names[trap.kind]||"bẫy",{damageType:trap.kind==="flame"?"fire":trap.kind==="poison"?"poison":"physical",ignoreInvisible:true});
   if(trap.kind==="flame"&&!gameEnded)hero.burn=Math.max(hero.burn,2);
@@ -3611,6 +3709,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   }
   actEnemies();
   if (gameEnded) return;
+  if (hero.blockTurns > 0) { hero.blockTurns = 0; hero.blockReduction = 0; }
   if (hero.stickyTurns > 0) hero.stickyTurns--;
   tickHeroStatuses();
   tickEnemyStatuses();
@@ -3809,6 +3908,18 @@ function actEnemies() {
     }
     if (hero.invisible > 0) continue;
 
+    if (enemy.rangedPending) {
+      const pending = enemy.rangedPending;
+      enemy.rangedPending = null;
+      const color = pending.color || "#ef9b79";
+      const hit = hero.x === pending.x && hero.y === pending.y;
+      RPGCombatAnimation.emitProjectile(enemy, pending, color, { style: pending.style || "orb", duration: pending.duration || 360 });
+      if (hit) monsterAttack(enemy, true, false, { projectileAlreadyEmitted: true, target: pending });
+      else setMessage(`${enemy.name} bắn trượt! Bạn đã rời khỏi ô bị nhắm tới.`);
+      if (gameEnded) return;
+      continue;
+    }
+
     if (enemy.boss) {
       for (const key of Object.keys(enemy.bossCooldowns || {})) {
         enemy.bossCooldowns[key] = Math.max(0, enemy.bossCooldowns[key] - 1);
@@ -3833,9 +3944,13 @@ function actEnemies() {
     const dist = distance(enemy, hero);
     if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero) && (dist > 1 || enemy.stationary)) {
       if (!enemy.boss || enemy.rangedCooldown <= 0) {
-        monsterAttack(enemy, true);
+        const style = ({ mushroom:"spore", wisp:"orb", pharaoh:"orb", archivist:"orb", imp:"orb", inkblob:"spore" })[enemy.id] || "orb";
+        const color = ({ mushroom:"#a5d65f", wisp:"#ffb45e", pharaoh:"#e5c16b", archivist:"#9d8be4", imp:"#ff7040", inkblob:"#9b6bc7" })[enemy.id] || "#ef9b79";
+        enemy.rangedPending = { x: hero.x, y: hero.y, style, color, duration: enemy.boss ? 300 : enemy.id === "mushroom" ? 520 : 380 };
+        enemy.attackAt = performance.now();
+        RPGCombatAnimation.play(enemy, "windup", { effect: "cast", color, x: enemy.x, y: enemy.y });
         if (enemy.boss) enemy.rangedCooldown = Math.max(1, enemy.rangedEvery || 1);
-        if (gameEnded) return;
+        setMessage(`${enemy.name} đang ngắm vào ô của bạn! Hãy di chuyển trước khi đạn tới.`);
         continue;
       }
     }
@@ -3877,12 +3992,22 @@ function actEnemies() {
   }
 }
 
-function monsterAttack(enemy, ranged = false, charge = false) {
+function monsterAttack(enemy, ranged = false, charge = false, options = {}) {
   enemy.attackAt = performance.now();
   RPGCombatAnimation.play(enemy, "attack");
-  if (ranged) {
-    RPGCombatAnimation.emitProjectile(enemy, hero, "#ef9b79", { style: "orb", duration: 230 });
+  if (ranged && !options.projectileAlreadyEmitted) {
+    const style = options.target?.style || "orb";
+    RPGCombatAnimation.emitProjectile(enemy, options.target || hero, options.target?.color || "#ef9b79", { style, duration: options.target?.duration || 360 });
   }
+  const attackVisuals = {
+    slime:["spore","#91c77a"], goblin:["slash","#d6b27a"], snake:["bite","#a4d66b"], bee:["sting","#f5df72"], wolf:["bite","#d4c2a0"],
+    mushroom:["spore","#a5d65f"], boar:["slam","#bd8b61"], treantKing:["quake","#8fbd69"], scorpion:["sting","#e1b46c"], vulture:["claw","#c9b69b"],
+    skeleton:["slash","#c9d0d4"], mummy:["shadow","#c4a77d"], cactus:["spike","#8bc56b"], sandworm:["quake","#d6b07b"], pharaoh:["rune","#e8cb78"],
+    book:["slash","#c4d8e8"], inkblob:["spore","#9e7bc7"], wisp:["flare","#ffb45e"], ghost:["shadow","#a99bd2"], gargoyle:["slam","#9faab0"],
+    armor:["slam","#c5b8a1"], archivist:["rune","#9e91e8"], imp:["flare","#ff7847"], hellhound:["bite","#ff8558"], fireElemental:["flare","#ff9b4c"],
+    boneKnight:["slash","#d9d0bc"], demon:["claw","#f07858"], lavaGolem:["quake","#ff9a56"], demonLord:["flare","#ff7048"], mimic:["bite","#c9a46c"]
+  };
+  if (!ranged) { const [effect,color] = attackVisuals[enemy.id] || ["slash","#ef9b79"]; RPGCombatAnimation.emit(effect, hero.x, hero.y, color, effect === "claw" || effect === "quake" ? 3 : 2, { duration: 300 }); }
   let damage = enemy.atk + (charge ? 2 : 0);
   if (enemy.ranged && ranged) damage = Math.max(1, damage - 1);
   const applied = damageHero(damage, enemy.name);
@@ -4720,6 +4845,8 @@ function handleKey(event) {
     useSkill(1);
   } else if (["3", "4", "5"].includes(key)) {
     useQuickSlot(Number(key) - 3);
+  } else if (key === "b") {
+    blockAction();
   } else if (key === " ") {
     event.preventDefault();
     attackBasic();
