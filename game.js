@@ -252,8 +252,8 @@ function randomItem(rarity = null, slot = null) {
     ...equippedItems().map(item => item.id),
     ...(currentFloor?.loot || []).filter(drop => drop.kind === "gear").map(drop => drop.item.id)
   ]);
-  let candidates = GEAR_ITEMS.filter(item => !owned.has(item.id) && (!rarity || item.rarity === rarity) && (!slot || item.slot === slot));
-  if (!candidates.length && rarity) candidates = GEAR_ITEMS.filter(item => !owned.has(item.id) && (!slot || item.slot === slot));
+  let candidates = GEAR_ITEMS.filter(item => !item.craftedOnly && !owned.has(item.id) && (!rarity || item.rarity === rarity) && (!slot || item.slot === slot));
+  if (!candidates.length && rarity) candidates = GEAR_ITEMS.filter(item => !item.craftedOnly && !owned.has(item.id) && (!slot || item.slot === slot));
   return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
 }
 
@@ -2077,6 +2077,7 @@ function drawCombatEffect(effect) {
 }
 
 function isVisible(x, y) {
+  if (currentFloor?.scoutReveal?.turns > 0 && distance({ x, y }, currentFloor.scoutReveal) <= currentFloor.scoutReveal.radius) return true;
   const vision = Math.max(4, 12 - Number(settings.zoom) + (hero.classId === "archer" ? 2 : 0));
   if (distance({ x, y }, hero) <= vision && hasLineOfSight(hero, { x, y })) return true;
   return currentFloor.lights.some(light => distance({ x, y }, light) <= light.radius &&
@@ -2131,6 +2132,7 @@ function igniteGrass(center) {
 }
 
 function tickEnvironment() {
+  if (currentFloor.scoutReveal?.turns > 0) currentFloor.scoutReveal.turns--;
   for (const [key, turns] of Object.entries(currentFloor.fireTiles)) {
     const remaining = turns - 1;
     if (remaining <= 0) {
