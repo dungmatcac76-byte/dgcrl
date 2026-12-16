@@ -14,7 +14,8 @@ const CONSUMABLE_TYPES = [
   { id: "fire", name: "Bom Lửa", short: "Bom Lửa", category: "combat", color: ["#ff813b", "#922e22", "#ffe185"], base: 3, description: "Đốt cỏ và gây bỏng quanh điểm ném." },
   { id: "smoke", name: "Bom Khói", short: "Bom Khói", category: "rare-utility", color: ["#b395d8", "#49375f", "#e8d8ff"], base: 3, description: "Ẩn thân, khiến quái mất dấu." },
   { id: "cleanse", name: "Thuốc Thanh Tẩy", short: "Thanh Tẩy", category: "recovery", color: ["#7be0d0", "#246767", "#dffff3"], base: 1, description: "Xóa độc, bỏng, mù và hồi máu." },
-  { id: "ward", name: "Bùa Hộ Mệnh", short: "Bùa Khiên", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." }
+  { id: "ward", name: "Bùa Hộ Mệnh", short: "Bùa Khiên", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." },
+  { id: "ration", name: "Khẩu Phần Lương Khô", short: "Lương Khô", category: "food", color: ["#d8a85f", "#68452a", "#ffe0a0"], base: 28, description: "Ăn để phục hồi no bụng và chống kiệt sức." }
 ];
 
 const CONSUMABLE_SUFFIXES = [
@@ -35,7 +36,7 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
     // Low baseline chance keeps potion drops meaningful across many combat rooms.
     chance: 0.10, quantity: [1, 1],
     rarityWeights: { common: 82, uncommon: 16, rare: 2, legend: 0, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, ration: 2 }
   },
   boss: {
     chance: 1, quantity: [1, 2],
@@ -45,7 +46,7 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
   chest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, purge: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, purge: 1, ration: 3 }
   },
   rareChest: {
     chance: 1, quantity: [1, 2],
@@ -55,7 +56,7 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
   exploration: {
     chance: 0.18, quantity: [1, 1],
     rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
-    typeWeights: { heal: 3, cleanse: 2, ward: 2, torch: 3, key: 1, antidote: 2, scout: 4, purge: 1 }
+    typeWeights: { heal: 3, cleanse: 2, ward: 2, torch: 3, key: 1, antidote: 2, scout: 4, purge: 1, ration: 3 }
   },
   milestone: {
     chance: 1, quantity: [1, 1],
