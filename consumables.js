@@ -27,7 +27,8 @@ CONSUMABLE_TYPES.push(
   { id: "torch", name: "Đuốc Linh Hồn", short: "Đuốc", category: "rare-utility", color: ["#ffd16a", "#885032", "#fff4b1"], base: 6, description: "Thắp sáng vùng tối trong nhiều lượt." },
   { id: "key", name: "Chìa Khóa Hầm Ngục", short: "Chìa Khóa", category: "dungeon-special", color: ["#f0d56f", "#71572b", "#fff4ad"], base: 1, description: "Mở một rương khóa trong dungeon." },
   { id: "antidote", name: "Thuốc Giải Độc", short: "Giải Độc", category: "recovery", color: ["#a3c95c", "#405b2a", "#efffa8"], base: 1, description: "Loại bỏ độc tố khỏi cơ thể." },
-  { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để soi sáng khu vực, phát hiện bẫy và lối bí mật." },
+  { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để mở rộng tầm nhìn trong khu vực." },
+  { id: "reveal", name: "Thuốc Reveal", short: "Reveal", category: "rare-utility", color: ["#65d9ff", "#214b72", "#e0fbff"], base: 4, description: "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn." },
   { id: "purge", name: "Dược Tẩy Uế", short: "Tẩy Uế", category: "recovery", color: ["#c6b8d9", "#57476c", "#f1e7ff"], base: 1, description: "Xóa độc, bỏng, mù và làm chậm." }
 );
 
@@ -36,27 +37,27 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
     // Low baseline chance keeps potion drops meaningful across many combat rooms.
     chance: 0.10, quantity: [1, 1],
     rarityWeights: { common: 82, uncommon: 16, rare: 2, legend: 0, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, ration: 2 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, reveal: 1, ration: 2 }
   },
   boss: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 25, uncommon: 35, rare: 25, legend: 12, mythic: 3 },
-    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, purge: 1 }
+    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, reveal: 2, purge: 1 }
   },
   chest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, purge: 1, ration: 3 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3 }
   },
   rareChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
-    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1, antidote: 2, scout: 3, purge: 2, ration: 4 }
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4 }
   },
   exploration: {
     chance: 0.18, quantity: [1, 1],
     rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
-    typeWeights: { heal: 3, cleanse: 2, ward: 2, torch: 3, key: 1, antidote: 2, scout: 4, purge: 1, ration: 3 }
+    typeWeights: { heal: 3, cleanse: 2, ward: 2, torch: 3, key: 1, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3 }
   },
   milestone: {
     chance: 1, quantity: [1, 1],
