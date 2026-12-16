@@ -5664,3 +5664,10 @@ ui.inventoryButton.addEventListener("click", () => openInventory());
 ui.equipmentSlots.forEach(button => button.addEventListener("click", () => openInventory(button.dataset.slot)));
 document.addEventListener("keydown", handleKey);
 ui.canvas.addEventListener("click", handleCanvasExamine);
+
+const guideModal = document.querySelector("#controls-guide");
+const guideOpenButton = document.querySelector("#guide-open-button");
+const guideCloseButton = document.querySelector("#guide-close-button");
+if (guideOpenButton && guideModal) guideOpenButton.addEventListener("click", () => { guideModal.hidden = false; guideCloseButton?.focus(); });
+if (guideCloseButton && guideModal) guideCloseButton.addEventListener("click", () => { guideModal.hidden = true; guideOpenButton?.focus(); });
+if (guideModal) guideModal.addEventListener("click", event => { if (event.target === guideModal) guideModal.hidden = true; });
