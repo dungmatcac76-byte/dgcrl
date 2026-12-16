@@ -1789,7 +1789,7 @@ function drawMap() {
   }
 
   for (const trap of currentFloor.traps || []) {
-    if (!trap.revealed && !revealMap) continue;
+    if (!trap.revealed && !revealMap && distance(hero, trap) > 2) continue;
     if (!revealMap && !currentFloor.explored.has(`${trap.x},${trap.y}`)) continue;
     const tx = trap.x * TILE, ty = trap.y * TILE;
     if (trap.kind === "spikes") {
