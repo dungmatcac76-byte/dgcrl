@@ -4238,8 +4238,8 @@ function summonMinion(boss) {
 
 function advanceFloor() {
   if (!hero || !currentFloor || gameEnded || hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
-  const floorCleared = currentFloor.enemies.length === 0;
   const finalBossDefeated = !currentFloor.enemies.some(enemy => enemy.boss && enemy.id === currentBiome().boss);
+  const floorCleared = currentFloor.enemies.length === 0 || (currentFloor.bossFloor && finalBossDefeated);
   if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && !finalBossDefeated) {
     setMessage("Đây là tầng cuối cùng. Bạn có thể rút khỏi giao tranh, nhưng phải đánh bại Malgrath để hoàn thành hành trình.");
     return;
