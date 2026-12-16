@@ -165,28 +165,28 @@ const MONSTERS = {
 const BIOMES = [
   {
     id: "grass", name: "Đồng Cỏ Xanh", subtitle: "Nơi khởi đầu của mọi chuyến phiêu lưu",
-    floors: ["Bìa Rừng", "Thảo Nguyên Gió", "Thung Lũng Nấm", "Hang Lão Mộc"],
+    floors: ["Bìa Rừng", "Thảo Nguyên Gió", "Thung Lũng Nấm", "Suối Rễ Cổ", "Rừng Sương", "Đầm Lầy Rêu", "Thánh Địa Cổ Thụ", "Hang Rễ Đan", "Vực Mộc Tâm", "Điện Lão Mộc"],
     monsters: ["slime", "goblin", "snake", "bee", "wolf", "mushroom", "boar"], boss: "treantKing",
     colors: { floor: "#3f6b34", floor2: "#467a39", speck: "#5f9a48", flower: "#f4e27a", flower2: "#f08cb0",
       wallTop: "#2a4a2c", wallFace: "#5c6b4a", wallLine: "#46533a", wallMoss: "#4f8a3c", fog: "#0c140d", accent: "#c8ec8d" }
   },
   {
     id: "desert", name: "Sa Mạc Thiêu Đốt", subtitle: "Cát nóng chôn vùi một vương triều",
-    floors: ["Cồn Cát Đỏ", "Ốc Đảo Khô", "Lăng Mộ Ngoài", "Điện Sa Hoàng"],
+    floors: ["Cồn Cát Đỏ", "Ốc Đảo Khô", "Lăng Mộ Ngoài", "Biển Cát Lún", "Hẻm Núi Xương", "Thành Cổ Chìm", "Đường Hầm Pha Lê", "Mê Cung Sa Thạch", "Điện Mặt Trời", "Ngai Sa Hoàng"],
     monsters: ["scorpion", "vulture", "skeleton", "mummy", "cactus", "sandworm"], boss: "pharaoh",
     colors: { floor: "#c9a061", floor2: "#d4ad6c", speck: "#b38a4e", flower: "#e8c98a", flower2: "#a8743a",
       wallTop: "#7a5430", wallFace: "#b3814a", wallLine: "#8f6438", wallMoss: "#d09a5a", fog: "#150f08", accent: "#f6d55c" }
   },
   {
     id: "library", name: "Thư Viện Cấm", subtitle: "Những trang sách thì thầm trong bóng tối",
-    floors: ["Sảnh Đọc", "Kho Lưu Trữ", "Phòng Cấm Thư", "Tháp Thủ Thư"],
+    floors: ["Sảnh Đọc", "Kho Lưu Trữ", "Phòng Cấm Thư", "Hành Lang Mực", "Thư Khố Bị Lãng Quên", "Phòng Gương", "Tháp Đồng Hồ", "Mê Cung Cổ Ngữ", "Đại Sảnh Vô Diện", "Tháp Thủ Thư"],
     monsters: ["book", "inkblob", "wisp", "ghost", "gargoyle", "armor"], boss: "archivist",
     colors: { floor: "#5a3a2a", floor2: "#634030", speck: "#4a2e22", flower: "#8a2a3a", flower2: "#c9a04a",
       wallTop: "#2c1a14", wallFace: "#6a4430", wallLine: "#3a2418", wallMoss: "#8a5a3a", fog: "#0c0808", accent: "#b9a0ff", shelves: true }
   },
   {
     id: "hell", name: "Địa Ngục Lửa", subtitle: "Ngọn lửa không bao giờ tắt",
-    floors: ["Cổng Lưu Huỳnh", "Sông Dung Nham", "Pháo Đài Xương", "Ngai Vàng Malgrath"],
+    floors: ["Cổng Lưu Huỳnh", "Sông Dung Nham", "Pháo Đài Xương", "Cầu Tro Đỏ", "Hố Lửa Đen", "Nhà Ngục Quỷ", "Lò Rèn Địa Ngục", "Đền Hỏa Ngục", "Vực Malgrath", "Ngai Vàng Malgrath"],
     monsters: ["imp", "hellhound", "fireElemental", "boneKnight", "demon", "lavaGolem"], boss: "demonLord",
     colors: { floor: "#3a1a1e", floor2: "#421e22", speck: "#5a2228", flower: "#ff6a2a", flower2: "#ffb03a",
       wallTop: "#1a0c10", wallFace: "#4a2228", wallLine: "#2e1216", wallMoss: "#ff5a2a", fog: "#0a0406", accent: "#ff8a5a" }
