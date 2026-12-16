@@ -5579,9 +5579,13 @@ if (soundToggleButton) {
     const muted = RPGSound.toggleMute();
     settings.sound = !muted;
     saveSettings();
-    soundToggleButton.textContent = muted ? "🔇 TẮT TIẾNG" : "🔊 ÂM THANH";
+    const label = soundToggleButton.querySelector("b");
+    if (label) label.textContent = muted ? "TẮT TIẾNG" : "ÂM THANH";
+    soundToggleButton.setAttribute("aria-pressed", String(!muted));
   });
-  soundToggleButton.textContent = settings.sound === false ? "🔇 TẮT TIẾNG" : "🔊 ÂM THANH";
+  const soundLabel = soundToggleButton.querySelector("b");
+  if (soundLabel) soundLabel.textContent = settings.sound === false ? "TẮT TIẾNG" : "ÂM THANH";
+  soundToggleButton.setAttribute("aria-pressed", String(settings.sound !== false));
 }
 document.querySelectorAll("[data-menu]").forEach(button => button.addEventListener("click", () => {
   const destination = button.dataset.menu;
