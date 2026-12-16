@@ -5207,6 +5207,16 @@ function closeOverlay() {
 function interact() {
   if (!hero || gameEnded || overlayAction) return;
   if (collectNearbyLoot()) return;
+  const nearbyCampfire = currentFloor.lights.find(light => light.kind === "campfire" && distance(light, hero) <= 1);
+  if (nearbyCampfire && !nearbyCampfire.rested) {
+    nearbyCampfire.rested = true;
+    hero.hunger = Math.min(100, (hero.hunger ?? 100) + 18);
+    hero.starvationTicks = 0;
+    healHero(3);
+    setMessage("Bạn nghỉ bên đống lửa, ăn chút thức ăn dự trữ và lấy lại sức. Đống lửa chỉ dùng một lần.");
+    completeTurn([...hero.cd]);
+    return;
+  }
   const nearbyTorch = currentFloor.lights.find(light => light.kind === "torch" && distance(light, hero) <= 1);
   if (nearbyTorch) {
     nearbyTorch.lit = nearbyTorch.lit === false;
