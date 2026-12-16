@@ -701,7 +701,8 @@ function effectiveResistance(type) {
 }
 
 function effectiveManaCost(index) {
-  const baseCost = 3 + index * 2;
+  const skill = classById(hero.classId).skills[index];
+  const baseCost = skill.mana ?? (3 + index * 2);
   return Math.max(1, Math.ceil(baseCost * (1 + effectiveModifierValue("manaCost"))));
 }
 
@@ -1047,6 +1048,8 @@ function makeHero(classId) {
     rage: 0,
     invisible: 0,
     guaranteedCrit: false,
+    holyRetaliation: 0,
+    holyRetaliationTurns: 0,
     berserkerRevive: true,
     regenRemainder: 0,
     floorTurns: 0,
@@ -2450,11 +2453,15 @@ function effectiveAttack() {
   let attack = calculateCharacterStat("atk", hero.atk);
   if (hero.hp / effectiveMaxHp() >= 0.75) attack += Math.round(gearStat("highHpAtk"));
   if (hero.classId === "berserker") attack += Math.floor((1 - hero.hp / effectiveMaxHp()) * 5 + 0.0001);
-  if (hero.rage > 0) attack = Math.ceil(attack * 1.6);
+  if (hero.rage > 0) attack = Math.ceil(attack * 1.75);
   return attack;
 }
 
 function rollCrit(extraChance = 0) {
+  if (hero.classId === "mace") {
+    hero.guaranteedCrit = false;
+    return false;
+  }
   if (hero.guaranteedCrit) {
     hero.guaranteedCrit = false;
     return true;
@@ -2494,7 +2501,7 @@ function heroDamage(enemy, multiplier = 1, options = {}) {
 
   const leech = Math.min(0.35, Math.max(0, gearStat("leech") + gearStat("lifeSteal")));
   healHero(Math.floor(damage * (hero.classId === "berserker" ? 0.1 : 0) + damage * leech + gearStat("lifeOnHit")));
-  if (hero.rage > 0) healHero(Math.floor(damage * 0.2));
+  if (hero.rage > 0) healHero(Math.floor(damage * 0.25));
   const statusDuration = effectiveStatusDuration();
   if (hero.classId === "witch" && !options.skill && Math.random() < Math.min(0.9, 0.35 + gearStat("poisonChance") + effectiveStatusChance())) enemy.poison = Math.max(enemy.poison, 3 + statusDuration);
   if (gearStat("poisonChance") > 0 && Math.random() < Math.min(0.9, gearStat("poisonChance") + effectiveStatusChance())) enemy.poison = Math.max(enemy.poison, 2 + statusDuration);
@@ -2532,6 +2539,13 @@ function damageHero(amount, source = "quái vật", options = {}) {
   hero.shield -= blocked;
   const hit = reduced - blocked;
   hero.hp = Math.max(0, hero.hp - hit);
+  if (attacker && hero.holyRetaliation > 0 && currentFloor.enemies.includes(attacker)) {
+    const reflected = Math.max(1, Math.floor(amount * hero.holyRetaliation));
+    attacker.hp -= reflected;
+    addDamageFloat(attacker.x, attacker.y, reflected);
+    RPGCombatAnimation.emit("holy", attacker.x, attacker.y, "#ffe18a", 1);
+    if (attacker.hp <= 0) killMonster(attacker);
+  }
   if (hero.classId === "swordsman" && Math.random() < 0.25) {
     const reflected = Math.max(1, Math.floor(amount * 0.6));
     const attacker = currentFloor.enemies.find(enemy => enemy.name === source);
@@ -2766,22 +2780,38 @@ function performSkill(index) {
       target = monsterOnRay(2);
       enemy = target?.enemy || adjacentMonster();
       if (!enemy) return noTarget();
-      attackMonster(enemy, 1.6, { skill: true });
-      applyStun(enemy, 2);
+      {
+        const heavyHit = enemy.stun > 0;
+        attackMonster(enemy, heavyHit ? 2.25 : 1.85, { skill: true });
+        if (currentFloor.enemies.includes(enemy)) applyStun(enemy, 2);
+        if (heavyHit) setMessage("Nện Phá Giáp nghiền nát mục tiêu đang choáng!");
+      }
       return true;
     case "quake":
       target = currentFloor.enemies.filter(item => distance(hero, item) <= 2);
       if (!target.length) return noTarget();
+      let stunnedCount = 0;
       target.forEach(item => {
-        attackMonster(item, 1.1, { skill: true });
-        applyStun(item, 1);
+        attackMonster(item, 1.25, { skill: true });
+        if (currentFloor.enemies.includes(item)) {
+          applyStun(item, 1);
+          stunnedCount++;
+        }
       });
-      setMessage("Địa chấn làm choáng kẻ địch quanh bạn.");
+      if (stunnedCount) {
+        const gainedShield = Math.min(10, stunnedCount * 2);
+        hero.shield = Math.max(hero.shield, gainedShield);
+        hero.shieldTurns = Math.max(hero.shieldTurns, 3);
+      }
+      setMessage(`Chấn Địa làm choáng ${stunnedCount} kẻ địch và tạo tối đa ${Math.min(10, stunnedCount * 2)} khiên.`);
       return true;
     case "whirl":
-      target = currentFloor.enemies.filter(item => distance(hero, item) <= 1);
+      target = currentFloor.enemies.filter(item =>
+        Math.max(Math.abs(item.x - hero.x), Math.abs(item.y - hero.y)) <= 1
+      );
       if (!target.length) return noTarget();
-      target.forEach(item => attackMonster(item, 1.2, { skill: true }));
+      target.forEach(item => attackMonster(item, 1.5, { skill: true }));
+      setMessage(`Kiếm Vũ quét trúng ${target.length} mục tiêu quanh bạn.`);
       return true;
     case "lunge":
       for (let step = 1; step <= 4; step++) {
@@ -2791,7 +2821,7 @@ function performSkill(index) {
         if (enemy) {
           hero.x = x - hero.facing.x;
           hero.y = y - hero.facing.y;
-          attackMonster(enemy, 2.2, { skill: true });
+          attackMonster(enemy, enemy.stun > 0 ? 2.8 : 2.4, { skill: true });
           return true;
         }
       }
@@ -2802,7 +2832,7 @@ function performSkill(index) {
         if (isWall(x, y)) break;
         enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
         if (enemy) {
-          attackMonster(enemy, 1.4, { skill: true, ranged: true });
+          attackMonster(enemy, 1.65, { skill: true, ranged: true });
           hit = true;
         }
       }
@@ -2811,7 +2841,7 @@ function performSkill(index) {
     case "arrowRain":
       target = currentFloor.enemies.filter(item => distance(hero, item) <= 5 && hasLineOfSight(hero, item));
       if (!target.length) return noTarget();
-      target.forEach(item => attackMonster(item, 0.8, { skill: true, ranged: true }));
+      target.forEach(item => attackMonster(item, 1.05, { skill: true, ranged: true }));
       return true;
     case "fireball":
       target = monsterOnRay(6);
@@ -2826,7 +2856,7 @@ function performSkill(index) {
       for (const item of [...currentFloor.enemies]) {
         if (Math.abs(item.x - center.x) <= 1 && Math.abs(item.y - center.y) <= 1) {
           attackMonster(item, 2, { skill: true, ranged: true });
-          item.burn = Math.max(item.burn, 2);
+          item.burn = Math.max(item.burn, 3);
           hit = true;
         }
       }
@@ -2836,26 +2866,32 @@ function performSkill(index) {
       target = currentFloor.enemies.filter(item => distance(hero, item) <= 3);
       if (!target.length) return noTarget();
       target.forEach(item => {
-        attackMonster(item, 1, { skill: true });
+        attackMonster(item, 1.2, { skill: true });
         item.freeze = Math.max(item.freeze, 2 + Math.floor(gearStat("freeze")) + (treeRank("int") >= 2 ? 1 : 0));
       });
       return true;
     case "curse":
       enemy = nearestMonster(5);
       if (!enemy) return noTarget();
-      enemy.poison = Math.max(enemy.poison, 5);
-      enemy.atk = Math.max(1, Math.floor(enemy.atk * 0.7));
-      RPGCombatAnimation.emit("poison", enemy.x, enemy.y, "#91d252", 1);
-      setMessage(`${enemy.name} bị nguyền độc, giảm sức tấn công.`);
+      attackMonster(enemy, 1.1, { skill: true, ranged: true });
+      if (currentFloor.enemies.includes(enemy)) {
+        enemy.poison = Math.max(enemy.poison, 5);
+        if (!enemy.curseWeakened) {
+          enemy.atk = Math.max(1, Math.floor(enemy.atk * 0.7));
+          enemy.curseWeakened = true;
+        }
+        RPGCombatAnimation.emit("poison", enemy.x, enemy.y, "#91d252", 1);
+        setMessage(`${enemy.name} trúng Độc Chú Ăn Mòn: nhiễm độc và suy yếu.`);
+      }
       return true;
     case "drain":
       enemy = nearestMonster(5);
       if (!enemy) return noTarget();
       {
         const before = enemy.hp;
-        attackMonster(enemy, 1.6, { skill: true, ranged: true });
+        attackMonster(enemy, 1.85, { skill: true, ranged: true });
         const hpBeforeHeal = hero.hp;
-        healHero(Math.floor(Math.max(0, before - Math.max(0, enemy.hp)) * 0.6));
+        healHero(Math.floor(Math.max(0, before - Math.max(0, enemy.hp)) * 0.7));
         const healed = hero.hp - hpBeforeHeal;
         if (healed > 0) {
           RPGCombatAnimation.emit("heal", hero.x, hero.y, "#8de3a1", 1);
@@ -2864,19 +2900,22 @@ function performSkill(index) {
       }
       return true;
     case "holyShield":
-      hero.shield = Math.max(hero.shield, 6 + 2 * hero.def);
+      hero.shield = Math.max(hero.shield, 10 + 2 * hero.def);
       hero.shieldTurns = 5;
+      hero.holyRetaliation = 0.3;
+      hero.holyRetaliationTurns = 3;
       hero.poison = 0;
       hero.burn = 0;
-      setMessage(`Khiên Thánh hấp thụ ${hero.shield} sát thương.`);
+      healHero(3);
+      setMessage(`Thánh Thuẫn tạo ${hero.shield} khiên, phản 30% sát thương trong 3 lượt và hồi 3 HP.`);
       return true;
     case "judgement":
       enemy = adjacentMonster();
       if (!enemy) return noTarget();
-      attackMonster(enemy, 1.7, { skill: true });
+      attackMonster(enemy, 2.0, { skill: true });
       {
         const hpBefore = hero.hp;
-        healHero(3 + hero.level);
+        healHero(5 + hero.level);
         const healed = hero.hp - hpBefore;
         if (healed > 0) {
           RPGCombatAnimation.emit("heal", hero.x, hero.y, "#8de3a1", 1);
@@ -2886,7 +2925,7 @@ function performSkill(index) {
       return true;
     case "rage":
       hero.rage = 5;
-      setMessage("Cuồng Nộ: +60% tấn công và hút máu trong 4 lượt.");
+      setMessage("Huyết Cuồng: +75% tấn công và hút thêm 25% sát thương gây ra thành HP trong 4 lượt.");
       return true;
     case "leap":
       target = { x: hero.x, y: hero.y };
@@ -2905,7 +2944,7 @@ function performSkill(index) {
       target = currentFloor.enemies.filter(item => distance(hero, item) <= 1);
       if (!target.length) setMessage("Bạn đáp xuống trong tiếng động dữ dội.");
       target.forEach(item => {
-        attackMonster(item, 1.5, { skill: true });
+        attackMonster(item, 1.8, { skill: true });
         item.stun = Math.max(item.stun, 1);
       });
       return true;
@@ -2923,8 +2962,8 @@ function performSkill(index) {
           hero.x = step.x;
           hero.y = step.y;
         }
-        const lethal = enemy.hp / enemy.maxHp < 0.35;
-        attackMonster(enemy, lethal && enemy.boss ? 3 : 2, { skill: true, ranged: true });
+        const lethal = enemy.hp / enemy.maxHp < 0.3;
+        attackMonster(enemy, lethal && enemy.boss ? 3.25 : 2.25, { skill: true, ranged: true });
         if (lethal && !enemy.boss && currentFloor.enemies.includes(enemy)) {
           enemy.hp = 0;
           killMonster(enemy);
@@ -3190,6 +3229,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   tickEnemyStatuses();
   hero.cd = hero.cd.map((cooldown, index) => previousCooldowns[index] > 0 ? Math.max(0, cooldown - 1) : cooldown);
   if (hero.skillWardTurns > 0 && --hero.skillWardTurns === 0) hero.skillWard = 0;
+  if (hero.holyRetaliationTurns > 0 && --hero.holyRetaliationTurns === 0) hero.holyRetaliation = 0;
   for (const key of ["rage", "invisible"]) {
     if (hero[key] > 0) hero[key]--;
   }
