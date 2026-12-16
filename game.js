@@ -4424,13 +4424,16 @@ function installAudioHooks() {
     else if (hero && isWall(beforeX + dx, beforeY + dy)) RPGSound.SFX.error();
     return result;
   });
+  wrap("heroDamage", original => function(...args) {
+    const result = original.apply(this, args);
+    if (result?.critical) RPGSound.SFX.crit();
+    else if (!args[2]?.skill) RPGSound.SFX.attack(hero.classId);
+    return result;
+  });
   wrap("attackMonster", original => function(enemy, multiplier, options={}) {
     const beforeHp = enemy?.hp;
     const result = original.call(this, enemy, multiplier, options);
-    if (!options.skill && result) {
-      if (enemy && enemy.hp < beforeHp) RPGSound.SFX.attack(hero.classId);
-      else RPGSound.SFX.miss();
-    }
+    if (!options.skill && result && enemy && enemy.hp >= beforeHp) RPGSound.SFX.miss();
     return result;
   });
   wrap("damageHero", original => function(...args) {
@@ -4460,6 +4463,11 @@ function installAudioHooks() {
     const level = hero?.level;
     const result = original.apply(this, args);
     if (hero && hero.level > level) RPGSound.SFX.levelUp();
+    return result;
+  });
+  wrap("chooseTreeBranch", original => function(...args) {
+    const result = original.apply(this, args);
+    RPGSound.SFX.skillTree();
     return result;
   });
   wrap("performSkill", original => function(index, ...args) {
@@ -4527,6 +4535,15 @@ function installAudioHooks() {
 }
 
 installAudioHooks();
+ui.overlayContent.addEventListener("click", event => {
+  if (event.target.closest(".service-actions button:not(:disabled)")) {
+    if (overlayAction?.id === "enchanter") RPGSound.SFX.enchant();
+    else RPGSound.SFX.craft();
+  } else if (event.target.closest(".overlay-actions button:not(:disabled)")) {
+    if (overlayAction?.id === "sacrifice") RPGSound.SFX.sacrifice();
+    if (overlayAction?.id === "spring") RPGSound.SFX.potion();
+  }
+});
 bindSettings();
 RPGCodex.init();
 const soundToggleButton = document.querySelector("#toggle-sound-button");
