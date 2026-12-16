@@ -1195,16 +1195,17 @@ function makeGrid() {
   grid[START.y][START.x] = ".";
   grid[EXIT.y][EXIT.x] = ".";
 
-  // Biome-specific floor features stay inside walkable space.
+  // Biome-specific floor materials stay walkable and never alter collision.
   for (const room of rooms) {
-    const patches = 1 + Math.floor(random() * 3);
+    const patches = 2 + Math.floor(random() * 4);
     for (let i = 0; i < patches; i++) {
       const x = room.x + Math.floor(random() * room.width);
       const y = room.y + Math.floor(random() * room.height);
       if (grid[y]?.[x] !== "." || distance({ x, y }, START) < 5 || distance({ x, y }, EXIT) < 4) continue;
       if (biomeId === "hell") grid[y][x] = "^";
-      else if (biomeId === "library" || biomeId === "desert") grid[y][x] = "~";
-      else if (random() < 0.45) grid[y][x] = "g";
+      else if (biomeId === "library") grid[y][x] = "b";
+      else if (biomeId === "desert") grid[y][x] = "s";
+      else if (random() < 0.6) grid[y][x] = "g";
     }
   }
   grid.rooms = rooms;
@@ -1646,7 +1647,36 @@ function drawMap() {
           ctx.fillStyle = "#9ce3d6";
           const ripple = Math.sin(animationTime * 4 + x + y) * 2;
           ctx.fillRect(px + 5 + ripple, py + 7, 5, 2);
-          ctx.fillRect(px + 13 - ripple, py + 16, 7, 2);
+          ctx.fillRect(        if (terrain === "s") {
+          // Wind-carved dune striations; decorative and fully walkable.
+          ctx.strokeStyle = "#a77a43";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(px + 2, py + 8 + (x % 3));
+          ctx.quadraticCurveTo(px + 11, py + 3, px + 22, py + 9 + (y % 3));
+          ctx.moveTo(px + 1, py + 17 - (y % 3));
+          ctx.quadraticCurveTo(px + 12, py + 12, px + 23, py + 18 - (x % 3));
+          ctx.stroke();
+          ctx.fillStyle = "#e7c58b";
+          ctx.fillRect(px + 5 + (x % 7), py + 5 + (y % 5), 2, 1);
+        }
+        if (terrain === "b") {
+          // Library inlay: worn parquet with illuminated book-spine colors.
+          ctx.fillStyle = "#38251f";
+          ctx.fillRect(px + 3, py + 3, 18, 18);
+          ctx.strokeStyle = "#9a7047";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(px + 5.5, py + 5.5, 13, 13);
+          ctx.fillStyle = "#8e3545";
+          ctx.fillRect(px + 7, py + 7, 3, 10);
+          ctx.fillStyle = "#d0ad58";
+          ctx.fillRect(px + 11, py + 7, 3, 10);
+          ctx.fillStyle = "#526d78";
+          ctx.fillRect(px + 15, py + 7, 2, 10);
+          ctx.fillStyle = "#d6b77b";
+          ctx.fillRect(px + 7, py + 6, 10, 1);
+        }
+px + 13 - ripple, py + 16, 7, 2);
         }
         if (terrain === "g") {
           ctx.fillStyle = "#21482a";
