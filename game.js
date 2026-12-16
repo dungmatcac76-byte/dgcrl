@@ -3559,6 +3559,16 @@ function actEnemies() {
     if (distance(enemy, hero) > 7) continue;
     enemy.turns++;
     if (enemy.hp <= 0) continue;
+    if (hero.hidden && hero.hiddenTurns <= 2) continue;
+    if (hero.hidden) {
+      hero.hidden = false;
+      setMessage("Cỏ lay động, kẻ địch đã phát hiện ra bạn!");
+    }
+    if (!enemy.alerted && !hero.hidden && isVisible(enemy.x, enemy.y)) {
+      enemy.alerted = true;
+      setMessage(`${enemy.name} đã phát hiện ra bạn!`);
+      if (typeof RPGSound !== "undefined") RPGSound.SFX.alert();
+    }
     if (enemy.howl) {
       enemy.howlCooldown = Math.max(0, enemy.howlCooldown - 1);
       if (enemy.howlCooldown === 0 && distance(enemy, hero) <= 5 && currentFloor.enemies.length < 9) {
@@ -3570,16 +3580,6 @@ function actEnemies() {
           currentFloor.enemies.push(createMonster("wolf", callPoint.x, callPoint.y));
         }
       }
-    }
-    if (hero.hidden && hero.hiddenTurns <= 2) continue;
-    if (hero.hidden) {
-      hero.hidden = false;
-      setMessage("Cỏ lay động, kẻ địch đã phát hiện ra bạn!");
-    }
-    if (!enemy.alerted && !hero.hidden && isVisible(enemy.x, enemy.y)) {
-      enemy.alerted = true;
-      setMessage(`${enemy.name} đã phát hiện ra bạn!`);
-      if (typeof RPGSound !== "undefined") RPGSound.SFX.alert();
     }
     if (enemy.stun > 0 || enemy.freeze > 0) {
       if (enemy.stun > 0) enemy.stun--;
