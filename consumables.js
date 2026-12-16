@@ -216,6 +216,7 @@ function createConsumableModel(item, scale = 2) {
 }
 const ACTION_ICON_THEMES = Object.freeze({
   attack: ["#d9d4c6", "#51483c", "#fff0a8", "blade"],
+  block: ["#83cde3", "#244b5b", "#e5fbff", "shield"],
   stunStrike: ["#d8bd82", "#66502d", "#fff0a8", "mace"],
   quake: ["#c59156", "#593b2e", "#ffe08a", "quake"],
   whirl: ["#cfd7e5", "#44516b", "#ffffff", "crossedBlades"],
