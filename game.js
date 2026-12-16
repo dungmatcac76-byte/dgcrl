@@ -323,13 +323,11 @@ function applyRandomCurse(item, random = Math.random) {
 }
 
 function awardMonsterMaterials(enemy) {
-  if (enemy.boss) {
-    addMaterials({ essence: 2, rareOre: 1, cursedAsh: 1 });
-    return;
-  }
-  if (Math.random() < 0.42) addMaterials({ scrap: 1 });
-  if (Math.random() < 0.08) addMaterials({ essence: 1 });
-  if (Math.random() < 0.02) addMaterials({ cursedAsh: 1 });
+  if (enemy.boss) { addMaterials({ essence:2,rareOre:1,cursedAsh:1,bossCore:1 }); return; }
+  const speciesMaterial={slime:"slimeGel",goblin:"beastHide",snake:"venomSac",bee:"chitin",wolf:"wolfPelt",mushroom:"sporeSac",boar:"boarTusk",scorpion:"chitin",vulture:"feather",skeleton:"bone",mummy:"ancientCloth",cactus:"thornFiber",sandworm:"burrowScale",book:"arcanePage",ghost:"wraithDust",demon:"demonHorn"}[enemy.id];
+  if(speciesMaterial&&Math.random()<0.72)addMaterials({[speciesMaterial]:1});
+  if(Math.random()<0.22)addMaterials({scrap:1});
+  if(Math.random()<0.06)addMaterials({essence:1});
 }
 
 function normalizeGold() {
@@ -819,7 +817,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
     <div class="inventory-layout">
       <section class="inventory-bag">
         <nav class="inventory-tabs" aria-label="Loại vật phẩm">
-          <button data-tab="equipment">TRANG BỊ</button><button data-tab="consumables">VẬT PHẨM</button>
+          <button data-tab="equipment">TRANG BỊ</button><button data-tab="consumables">VẬT PHẨM</button><button data-tab="materials">NGUYÊN LIỆU</button>
         </nav>
         <div class="inventory-filters"></div>
         <div class="build-overview"></div>
@@ -923,7 +921,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       });
       equipmentGrid.append(button);
     }
-  } else {
+  } else if (tab === "consumables") {
     instructions.textContent = "Kéo vật phẩm vào ô số, hoặc chạm để gán vào ô trống. Dùng bằng phím 3–5.";
     filters.classList.add("inventory-filters-hidden");
     if (!usableInventory.length) {
@@ -950,6 +948,13 @@ function openInventory(filterSlot = null, tab = "equipment") {
       list.append(card);
     }
     rightContent.innerHTML = `<h3 class="inventory-section-title">VẬT PHẨM ĐÃ GÁN</h3><div class="inventory-quick-slots"></div><p class="inventory-potion-note">Q · Bình máu × ${hero.potions}</p>`;
+  } else {
+    instructions.textContent = "Nguyên liệu rơi từ từng loài quái, dùng để chế tạo trang bị đặc biệt và vật phẩm.";
+    filters.classList.add("inventory-filters-hidden"); buildOverview.hidden = true;
+    rightContent.innerHTML = `<h3 class="inventory-section-title">NGUYÊN LIỆU RUN NÀY</h3><p class="inventory-material-note">Nguyên liệu chỉ tồn tại trong chuyến đi hiện tại.</p><div class="inventory-quick-slots"></div>`;
+    const materialList=document.createElement("div");materialList.className="material-inventory-list";
+    for(const material of RPGSystems.MATERIALS){const row=document.createElement("article");row.className="material-inventory-row";const copy=document.createElement("span"),name=document.createElement("b"),detail=document.createElement("small"),count=document.createElement("strong");name.textContent=material.name;detail.textContent=material.description;copy.append(name,detail);count.textContent="×"+(hero.materials?.[material.id]||0);row.append(copy,count);materialList.append(row);}
+    list.append(materialList);
   }
   const quickSlotPanel = rightContent.querySelector(".inventory-quick-slots");
   for (let index = 0; index < QUICK_SLOT_COUNT; index++) {
@@ -1054,7 +1059,7 @@ function makeHero(classId) {
     kills: 0,
     rewardedMilestones: [],
     inventory: [],
-    materials: { scrap: 0, essence: 0, rareOre: 0, cursedAsh: 0 },
+    materials: Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 0])),
     mercenary: null,
     cd: [0, 0],
     cdBonus: [0, 0],
@@ -1322,8 +1327,9 @@ function buildFloor() {
     const pick = Math.floor(floorRandom() * trapCandidates.length);
     const tile = trapCandidates.splice(pick, 1)[0];
     if (!tile) break;
-    const kind = floorRandom() < 0.55 ? "spikes" : "flame";
-    currentFloor.traps.push({ x: tile.x, y: tile.y, kind, damage: kind === "spikes" ? Math.max(3, Math.ceil(effectiveMaxHp() * 0.10)) : Math.max(4, Math.ceil(effectiveMaxHp() * 0.12)), armed: true, revealed: false });
+    const roll=floorRandom(),kind=roll<0.28?"spikes":roll<0.48?"flame":roll<0.68?"poison":roll<0.84?"snare":"alarm";
+    const damage=kind==="spikes"?Math.max(3,Math.ceil(effectiveMaxHp()*0.10)):kind==="flame"?Math.max(4,Math.ceil(effectiveMaxHp()*0.12)):kind==="poison"?Math.max(1,Math.ceil(effectiveMaxHp()*0.035)):0;
+    currentFloor.traps.push({x:tile.x,y:tile.y,kind,damage,armed:true,revealed:false,sprung:false});
     occupied.add(`${tile.x},${tile.y}`);
   }
   if (hero.mercenary) {
@@ -1800,23 +1806,13 @@ function drawMap() {
     if (isVisible(light.x, light.y)) drawLightFixture(light);
   }
 
-  for (const trap of currentFloor.traps || []) {
-    if (!trap.revealed && !revealMap && distance(hero, trap) > 2) continue;
-    if (!revealMap && !currentFloor.explored.has(`${trap.x},${trap.y}`)) continue;
-    const tx = trap.x * TILE, ty = trap.y * TILE;
-    if (trap.kind === "spikes") {
-      ctx.fillStyle = trap.armed ? "#9aa5a8" : "#4b5558";
-      ctx.strokeStyle = "#242a2d"; ctx.lineWidth = 1;
-      for (let spike = 0; spike < 3; spike++) {
-        const sx = tx + 4 + spike * 7;
-        ctx.beginPath(); ctx.moveTo(sx, ty + 19); ctx.lineTo(sx + 3, ty + 6); ctx.lineTo(sx + 6, ty + 19); ctx.closePath(); ctx.fill(); ctx.stroke();
-      }
-    } else {
-      ctx.fillStyle = trap.armed ? "#b94a2d" : "#553027";
-      ctx.fillRect(tx + 6, ty + 15, 12, 5);
-      ctx.fillStyle = trap.armed ? "#ffb34f" : "#8a4a32";
-      ctx.beginPath(); ctx.moveTo(tx + 8, ty + 17); ctx.quadraticCurveTo(tx + 4, ty + 7, tx + 12, ty + 4); ctx.quadraticCurveTo(tx + 20, ty + 10, tx + 16, ty + 17); ctx.fill();
-    }
+  for(const trap of currentFloor.traps||[]){
+    if(!trap.revealed&&!revealMap)continue;const tx=trap.x*TILE,ty=trap.y*TILE;
+    if(trap.kind==="spikes"){ctx.fillStyle="#17191a";ctx.beginPath();ctx.ellipse(tx+15,ty+17,11,6,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#66584a";ctx.stroke();if(trap.sprung){ctx.fillStyle="#9aa5a8";for(let n=0;n<4;n++){const sx=tx+3+n*7;ctx.beginPath();ctx.moveTo(sx,ty+21);ctx.lineTo(sx+3,ty+4);ctx.lineTo(sx+6,ty+21);ctx.closePath();ctx.fill();}}else{ctx.fillStyle="#4a3c32";ctx.fillRect(tx+8,ty+15,14,3);}}
+    else if(trap.kind==="flame"){ctx.fillStyle="#4d261f";ctx.fillRect(tx+6,ty+15,12,5);ctx.strokeStyle="#98633d";ctx.strokeRect(tx+7,ty+14,10,5);if(trap.sprung){ctx.fillStyle="#ff9a42";ctx.fillRect(tx+9,ty+7,7,10);}}
+    else if(trap.kind==="poison"){ctx.fillStyle="#27351f";ctx.beginPath();ctx.ellipse(tx+15,ty+16,9,5,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#8db957";ctx.stroke();}
+    else if(trap.kind==="snare"){ctx.strokeStyle="#9b805d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(tx+5,ty+7);ctx.lineTo(tx+25,ty+22);ctx.moveTo(tx+25,ty+7);ctx.lineTo(tx+5,ty+22);ctx.stroke();}
+    else{ctx.fillStyle="#57452f";ctx.fillRect(tx+12,ty+7,6,13);ctx.fillStyle="#b38a4e";ctx.beginPath();ctx.arc(tx+15,ty+7,5,0,Math.PI*2);ctx.fill();}
   }
   const events = currentFloor.events.filter(event => !event.used);
   for (const event of events) {
@@ -2094,6 +2090,7 @@ function revealVisible() {
       if (isVisible(x, y)) currentFloor.explored.add(`${x},${y}`);
     }
   }
+  for(const trap of currentFloor.traps||[])if(isVisible(trap.x,trap.y))trap.revealed=true;
   const milestone = Math.floor(currentFloor.explored.size / 120);
   while (currentFloor.explorationMilestone < milestone) {
     currentFloor.explorationMilestone++;
@@ -3143,12 +3140,14 @@ function triggerTrapAt(x, y) {
   if (!trap) return false;
   trap.armed = false;
   trap.revealed = true;
-  const source = trap.kind === "spikes" ? "bẫy chông" : "bẫy lửa";
-  damageHero(trap.damage, source, { damageType: trap.kind === "flame" ? "fire" : "physical", ignoreInvisible: true });
-  if (trap.kind === "flame" && !gameEnded) hero.burn = Math.max(hero.burn, 2);
-  if (!gameEnded) setMessage(trap.kind === "spikes"
-    ? `Bẫy chông bật lên! Bạn nhận ${trap.damage} sát thương.`
-    : `Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`);
+  trap.sprung=true;
+  const names={spikes:"bẫy chông",flame:"bẫy lửa",poison:"bẫy khí độc",snare:"bẫy dây siết",alarm:"bẫy chuông báo động"};
+  damageHero(trap.damage,names[trap.kind]||"bẫy",{damageType:trap.kind==="flame"?"fire":trap.kind==="poison"?"poison":"physical",ignoreInvisible:true});
+  if(trap.kind==="flame"&&!gameEnded)hero.burn=Math.max(hero.burn,2);
+  if(trap.kind==="poison"&&!gameEnded)hero.poison=Math.max(hero.poison,3);
+  if(trap.kind==="snare"&&!gameEnded)hero.stickyTurns=Math.max(hero.stickyTurns||0,3);
+  if(trap.kind==="alarm"&&!gameEnded)for(const enemy of currentFloor.enemies){enemy.alerted=true;enemy.packHunt=true;enemy.packHuntTurns=5;}
+  if(!gameEnded)setMessage(({spikes:`Chông bật khỏi hố! Bạn nhận ${trap.damage} sát thương.`,flame:`Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`,poison:"Khí độc phun lên từ khe đá! Bạn bị nhiễm độc.",snare:"Dây siết bật khỏi nền đá, làm chậm bước chân.",alarm:"Chuông báo động vang khắp dungeon; quái vật gần đó kéo đến!"})[trap.kind]||"Bẫy đã kích hoạt.");
   return true;
 }
 function hasLineOfSight(from, to) {
@@ -3310,6 +3309,18 @@ function useConsumable(index, fromInventory = false) {
       hero.hiddenTurns = 0;
       message = "Làn khói che khuất bạn; quái mất dấu trong vài lượt.";
       break;
+    case "antidote":
+      if(!hero.poison)return setMessage("Bạn không bị nhiễm độc.");
+      hero.poison=0;message="Thuốc giải độc trung hòa độc tố.";break;
+    case "purge":
+      if(!hero.poison&&!hero.burn&&!hero.blind&&!hero.stickyTurns)return setMessage("Không có hiệu ứng bất lợi cần tẩy uế.");
+      hero.poison=hero.burn=hero.blind=hero.stickyTurns=0;message="Dược tẩy uế loại bỏ các hiệu ứng bất lợi.";break;
+    case "scout": {
+      const target=monsterOnRay(5),center=target?{x:target.x,y:target.y}:{x:hero.x+hero.facing.x*4,y:hero.y+hero.facing.y*4};
+      let revealed=0;for(const trap of currentFloor.traps||[])if(distance(trap,center)<=4){trap.revealed=true;revealed++;}
+      currentFloor.scoutReveal={x:center.x,y:center.y,radius:4,turns:6+Math.ceil(item.potency)};revealVisible();
+      message=`Bình trinh sát soi rõ khu vực; phát hiện ${revealed} bẫy.`;break;
+    }
     case "cleanse": {
       const hadStatus = hero.poison || hero.burn || hero.blind;
       if (!hadStatus && hero.hp >= effectiveMaxHp()) return setMessage("Bạn không có hiệu ứng xấu cần thanh tẩy.");
@@ -3355,7 +3366,7 @@ function useConsumable(index, fromInventory = false) {
   saveConsumableInventory();
   const effectType = {
     heal: "heal", poison: "poison", stun: "impact", revive: "heal", fire: "fire",
-    smoke: "shadow", cleanse: "heal", ward: "shield", torch: "fire", key: "holy"
+    smoke: "shadow", cleanse: "heal", antidote: "heal", purge: "holy", scout: "holy", ward: "shield", torch: "fire", key: "holy"
   }[item.type];
   if (effectType) RPGCombatAnimation.emit(effectType, hero.x, hero.y, item.color[0], 3);
   if (fromInventory) {
@@ -3556,8 +3567,9 @@ function runBossTurn(enemy) {
 function actEnemies() {
   for (const enemy of [...currentFloor.enemies]) {
     if (gameEnded) return;
-    if (distance(enemy, hero) > 7) continue;
+    if (distance(enemy, hero) > 7 && !enemy.packHunt) continue;
     enemy.turns++;
+    if (enemy.packHuntTurns > 0 && --enemy.packHuntTurns <= 0) enemy.packHunt = false;
     if (enemy.hp <= 0) continue;
     if (hero.hidden && hero.hiddenTurns <= 2) continue;
     if (hero.hidden) {
@@ -3569,16 +3581,17 @@ function actEnemies() {
       setMessage(`${enemy.name} đã phát hiện ra bạn!`);
       if (typeof RPGSound !== "undefined") RPGSound.SFX.alert();
     }
-    if (enemy.howl) {
+    if (enemy.howl && !currentFloor.packSignalUsed) {
       enemy.howlCooldown = Math.max(0, enemy.howlCooldown - 1);
-      if (enemy.howlCooldown === 0 && distance(enemy, hero) <= 5 && currentFloor.enemies.length < 9) {
-        const callPoint = adjacentOpenSpot(enemy.x, enemy.y);
-        if (callPoint) {
-          enemy.howlCooldown = 6;
-          setMessage(`${enemy.name} tru lên gọi bầy! Một con sói khác đang tới.`);
-          if (typeof RPGSound !== "undefined") RPGSound.SFX.howl();
-          currentFloor.enemies.push(createMonster("wolf", callPoint.x, callPoint.y));
+      if (enemy.howlCooldown === 0 && distance(enemy, hero) <= 5 && isVisible(enemy.x, enemy.y)) {
+        currentFloor.packSignalUsed = true; enemy.howlCooldown = 99;
+        let called = 0;
+        for (const packmate of currentFloor.enemies) {
+          if (packmate === enemy || packmate.hp <= 0 || packmate.boss) continue;
+          packmate.packHunt = true; packmate.packHuntTurns = 8; packmate.alerted = true; called++;
         }
+        setMessage(called ? `${enemy.name} tru gọi bầy! ${called} quái vật còn sống trong dungeon đang kéo đến.` : `${enemy.name} tru lên, nhưng không còn đồng bọn nào nghe thấy.`);
+        if (typeof RPGSound !== "undefined") RPGSound.SFX.howl();
       }
     }
     if (enemy.stun > 0 || enemy.freeze > 0) {
