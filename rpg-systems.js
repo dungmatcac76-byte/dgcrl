@@ -101,6 +101,10 @@
     { id:"demonHorn",name:"Sừng Ác Quỷ",sprite:"horn",description:"Sừng quỷ chứa năng lượng hắc ám." },
     { id:"bossCore",name:"Lõi Trùm",sprite:"core",description:"Lõi năng lượng của boss." }
   ];
+  MATERIALS.push(...(root.CRAFTED_ARMOR_BLUEPRINTS || []).map(blueprint => ({
+    id: blueprint.materialId, name: "Nguyên Liệu " + blueprint.name,
+    sprite: "material", description: "Nguyên liệu độc quyền rơi từ " + blueprint.monsterId + "; dùng để rèn " + blueprint.name + "."
+  })));
   const CRAFT_RECIPES = [
     { id: "craft-iron-helm", name: "Mũ Thành Đồng", resultItemId: "gear-helmet-001", materials: { scrap: 4 }, gold: 20, requiredDepth: 1 },
     { id: "craft-vital-armor", name: "Giáp Rễ Sống", resultItemId: "gear-armor-001", materials: { scrap: 5, essence: 1 }, gold: 35, requiredDepth: 2 },
@@ -112,6 +116,11 @@
     { id:"craft-ashen-plate",name:"Giáp Tro Tàn",resultItemId:"crafted-ashen-plate",materials:{cursedAsh:3,bossCore:1,rareOre:3},gold:140,requiredDepth:8 },
     { id:"craft-spore-mantle",name:"Áo Choàng Bào Tử",resultItemId:"crafted-spore-mantle",materials:{sporeSac:4,arcanePage:2,essence:2},gold:105,requiredDepth:6 }
   ];
+  CRAFT_RECIPES.push(...(root.CRAFTED_ARMOR_BLUEPRINTS || []).map(blueprint => ({
+    id: "recipe-" + blueprint.id, name: blueprint.name, resultItemId: blueprint.id,
+    materials: { [blueprint.materialId]: blueprint.materialQty, ...(blueprint.requiredDepth >= 4 ? { essence: 1 } : {}) },
+    gold: 45 + blueprint.requiredDepth * 9, requiredDepth: blueprint.requiredDepth
+  })));
   const CURSE_SPECS = [
     ["frail-soul", "Linh Hồn Mong Manh", "severe", { maxHpPct: -0.18 }, { maxMana: 8 }],
     ["weakened-body", "Thân Thể Suy Yếu", "moderate", { def: -2 }, { atk: 2 }],
