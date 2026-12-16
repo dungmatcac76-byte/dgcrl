@@ -135,6 +135,7 @@ let run = null;
 let currentFloor = null;
 let overlayAction = null;
 let gameEnded = false;
+let godMode = false;
 let revealMap = false;
 let settings = loadSettings();
 let activePanel = "home";
@@ -190,9 +191,46 @@ function saveSettings() {
   }
 }
 
+function updateGodModeUI() {
+  const toggle = document.querySelector("#god-mode-toggle");
+  const description = document.querySelector("#god-mode-description");
+  const indicator = document.querySelector("#god-mode-indicator");
+  if (toggle) toggle.textContent = godMode ? "TẮT GOD MODE" : "KÍCH HOẠT GOD MODE";
+  if (description) description.textContent = godMode
+    ? "Đang bật: bất tử, vô hạn vàng/MP, không hồi chiêu, 99 vật phẩm hồi phục, 99 vật liệu mỗi loại và mở toàn bộ bản đồ."
+    : "Bất tử, vô hạn tài nguyên, mở bản đồ và dùng kỹ năng không giới hạn để kiểm tra dungeon.";
+  if (indicator) indicator.hidden = !godMode || activePanel !== "game";
+  document.body.classList.toggle("god-mode-active", godMode && activePanel === "game");
+}
+
+function setGodMode(enabled) {
+  godMode = Boolean(enabled);
+  updateGodModeUI();
+  if (hero && run && godMode) {
+    hero.hp = effectiveMaxHp();
+    hero.mana = effectiveMaxMana();
+    hero.gold = 999999;
+    hero.potions = Math.max(hero.potions || 0, 99);
+    hero.materials = Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 99]));
+    hero.skillPoints = Math.max(hero.skillPoints || 0, 75);
+    revealMap = true;
+    if (currentFloor) {
+      for (let y = 0; y < MAP_HEIGHT; y++) for (let x = 0; x < MAP_WIDTH; x++) currentFloor.explored.add(`${x},${y}`);
+      for (const trap of currentFloor.traps || []) trap.revealed = true;
+    }
+    render();
+    setMessage("GOD MODE đã bật. Chế độ kiểm thử đang hoạt động.");
+  } else if (hero && run) {
+    setMessage("GOD MODE đã tắt. Các chỉ số trở về quy tắc chơi bình thường.");
+    updateGodModeUI();
+    render();
+  }
+}
+
 function showPanel(panel) {
   activePanel = panel;
   document.body.classList.toggle("in-run", panel === "game");
+  updateGodModeUI();
   for (const [name, element] of Object.entries({
     home: ui.menuScreen, settings: ui.settingsScreen, credits: ui.creditsScreen,
     classes: ui.classScreen, game: ui.gameScreen
@@ -336,6 +374,7 @@ function awardMonsterMaterials(enemy) {
 
 function normalizeGold() {
   if (!hero) return 0;
+  if (godMode) { hero.gold = 999999; return hero.gold; }
   const balance = Number(hero.gold);
   hero.gold = Number.isFinite(balance) ? Math.max(0, Math.floor(balance)) : 0;
   return hero.gold;
@@ -352,12 +391,13 @@ function grantGold(amount) {
 
 function canSpendGold(amount) {
   const cost = Math.ceil(Number(amount));
-  return Number.isSafeInteger(cost) && cost >= 0 && normalizeGold() >= cost;
+  return Number.isSafeInteger(cost) && cost >= 0 && (godMode || normalizeGold() >= cost);
 }
 
 function spendGold(amount) {
   const cost = Number(amount);
   if (!Number.isSafeInteger(cost) || cost < 0 || !canSpendGold(cost)) return false;
+  if (godMode) { hero.gold = 999999; return true; }
   hero.gold = Math.max(0, hero.gold - cost);
   if (typeof RPGCodex !== "undefined" && cost > 0) RPGCodex.record("gold-spent", { amount: cost, balance: hero.gold });
   return true;
@@ -1096,7 +1136,14 @@ function startRun() {
   equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
   // Roguelike start: no free random gear; equipment is earned during the run.
   hero = makeHero(chosenClassId);
-  hero.potions = 2;
+  hero.potions = godMode ? 99 : 2;
+  if (godMode) {
+    hero.gold = 999999;
+    hero.materials = Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 99]));
+    hero.skillPoints = 75;
+    hero.hp = effectiveMaxHp();
+    hero.mana = effectiveMaxMana();
+  }
   if (typeof RPGCodex !== "undefined") {
     RPGCodex.setDiscovery("item:starter-health-potion", "discovered", "Bình hồi máu khởi đầu");
     RPGCodex.record("item-collected", { id: "starter-health-potion", title: "Bình hồi máu", quantity: 2, source: "run-start" });
@@ -1105,7 +1152,7 @@ function startRun() {
   lootNotifications = [];
   saveConsumableInventory();
   gameEnded = false;
-  revealMap = false;
+  revealMap = godMode;
   ui.classScreen.hidden = true;
   ui.menuScreen.hidden = true;
   ui.settingsScreen.hidden = true;
@@ -1115,6 +1162,11 @@ function startRun() {
   ui.overlay.hidden = true;
   setMessage("Bạn bước vào dungeon đầu tiên. Hãy chuẩn bị.");
   buildFloor();
+  if (godMode && currentFloor) {
+    for (let y = 0; y < MAP_HEIGHT; y++) for (let x = 0; x < MAP_WIDTH; x++) currentFloor.explored.add(`${x},${y}`);
+    for (const trap of currentFloor.traps || []) trap.revealed = true;
+  }
+  updateGodModeUI();
   render();
   startAnimationLoop();
 }
@@ -2120,6 +2172,7 @@ function drawCombatEffect(effect) {
 }
 
 function isVisible(x, y) {
+  if (godMode) return true;
   if (currentFloor?.scoutReveal?.turns > 0 && distance({ x, y }, currentFloor.scoutReveal) <= currentFloor.scoutReveal.radius) return true;
   const vision = Math.max(4, 12 - Number(settings.zoom) + (hero.classId === "archer" ? 2 : 0));
   if (distance({ x, y }, hero) <= vision && hasLineOfSight(hero, { x, y })) return true;
@@ -2692,6 +2745,7 @@ function healHero(amount) {
 
 function damageHero(amount, source = "quái vật", options = {}) {
   hero.hidden = false;
+  if (godMode) { hero.hp = effectiveMaxHp(); return true; }
   if (hero.invisible > 0 && !options.ignoreInvisible) return false;
   if (hero.classId === "berserker") amount = Math.ceil(amount * 1.15);
   if (Math.random() * 100 < effectiveDodge()) {
@@ -2923,9 +2977,9 @@ function skillCooldown(index) {
 }
 
 function useSkill(index) {
-  if (!hero || gameEnded || overlayAction || hero.cd[index] > 0) return;
+  if (!hero || gameEnded || overlayAction || (!godMode && hero.cd[index] > 0)) return;
   const manaCost = effectiveManaCost(index);
-  if ((hero.mana || 0) < manaCost) {
+  if (!godMode && (hero.mana || 0) < manaCost) {
     setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
     return;
   }
@@ -2935,8 +2989,8 @@ function useSkill(index) {
   const success = performSkill(index);
   hero.activeSkillIndex = -1;
   if (!success) return;
-  hero.mana = Math.max(0, hero.mana - manaCost);
-  hero.cd[index] = skillCooldown(index);
+  hero.mana = godMode ? effectiveMaxMana() : Math.max(0, hero.mana - manaCost);
+  hero.cd[index] = godMode ? 0 : skillCooldown(index);
   const castSkillId = classById(hero.classId).skills[index].id;
   const castShield = skillComboValue(castSkillId, "shieldOnCast");
   if (castShield) { hero.shield += castShield; hero.shieldTurns = Math.max(hero.shieldTurns || 0, 2); }
@@ -3428,7 +3482,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   if (gameEnded) return;
   run.turns = (run.turns || 0) + 1;
   hero.floorTurns++;
-  hero.mana = Math.min(effectiveMaxMana(), (hero.mana || 0) + Math.max(0, effectiveManaRegen()));
+  hero.mana = godMode ? effectiveMaxMana() : Math.min(effectiveMaxMana(), (hero.mana || 0) + Math.max(0, effectiveManaRegen()));
   if (hero.classId === "crusader" && hero.floorTurns % 3 === 0) healHero(1);
   if (gearStat("regen") > 0) {
     hero.regenRemainder += gearStat("regen");
@@ -3437,7 +3491,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
     healHero(recovery);
   }
   if (gearStat("skillHeal") && hero.cd.some((cooldown, index) => cooldown !== previousCooldowns[index])) healHero(gearStat("skillHeal"));
-  if (gearStat("selfBurn") && hero.floorTurns % gearStat("selfBurn") === 0) {
+  if (!godMode && gearStat("selfBurn") && hero.floorTurns % gearStat("selfBurn") === 0) {
     hero.hp = Math.max(1, hero.hp - 1);
     setMessage("Than Tim Quỷ thiêu đốt bạn để đổi lấy sức mạnh.");
   }
@@ -3450,7 +3504,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   if (hero.stickyTurns > 0) hero.stickyTurns--;
   tickHeroStatuses();
   tickEnemyStatuses();
-  hero.cd = hero.cd.map((cooldown, index) => previousCooldowns[index] > 0 ? Math.max(0, cooldown - 1) : cooldown);
+  hero.cd = godMode ? [0, 0] : hero.cd.map((cooldown, index) => previousCooldowns[index] > 0 ? Math.max(0, cooldown - 1) : cooldown);
   if (hero.skillWardTurns > 0 && --hero.skillWardTurns === 0) hero.skillWard = 0;
   if (hero.holyRetaliationTurns > 0 && --hero.holyRetaliationTurns === 0) hero.holyRetaliation = 0;
   for (const key of ["rage", "invisible"]) {
@@ -3474,6 +3528,11 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
 }
 
 function tickHeroStatuses() {
+  if (godMode) {
+    hero.hp = effectiveMaxHp();
+    hero.poison = 0; hero.burn = 0; hero.blind = 0; hero.stun = 0; hero.freeze = 0;
+    return;
+  }
   for (const [status, value] of [["poison", 2], ["burn", 2]]) {
     if (hero[status] > 0) {
       hero[status]--;
@@ -4436,11 +4495,11 @@ function worship(god, event) {
     : Math.ceil(cost.gold * (hero.classId === "witch" ? 2 : 1) * (1 + gearStat("godCost")));
   const applyBlessing = () => {
     if (hero.classId !== "crusader") {
-      if (cost.maxHp) {
+      if (cost.maxHp && !godMode) {
         hero.maxHp -= Math.ceil(cost.maxHp * (1 + gearStat("godCost")));
         hero.hp = Math.min(hero.hp, hero.maxHp);
       }
-      if (cost.hpPct) hero.hp -= Math.ceil(hero.hp * cost.hpPct);
+      if (cost.hpPct && !godMode) hero.hp -= Math.ceil(hero.hp * cost.hpPct);
     }
     const reward = god.gift(hero, run, grantGold);
     event.used = true;
@@ -4722,6 +4781,11 @@ document.querySelectorAll("[data-menu]").forEach(button => button.addEventListen
   const destination = button.dataset.menu;
   showPanel(destination === "play" ? "classes" : destination);
 }));
+const godModeToggle = document.querySelector("#god-mode-toggle");
+if (godModeToggle) godModeToggle.addEventListener("click", () => setGodMode(!godMode));
+const godModeIndicator = document.querySelector("#god-mode-indicator");
+if (godModeIndicator) godModeIndicator.addEventListener("click", () => setGodMode(false));
+updateGodModeUI();
 document.querySelector("[data-home]").addEventListener("click", event => {
   event.preventDefault();
   showPanel("home");
