@@ -5212,7 +5212,6 @@ function examineTile(x, y) {
   if (event) description = `${EVENT_INFO[event.id]?.name || "Sự kiện"} · nhấn E khi đứng gần để tương tác.`;
   if (loot) description = `Vật phẩm rơi: ${loot.item?.name || "vật phẩm"}.`;
   if (trap?.revealed) description = `Bẫy ${({ spikes: "chông", flame: "lửa", poison: "độc", snare: "trói", alarm: "báo động" })[trap.kind] || "ẩn"} · ${trap.armed ? "đang kích hoạt" : "đã vô hiệu"}.`;
-  else if (trap) description += " · Có dấu hiệu bất thường, hãy dùng Tìm kiếm.";
   setMessage(`Ô (${x}, ${y}): ${description}`);
 }
 
