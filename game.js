@@ -4240,8 +4240,8 @@ function advanceFloor() {
   if (!hero || !currentFloor || gameEnded || hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
   const finalBossDefeated = !currentFloor.enemies.some(enemy => enemy.boss && enemy.id === currentBiome().boss);
   const floorCleared = currentFloor.enemies.length === 0 || (currentFloor.bossFloor && finalBossDefeated);
-  if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && !finalBossDefeated) {
-    setMessage("Đây là tầng cuối cùng. Bạn có thể rút khỏi giao tranh, nhưng phải đánh bại Malgrath để hoàn thành hành trình.");
+  if (currentFloor.bossFloor && !finalBossDefeated) {
+    setMessage(`${MONSTERS[currentBiome().boss].name} vẫn còn sống. Hãy hạ trùm tầng 10; những quái được triệu hồi còn lại không bắt buộc phải tiêu diệt.`);
     return;
   }
   currentFloor.completionRewardClaimed = true;
