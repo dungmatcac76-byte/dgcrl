@@ -81,6 +81,7 @@
           <div class="run-badges">
             <span class="turn-badge">TẦNG <b id="depth-value">1 / 16</b></span>
             <span class="turn-badge">PIXEL TIME <b id="turn-value">0</b></span>
+            <button id="guide-open-button" class="guide-open-button" type="button" aria-haspopup="dialog" aria-controls="controls-guide">☷ GUIDE</button>
             <button id="god-mode-indicator" class="god-mode-indicator" type="button" hidden>✦ GOD MODE: ON · TẮT</button>
           </div>
         </div>
@@ -166,7 +167,7 @@
               <div class="panel-heading"><span>MỤC TIÊU</span><span id="floor-progress" class="panel-note"></span></div>
               <p id="objective-text" class="objective-text"></p>
               <div id="threat-priorities" class="threat-priorities" aria-live="polite"></div>
-              <p class="event-hint"><kbd>E</kbd> tương tác · <kbd>F</kbd> tìm kiếm · <kbd>X</kbd> kiểm tra ô · <kbd>R</kbd> bản đồ</p>
+
             </section>
 
             <section class="panel equipment-panel">
@@ -192,6 +193,7 @@
       </section>
       <footer class="page-footer"><span>ĐI TỪNG BƯỚC. SỐNG SÓT TỪNG TẦNG.</span><span>ĐƯỢC TẠO BẰNG PIXEL <b>✦</b></span></footer>
     </main>
+    <div id="controls-guide" class="stats-modal" hidden role="dialog" aria-modal="true" aria-labelledby="controls-guide-title"><section class="stats-dialog guide-dialog"><header><div><p class="eyebrow">SỔ TAY NHÀ THÁM HIỂM</p><h2 id="controls-guide-title">Hướng dẫn điều khiển</h2></div><button id="guide-close-button" class="overlay-close" type="button">ĐÓNG ✕</button></header><div class="guide-content"><section class="guide-group"><h3>DI CHUYỂN & KHÁM PHÁ</h3><div class="guide-row"><b>W A S D / ↑ ↓ ← →</b><span>Di chuyển từng ô.</span></div><div class="guide-row"><b>E</b><span>Tương tác với vật thể, rương và lối ra.</span></div><div class="guide-row"><b>F</b><span>Tìm kiếm bẫy và cửa bí mật quanh bạn. Tốn một lượt.</span></div><div class="guide-row"><b>X</b><span>Bật chế độ kiểm tra; chọn ô đã khám phá để xem thông tin.</span></div><div class="guide-row"><b>R</b><span>Mở / đóng bản đồ.</span></div></section><section class="guide-group"><h3>CHIẾN ĐẤU</h3><div class="guide-row"><b>SPACE</b><span>Đánh thường.</span></div><div class="guide-row"><b>1 / 2</b><span>Dùng kỹ năng đang được trang bị.</span></div><div class="guide-row"><b>B</b><span>Đỡ đòn trong lượt kế tiếp.</span></div><div class="guide-row"><b>Q</b><span>Sử dụng bình hồi máu.</span></div><div class="guide-row"><b>Chuột / chạm</b><span>Chọn thẻ chiến đấu ở Bộ bài chiến đấu.</span></div></section><section class="guide-group"><h3>GIAO DIỆN & SINH TỒN</h3><div class="guide-row"><b>TÚI ĐỒ</b><span>Xem vật phẩm, trang bị và nguyên liệu.</span></div><div class="guide-row"><b>CÂY KỸ NĂNG</b><span>Phân phối điểm kỹ năng khi lên cấp.</span></div><div class="guide-row"><b>NO BỤNG</b><span>Ăn khẩu phần để tránh kiệt sức; có thể nghỉ một lần bên đống lửa.</span></div><div class="guide-row"><b>GUIDE</b><span>Mở lại sổ tay này bất cứ lúc nào.</span></div></section></div></section></div>
     <div id="character-stats-modal" class="stats-modal" hidden role="dialog" aria-modal="true" aria-labelledby="stats-modal-title"><section class="stats-dialog"><header><div><p class="eyebrow">HỒ SƠ CHIẾN ĐẤU</p><h2 id="stats-modal-title">Chỉ số nhân vật</h2></div><button id="close-character-stats" class="overlay-close" type="button">ĐÓNG ✕</button></header><div id="character-stats-content" class="stats-content"></div></section></div>
     <div id="codex-root" class="codex-root" hidden></div>
     <script src="data.js"></script>
