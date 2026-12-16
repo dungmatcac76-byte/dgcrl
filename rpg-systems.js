@@ -83,14 +83,34 @@
     { id: "scrap", name: "Mảnh Kim Loại", sprite: "gear", description: "Vật liệu cơ bản để rèn và cường hóa." },
     { id: "essence", name: "Tinh Chất Ma Thuật", sprite: "crystal", description: "Tinh chất dùng để phù phép trang bị." },
     { id: "rareOre", name: "Quặng Hiếm", sprite: "ore", description: "Quặng quý dùng cho trang bị cấp cao." },
-    { id: "cursedAsh", name: "Tro Nguyền", sprite: "fire", description: "Tro tàn để tẩy lời nguyền." }
+    { id:"cursedAsh",name:"Tro Nguyền",sprite:"fire",description:"Tro tàn để tẩy lời nguyền." },
+    { id:"slimeGel",name:"Gel Slime",sprite:"slime",description:"Chất kết dính lấy từ slime." },
+    { id:"beastHide",name:"Da Thú",sprite:"hide",description:"Da thô từ goblin và thú nhỏ." },
+    { id:"venomSac",name:"Túi Nọc",sprite:"poison",description:"Túi độc của rắn và bọ cạp." },
+    { id:"chitin",name:"Giáp Xác Côn Trùng",sprite:"chitin",description:"Mảnh vỏ cứng từ côn trùng." },
+    { id:"wolfPelt",name:"Da Sói",sprite:"hide",description:"Da sói dày, giữ nhiệt tốt." },
+    { id:"sporeSac",name:"Túi Bào Tử",sprite:"spore",description:"Bào tử nấm có đặc tính ma thuật." },
+    { id:"boarTusk",name:"Nanh Lợn Rừng",sprite:"fang",description:"Nanh chắc khỏe dùng gia cố giáp." },
+    { id:"feather",name:"Lông Cánh",sprite:"feather",description:"Lông của quái vật bay." },
+    { id:"bone",name:"Xương Cổ",sprite:"bone",description:"Xương từ xác sống." },
+    { id:"ancientCloth",name:"Vải Liệm Cổ",sprite:"cloth",description:"Vải bọc của xác ướp." },
+    { id:"thornFiber",name:"Sợi Gai",sprite:"thorn",description:"Sợi thực vật sắc bén." },
+    { id:"burrowScale",name:"Vảy Độn Thổ",sprite:"scale",description:"Vảy cứng từ sâu cát." },
+    { id:"arcanePage",name:"Trang Sách Ma",sprite:"page",description:"Mảnh giấy phép thuật." },
+    { id:"wraithDust",name:"Bụi U Linh",sprite:"dust",description:"Tàn dư của linh hồn." },
+    { id:"demonHorn",name:"Sừng Ác Quỷ",sprite:"horn",description:"Sừng quỷ chứa năng lượng hắc ám." },
+    { id:"bossCore",name:"Lõi Trùm",sprite:"core",description:"Lõi năng lượng của boss." }
   ];
   const CRAFT_RECIPES = [
     { id: "craft-iron-helm", name: "Mũ Thành Đồng", resultItemId: "gear-helmet-001", materials: { scrap: 4 }, gold: 20, requiredDepth: 1 },
     { id: "craft-vital-armor", name: "Giáp Rễ Sống", resultItemId: "gear-armor-001", materials: { scrap: 5, essence: 1 }, gold: 35, requiredDepth: 2 },
     { id: "craft-wind-boots", name: "Ủng Bước Gió", resultItemId: "gear-boots-001", materials: { scrap: 4, essence: 2 }, gold: 40, requiredDepth: 3 },
     { id: "craft-lucky-charm", name: "Bùa Tầm Bảo", resultItemId: "gear-accessory-001", materials: { essence: 3 }, gold: 45, requiredDepth: 4 },
-    { id: "craft-boss-relic", name: "Di Vật Kẻ Chinh Phục", resultItemId: "gear-accessory-128", materials: { rareOre: 2, essence: 4 }, gold: 100, requiredDepth: 8 }
+    { id:"craft-boss-relic",name:"Di Vật Kẻ Chinh Phục",resultItemId:"gear-accessory-128",materials:{rareOre:2,essence:4},gold:100,requiredDepth:8 },
+    { id:"craft-wolf-warden",name:"Giáp Hộ Vệ Bầy Sói",resultItemId:"crafted-wolf-warden",materials:{wolfPelt:5,beastHide:3,boarTusk:1},gold:65,requiredDepth:2 },
+    { id:"craft-venom-stalker",name:"Giáp Kẻ Săn Nọc",resultItemId:"crafted-venom-stalker",materials:{venomSac:4,chitin:3,slimeGel:2},gold:85,requiredDepth:4 },
+    { id:"craft-ashen-plate",name:"Giáp Tro Tàn",resultItemId:"crafted-ashen-plate",materials:{cursedAsh:3,bossCore:1,rareOre:3},gold:140,requiredDepth:8 },
+    { id:"craft-spore-mantle",name:"Áo Choàng Bào Tử",resultItemId:"crafted-spore-mantle",materials:{sporeSac:4,arcanePage:2,essence:2},gold:105,requiredDepth:6 }
   ];
   const CURSE_SPECS = [
     ["frail-soul", "Linh Hồn Mong Manh", "severe", { maxHpPct: -0.18 }, { maxMana: 8 }],
