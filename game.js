@@ -1338,7 +1338,7 @@ function createMonster(id, x, y) {
     xp: template.xp, gold: template.gold, boss,
     turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
     rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
-    ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", charge:
+    ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
       "slow", "regen", "thorns", "burrow", "ghost", "dodge", "lifesteal", "steal", "explode",
       "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage"]
       .filter(key => template[key] !== undefined)
@@ -3362,6 +3362,7 @@ function actEnemies() {
       for (const key of Object.keys(enemy.bossCooldowns || {})) {
         enemy.bossCooldowns[key] = Math.max(0, enemy.bossCooldowns[key] - 1);
       }
+      if (enemy.rangedCooldown > 0) enemy.rangedCooldown--;
       if (enemy.summon && enemy.summonEvery && enemy.turns % enemy.summonEvery === 0) summonMinion(enemy);
       if (runBossTurn(enemy)) continue;
       if (enemy.teleportEvery && enemy.turns % enemy.teleportEvery === 0) {
