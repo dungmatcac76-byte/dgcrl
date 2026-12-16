@@ -1194,8 +1194,8 @@ function makeBossArenaGrid() {
       grid[y][x] = ".";
     }
   };
-  carve(START, { x: 8, y: 5 });
-  carve({ x: 22, y: 17 }, EXIT);
+  carve(START, { x: 9, y: 6 });
+  carve({ x: 21, y: 16 }, EXIT);
   grid[START.y][START.x] = ".";
   grid[EXIT.y][EXIT.x] = ".";
   grid.rooms = rooms;
@@ -1783,14 +1783,15 @@ function enemyTelegraphTiles(enemy) {
   if (enemy.bossPending?.tiles?.length) return enemy.bossPending.tiles;
   const dist = distance(enemy, hero);
   if (dist === 1) return [{ x: hero.x, y: hero.y }];
-  if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero)) return [{ x: hero.x, y: hero.y }];
+  if (enemy.ranged && dist <= enemy.ranged) return [{ x: hero.x, y: hero.y }];
   return [];
 }
 
 function drawDirectionMarker(tileX, tileY, dx, dy, color) {
   if (!dx && !dy) return;
-  const ctx = ui.ctx, cx = tileX * TILE + TILE / 2, cy = tileY * TILE + TILE / 2;
-  const ex = cx + Math.sign(dx) * 7, ey = cy + Math.sign(dy) * 7;
+  const ctx = ui.ctx;
+  const cx = tileX * TILE + TILE - 5, cy = tileY * TILE + TILE - 5;
+  const ex = cx + Math.sign(dx) * 4, ey = cy + Math.sign(dy) * 4;
   ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
   const angle = Math.atan2(ey - cy, ex - cx);
@@ -3834,7 +3835,7 @@ function actEnemies() {
     }
 
     const dist = distance(enemy, hero);
-    if (enemy.ranged && dist <= enemy.ranged && (dist > 1 || enemy.stationary)) {
+    if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero) && (dist > 1 || enemy.stationary)) {
       if (!enemy.boss || enemy.rangedCooldown <= 0) {
         monsterAttack(enemy, true);
         if (enemy.boss) enemy.rangedCooldown = Math.max(1, enemy.rangedEvery || 1);
@@ -4509,7 +4510,8 @@ function renderEvent(event) {
             hp: profile.hp, maxHp: profile.hp, atk: profile.atk, def: profile.def,
             gold: [0, 0], xp: 0, boss: false, turns: 0,
             poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
-            effects: {}, mercenaryId: profile.id, mercenaryProfile: profile
+            effects: {}, mercenaryId: profile.id, mercenaryProfile: profile,
+            moveFrom: { x: point.x, y: point.y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0
           };
           currentFloor.enemies.push(opponent);
           event.used = true;
