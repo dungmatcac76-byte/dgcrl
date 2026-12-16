@@ -134,6 +134,11 @@
                 <span><b id="enemy-count">0 QUÁI CÒN LẠI</b> · <span id="light-level">LỬA ĐUỐC</span></span>
               </div>
               <canvas id="dungeon" width="1200" height="520" aria-label="Bản đồ dungeon" tabindex="0"></canvas>
+              <section id="tile-examine" class="tile-examine" hidden aria-live="polite">
+                <button id="tile-examine-close" type="button" aria-label="Đóng mô tả">×</button>
+                <small>KHẢO SÁT Ô ĐỊA HÌNH</small><h3 id="tile-examine-title">Địa hình</h3>
+                <p id="tile-examine-description"></p>
+              </section>
               <div id="minimap-shell" class="minimap-shell" aria-label="Minimap">
                 <span>MINIMAP</span><canvas id="minimap" width="172" height="124" aria-label="Bản đồ thu nhỏ"></canvas>
               </div>
