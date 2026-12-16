@@ -1301,7 +1301,13 @@ function buildFloor() {
     const spot = candidates.find(tile => tile.x === room.cx && tile.y === room.cy) || candidates[Math.floor(floorRandom() * candidates.length)];
     if (!spot) continue;
     room.role = "event";
-    currentFloor.events.push({ id: eventId, x: spot.x, y: spot.y, used: false, roomIndex: currentFloor.rooms.indexOf(room) });
+    const eventData = { id: eventId, x: spot.x, y: spot.y, used: false, roomIndex: currentFloor.rooms.indexOf(room) };
+    if (eventId === "statue") {
+      const deity = GODS[Math.floor(floorRandom() * GODS.length)];
+      eventData.godId = deity.id;
+      eventData.sprite = `statue-${deity.id}`;
+    }
+    currentFloor.events.push(eventData);
     occupied.add(`${spot.x},${spot.y}`);
   }
   const monsterIds = bossFloor ? biome.monsters.slice(0, 3) : biome.monsters;
@@ -1820,7 +1826,7 @@ function drawMap() {
   }
   const events = currentFloor.events.filter(event => !event.used);
   for (const event of events) {
-    if (revealMap || isVisible(event.x, event.y)) drawSprite(EVENT_INFO[event.id].sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+    if (revealMap || isVisible(event.x, event.y)) drawSprite(event.sprite || EVENT_INFO[event.id].sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
   }
   for (const drop of currentFloor.loot) {
     if (revealMap || isVisible(drop.x, drop.y)) drawLootDrop(drop);
@@ -2788,8 +2794,9 @@ function killMonster(enemy) {
   }
   hero.kills++;
   awardMonsterMaterials(enemy);
-  grantGold(Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
-    (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct"))));
+  const goldScale = enemy.boss ? 0.25 : 0.3;
+  grantGold(Math.max(enemy.boss ? 1 : 0, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
+    goldScale * (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct")))));
   gainXp(enemy.xp);
   if (hero.classId === "witch" && enemy.poison > 0) healHero(2);
   healHero(gearStat("killHeal"));
@@ -4078,7 +4085,7 @@ function openEvent(event) {
 }
 
 function renderEvent(event) {
-  const info = EVENT_INFO[event.id];
+  const info = { ...EVENT_INFO[event.id], sprite: event.sprite || EVENT_INFO[event.id].sprite };
   if (event.id === "blacksmith" || event.id === "enchanter") {
     renderWorkshop(event, event.id);
     return;
@@ -4216,8 +4223,8 @@ function renderEvent(event) {
       actions = [{ label: "Tắm suối", detail: `Hồi ${Math.round((hero.classId === "witch" ? 0.25 : 0.5) * 100 + gearStat("spring") * 100)}% HP · giải độc`, run: () => { healHero(Math.ceil(effectiveMaxHp() * (hero.classId === "witch" ? 0.25 : 0.5) + effectiveMaxHp() * gearStat("spring"))); hero.poison = 0; hero.burn = 0; event.used = true; setMessage("Suối tiên chữa lành cơ thể bạn."); } }];
       break;
     case "statue":
-      description = "Tượng sáu vị thần nhìn xuống bạn. Hãy dâng lễ vật để nhận một lời ban phước.";
-      actions = GODS.map(god => ({
+      description = `Tượng đá của ${GODS.find(god => god.id === event.godId)?.name || "một vị thần"} đứng lặng giữa căn phòng. Chỉ vị thần này có thể ban phước tại đây.`;
+      actions = GODS.filter(god => god.id === event.godId).map(god => ({
         label: god.name, detail: `${god.desc} · ${god.cost.gold ? `${Math.ceil(god.cost.gold * (hero.classId === "witch" ? 2 : 1) * (1 + gearStat("godCost")))} vàng` : god.cost.maxHp ? `${Math.ceil(god.cost.maxHp * (1 + gearStat("godCost")))} HP tối đa` : "hiến máu"}`,
         disabled: !canAffordGod(god),
         run: () => worship(god, event)
