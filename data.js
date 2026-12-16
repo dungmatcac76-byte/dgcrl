@@ -121,10 +121,10 @@ const MONSTERS = {
   slime:   { name: "Slime Xanh", sprite: "slime", type: "beast", hp: 7, atk: 2, def: 0, xp: 3, gold: [1, 3], desc: "Dẻo dai, chậm chạp." },
   goblin:  { name: "Yêu Tinh Cỏ", sprite: "goblin", type: "beast", hp: 9, atk: 3, def: 0, xp: 4, gold: [2, 5], desc: "Tham lam, hay cướp vàng." , steal: true },
   snake:   { name: "Rắn Độc", sprite: "snake", type: "beast", hp: 8, atk: 3, def: 0, xp: 5, gold: [2, 4], poison: 3, desc: "Răng nanh tẩm độc; hạ gục trước khi độc bào mòn HP." },
-  bee:     { name: "Ong Bắp Cày", sprite: "bee", type: "beast", hp: 5, atk: 2, def: 0, xp: 3, gold: [0, 2], fast: true, erratic: true, poison: 2, flying: true, desc: "Bay loạn xạ, chích có độc." },
-  wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, desc: "Di chuyển 2 ô mỗi lượt." },
+  bee:     { name: "Ong Bắp Cày", sprite: "bee", type: "beast", hp: 5, atk: 2, def: 0, xp: 3, gold: [0, 2], fast: true, erratic: true, poison: 1, flying: true, deathBurst: 3, deathPoison: 2, desc: "Bay loạn xạ, chích độc nhẹ. Khi bị hạ, phát nổ trong phạm vi 1 ô và để lại độc." },
+  wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, howl: true, desc: "Di chuyển nhanh. Khi phát hiện bạn, có thể hú gọi một đồng loại tới hỗ trợ." },
   mushroom:{ name: "Nấm Độc", sprite: "mushroom", type: "plant", hp: 12, atk: 3, def: 1, xp: 5, gold: [1, 4], stationary: true, ranged: 3, poison: 3, desc: "Đứng yên, phun bào tử độc 3 ô." },
-  boar:    { name: "Lợn Rừng", sprite: "boar", type: "beast", hp: 16, atk: 4, def: 1, xp: 7, gold: [2, 6], charge: true, desc: "Húc mạnh khi lao từ xa tới." },
+  boar:    { name: "Lợn Rừng", sprite: "boar", type: "beast", hp: 16, atk: 4, def: 1, xp: 7, gold: [2, 6], charge: true, desc: "Lấy đà trước khi húc. Cú lao gây thêm sát thương nhưng có thể đoán trước." },
   treantKing: { name: "Lão Mộc Vương", sprite: "treantKing", type: "plant", boss: true, hp: 95, atk: 5, def: 2, xp: 60, gold: [60, 80],
     summon: ["slime", "bee"], summonEvery: 5, slamEvery: 4, desc: "Cổ thụ ngàn năm canh giữ đồng cỏ." },
 
