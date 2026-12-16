@@ -4537,6 +4537,17 @@ function installAudioHooks() {
     if (valid && result) RPGSound.SFX.monsterDeath(Boolean(enemy.boss));
     return result;
   });
+  wrap("runBossTurn", original => function(...args) {
+    const result = original.apply(this, args);
+    if (result) RPGSound.SFX.bossAbility();
+    return result;
+  });
+  wrap("updateStealth", original => function(...args) {
+    const before = hero?.hidden;
+    const result = original.apply(this, args);
+    if (hero && !before && hero.hidden) RPGSound.SFX.stealth();
+    return result;
+  });
   wrap("summonMinion", original => function(...args) {
     const result = original.apply(this, args);
     RPGSound.SFX.bossAbility();
