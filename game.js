@@ -2263,7 +2263,7 @@ function isVisible(x, y) {
   if (currentFloor?.scoutReveal?.turns > 0 && distance({ x, y }, currentFloor.scoutReveal) <= currentFloor.scoutReveal.radius) return true;
   const vision = Math.max(4, 12 - Number(settings.zoom) + (hero.classId === "archer" ? 2 : 0));
   if (distance({ x, y }, hero) <= vision && hasLineOfSight(hero, { x, y })) return true;
-  return currentFloor.lights.some(light => distance({ x, y }, light) <= light.radius &&
+  return currentFloor.lights.some(light => light.lit !== false && distance({ x, y }, light) <= light.radius &&
     currentFloor.explored.has(`${light.x},${light.y}`) && hasLineOfSight(light, { x, y }));
 }
 
