@@ -1589,9 +1589,9 @@ function drawEnemy(enemy, x, y, size) {
   const sprite = SpriteCache.get(enemy.sprite);
   const state = RPGCombatAnimation.stateOf(enemy);
   const progress = RPGCombatAnimation.progressOf(enemy);
-  const phase = animationTime * (enemy.boss ? 3.8 : 5.5) + enemy.animationSeed;
-  const bob = state === "idle" ? Math.sin(phase) * (enemy.boss ? 2 : 2.8) : 0;
-  const breath = 1 + Math.sin(phase * 0.65) * (enemy.boss ? 0.035 : 0.06);
+  const phase = animationTime * (enemy.boss || enemy.miniBoss ? 3.8 : 5.5) + enemy.animationSeed;
+  const bob = state === "idle" ? Math.sin(phase) * (enemy.boss || enemy.miniBoss ? 2 : 2.8) : 0;
+  const breath = 1 + Math.sin(phase * 0.65) * (enemy.boss || enemy.miniBoss ? 0.035 : 0.06);
   const attackProfiles = {
     slime: "bounce", goblin: "slash", snake: "coil", bee: "sting", wolf: "lunge",
     mushroom: "spit", boar: "charge", treantKing: "slam", scorpion: "tail",
@@ -1648,7 +1648,7 @@ function drawEnemy(enemy, x, y, size) {
   if (state === "windup") {
     const pulse = 0.5 + Math.sin(animationTime * 12 + enemy.animationSeed) * 0.5;
     ctx.save(); ctx.globalAlpha = 0.45 + pulse * 0.45;
-    ctx.strokeStyle = enemy.boss ? "#ffd45e" : "#ff7659"; ctx.lineWidth = 1.5;
+    ctx.strokeStyle = (enemy.boss || enemy.miniBoss) ? "#ffd45e" : "#ff7659"; ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size * (0.48 + pulse * 0.12), 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = ctx.strokeStyle; ctx.fillRect(x + size / 2 - 2, y - 8 - pulse * 2, 4, 4);
     ctx.restore();
@@ -2203,7 +2203,61 @@ function drawCombatEffect(effect) {
   ctx.strokeStyle = effect.color;
   ctx.fillStyle = effect.color;
   ctx.lineWidth = Math.max(1, 3 * (1 - progress));
-  if (effect.type === "projectile") {
+  if (effect.type === "boss-skill") {
+    const style = effect.bossStyle || "";
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(progress * (style.includes("cyclone") || style.includes("spiral") || style.includes("vortex") ? Math.PI * 1.5 : 0.18));
+    const r = radius * (0.55 + progress * 0.45);
+    const shard = (angle, length = r) => {
+      ctx.save(); ctx.rotate(angle); ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(0, -length); ctx.lineTo(2, 0); ctx.closePath(); ctx.fill(); ctx.restore();
+    };
+    if (style.includes("root")) {
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, -r * 0.35); ctx.lineTo(2, -r * 0.7); ctx.lineTo(-3, -r); ctx.stroke(); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2); ctx.stroke();
+    } else if (style.includes("thorn") || style.includes("blade") || style.includes("crescent")) {
+      for (let i = 0; i < 7; i++) shard(-1.1 + i * 0.36, r * (0.72 + (i % 2) * 0.16));
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.6, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    } else if (style.includes("seed") || style.includes("scarab") || style.includes("swarm")) {
+      for (let i = 0; i < 9; i++) { const a = i * Math.PI * 2 / 9; const x = Math.cos(a) * r * 0.72, y = Math.sin(a) * r * 0.72; ctx.beginPath(); ctx.ellipse(x, y, 2.5, 4, a, 0, Math.PI * 2); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx.stroke();
+    } else if (style.includes("vine") || style.includes("chain")) {
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(0, 0, r * (0.35 + i * 0.22), r * (0.22 + i * 0.18), i * 0.8, 0, Math.PI * 1.65); ctx.stroke(); }
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.fillRect(Math.cos(a) * r * 0.72 - 2, Math.sin(a) * r * 0.72 - 2, 4, 4); }
+    } else if (style.includes("ancient") || style.includes("infernal")) {
+      for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.arc(0, 0, r * i / 3, 0, Math.PI * 2); ctx.stroke(); }
+      for (let i = 0; i < 8; i++) shard(i * Math.PI / 4, r * 0.9);
+    } else if (style.includes("dune") || style.includes("sand")) {
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.8, -1.2 + progress, 1.5 + progress); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 1.7 + progress, 4.3 + progress); ctx.stroke();
+      for (let i = 0; i < 5; i++) ctx.fillRect(-r * 0.75 + i * r * 0.35, Math.sin(i * 2 + progress * 5) * r * 0.35, 3, 3);
+    } else if (style.includes("sun") || style.includes("lance")) {
+      for (let i = 0; i < 12; i++) shard(i * Math.PI / 6, r * (i % 2 ? 0.75 : 1));
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.stroke();
+    } else if (style.includes("tomb") || style.includes("wave")) {
+      for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(0, 0, r * (0.4 + i * 0.22), r * (0.2 + i * 0.17), 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillRect(-r * 0.16, -r * 0.48, r * 0.32, r * 0.96);
+    } else if (style.includes("royal") || style.includes("rune") || style.includes("binding") || style.includes("void")) {
+      ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.72, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.72, 0); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 4; i++) { ctx.fillRect(-2 + (i % 2) * 4, -r * 0.65 + i * r * 0.42, 4, 4); }
+    } else if (style.includes("ink") || style.includes("flood")) {
+      for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, 3 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
+    } else if (style.includes("page") || style.includes("cyclone") || style.includes("quill")) {
+      for (let i = 0; i < 5; i++) { ctx.save(); ctx.rotate(i * Math.PI * 0.4); ctx.fillRect(-3, -r * 0.85, 6, r * 0.42); ctx.strokeRect(-3, -r * 0.85, 6, r * 0.42); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.stroke();
+    } else if (style.includes("ember") || style.includes("meteor")) {
+      for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(-0.8 + i * 0.22); ctx.fillRect(-2, -r * (0.35 + (i % 3) * 0.15), 4, r * 0.42); ctx.restore(); }
+      ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2); ctx.fill();
+    } else if (style.includes("lava") || style.includes("fissure")) {
+      ctx.beginPath(); ctx.moveTo(-r, -r * 0.35); ctx.lineTo(-r * 0.45, r * 0.1); ctx.lineTo(-r * 0.15, -r * 0.12); ctx.lineTo(r * 0.25, r * 0.42); ctx.lineTo(r * 0.5, -r * 0.08); ctx.lineTo(r, r * 0.3); ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#fff0b0"; ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  } else if (effect.type === "projectile") {
     const fromX = Number.isFinite(effect.fromX) ? effect.fromX * TILE + TILE / 2 : centerX;
     const fromY = Number.isFinite(effect.fromY) ? effect.fromY * TILE + TILE / 2 : centerY;
     const toX = Number.isFinite(effect.toX) ? effect.toX * TILE + TILE / 2 : centerX;
@@ -2459,7 +2513,7 @@ function drawMiniMap() {
   }
   for (const enemy of currentFloor.enemies) {
     if (isVisible(enemy.x, enemy.y)) {
-      ctx.fillStyle = enemy.boss ? "#ffb94e" : "#ef7168";
+      ctx.fillStyle = (enemy.boss || enemy.miniBoss) ? "#ffb94e" : "#ef7168";
       ctx.fillRect(enemy.x * cellW, enemy.y * cellH, Math.max(2, cellW), Math.max(2, cellH));
     }
   }
@@ -3080,7 +3134,7 @@ function attackMonster(enemy, multiplier = 1, options = {}) {
 
 function killMonster(enemy) {
   if (!enemy || !currentFloor.enemies.includes(enemy)) return false;
-  RPGCombatAnimation.play(enemy, "death", { effect: "impact", x: enemy.x, y: enemy.y, color: enemy.boss ? "#ffb951" : "#d9c4a8", count: enemy.boss ? 5 : 2 });
+  RPGCombatAnimation.play(enemy, "death", { effect: "impact", x: enemy.x, y: enemy.y, color: enemy.boss || enemy.miniBoss ? "#ffb951" : "#d9c4a8", count: enemy.boss || enemy.miniBoss ? 5 : 2 });
   currentFloor.deaths.push({ enemy, x: enemy.x, y: enemy.y, diedAt: performance.now(), seed: Math.random() * Math.PI * 2 });
   currentFloor.enemies = currentFloor.enemies.filter(candidate => candidate !== enemy);
   if (enemy.mercenaryId) {
@@ -3093,15 +3147,15 @@ function killMonster(enemy) {
     }
   }
   if (typeof RPGCodex !== "undefined") {
-    RPGCodex.setDiscovery(`${enemy.boss ? "boss" : "monster"}:${enemy.id}`, "discovered", "Đánh bại trong dungeon");
-    if (enemy.boss) RPGCodex.setDiscovery(`dungeon-boss:${enemy.id}`, "discovered", "Đánh bại trùm");
-    RPGCodex.record(enemy.boss ? "boss-killed" : "monster-killed", {
+    RPGCodex.setDiscovery(`${enemy.boss || enemy.miniBoss ? "boss" : "monster"}:${enemy.id}`, "discovered", "Đánh bại trong dungeon");
+    if (enemy.boss || enemy.miniBoss) RPGCodex.setDiscovery(`dungeon-boss:${enemy.id}`, "discovered", "Đánh bại trùm");
+    RPGCodex.record(enemy.boss || enemy.miniBoss ? "boss-killed" : "monster-killed", {
       id: enemy.id, title: enemy.name, depth: run.depth
     });
   }
   hero.kills++;
   awardMonsterMaterials(enemy);
-  const goldScale = enemy.boss ? 0.25 : 0.3;
+  const goldScale = enemy.boss || enemy.miniBoss ? 0.25 : 0.3;
   grantGold(Math.max(1, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
     goldScale * (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct")))));
   gainXp(enemy.xp);
@@ -3908,7 +3962,7 @@ function updateBossPhase(enemy) {
   const nextPhase = ratio <= (enemy.id === "demonLord" ? 0.42 : 0.4) ? 2 : 1;
   if (nextPhase <= enemy.bossPhase) return;
   enemy.bossPhase = nextPhase;
-  if (enemy.id === "demonLord" && !enemy.enraged) {
+  if (enemy.boss && enemy.id === "demonLord" && !enemy.enraged) {
     enemy.atk = Math.ceil(enemy.atk * 1.15);
     enemy.enraged = true;
   }
@@ -3934,12 +3988,14 @@ function runBossTurn(enemy) {
     if (!tiles.length) continue;
     enemy.bossCooldowns[skill.id] = Math.max(enemy.miniBoss ? 4 : 3, skill.cooldown + (enemy.miniBoss ? 1 : 0) - (enemy.bossPhase > 1 ? 1 : 0));
     enemy.bossSkillCursor = (index + 1) % skills.length;
+    const color = skill.color || (skill.effect.includes("root") || skill.effect.includes("thorn") || skill.effect.includes("vine") || skill.effect.includes("seed") || skill.effect.includes("ancient") ? "#9bd45b" : skill.effect.includes("dune") || skill.effect.includes("scarab") || skill.effect.includes("sun") || skill.effect.includes("tomb") || skill.effect.includes("royal") ? "#e8c46b" : skill.effect.includes("hell") || skill.effect.includes("meteor") || skill.effect.includes("ember") || skill.effect.includes("lava") || skill.effect.includes("infernal") ? "#ff7542" : "#b49aff");
     enemy.bossPending = {
       id: skill.id, name: skill.name, tiles,
       damage: skill.damage * (enemy.miniBoss ? 0.62 : 1), status: skill.status, statusTurns: enemy.miniBoss ? Math.min(1, skill.statusTurns || 1) : skill.statusTurns,
-      damageType: skill.damageType, effect: skill.effect, color: skill.color
+      damageType: skill.damageType, effect: skill.effect, color
     };
-    setMessage(`${enemy.name} chuẩn bị ${skill.name}! Hãy rời khỏi vùng cảnh báo.`);
+    RPGCombatAnimation.emit("boss-skill", enemy.x, enemy.y, color, 1, { bossStyle: skill.effect, duration: 620 });
+    setMessage(`${enemy.name} chuẩn bị ${skill.name}! Vùng vàng đang báo trước đòn đánh — hãy di chuyển hoặc đỡ đòn.`);
     return true;
   }
   return false;
