@@ -1092,73 +1092,121 @@ function startRun() {
 }
 
 function makeGrid() {
-  const grid = Array.from({ length: MAP_HEIGHT }, (_, y) =>
-    Array.from({ length: MAP_WIDTH }, (_, x) =>
-      x === 0 || y === 0 || x === MAP_WIDTH - 1 || y === MAP_HEIGHT - 1 ? "#" : "#"));
+  // Mỗi lần tạo tầng dùng một seed mới: cùng biome vẫn giữ bản sắc,
+  // nhưng bố cục phòng và đường đi thay đổi ở từng lượt.
+  const seed = Math.floor(Math.random() * 0x7fffffff);
+  let noiseState = seed || 1;
+  const random = () => {
+    noiseState = (noiseState * 1664525 + 1013904223) >>> 0;
+    return noiseState / 4294967296;
+  };
+  const grid = Array.from({ length: MAP_HEIGHT }, () => Array(MAP_WIDTH).fill("#"));
   const rooms = [];
-  const columns = 4, rows = 3;
-  for (let row = 0; row < rows; row++) {
-    rooms[row] = [];
-    for (let column = 0; column < columns; column++) {
-      const x = 1 + column * 7;
-      const y = 1 + row * 7;
-      const width = Math.min(5 + ((column + row + floorDepth()) % 2), MAP_WIDTH - 2 - x);
-      const height = Math.min(5 + ((column * 2 + row + floorDepth()) % 2), MAP_HEIGHT - 2 - y);
-      const room = { x, y, width, height, cx: x + Math.floor(width / 2), cy: y + Math.floor(height / 2) };
-      rooms[row][column] = room;
-      for (let ty = y; ty < y + height; ty++) {
-        for (let tx = x; tx < x + width; tx++) grid[ty][tx] = ".";
-      }
-    }
-  }
-  const carveHorizontal = (from, to, y) => {
-    for (let x = from; x <= to; x++) grid[y][x] = ".";
-  };
-  const carveVertical = (x, from, to) => {
-    for (let y = from; y <= to; y++) grid[y][x] = ".";
-  };
-  for (let row = 0; row < rows; row++) {
-    for (let column = 0; column < columns - 1; column++) {
-      const room = rooms[row][column], next = rooms[row][column + 1];
-      carveHorizontal(room.x + room.width - 1, next.x, room.cy);
-    }
-  }
-  for (let row = 0; row < rows - 1; row++) {
-    const column = (row * 2 + floorDepth()) % columns;
-    const room = rooms[row][column], next = rooms[row + 1][column];
-    carveVertical(room.cx, room.y + room.height - 1, next.y);
-    if (column > 0) carveHorizontal(rooms[row][column - 1].x + rooms[row][column - 1].width - 1, room.cx, room.cy);
-    for (let offset = 1; offset < columns - column; offset++) {
-      const current = rooms[row][column + offset - 1], right = rooms[row][column + offset];
-      carveHorizontal(current.x + current.width - 1, right.x, room.cy);
-    }
-  }
-  const last = rooms[rows - 1][columns - 1];
-  carveVertical(EXIT.x, last.cy, EXIT.y);
-  carveHorizontal(last.cx, EXIT.x, last.cy);
+  const biomeId = currentBiome().id;
+  const cellW = 7, cellH = 7;
 
-  for (let roomIndex = 0; roomIndex < 7; roomIndex++) {
-    const row = (roomIndex * 3 + floorDepth()) % rows;
-    const column = (roomIndex * 5 + floorDepth()) % columns;
-    const room = rooms[row][column];
-    if (room.width < 5 || room.height < 5) continue;
-    const x = room.x + 1 + (roomIndex % 2);
-    const y = room.y + 1 + ((roomIndex + 1) % 2);
-    if (grid[y][x] === "." && !(x === START.x && y === START.y)) {
-      grid[y][x] = currentBiome().id === "hell" ? "^" : currentBiome().id === "library" ? "~" : currentBiome().id === "desert" ? "~" : "~";
-    }
-  }
-  if (currentBiome().id === "grass") {
-    for (let y = 2; y < MAP_HEIGHT - 2; y++) {
-      for (let x = 2; x < MAP_WIDTH - 2; x++) {
-        if (grid[y][x] === "." && tileHash(x, y, floorDepth() + 83) > 0.965 &&
-            distance({ x, y }, START) > 5 && distance({ x, y }, EXIT) > 4) {
-          grid[y][x] = "g";
+  // Jittered room sites avoid the rigid, perfectly aligned 4x3 board.
+  for (let row = 0; row < 3; row++) {
+    for (let column = 0; column < 4; column++) {
+      const baseX = 4 + column * cellW;
+      const baseY = 4 + row * cellH;
+      const cx = Math.max(3, Math.min(MAP_WIDTH - 4, baseX + Math.round((random() - 0.5) * 3)));
+      const cy = Math.max(3, Math.min(MAP_HEIGHT - 4, baseY + Math.round((random() - 0.5) * 3)));
+      const rx = 2 + Math.floor(random() * 2);
+      const ry = 2 + Math.floor(random() * 2);
+      const room = {
+        x: Math.max(1, cx - rx - 1), y: Math.max(1, cy - ry - 1),
+        width: Math.min(MAP_WIDTH - 2, cx + rx + 2) - Math.max(1, cx - rx - 1),
+        height: Math.min(MAP_HEIGHT - 2, cy + ry + 2) - Math.max(1, cy - ry - 1),
+        cx, cy
+      };
+      rooms.push(room);
+      const irregularity = biomeId === "library" ? 0.10 : biomeId === "desert" ? 0.24 : 0.34;
+      for (let y = Math.max(1, cy - ry - 1); y <= Math.min(MAP_HEIGHT - 2, cy + ry + 1); y++) {
+        for (let x = Math.max(1, cx - rx - 1); x <= Math.min(MAP_WIDTH - 2, cx + rx + 1); x++) {
+          const nx = (x - cx) / (rx + 0.45);
+          const ny = (y - cy) / (ry + 0.45);
+          const edgeNoise = (random() - 0.5) * irregularity;
+          if (nx * nx + ny * ny + edgeNoise < 1.08) grid[y][x] = ".";
         }
       }
+      // Keep a walkable heart in every room, even if its rim is jagged.
+      grid[cy][cx] = ".";
+      grid[cy][cx - 1] = ".";
+      grid[cy][cx + 1] = ".";
+      grid[cy - 1][cx] = ".";
+      grid[cy + 1][cx] = ".";
     }
   }
-  grid.rooms = rooms.flat();
+
+  const carveWinding = (from, to) => {
+    let x = from.x, y = from.y;
+    grid[y][x] = ".";
+    let horizontalFirst = random() < 0.5;
+    while (x !== to.x || y !== to.y) {
+      const canX = x !== to.x, canY = y !== to.y;
+      if (canX && canY && random() < 0.22) horizontalFirst = !horizontalFirst;
+      const moveX = canX && (!canY || horizontalFirst);
+      if (moveX) x += Math.sign(to.x - x);
+      else y += Math.sign(to.y - y);
+      grid[y][x] = ".";
+      // Small side nooks make corridors feel less like ruler-drawn lines.
+      if (random() < 0.10) {
+        const side = random() < 0.5 ? -1 : 1;
+        const nx = moveX ? x : x + side;
+        const ny = moveX ? y + side : y;
+        if (nx > 0 && ny > 0 && nx < MAP_WIDTH - 1 && ny < MAP_HEIGHT - 1) grid[ny][nx] = ".";
+      }
+    }
+  };
+
+  // Prim-style spanning tree guarantees every chamber is reachable.
+  const connected = [0], remaining = new Set(rooms.map((_, index) => index).slice(1));
+  while (remaining.size) {
+    let best = null;
+    for (const fromIndex of connected) {
+      for (const toIndex of remaining) {
+        const a = rooms[fromIndex], b = rooms[toIndex];
+        const score = Math.abs(a.cx - b.cx) + Math.abs(a.cy - b.cy) + random() * 2.5;
+        if (!best || score < best.score) best = { fromIndex, toIndex, score };
+      }
+    }
+    carveWinding(rooms[best.fromIndex], rooms[best.toIndex]);
+    connected.push(best.toIndex);
+    remaining.delete(best.toIndex);
+  }
+
+  // A few extra links create loops and alternate routes instead of one corridor tree.
+  for (let loop = 0; loop < 2 + Math.floor(random() * 3); loop++) {
+    const a = rooms[Math.floor(random() * rooms.length)];
+    let b = rooms[Math.floor(random() * rooms.length)];
+    if (a === b) b = rooms[(rooms.indexOf(a) + 4) % rooms.length];
+    carveWinding(a, b);
+  }
+
+  // Stable entrance/exit coordinates preserve the existing game controls and floor flow.
+  const nearestTo = point => rooms.reduce((best, room) =>
+    Math.abs(room.cx - point.x) + Math.abs(room.cy - point.y) <
+    Math.abs(best.cx - point.x) + Math.abs(best.cy - point.y) ? room : best, rooms[0]);
+  carveWinding(START, nearestTo(START));
+  carveWinding(nearestTo(EXIT), EXIT);
+  grid[START.y][START.x] = ".";
+  grid[EXIT.y][EXIT.x] = ".";
+
+  // Biome-specific floor features stay inside walkable space.
+  for (const room of rooms) {
+    const patches = 1 + Math.floor(random() * 3);
+    for (let i = 0; i < patches; i++) {
+      const x = room.x + Math.floor(random() * room.width);
+      const y = room.y + Math.floor(random() * room.height);
+      if (grid[y]?.[x] !== "." || distance({ x, y }, START) < 5 || distance({ x, y }, EXIT) < 4) continue;
+      if (biomeId === "hell") grid[y][x] = "^";
+      else if (biomeId === "library" || biomeId === "desert") grid[y][x] = "~";
+      else if (random() < 0.45) grid[y][x] = "g";
+    }
+  }
+  grid.rooms = rooms;
+  grid.seed = seed;
   return grid;
 }
 
