@@ -2828,7 +2828,7 @@ function killMonster(enemy) {
   hero.kills++;
   awardMonsterMaterials(enemy);
   const goldScale = enemy.boss ? 0.25 : 0.3;
-  grantGold(Math.max(enemy.boss ? 1 : 0, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
+  grantGold(Math.max(1, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
     goldScale * (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct")))));
   gainXp(enemy.xp);
   if (hero.classId === "witch" && enemy.poison > 0) healHero(2);
