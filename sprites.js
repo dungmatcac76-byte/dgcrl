@@ -697,7 +697,7 @@ const SPRITES = {
     ".AAAAAAAAAA."
   ]},
   "statue-war": { pal: { r: "#d94d42", R: "#742a2a", y: "#ffca62" }, rows: [
-    "....aaaa....","...aRRRRa...","..aRRrrrrRa.","..aRrRRRrRa.","...aRRRR a..".replace(" ",""),"..aallllaa..",".a.rrrrrr.a.",".a.rrrrrr.a.","...aRRRRa...","..AAAAAAAA..","..ARRRRRRA..",".AAAAAAAAAA."
+    "....aaaa....","...aRRRRa...","..aRRrrrrRa.","..aRrRRRrRa.","....aRRRRa...","..aallllaa..",".a.rrrrrr.a.",".a.rrrrrr.a.","...aRRRRa...","..AAAAAAAA..","..ARRRRRRA..",".AAAAAAAAAA."
   ]},
   "statue-guard": { pal: { b: "#70cfff", B: "#315c9a", y: "#dff6ff" }, rows: [
     "....aaaa....","...aBBBBa...","..aBBbbbbBa.","..aBbbBBbbBa","...aBBBBa...","..aallllaa..",".a.bbbbbba..",".a.bbbbbba..","...aBBBBa...","..AAAAAAAA..","..ABBBBBBA..",".AAAAAAAAAA."
