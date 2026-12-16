@@ -1470,7 +1470,8 @@ function buildFloor() {
   const regularEnemyCount = () => currentFloor.enemies.filter(enemy => !enemy.boss && !enemy.miniBoss).length;
   if (regularEnemyCount() < minimumRegularEnemies) {
     const fallbackTiles = openTiles
-      .filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 2)
+      .filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 2 &&
+        (!bossFloor || !bossArenaRoom || tile.x < bossArenaRoom.x || tile.x >= bossArenaRoom.x + bossArenaRoom.width || tile.y < bossArenaRoom.y || tile.y >= bossArenaRoom.y + bossArenaRoom.height))
       .sort(() => floorRandom() - 0.5);
     while (regularEnemyCount() < minimumRegularEnemies && fallbackTiles.length) {
       const spawn = fallbackTiles.pop();
