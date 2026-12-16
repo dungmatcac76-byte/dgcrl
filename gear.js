@@ -8,7 +8,7 @@ const ITEM_RARITIES = [
 
 const GEAR_SLOTS = [
   { id: "helmet", name: "Mũ", models: ["helm", "crown", "mask", "hood", "horns", "circlet", "cap", "visor"] },
-  { id: "armor", name: "Giáp", models: ["chest", "robe", "plate", "coat", "scale", "mantle", "leather", "mail"] },
+  { id: "armor", name: "Giáp", models: ["chest", "robe", "plate", "coat", "scale", "mantle", "leather", "mail", "bastion", "dragonhide", "duelist", "runic", "spiked", "vanguard", "platedrobe", "corsair"] },
   { id: "boots", name: "Chân", models: ["boots", "greaves", "sandals", "shoes", "sabaton", "treads", "wraps", "steps"] },
   { id: "accessory", name: "Phụ kiện", models: ["ring", "amulet", "orb", "charm", "relic", "brooch", "crystal", "seal"] }
 ];
@@ -104,7 +104,8 @@ function makeGearItem(id, slot, index) {
       ? Number(raw.toFixed(2))
       : Math.max(1, Math.round(raw));
   }
-  const slotIcon = GEAR_SLOTS.find(item => item.id === slot).models[index % 8];
+  const slotModels = GEAR_SLOTS.find(item => item.id === slot).models;
+  const slotIcon = slotModels[index % slotModels.length];
   return {
     id, slot, rarity: rarityId, name: `${modifier} ${theme.name} ${base}`,
     theme: theme.tag, colors: theme.colors, model: slotIcon, stats,
@@ -212,6 +213,14 @@ function createItemModel(item, scale = 2) {
     mantle: [[7,3,6,2],[5,5,10,3],[3,8,14,7],[6,15,8,2]],
     leather: [[6,3,8,2],[4,5,12,8],[5,13,10,3]],
     mail: [[6,3,8,2],[4,5,12,9],[5,14,10,2]],
+    bastion: [[5,2,10,3],[3,5,14,9],[2,9,4,5],[14,9,4,5],[4,14,12,3],[8,7,4,6]],
+    dragonhide: [[7,2,6,3],[4,5,12,8],[3,9,3,4],[14,9,3,4],[5,13,10,3],[6,6,8,2]],
+    duelist: [[7,3,6,2],[5,5,10,8],[4,8,3,5],[13,8,3,5],[6,13,8,3],[8,6,4,6]],
+    runic: [[6,2,8,3],[4,5,12,8],[5,13,10,3],[8,6,4,7],[3,8,2,4],[15,8,2,4]],
+    spiked: [[6,3,8,3],[4,6,12,7],[2,8,3,4],[15,8,3,4],[5,13,10,3],[7,2,2,3],[11,2,2,3]],
+    vanguard: [[5,2,10,3],[3,5,14,10],[5,15,10,2],[7,6,6,7],[2,7,3,5],[15,7,3,5]],
+    platedrobe: [[7,2,6,3],[5,5,10,4],[4,9,12,6],[2,15,16,2],[7,6,6,7],[8,12,4,4]],
+    corsair: [[6,2,8,3],[4,5,12,8],[3,8,4,5],[13,8,4,5],[5,13,10,3],[7,5,6,2]],
     boots: [[5,3,4,9],[11,3,4,9],[4,11,6,3],[10,11,6,3],[3,14,7,2],[10,14,7,2]],
     greaves: [[5,3,4,10],[11,3,4,10],[4,12,6,4],[10,12,6,4]],
     sandals: [[5,5,3,7],[12,5,3,7],[4,12,6,2],[10,12,6,2],[3,15,7,2],[10,15,7,2]],
@@ -243,9 +252,13 @@ function createItemModel(item, scale = 2) {
     if (model === "horns") { rect(4,3,2,2,highlight); rect(14,3,2,2,highlight); }
   } else if (slot === "armor") {
     rect(9,7,2,6,shadow); rect(7,8,2,2,highlight); rect(11,8,2,2,highlight);
-    if (model === "scale" || model === "mail") {
+    if (model === "scale" || model === "mail" || model === "dragonhide" || model === "corsair") {
       for (let row=0; row<3; row++) for (let col=0; col<4; col++) pixel(6+col*2,9+row*2,(row+col)%2?highlight:shadow);
-    } else if (model === "robe" || model === "mantle") rect(9,13,2,3,accent);
+    } else if (model === "robe" || model === "mantle" || model === "platedrobe") rect(9,13,2,3,accent);
+    if (model === "bastion" || model === "vanguard") { rect(3,8,3,5,highlight); rect(14,8,3,5,highlight); rect(8,5,4,8,accent); }
+    if (model === "duelist" || model === "corsair") { rect(4,7,2,5,highlight); rect(14,7,2,5,highlight); rect(8,6,4,2,accent); }
+    if (model === "runic") { rect(8,6,4,1,accent); rect(9,8,2,4,highlight); rect(8,13,4,1,accent); }
+    if (model === "spiked") { rect(2,7,3,2,highlight); rect(15,7,3,2,highlight); rect(7,2,2,3,highlight); rect(11,2,2,3,highlight); }
   } else if (slot === "boots") {
     rect(6,8,2,4,highlight); rect(12,8,2,4,highlight);
     rect(4,15,5,1,accent); rect(11,15,5,1,accent);
