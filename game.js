@@ -1469,19 +1469,52 @@ function drawEnemy(enemy, x, y, size) {
   const phase = animationTime * (enemy.boss ? 3.8 : 5.5) + enemy.animationSeed;
   const bob = state === "idle" ? Math.sin(phase) * (enemy.boss ? 2 : 2.8) : 0;
   const breath = 1 + Math.sin(phase * 0.65) * (enemy.boss ? 0.035 : 0.06);
+  const attackProfiles = {
+    slime: "bounce", goblin: "slash", snake: "coil", bee: "sting", wolf: "lunge",
+    mushroom: "spit", boar: "charge", treantKing: "slam", scorpion: "tail",
+    vulture: "dive", skeleton: "slash", mummy: "reach", cactus: "spike",
+    sandworm: "burrow", pharaoh: "staff", book: "flap", inkblob: "splash",
+    wisp: "pulse", ghost: "phase", gargoyle: "pounce", armor: "heavy",
+    archivist: "spell", imp: "dart", hellhound: "bite", fireElemental: "flare",
+    boneKnight: "cleave", demon: "claw", lavaGolem: "slam", demonLord: "inferno",
+    mimic: "snap"
+  };
+  const attackProfile = attackProfiles[enemy.id] || (enemy.ranged ? "spell" : "slash");
   const attackMotion = state === "attack" ? Math.sin(progress * Math.PI) : 0;
   const moveMotion = state === "move" ? (1 - progress) * 2.5 : 0;
   const hitMotion = state === "hit" ? (1 - progress) * 2.5 : 0;
   const facing = Math.sign(hero.x - enemy.x);
+  const facingY = Math.sign(hero.y - enemy.y);
+  const profileMotion = {
+    bounce: [0,-7,0,1.15,0.72], slash: [5,0,0.42,1.08,0.94],
+    coil: [2,1,0.65,0.8,1.18], sting: [7,-2,0.28,0.72,1.12],
+    lunge: [9,0,0.12,1.16,0.86], spit: [1,-3,-0.18,1.12,0.82],
+    charge: [10,1,0.05,1.2,0.8], slam: [0,5,0,1.25,0.72],
+    tail: [-2,-1,-0.58,0.92,1.08], dive: [2,7,0.28,1.08,0.82],
+    reach: [5,0,0.16,1.04,0.96], spike: [0,0,0,1.25,1.25],
+    burrow: [0,8,0,1.3,0.65], staff: [2,-4,-0.24,0.92,1.14],
+    flap: [0,-5,0.3,1.15,0.85], splash: [4,0,0.2,1.2,0.8],
+    pulse: [0,0,0,1.35,1.35], phase: [-3,0,-0.3,0.82,1.12],
+    pounce: [7,3,0.3,1.18,0.84], heavy: [2,4,0.08,1.2,0.86],
+    spell: [1,-3,0,1.1,0.9], dart: [7,-2,0.25,0.9,1.1],
+    bite: [8,1,0.22,1.18,0.82], flare: [0,-2,0,1.3,1.15],
+    cleave: [6,1,0.5,1.12,0.9], claw: [7,0,0.38,1.1,0.9],
+    inferno: [0,-5,0,1.4,1.25], snap: [8,0,0.4,1.25,0.8]
+  }[attackProfile];
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#08090899";
   ctx.beginPath();
   ctx.ellipse(x + size / 2, y + size - 1, size * 0.36, Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
-  ctx.translate(x + size / 2 + facing * (attackMotion * 4 + moveMotion + hitMotion), y + size / 2 + bob);
-  ctx.scale(state === "hit" ? 1 + (1 - progress) * 0.12 : breath, state === "hit" ? 1 - (1 - progress) * 0.1 : 1 / breath);
-  if (state === "attack") ctx.rotate(facing * attackMotion * 0.08);
+  const attackX = state === "attack" ? profileMotion[0] * attackMotion : 0;
+  const attackY = state === "attack" ? profileMotion[1] * attackMotion : 0;
+  ctx.translate(x + size / 2 + facing * (attackX + moveMotion + hitMotion), y + size / 2 + bob + attackY + (state === "attack" ? facingY * Math.abs(profileMotion[1]) * attackMotion * 0.12 : 0));
+  ctx.scale(
+    state === "hit" ? 1 + (1 - progress) * 0.12 : breath * (state === "attack" ? 1 + (profileMotion[3] - 1) * attackMotion : 1),
+    state === "hit" ? 1 - (1 - progress) * 0.1 : (1 / breath) * (state === "attack" ? 1 + (profileMotion[4] - 1) * attackMotion : 1)
+  );
+  if (state === "attack") ctx.rotate(facing * profileMotion[2] * attackMotion);
   ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
   if (state === "hit" && progress < 0.7) {
     ctx.globalAlpha = 0.55 * (1 - progress);
