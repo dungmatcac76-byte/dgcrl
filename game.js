@@ -323,11 +323,15 @@ function applyRandomCurse(item, random = Math.random) {
 }
 
 function awardMonsterMaterials(enemy) {
-  if (enemy.boss) { addMaterials({ essence:2,rareOre:1,cursedAsh:1,bossCore:1 }); return; }
-  const speciesMaterial={slime:"slimeGel",goblin:"beastHide",snake:"venomSac",bee:"chitin",wolf:"wolfPelt",mushroom:"sporeSac",boar:"boarTusk",scorpion:"chitin",vulture:"feather",skeleton:"bone",mummy:"ancientCloth",cactus:"thornFiber",sandworm:"burrowScale",book:"arcanePage",ghost:"wraithDust",demon:"demonHorn"}[enemy.id] || ({beast:"beastHide",undead:"bone",demon:"demonHorn",construct:"arcanePage",spirit:"wraithDust",plant:"thornFiber"}[enemy.type]);
-  if(speciesMaterial&&Math.random()<0.72)addMaterials({[speciesMaterial]:1});
-  if(Math.random()<0.22)addMaterials({scrap:1});
-  if(Math.random()<0.06)addMaterials({essence:1});
+  const blueprint = (globalThis.CRAFTED_ARMOR_BLUEPRINTS || []).find(entry => entry.monsterId === enemy.id);
+  // Every monster drops its own crafting material; no more 72% chance gate.
+  if (blueprint) addMaterials({ [blueprint.materialId]: 1 });
+  if (enemy.boss) {
+    addMaterials({ essence: 2, rareOre: 1, cursedAsh: 1, bossCore: 1 });
+    return;
+  }
+  if (Math.random() < 0.22) addMaterials({ scrap: 1 });
+  if (Math.random() < 0.06) addMaterials({ essence: 1 });
 }
 
 function normalizeGold() {
