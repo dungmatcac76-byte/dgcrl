@@ -5365,30 +5365,104 @@ function revealEntireMap() {
   setMessage("Bản đồ tầng này đã được mở hoàn toàn.");
 }
 
-function revealSearchTarget(x, y) {
-  if (!hero || gameEnded || overlayAction) return;
-  if (Math.max(Math.abs(x-hero.x),Math.abs(y-hero.y))>1) { setMessage("Chỉ khảo sát được vùng 3×3 quanh bạn."); return; }
-  const doors=(currentFloor.secretDoors||[]).filter(d=>!d.revealed&&Math.max(Math.abs(d.x-x),Math.abs(d.y-y))<=1);
-  const caches=(currentFloor.events||[]).filter(e=>!e.exhausted&&(e.id==="hiddenChest"||e.hidden===true)&&Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=1);
-  for(const door of doors){door.revealed=true;currentFloor.grid[door.y][door.x]="d";const room=currentFloor.secretRooms.find(r=>r.id===door.roomId);if(room)room.discovered=true;}
-  for(const cache of caches)cache.hidden=false;
-  searchMode=false;ui.canvas.style.cursor="default";
-  setMessage(doors.length||caches.length?`Phát hiện ${doors.length} lối bí mật và ${caches.length} vật thể ẩn.`:"Không tìm thấy vật thể ẩn tại ô này.");
-  render();completeTurn([...hero.cd]);
+function describeDungeonTile(x, y) {
+  if (x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT) return { title: "Ngoài bản đồ", description: "Không có địa hình nào ở phía bên kia ranh giới dungeon." };
+  const key = `${x},${y}`;
+  if (!revealMap && !currentFloor.explored.has(key)) return { title: "Vùng chưa khám phá", description: "Bạn chưa từng nhìn thấy ô này. Bóng tối che khuất mọi chi tiết." };
+  const enemy = currentFloor.enemies.find(entry => entry.hp > 0 && entry.x === x && entry.y === y);
+  if (enemy && isVisible(x, y)) return { title: enemy.name, description: `Sinh vật đang chiếm ô này. ${enemy.boss ? "Đây là một kẻ địch trùm nguy hiểm." : enemy.elite ? "Có dấu hiệu mạnh hơn quái thường." : "Nó có thể phát hiện và tấn công bạn khi ở gần."}` };
+  const drop = (currentFloor.loot || []).find(entry => entry.x === x && entry.y === y);
+  if (drop) return { title: drop.kind === "gear" ? drop.item.name : consumableDisplayName(drop.item), description: drop.kind === "gear" ? (drop.item.description || "Một món trang bị nằm trên nền dungeon.") : consumableDisplayDescription(drop.item) };
+  const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
+  if (event) {
+    const eventInfo = {
+      chest: ["Rương kho báu", "Một chiếc rương có thể chứa trang bị, vật phẩm hoặc tài nguyên."],
+      rareChest: ["Rương cổ", "Một chiếc rương hiếm, thường cất giữ phần thưởng giá trị."],
+      lockedChest: ["Rương khóa", "Cần chìa khóa hoặc cách mở phù hợp để lấy phần thưởng."],
+      specialChest: ["Rương đặc biệt", "Một rương được bảo vệ bằng cơ chế riêng."],
+      spring: ["Suối hồi phục", "Nguồn nước kỳ lạ có thể mang lại lợi ích khi tương tác."],
+      statue: ["Tượng cổ", "Một pho tượng có vẻ gắn với nghi thức hoặc thử thách."],
+      peddler: ["Thương nhân", "Một người bán hàng rong có thể trao đổi vật phẩm."],
+      blacksmith: ["Thợ rèn", "Có thể hỗ trợ nâng cấp hoặc chế tạo trang bị."],
+      enchanter: ["Phù phép sư", "Có thể tác động lên trang bị bằng ma thuật."],
+      mailman: ["Người đưa thư", "Một nhân vật mang theo tin tức hoặc phần thưởng."],
+      sacrifice: ["Bệ hiến tế", "Một cơ chế cổ xưa đòi hỏi sự đánh đổi."],
+      mercenary: ["Lính đánh thuê", "Có thể thuê đồng minh hỗ trợ chiến đấu."]
+    };
+    const info = eventInfo[event.id] || ["Điểm tương tác", "Một vật thể có thể tương tác trong dungeon."];
+    return { title: info[0], description: info[1] };
+  }
+  const trap = (currentFloor.traps || []).find(entry => entry.x === x && entry.y === y && entry.revealed);
+  if (trap) return { title: "Bẫy đã lộ diện", description: "Một cơ chế bẫy được phát hiện. Hãy cân nhắc đường đi trước khi bước lên ô này." };
+  if (x === EXIT.x && y === EXIT.y) return { title: "Lối xuống tầng sâu", description: "Lối thoát dẫn đến khu vực tiếp theo. Hãy chuẩn bị trước khi rời tầng." };
+  const terrain = currentFloor.grid[y]?.[x] || "#";
+  const descriptions = {
+    "#": ["Tường đá", "Bức tường kiên cố ngăn lối đi. Không thể di chuyển xuyên qua."],
+    ".": ["Nền đá", "Nền dungeon cũ kỹ, đủ vững để di chuyển và giao chiến."],
+    g: ["Cỏ", "Những bụi cỏ mọc len giữa các phiến đá. Không có vật thể đặc biệt nào được phát hiện."],
+    "^": ["Lửa", "Ngọn lửa đang cháy trên ô này. Bước vào có thể khiến bạn bị bỏng."],
+    "~": ["Nước", "Một vùng nước nông. Bề mặt gợn sóng và có thể ảnh hưởng đến lối di chuyển."],
+    s: ["Cát", "Lớp cát khô phủ trên nền đất. Có những vệt cát bị gió bào mòn."],
+    b: ["Sàn thư viện", "Những phiến sàn khảm gỗ và gáy sách cũ. Khu vực này từng thuộc một thư khố."],
+    d: ["Cửa bí mật", "Một cánh cửa ẩn đã được phát hiện. Có thể tương tác để đi qua."]
+  };
+  const info = descriptions[terrain] || ["Nền dungeon", "Một ô địa hình trong khu vực này."];
+  return { title: info[0], description: info[1] };
 }
+
+function inspectDungeonTile(x, y) {
+  if (!hero || !currentFloor) return;
+  if (Math.max(Math.abs(x - hero.x), Math.abs(y - hero.y)) > 1) {
+    setMessage("Chỉ có thể Examine trong vùng 3×3 quanh bạn.");
+    return;
+  }
+  const info = describeDungeonTile(x, y);
+  const panel = document.querySelector("#tile-examine");
+  if (panel) {
+    document.querySelector("#tile-examine-title").textContent = info.title;
+    document.querySelector("#tile-examine-description").textContent = info.description;
+    panel.hidden = false;
+  }
+  searchMode = false;
+  ui.canvas.style.cursor = "default";
+  setMessage(`Examine: ${info.title}.`);
+}
+
 function searchNearby() {
-  if(!hero||gameEnded||overlayAction)return;
-  searchMode=!searchMode;ui.canvas.style.cursor=searchMode?"crosshair":"default";
-  setMessage(searchMode?"Khảo sát: nhấp một ô trong vùng xanh 3×3. Bẫy vô hình cần Thuốc Reveal.":"Đã hủy khảo sát.");render();
+  if (!hero || gameEnded || overlayAction) return;
+  searchMode = !searchMode;
+  ui.canvas.style.cursor = searchMode ? "crosshair" : "default";
+  const panel = document.querySelector("#tile-examine");
+  if (panel) panel.hidden = true;
+  setMessage(searchMode ? "Examine: chọn một ô trong vùng 3×3 để xem mô tả." : "Đã hủy Examine.");
+  render();
+}
+
+function canvasTileFromEvent(event) {
+  const rect = ui.canvas.getBoundingClientRect();
+  const sx = (event.clientX - rect.left) * (ui.canvas.width / rect.width);
+  const sy = (event.clientY - rect.top) * (ui.canvas.height / rect.height);
+  const zoom = CAMERA_SCALE + Math.max(0, Number(settings.zoom) - 6) * 0.075;
+  const progress = Math.min(1, Math.max(0, (performance.now() - hero.moveAt) / 180));
+  const cx = hero.moveFrom.x + (hero.x - hero.moveFrom.x) * progress;
+  const cy = hero.moveFrom.y + (hero.y - hero.moveFrom.y) * progress;
+  const ox = ui.canvas.width / 2 - (cx * TILE + TILE / 2) * zoom;
+  const oy = ui.canvas.height / 2 - (cy * TILE + TILE / 2) * zoom;
+  return { x: Math.floor((sx - ox) / (TILE * zoom)), y: Math.floor((sy - oy) / (TILE * zoom)) };
 }
 
 function handleCanvasExamine(event) {
-  if(!searchMode||!hero||gameEnded||overlayAction)return;
-  const rect=ui.canvas.getBoundingClientRect(),sx=(event.clientX-rect.left)*(ui.canvas.width/rect.width),sy=(event.clientY-rect.top)*(ui.canvas.height/rect.height);
-  const zoom=CAMERA_SCALE+Math.max(0,Number(settings.zoom)-6)*0.075,p=Math.min(1,Math.max(0,(performance.now()-hero.moveAt)/180));
-  const cx=hero.moveFrom.x+(hero.x-hero.moveFrom.x)*p,cy=hero.moveFrom.y+(hero.y-hero.moveFrom.y)*p;
-  const ox=ui.canvas.width/2-(cx*TILE+TILE/2)*zoom,oy=ui.canvas.height/2-(cy*TILE+TILE/2)*zoom;
-  revealSearchTarget(Math.floor((sx-ox)/(TILE*zoom)),Math.floor((sy-oy)/(TILE*zoom)));
+  if (!hero || gameEnded || overlayAction) return;
+  if (!searchMode) return;
+  const tile = canvasTileFromEvent(event);
+  inspectDungeonTile(tile.x, tile.y);
+}
+
+function handleCanvasHover(event) {
+  if (!hero || !currentFloor || searchMode) return;
+  const tile = canvasTileFromEvent(event);
+  const info = describeDungeonTile(tile.x, tile.y);
+  ui.canvas.title = `${info.title}: ${info.description}`;
 }
 
 function handleKey(event) {
@@ -5674,6 +5748,11 @@ ui.inventoryButton.addEventListener("click", () => openInventory());
 ui.equipmentSlots.forEach(button => button.addEventListener("click", () => openInventory(button.dataset.slot)));
 document.addEventListener("keydown", handleKey);
 ui.canvas.addEventListener("click", handleCanvasExamine);
+ui.canvas.addEventListener("pointermove", handleCanvasHover);
+document.querySelector("#tile-examine-close")?.addEventListener("click", () => {
+  const panel = document.querySelector("#tile-examine");
+  if (panel) panel.hidden = true;
+});
 
 const guideModal = document.querySelector("#controls-guide");
 const guideOpenButton = document.querySelector("#guide-open-button");
