@@ -2506,7 +2506,7 @@ function drawMiniMap() {
     ctx.fillRect(x * cellW, y * cellH, Math.ceil(cellW), Math.ceil(cellH));
   }
   for (const event of currentFloor.events) {
-    if (!event.used && currentFloor.explored.has(`${event.x},${event.y}`)) {
+    if (currentFloor.explored.has(`${event.x},${event.y}`)) {
       ctx.fillStyle = "#83c7f7";
       ctx.fillRect(event.x * cellW, event.y * cellH, Math.max(2, cellW), Math.max(2, cellH));
     }
@@ -3572,7 +3572,7 @@ function movePlayer(dx, dy) {
         lootCollected = true;
         break;
       }
-      const event = currentFloor.events.find(item => !item.used && item.x === nextX && item.y === nextY);
+      const event = currentFloor.events.find(item => item.x === nextX && item.y === nextY);
       if (event) {
         setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
         break;
@@ -3584,12 +3584,12 @@ function movePlayer(dx, dy) {
     if (hero.x === x && hero.y === y && currentFloor.enemies.some(item => item.x === x + dx && item.y === y + dy) && extraSteps) {
       setMessage("Bạn áp sát kẻ địch, nhưng không thể bước xuyên qua.");
     } else if (!lootCollected && (hero.x !== x || hero.y !== y || !isWall(x, y))) {
-      const event = currentFloor.events.find(item => !item.used && item.x === hero.x && item.y === hero.y);
+      const event = currentFloor.events.find(item => item.x === hero.x && item.y === hero.y);
       if (!event && !(hero.x === EXIT.x && hero.y === EXIT.y && currentFloor.enemies.length)) setMessage("Bạn thận trọng tiến sâu vào dungeon.");
     }
   }
   completeTurn(previousCooldowns);
-  const event = currentFloor.events.find(item => !item.used && item.x === hero.x && item.y === hero.y);
+  const event = currentFloor.events.find(item => item.x === hero.x && item.y === hero.y);
   if (event && !gameEnded) openEvent(event);
 }
 
@@ -3717,7 +3717,7 @@ function useConsumable(index, fromInventory = false) {
       message = "Đuốc linh hồn soi sáng các căn phòng chưa được khám phá.";
       break;
     case "key": {
-      const chest = currentFloor.events.find(event => event.id === "lockedChest" && !event.used && distance(event, hero) <= 1);
+      const chest = currentFloor.events.find(event => event.id === "lockedChest" && !event.exhausted && distance(event, hero) <= 1);
       if (!chest) return setMessage("Chìa khóa chỉ mở được rương khóa ở gần bạn.");
       if (!openChest(chest)) return;
       message = ui.message.textContent;
@@ -4524,7 +4524,7 @@ function renderWorkshop(event, service, tab) {
       wrapper.append(selector);
     }
     button.addEventListener("click", () => {
-      if (event.used) return;
+      if (event.exhausted) return;
       if (button.dataset.confirmed !== "yes") {
         button.dataset.confirmed = "yes";
         button.querySelector("span").textContent = `XÁC NHẬN · ${action.label}`;
@@ -4554,7 +4554,6 @@ function renderWorkshop(event, service, tab) {
           RPGCodex.record("curse-cleansed", { ...detail, curseId: action.curseId });
         }
       }
-      event.used = true;
       closeOverlay();
       completeTurn([...hero.cd]);
     });
@@ -4566,7 +4565,7 @@ function renderWorkshop(event, service, tab) {
 
 function openEvent(event) {
   const info = EVENT_INFO[event.id];
-  if (!info || event.used) return;
+  if (!info) return;
   overlayAction = event;
   if (typeof RPGCodex !== "undefined" && !event.codexEncountered) {
     event.codexEncountered = true;
@@ -4581,6 +4580,13 @@ function openEvent(event) {
 function renderEvent(event) {
   const deity = event.id === "statue" ? GODS.find(god => god.id === event.godId) : null;
   const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: event.sprite || EVENT_INFO[event.id].sprite };
+  if (event.exhausted) {
+    ui.overlayContent.className = "overlay-card event-exhausted";
+    ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · SỰ KIỆN</p><h2>${info.name}</h2><p>Nơi này vẫn còn ở đây, nhưng phần thưởng hoặc cơ hội tương tác đã được sử dụng hết trong tầng này.</p><button class="overlay-close">RỜI ĐI</button>`;
+    SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), event.opened ? "chestOpen" : info.sprite, 3);
+    ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
+    return;
+  }
   if (event.id === "blacksmith" || event.id === "enchanter") {
     renderWorkshop(event, event.id);
     return;
@@ -4648,7 +4654,7 @@ function renderEvent(event) {
         const receivedKey = Boolean(key && !usableInventory.some(item => item.type === "key"));
         if (receivedKey) addUsableItem(key);
         saveConsumableInventory();
-        event.used = true;
+        event.exhausted = true;
         setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình hồi phục${receivedKey ? " và chìa khóa dungeon" : ""}.`);
       } }];
       break;
@@ -4699,11 +4705,10 @@ function renderEvent(event) {
       break;
     }
     case "blacksmith":
-      description = "Thợ rèn già nhận sửa trang bị. Ông chỉ đủ thời gian nâng cấp một món.";
+      description = "Thợ rèn già vẫn ở lại trong tầng. Bạn có thể quay lại để rèn, cường hóa hoặc tháo dỡ khi có đủ tài nguyên.";
       actions = [
         { label: "Rèn vũ khí", detail: "+2 ATK · 25 vàng", disabled: hero.gold < 25, run: () => {
           if (!purchaseWithGold(25, () => { hero.atk += 2; return true; })) return;
-          event.used = true;
           setMessage("Lưỡi vũ khí của bạn sắc bén hơn.");
         } },
         { label: "Gia cố giáp", detail: "+1 giáp · +3 HP · 25 vàng", disabled: hero.gold < 25, run: () => {
@@ -4713,7 +4718,6 @@ function renderEvent(event) {
             hero.hp = Math.min(effectiveMaxHp(), hero.hp + 3);
             return true;
           })) return;
-          event.used = true;
           setMessage("Giáp được gia cố chắc chắn.");
         } },
         ...equippedItems().map(item => ({ label: `Cường hóa ${item.name}`, detail: `${item.description} · +1 chỉ số chính · 20 vàng`, disabled: hero.gold < 20, run: () => {
@@ -4722,14 +4726,13 @@ function renderEvent(event) {
             item.stats[stat] = (item.stats[stat] || 0) + 1;
             return true;
           })) return;
-          event.used = true;
           setMessage(`${item.name} được cường hóa.`);
         } }))
       ];
       break;
     case "spring":
       description = "Dòng suối tiên trong vắt tỏa ánh sáng dịu dàng. Nước có thể chữa lành vết thương và xua tan độc tố.";
-      actions = [{ label: "Tắm suối", detail: `Hồi ${Math.round((hero.classId === "witch" ? 0.25 : 0.5) * 100 + gearStat("spring") * 100)}% HP · giải độc`, run: () => { healHero(Math.ceil(effectiveMaxHp() * (hero.classId === "witch" ? 0.25 : 0.5) + effectiveMaxHp() * gearStat("spring"))); hero.poison = 0; hero.burn = 0; event.used = true; setMessage("Suối tiên chữa lành cơ thể bạn."); } }];
+      actions = [{ label: "Tắm suối", detail: `Hồi ${Math.round((hero.classId === "witch" ? 0.25 : 0.5) * 100 + gearStat("spring") * 100)}% HP · giải độc · tối đa 2 lần`, run: () => { healHero(Math.ceil(effectiveMaxHp() * (hero.classId === "witch" ? 0.25 : 0.5) + effectiveMaxHp() * gearStat("spring"))); hero.poison = 0; hero.burn = 0; event.uses = (event.uses || 0) + 1; if (event.uses >= 2) event.exhausted = true; setMessage(event.exhausted ? "Suối tiên đã cạn linh lực sau lần sử dụng thứ hai." : "Suối tiên chữa lành cơ thể bạn. Nguồn nước còn một lần sử dụng."); } }];
       break;
     case "statue":
       description = `Tượng đá của ${GODS.find(god => god.id === event.godId)?.name || "một vị thần"} đứng lặng giữa căn phòng. Chỉ vị thần này có thể ban phước tại đây.`;
@@ -4760,7 +4763,6 @@ function renderEvent(event) {
             grantGold(25);
             setMessage("Bàn tế không tìm thấy vật phẩm mới, nhưng để lại 25 vàng.");
           }
-          event.used = true;
         }
       })) : [{ label: "Rời bàn tế", detail: "Túi đồ đang trống", disabled: true, run: () => {} }];
       break;
@@ -4785,7 +4787,7 @@ function renderEvent(event) {
               x: followerSpot.x, y: followerSpot.y, gear: createMercenaryGear(profile) };
             return true;
           })) return;
-          event.used = true;
+          event.exhausted = true;
           setMessage(`${profile.name} gia nhập đội với ${profile.gear}.`);
         } },
         { label: "Thách đấu để chiêu mộ", detail: "Đánh bại để tuyển miễn phí", disabled: Boolean(hero.mercenary), run: () => {
@@ -4801,7 +4803,7 @@ function renderEvent(event) {
             moveFrom: { x: point.x, y: point.y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0
           };
           currentFloor.enemies.push(opponent);
-          event.used = true;
+          event.exhausted = true;
           setMessage(`${profile.name} chấp nhận lời thách đấu. Hạ gục họ để chiêu mộ.`);
         } }
       ];
@@ -4818,10 +4820,10 @@ function renderEvent(event) {
     button.disabled = Boolean(action.disabled);
     button.innerHTML = `<span>${action.label}</span><small>${action.detail}</small>`;
     button.addEventListener("click", () => {
-      if (event.used) return;
+      if (event.exhausted) return;
       const previousCooldowns = [...hero.cd];
       action.run();
-      if (event.used) {
+      if (event.exhausted) {
         if (event.id.toLowerCase().includes("chest")) {
           const chestSprite = ui.overlayContent.querySelector(".overlay-sprite");
           if (chestSprite) SpriteCache.portrait(chestSprite, "chestOpen", 3);
@@ -4841,6 +4843,7 @@ function renderEvent(event) {
       } else {
         renderEvent(event);
         render();
+        completeTurn(previousCooldowns);
       }
     });
     actionList.append(button);
@@ -4849,7 +4852,7 @@ function renderEvent(event) {
 }
 
 function openChest(event) {
-  if (!event || event.used) return false;
+  if (!event || event.exhausted) return false;
   if (event.id === "lockedChest") {
     const keyIndex = usableInventory.findIndex(item => item.type === "key" && item.count > 0);
     if (keyIndex < 0) {
@@ -4864,7 +4867,7 @@ function openChest(event) {
     }
     saveConsumableInventory();
   }
-  event.used = true;
+  event.exhausted = true;
   event.opened = true;
   if (typeof RPGCodex !== "undefined") RPGCodex.record("chest-opened", { id: event.id, title: EVENT_INFO[event.id]?.name, depth: run.depth });
   RPGCombatAnimation.emit("chest-open", event.x, event.y,
@@ -4907,7 +4910,7 @@ function canAffordGod(god) {
 }
 
 function worship(god, event) {
-  if (event.used || !canAffordGod(god)) return false;
+  if (event.exhausted || !canAffordGod(god)) return false;
   const cost = god.cost;
   const goldCost = hero.classId === "crusader" || !cost.gold
     ? 0
@@ -4921,7 +4924,7 @@ function worship(god, event) {
       if (cost.hpPct && !godMode) hero.hp -= Math.ceil(hero.hp * cost.hpPct);
     }
     const reward = god.gift(hero, run, grantGold);
-    event.used = true;
+    event.exhausted = true;
     if (typeof RPGCodex !== "undefined") {
       RPGCodex.setDiscovery(`lore:god:${god.id}`, "discovered", "Nhận ban phước");
       RPGCodex.record("god-blessed", { id: god.id, title: god.name, reward });
@@ -4949,7 +4952,7 @@ function interact() {
     completeTurn([...hero.cd]);
     return;
   }
-  const event = currentFloor.events.find(item => !item.used && distance(item, hero) <= 1);
+  const event = currentFloor.events.find(item => distance(item, hero) <= 1);
   if (event) {
     openEvent(event);
     return;
