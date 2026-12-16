@@ -1647,7 +1647,9 @@ function drawMap() {
           ctx.fillStyle = "#9ce3d6";
           const ripple = Math.sin(animationTime * 4 + x + y) * 2;
           ctx.fillRect(px + 5 + ripple, py + 7, 5, 2);
-          ctx.fillRect(        if (terrain === "s") {
+          ctx.fillRect(px + 13 - ripple, py + 16, 7, 2);
+        }
+        if (terrain === "s") {
           // Wind-carved dune striations; decorative and fully walkable.
           ctx.strokeStyle = "#a77a43";
           ctx.lineWidth = 1.2;
@@ -1675,8 +1677,6 @@ function drawMap() {
           ctx.fillRect(px + 15, py + 7, 2, 10);
           ctx.fillStyle = "#d6b77b";
           ctx.fillRect(px + 7, py + 6, 10, 1);
-        }
-px + 13 - ripple, py + 16, 7, 2);
         }
         if (terrain === "g") {
           ctx.fillStyle = "#21482a";
