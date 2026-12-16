@@ -40,7 +40,7 @@ const CLASS_BUILD_TITLES = {
   berserker: ["Cuồng Phong Đẫm Máu", "Nộ Hỏa Sát Thương", "Chiến Binh Bất Tử", "Cuồng Nộ Tài Lộc", "Máu Nóng Tốc Chiến", "Cơn Thịnh Nộ Cuối Cùng"],
   assassin: ["Ám Sát Tốc Hành", "Độc Ảnh Chí Tử", "Bóng Ma Trường Tồn", "Dao Găm Tài Lộc", "Kẻ Săn Trong Đêm", "Ám Ảnh Không Thể Chết"]
 };
-const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "librarian"];
+const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader"];
 const USABLE_INVENTORY_KEY = "adfb-consumables-v1";
 const QUICK_SLOT_COUNT = 3;
 const MERCENARIES = [
@@ -1171,7 +1171,41 @@ function startRun() {
   startAnimationLoop();
 }
 
-function makeGrid() {
+function makeBossArenaGrid() {
+  const grid = Array.from({ length: MAP_HEIGHT }, () => Array(MAP_WIDTH).fill("#"));
+  const rooms = [
+    { x: 1, y: 1, width: 4, height: 3, cx: 2, cy: 2, role: "entrance" },
+    { x: 7, y: 3, width: 17, height: 17, cx: 15, cy: 11, role: "bossArena" },
+    { x: 26, y: 19, width: 4, height: 3, cx: 28, cy: 20, role: "exit" }
+  ];
+  const arena = rooms[1];
+  for (let y = arena.y; y < arena.y + arena.height; y++) {
+    for (let x = arena.x; x < arena.x + arena.width; x++) {
+      const dx = (x - arena.cx) / 8.2, dy = (y - arena.cy) / 8.2;
+      if (dx * dx + dy * dy <= 1.04) grid[y][x] = ".";
+    }
+  }
+  const carve = (from, to) => {
+    let x = from.x, y = from.y;
+    grid[y][x] = ".";
+    while (x !== to.x || y !== to.y) {
+      if (x !== to.x && (y === to.y || Math.abs(to.x - x) >= Math.abs(to.y - y))) x += Math.sign(to.x - x);
+      else y += Math.sign(to.y - y);
+      grid[y][x] = ".";
+    }
+  };
+  carve(START, { x: 8, y: 5 });
+  carve({ x: 22, y: 17 }, EXIT);
+  grid[START.y][START.x] = ".";
+  grid[EXIT.y][EXIT.x] = ".";
+  grid.rooms = rooms;
+  grid.seed = Math.floor(Math.random() * 0x7fffffff);
+  grid.random = Math.random;
+  return grid;
+}
+
+function makeGrid(bossArena = false) {
+  if (bossArena) return makeBossArenaGrid();
   // Mỗi lần tạo tầng dùng một seed mới: cùng biome vẫn giữ bản sắc,
   // nhưng bố cục phòng và đường đi thay đổi ở từng lượt.
   const seed = Math.floor(Math.random() * 0x7fffffff);
@@ -1310,7 +1344,7 @@ function buildFloor() {
   hero.facing = { x: 1, y: 0 };
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
-  const grid = makeGrid();
+  const grid = makeGrid(bossFloor);
   currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, explored: new Set(), explorationMilestone: 0 };
   const openTiles = [];
   for (let y = 1; y < MAP_HEIGHT - 1; y++) {
@@ -1326,16 +1360,20 @@ function buildFloor() {
     if (currentFloor.lights.length >= 6) break;
     const key = `${tile.x},${tile.y}`;
     if (occupied.has(key) || distance(tile, START) < 4 || distance(tile, EXIT) < 4) continue;
+    const kind = fireTypes[Math.floor(Math.random() * fireTypes.length)];
+    const wallDirection = kind === "torch" ? DIRECTIONS.find(direction => currentFloor.grid[tile.y + direction.y]?.[tile.x + direction.x] === "#") : null;
+    if (kind === "torch" && !wallDirection) continue;
     currentFloor.lights.push({
-      x: tile.x, y: tile.y,
-      kind: fireTypes[Math.floor(Math.random() * fireTypes.length)],
-      radius: 5 + Math.floor(Math.random() * 2),
-      permanent: true
+      x: tile.x, y: tile.y, kind,
+      mountX: wallDirection ? tile.x + wallDirection.x : null,
+      mountY: wallDirection ? tile.y + wallDirection.y : null,
+      mountSide: wallDirection ? { x: -wallDirection.x, y: -wallDirection.y } : null,
+      lit: true, radius: 5 + Math.floor(Math.random() * 2), permanent: true
     });
     occupied.add(key);
   }
   const floorRandom = grid.random || Math.random;
-  const eventCount = Math.min(3, Math.max(1, 1 + Math.floor((currentFloor.rooms.length - 5) / 2)));
+  const eventCount = bossFloor ? 0 : Math.min(3, Math.max(1, 1 + Math.floor((currentFloor.rooms.length - 5) / 2)));
   const availableEvents = [...EVENT_KEYS];
   const protectedRooms = currentFloor.rooms.filter(room => room.role === "entrance" || room.role === "exit");
   const eventRooms = currentFloor.rooms.filter(room => !protectedRooms.includes(room));
@@ -1379,12 +1417,15 @@ function buildFloor() {
     }
   }
   if (bossFloor) {
-    const bossRoom = currentFloor.rooms.find(room => room.role === "exit") || currentFloor.rooms[currentFloor.rooms.length - 1];
-    const bossSpot = openTiles.find(point => point.x > bossRoom.x && point.x < bossRoom.x + bossRoom.width - 1 && point.y > bossRoom.y && point.y < bossRoom.y + bossRoom.height - 1 && !occupied.has(`${point.x},${point.y}`));
-    if (bossSpot) { occupied.add(`${bossSpot.x},${bossSpot.y}`); currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y)); }
+    const bossRoom = currentFloor.rooms.find(room => room.role === "bossArena");
+    const bossSpot = bossRoom ? { x: bossRoom.cx, y: bossRoom.cy } : null;
+    if (bossSpot && !occupied.has(`${bossSpot.x},${bossSpot.y}`)) {
+      occupied.add(`${bossSpot.x},${bossSpot.y}`);
+      currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
+    }
   }
-  const trapCandidates = openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 3);
-  const trapCount = Math.min(trapCandidates.length, 2 + Math.floor(floorRandom() * 4));
+  const trapCandidates = bossFloor ? [] : openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 3);
+  const trapCount = bossFloor ? 0 : Math.min(trapCandidates.length, 2 + Math.floor(floorRandom() * 4));
   for (let index = 0; index < trapCount; index++) {
     const pick = Math.floor(floorRandom() * trapCandidates.length);
     const tile = trapCandidates.splice(pick, 1)[0];
@@ -1395,9 +1436,13 @@ function buildFloor() {
     occupied.add(`${tile.x},${tile.y}`);
   }
   if (hero.mercenary) {
-    const spot = openTiles.find(pos => !occupied.has(`${pos.x},${pos.y}`));
-    hero.mercenary.x = spot?.x || START.x + 1;
-    hero.mercenary.y = spot?.y || START.y;
+    const followerSpots = [];
+    for (let y = 1; y < MAP_HEIGHT - 1; y++) for (let x = 1; x < MAP_WIDTH - 1; x++) {
+      if (currentFloor.grid[y][x] !== "#" && !(x === START.x && y === START.y) && !monsterOccupies(x, y)) followerSpots.push({ x, y });
+    }
+    followerSpots.sort((a, b) => distance(a, START) - distance(b, START));
+    hero.mercenary.x = followerSpots[0]?.x ?? START.x + 1;
+    hero.mercenary.y = followerSpots[0]?.y ?? START.y;
   }
 
   revealMap = false;
@@ -1691,7 +1736,8 @@ function drawGlow(x, y, radius, color, strength = 1) {
 
 function drawLightFixture(light) {
   const ctx = ui.ctx;
-  const x = light.x * TILE, y = light.y * TILE;
+  const fixtureX = light.mountX ?? light.x, fixtureY = light.mountY ?? light.y;
+  const x = fixtureX * TILE, y = fixtureY * TILE;
   const flicker = 0.85 + Math.sin(animationTime * 14 + light.x * 2 + light.y) * 0.12;
   if (light.kind === "campfire") {
     ctx.fillStyle = "#34231b";
@@ -1711,15 +1757,18 @@ function drawLightFixture(light) {
     ctx.fillStyle = "#e9ffff";
     ctx.fillRect(x + 11, y + 7, 2, 5);
   } else {
+    const side = light.mountSide || { x: 0, y: 0 };
     ctx.fillStyle = "#4d3327";
-    ctx.fillRect(x + 10, y + 9, 3, 10);
-    ctx.fillRect(x + 7, y + 17, 9, 2);
-    ctx.fillStyle = "#e36d36";
-    ctx.fillRect(x + 8, y + 5 + Math.round(flicker * 2), 7, 7);
-    ctx.fillStyle = "#ffe08a";
-    ctx.fillRect(x + 10, y + 5 + Math.round(flicker), 3, 6);
+    ctx.fillRect(x + 9, y + 9, 5, 10);
+    ctx.fillRect(x + 6, y + 16, 11, 3);
+    if (light.lit !== false) {
+      ctx.fillStyle = "#e36d36";
+      ctx.fillRect(x + 8 + side.x * 4, y + 5 + side.y * 4 + Math.round(flicker * 2), 7, 7);
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillRect(x + 10 + side.x * 4, y + 5 + side.y * 4 + Math.round(flicker), 3, 6);
+    }
   }
-  if (Math.sin(animationTime * 9 + light.y) > 0.8) {
+  if (light.lit !== false && Math.sin(animationTime * 9 + light.y) > 0.8) {
     ctx.fillStyle = light.kind === "crystal" ? "#bafaff" : "#ffd47a";
     ctx.fillRect(x + 18, y + 4, 2, 2);
   }
@@ -1728,6 +1777,26 @@ function drawLightFixture(light) {
 function tileHash(x, y, seed) {
   const value = Math.sin((x + 1) * 127.1 + (y + 3) * 311.7 + seed * 74.7) * 43758.5453;
   return value - Math.floor(value);
+}
+
+function enemyTelegraphTiles(enemy) {
+  if (enemy.bossPending?.tiles?.length) return enemy.bossPending.tiles;
+  const dist = distance(enemy, hero);
+  if (dist === 1) return [{ x: hero.x, y: hero.y }];
+  if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero)) return [{ x: hero.x, y: hero.y }];
+  return [];
+}
+
+function drawDirectionMarker(tileX, tileY, dx, dy, color) {
+  if (!dx && !dy) return;
+  const ctx = ui.ctx, cx = tileX * TILE + TILE / 2, cy = tileY * TILE + TILE / 2;
+  const ex = cx + Math.sign(dx) * 7, ey = cy + Math.sign(dy) * 7;
+  ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+  const angle = Math.atan2(ey - cy, ex - cx);
+  ctx.translate(ex, ey); ctx.rotate(angle);
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, -2.5); ctx.lineTo(-4, 2.5); ctx.closePath(); ctx.fill();
+  ctx.restore();
 }
 
 function drawMap() {
@@ -1890,7 +1959,7 @@ function drawMap() {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   for (const light of currentFloor.lights) {
-    if (!isVisible(light.x, light.y)) continue;
+    if (light.lit === false || !isVisible(light.x, light.y)) continue;
     const flicker = 0.9 + Math.sin(animationTime * 13 + light.x + light.y * 2) * 0.1;
     const color = light.kind === "crystal" ? "rgba(80,205,255,ALPHA)" : "rgba(255,144,61,ALPHA)";
     drawGlow(light.x, light.y, light.radius * flicker, color, flicker);
@@ -1898,7 +1967,7 @@ function drawMap() {
   drawGlow(hero.x, hero.y, hero.hidden ? 1.6 : 2.7, hero.hidden ? "rgba(113,200,97,ALPHA)" : "rgba(255,185,109,ALPHA)", 0.85);
   ctx.restore();
   for (const light of currentFloor.lights) {
-    if (isVisible(light.x, light.y)) drawLightFixture(light);
+    if (isVisible(light.mountX ?? light.x, light.mountY ?? light.y) || isVisible(light.x, light.y)) drawLightFixture(light);
   }
 
   for(const trap of currentFloor.traps||[]){
@@ -1911,7 +1980,12 @@ function drawMap() {
   }
   const events = currentFloor.events.filter(event => !event.used);
   for (const event of events) {
-    if (revealMap || isVisible(event.x, event.y)) drawSprite(event.sprite || EVENT_INFO[event.id].sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+    if (revealMap || isVisible(event.x, event.y)) {
+      const sprite = event.sprite || EVENT_INFO[event.id].sprite;
+      if (event.id === "spring" || event.id === "statue" || event.id === "sacrifice") {
+        drawSprite(sprite, event.x * TILE - TILE / 2 + 2, event.y * TILE - TILE / 2 + 1, TILE * 2 - 4);
+      } else drawSprite(sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+    }
   }
   for (const drop of currentFloor.loot) {
     if (revealMap || isVisible(drop.x, drop.y)) drawLootDrop(drop);
@@ -1926,15 +2000,25 @@ function drawMap() {
     if (revealMap || isVisible(death.x, death.y)) drawDyingMonster(death);
   }
   for (const enemy of currentFloor.enemies) {
-    if (!enemy.bossPending || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
-    const pulse = 0.18 + (Math.sin(animationTime * 12) + 1) * 0.12;
-    ctx.fillStyle = `rgba(255, 74, 54, ${pulse})`;
-    ctx.strokeStyle = "#ff9b69";
-    ctx.lineWidth = 2;
-    for (const tile of enemy.bossPending.tiles) {
+    if (enemy.hp <= 0 || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
+    const tiles = enemy.bossPending?.tiles || enemyTelegraphTiles(enemy);
+    if (!tiles.length) continue;
+    const pulse = 0.16 + (Math.sin(animationTime * 12 + enemy.animationSeed) + 1) * 0.11;
+    ctx.fillStyle = enemy.boss ? `rgba(255, 190, 62, ${pulse})` : `rgba(255, 48, 48, ${pulse})`;
+    ctx.strokeStyle = enemy.boss ? "#ffe08a" : "#ff8585";
+    ctx.lineWidth = enemy.boss ? 2.4 : 1.6;
+    for (const tile of tiles) {
       if (!revealMap && !isVisible(tile.x, tile.y)) continue;
       ctx.fillRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
       ctx.strokeRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
+    }
+    if (!enemy.boss && enemy.ranged && distance(enemy, hero) > 1) {
+      ctx.save(); ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = `rgba(255, 90, 90, ${pulse + 0.12})`; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(enemy.x * TILE + TILE / 2, enemy.y * TILE + TILE / 2);
+      ctx.lineTo(hero.x * TILE + TILE / 2, hero.y * TILE + TILE / 2);
+      ctx.stroke(); ctx.restore();
     }
   }
   for (const enemy of currentFloor.enemies) {
@@ -1949,6 +2033,7 @@ function drawMap() {
       ctx.fillStyle = "#eb776b";
       ctx.fillRect(position.x * TILE + 5, position.y * TILE + 2, 22 * Math.max(0, enemy.hp / enemy.maxHp), 3);
     }
+    drawDirectionMarker(position.x, position.y, hero.x - enemy.x, hero.y - enemy.y, enemy.boss ? "#ffd15c" : "#ff7777");
   }
   if (hero.mercenary && isVisible(hero.mercenary.x, hero.mercenary.y)) {
     drawSprite(hero.mercenary.sprite, hero.mercenary.x * TILE + 2, hero.mercenary.y * TILE + 1, TILE - 4, hero.mercenary.x < hero.x);
@@ -1956,6 +2041,7 @@ function drawMap() {
   ctx.save();
   if (hero.hidden) ctx.globalAlpha = 0.38 + Math.sin(animationTime * 5) * 0.08;
   drawHero(cameraX * TILE + 1, cameraY * TILE, TILE - 2);
+  drawDirectionMarker(hero.x, hero.y, hero.facing?.x || 0, hero.facing?.y || 0, "#ffe39a");
   if (hero.hidden) {
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = "#baf18b";
@@ -2865,9 +2951,10 @@ function killMonster(enemy) {
   currentFloor.deaths.push({ enemy, x: enemy.x, y: enemy.y, diedAt: performance.now(), seed: Math.random() * Math.PI * 2 });
   currentFloor.enemies = currentFloor.enemies.filter(candidate => candidate !== enemy);
   if (enemy.mercenaryId) {
-    const profile = MERCENARIES.find(mercenary => mercenary.id === enemy.mercenaryId);
+    const profile = enemy.mercenaryProfile || MERCENARIES.find(mercenary => mercenary.id === enemy.mercenaryId);
     if (profile) {
-      hero.mercenary = { ...profile, hp: profile.hp, maxHp: profile.hp, gear: createMercenaryGear(profile) };
+      hero.mercenary = { ...profile, hp: profile.hp, maxHp: profile.hp, remainingDungeons: 2,
+        x: enemy.x, y: enemy.y, gear: createMercenaryGear(profile) };
       setMessage(`${profile.name} công nhận sức mạnh của bạn và gia nhập đội.`);
       return true;
     }
@@ -3478,6 +3565,32 @@ function useConsumable(index, fromInventory = false) {
   if (fromInventory && !gameEnded && !overlayAction) openInventory();
 }
 
+function actMercenary() {
+  const merc = hero?.mercenary;
+  if (!merc || merc.hp <= 0 || gameEnded) return;
+  const targets = currentFloor.enemies.filter(enemy => enemy.hp > 0)
+    .sort((a, b) => distance(merc, a) - distance(merc, b));
+  const target = targets[0];
+  if (target && distance(merc, target) <= 4 && hasLineOfSight(merc, target)) {
+    const damage = Math.max(1, merc.atk - target.def);
+    target.hp -= damage;
+    addDamageFloat(target.x, target.y, damage);
+    if (target.hp <= 0) killMonster(target);
+    return;
+  }
+  const destination = target && distance(merc, target) > 4 ? target : hero;
+  if (distance(merc, destination) <= (destination === hero ? 2 : 1)) return;
+  const options = DIRECTIONS.map(direction => ({ x: merc.x + direction.x, y: merc.y + direction.y }))
+    .filter(point => inBounds(point.x, point.y) && !isWall(point.x, point.y) &&
+      !(point.x === hero.x && point.y === hero.y) && !monsterOccupies(point.x, point.y));
+  options.sort((a, b) => distance(a, destination) - distance(b, destination));
+  const next = options[0];
+  if (next && distance(next, destination) < distance(merc, destination)) {
+    merc.moveFrom = { x: merc.x, y: merc.y };
+    merc.x = next.x; merc.y = next.y; merc.moveAt = performance.now();
+  }
+}
+
 function completeTurn(previousCooldowns = [...hero.cd]) {
   if (gameEnded) return;
   run.turns = (run.turns || 0) + 1;
@@ -3512,14 +3625,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
     if (key === "rage" && hero.rage === 0) hero.rageBonus = 0;
   }
   if (hero.hidden) hero.hiddenTurns++;
-  if (hero.mercenary && hero.mercenary.hp > 0) {
-    const target = nearestMonster(5);
-    if (target && hasLineOfSight(hero.mercenary, target)) {
-      target.hp -= Math.max(1, hero.mercenary.atk - target.def);
-      addDamageFloat(target.x, target.y, Math.max(1, hero.mercenary.atk - target.def));
-      if (target.hp <= 0) killMonster(target);
-    }
-  }
+  actMercenary();
   if (hero.shieldTurns > 0 && --hero.shieldTurns === 0) hero.shield = 0;
   tickEnvironment();
   revealVisible();
@@ -3831,6 +3937,14 @@ function advanceFloor() {
   }
   const floorReward = 10 + run.depth * 5;
   grantGold(floorReward);
+  let mercenaryDismissed = false;
+  if (hero.mercenary) {
+    hero.mercenary.remainingDungeons = Math.max(0, (hero.mercenary.remainingDungeons ?? 2) - 1);
+    if (hero.mercenary.remainingDungeons === 0) {
+      hero.mercenary = null;
+      mercenaryDismissed = true;
+    }
+  }
   if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1) {
     endRun(true);
     return;
@@ -3848,7 +3962,7 @@ function advanceFloor() {
   const floorMessage = currentFloor.bossFloor
     ? `Trùm ${MONSTERS[currentBiome().boss].name} đang chờ phía trước.`
     : `${currentBiome().name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang ẩn trong mê cung.`;
-  setMessage(`${floorMessage} Thưởng vượt tầng: +${floorReward} vàng.`);
+  setMessage(`${floorMessage} Thưởng vượt tầng: +${floorReward} vàng.${mercenaryDismissed ? " Lính đánh thuê đã hoàn thành hợp đồng hai dungeon và rời đội." : hero.mercenary ? ` Lính đánh thuê còn ${hero.mercenary.remainingDungeons} dungeon.` : ""}`);
   render();
 }
 
@@ -4187,18 +4301,32 @@ function renderEvent(event) {
   let description = "";
   let actions = [];
   switch (event.id) {
-    case "librarian": {
-      description = "Người thủ thư ghi chép mọi sinh vật, kỹ năng và di vật. Hãy xem những gì bạn đã khám phá trong chuyến đi.";
-      actions = [{
-        label: "Mở Thư Viện Vĩ Đại",
-        detail: "Tra cứu hồ sơ đã khám phá, vật phẩm, quái vật, kỹ năng và dungeon",
-        run: () => {
-          if (typeof RPGCodex !== "undefined") {
-            RPGCodex.record("librarian-opened", { depth: run.depth });
-            RPGCodex.openLibrarian();
+    case "relicTrader": {
+      if (!event.stock) {
+        event.stock = [
+          ...Array.from({ length: 2 }, () => { const item = randomItem(); return { kind: "gear", item, remaining: item ? 1 : 0 }; }),
+          ...Array.from({ length: 2 }, () => { const item = randomUsableItem(randomRarity()); return { kind: "usable", item, remaining: 1 }; })
+        ];
+      }
+      description = "Người Buôn Di Vật lang thang giữa các tầng hầm ngục. Ông trao đổi trang bị và vật phẩm hiếm; quầy hàng ở lại cho đến khi bạn rời tầng.";
+      actions = event.stock.filter(stock => stock.remaining > 0 && stock.item).map(stock => {
+        const item = stock.item;
+        const price = stock.kind === "gear"
+          ? Math.ceil((24 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 28) * (1 + gearStat("shop")))
+          : Math.ceil(14 + item.magnitude * 5);
+        return {
+          label: stock.kind === "gear" ? `Đổi trang bị: ${item.name}` : `Mua vật phẩm: ${item.name}`,
+          detail: `${stock.kind === "gear" ? item.rarity.toUpperCase() : item.description} · ${price} vàng`,
+          disabled: hero.gold < price,
+          run: () => {
+            const purchased = purchaseWithGold(price, () => stock.kind === "gear" ? addItem(item) : (addUsableItem(item), true));
+            if (!purchased) return;
+            stock.remaining = 0;
+            setMessage(`Đã giao dịch ${item.name}. Người buôn vẫn ở đây; các món còn lại vẫn có thể mua.`);
           }
-        }
-      }];
+        };
+      });
+      if (!actions.length) description += " Quầy hàng đã bán hết.";
       break;
     }
     case "chest":
@@ -4364,7 +4492,9 @@ function renderEvent(event) {
       actions = [
         { label: `Thuê ${profile.name}`, detail: `${profile.gold} vàng · đồng hành trong chuyến đi`, disabled: hero.gold < profile.gold || Boolean(hero.mercenary), run: () => {
           if (!purchaseWithGold(profile.gold, () => {
-            hero.mercenary = { ...profile, hp: profile.hp, maxHp: profile.hp, gear: createMercenaryGear(profile) };
+            const followerSpot = adjacentOpenSpot(hero.x, hero.y) || { x: hero.x + 1, y: hero.y };
+            hero.mercenary = { ...profile, hp: profile.hp, maxHp: profile.hp, remainingDungeons: 2,
+              x: followerSpot.x, y: followerSpot.y, gear: createMercenaryGear(profile) };
             return true;
           })) return;
           event.used = true;
@@ -4379,7 +4509,7 @@ function renderEvent(event) {
             hp: profile.hp, maxHp: profile.hp, atk: profile.atk, def: profile.def,
             gold: [0, 0], xp: 0, boss: false, turns: 0,
             poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
-            effects: {}, mercenaryId: profile.id
+            effects: {}, mercenaryId: profile.id, mercenaryProfile: profile
           };
           currentFloor.enemies.push(opponent);
           event.used = true;
@@ -4415,7 +4545,7 @@ function renderEvent(event) {
         }
         closeOverlay();
         completeTurn(previousCooldowns);
-      } else if (event.id === "peddler") {
+      } else if (event.id === "peddler" || event.id === "relicTrader") {
         renderEvent(event);
         render();
         completeTurn(previousCooldowns);
@@ -4523,6 +4653,13 @@ function closeOverlay() {
 function interact() {
   if (!hero || gameEnded || overlayAction) return;
   if (collectNearbyLoot()) return;
+  const nearbyTorch = currentFloor.lights.find(light => light.kind === "torch" && distance(light, hero) <= 1);
+  if (nearbyTorch) {
+    nearbyTorch.lit = nearbyTorch.lit === false;
+    setMessage(nearbyTorch.lit ? "Bạn châm lại ngọn đuốc trên tường." : "Bạn dập tắt ngọn đuốc trên tường.");
+    completeTurn([...hero.cd]);
+    return;
+  }
   const event = currentFloor.events.find(item => !item.used && distance(item, hero) <= 1);
   if (event) {
     openEvent(event);
