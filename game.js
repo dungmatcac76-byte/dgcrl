@@ -1935,6 +1935,13 @@ function drawTrap(trap) {
     ctx.beginPath(); ctx.moveTo(12, 2); ctx.lineTo(12, 0); ctx.moveTo(5, 5); ctx.lineTo(3, 3); ctx.moveTo(19, 5); ctx.lineTo(21, 3); ctx.stroke();
     if (trap.sprung) { ctx.globalAlpha = burst; ctx.strokeStyle = "#f1d58b"; ctx.beginPath(); ctx.arc(12, 8, 7 + (1 - burst) * 8, 0, Math.PI * 2); ctx.stroke(); }
   }
+  if (trap.revealed) {
+    const trapLabels = { spikes: "GAI", flame: "LUA", poison: "DOC", snare: "KEO", alarm: "BAO DONG" };
+    const trapColors = { spikes: "#c5d3d8", flame: "#ffb46f", poison: "#b9eb75", snare: "#e0c18f", alarm: "#f0d18a" };
+    ctx.fillStyle = "#080b0ddd"; ctx.fillRect(2, 1, 20, 6);
+    ctx.fillStyle = trapColors[trap.kind] || "#ffffff"; ctx.font = "bold 5px monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(trapLabels[trap.kind] || "TRAP", 12, 4);
+  }
   if (burst > 0) { ctx.globalAlpha = burst; ctx.strokeStyle = "#f7d88d"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(12, 12, 5 + (1 - burst) * 12, 0, Math.PI * 2); ctx.stroke(); }
   ctx.restore();
 }
