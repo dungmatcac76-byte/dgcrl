@@ -180,6 +180,10 @@ function createConsumableModel(item, scale = 2) {
       if (item.type === "ward") { px(8,8,glow,4,4); px(9,7,"#ffffff",2,6); }
       if (item.type === "smoke") { px(4,5,glow,3,2); px(13,5,glow,3,2); px(3,9,shadow,2,3); px(15,9,shadow,2,3); }
       break;
+    case "ration":
+      px(4,10,shadow,12,5); px(6,7,shadow,9,5); px(8,5,shadow,6,3);
+      px(5,10,main,10,4); px(7,7,main,7,4); px(9,5,main,4,2);
+      px(8,8,glow,2,1); px(12,10,glow,2,1); break;
     case "stun": drawBomb(false); px(9,7,"#ffffff",2,4); break;
     case "fire": drawBomb(true); break;
     case "revive":
