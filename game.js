@@ -152,7 +152,8 @@ let lootNotifications = [];
 let animationTime = 0;
 let animationHandle = 0;
 let combatPreview = { type: "attack", index: -1 };
-let examineMode = false;
+let scanPulse = null;
+let searchMode = false;
 
 function classById(id) {
   return CLASSES.find(heroClass => heroClass.id === id);
@@ -2332,6 +2333,8 @@ function drawMap() {
     ctx.font = "bold 12px monospace";
     ctx.fillText("✦", hero.x * TILE + TILE / 2, hero.y * TILE - 4);
   }
+  if(scanPulse){const elapsed=performance.now()-scanPulse.startedAt;if(elapsed>=scanPulse.duration)scanPulse=null;else{ctx.save();ctx.globalAlpha=(1-elapsed/scanPulse.duration)*.34;ctx.fillStyle="#35cfff";ctx.strokeStyle="#72e6ff";ctx.lineWidth=2;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const tx=scanPulse.x+ox,ty=scanPulse.y+oy;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}}
+  if(searchMode){ctx.save();ctx.globalAlpha=.22+Math.sin(animationTime*8)*.07;ctx.fillStyle="#35cfff";ctx.strokeStyle="#8cecff";ctx.lineWidth=2;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const tx=hero.x+ox,ty=hero.y+oy;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}
   ctx.restore();
   for (const floating of damageFloats) {
     if (floating.age > 650) continue;
@@ -3983,10 +3986,12 @@ function useConsumable(index, fromInventory = false) {
       if(!hero.poison&&!hero.burn&&!hero.blind&&!hero.stickyTurns)return setMessage("Không có hiệu ứng bất lợi cần tẩy uế.");
       hero.poison=hero.burn=hero.blind=hero.stickyTurns=0;message="Dược tẩy uế loại bỏ các hiệu ứng bất lợi.";break;
     case "scout": {
-      const target=monsterOnRay(5)?.enemy,center=target?{x:target.x,y:target.y}:{x:hero.x+hero.facing.x*4,y:hero.y+hero.facing.y*4};
-      let revealed=0;for(const trap of currentFloor.traps||[])if(distance(trap,center)<=4){trap.revealed=true;revealed++;}
-      currentFloor.scoutReveal={x:center.x,y:center.y,radius:4,turns:6+Math.ceil(item.potency)};revealVisible();
-      message=`Bình trinh sát soi rõ khu vực; phát hiện ${revealed} bẫy.`;break;
+      const center={x:hero.x,y:hero.y};currentFloor.scoutReveal={x:center.x,y:center.y,radius:4,turns:6+Math.ceil(item.potency)};revealVisible();
+      message="Bình trinh sát mở rộng tầm nhìn. Bẫy vô hình vẫn cần Thuốc Reveal.";break;
+    }
+    case "reveal": {
+      let revealed=0;for(const trap of currentFloor.traps||[])if(!trap.revealed&&distance(trap,hero)<=Math.max(3,Math.ceil(item.magnitude))){trap.revealed=true;trap.detectedAt=run.turns||0;revealed++;}
+      message=revealed?`Thuốc Reveal làm lộ diện ${revealed} bẫy vô hình!`:"Thuốc Reveal phát sáng nhưng không tìm thấy bẫy trong phạm vi.";break;
     }
     case "cleanse": {
       const hadStatus = hero.poison || hero.burn || hero.blind;
@@ -5317,76 +5322,30 @@ function revealEntireMap() {
   setMessage("Bản đồ tầng này đã được mở hoàn toàn.");
 }
 
-function searchNearby() {
+function revealSearchTarget(x, y) {
   if (!hero || gameEnded || overlayAction) return;
-  const found = (currentFloor.traps || []).filter(trap =>
-    trap.armed && !trap.revealed && Math.max(Math.abs(trap.x - hero.x), Math.abs(trap.y - hero.y)) <= 1
-  );
-  const secretDoors = (currentFloor.secretDoors || []).filter(door =>
-    !door.revealed && Math.max(Math.abs(door.x - hero.x), Math.abs(door.y - hero.y)) <= 1
-  );
-  for (const trap of found) { trap.revealed = true; trap.detectedAt = run.turns || 0; }
-  for (const door of secretDoors) {
-    door.revealed = true;
-    currentFloor.grid[door.y][door.x] = "d";
-    const room = currentFloor.secretRooms.find(entry => entry.id === door.roomId);
-    if (room) room.discovered = true;
-    if (typeof RPGCodex !== "undefined") RPGCodex.record("secret-room-found", { id: door.roomId, depth: run.depth });
-  }
-  if (found.length || secretDoors.length) {
-    const labels = { spikes: "chông", flame: "lửa", poison: "khí độc", snare: "dây siết", alarm: "chuông báo động" };
-    const trapText = found.length ? ` ${found.length} bẫy: ${found.map(trap => labels[trap.kind] || "lạ").join(", ")}.` : "";
-    const doorText = secretDoors.length ? ` Phát hiện ${secretDoors.length} lối đi bí mật trong tường!` : "";
-    setMessage(`Bạn rà soát khu vực.${trapText}${doorText}`);
-  } else setMessage("Bạn rà soát xung quanh nhưng không phát hiện bẫy hay lối bí mật.");
-  render();
-  completeTurn([...hero.cd]);
+  if (Math.max(Math.abs(x-hero.x),Math.abs(y-hero.y))>1) { setMessage("Chỉ khảo sát được vùng 3×3 quanh bạn."); return; }
+  const doors=(currentFloor.secretDoors||[]).filter(d=>!d.revealed&&Math.max(Math.abs(d.x-x),Math.abs(d.y-y))<=1);
+  const caches=(currentFloor.events||[]).filter(e=>!e.exhausted&&(e.id==="hiddenChest"||e.hidden===true)&&Math.max(Math.abs(e.x-x),Math.abs(e.y-y))<=1);
+  for(const door of doors){door.revealed=true;currentFloor.grid[door.y][door.x]="d";const room=currentFloor.secretRooms.find(r=>r.id===door.roomId);if(room)room.discovered=true;}
+  for(const cache of caches)cache.hidden=false;
+  searchMode=false;ui.canvas.style.cursor="default";
+  setMessage(doors.length||caches.length?`Phát hiện ${doors.length} lối bí mật và ${caches.length} vật thể ẩn.`:"Không tìm thấy vật thể ẩn tại ô này.");
+  render();completeTurn([...hero.cd]);
 }
-
-function examineTile(x, y) {
-  if (!currentFloor || x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT) {
-    setMessage("Ô này nằm ngoài bản đồ.");
-    return;
-  }
-  const key = `${x},${y}`;
-  if (!currentFloor.explored.has(key) && !isVisible(x, y) && !revealMap) {
-    setMessage("Khu vực này chưa được khám phá.");
-    return;
-  }
-  const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
-  const loot = currentFloor.loot.find(item => item.x === x && item.y === y);
-  const event = currentFloor.events.find(item => item.x === x && item.y === y);
-  const trap = currentFloor.traps.find(item => item.x === x && item.y === y);
-  let description = currentFloor.grid[y][x] === "#" ? "Tường đá" : "Nền dungeon";
-  if (currentFloor.grid[y][x] === "g") description = "Bụi cỏ — có thể che giấu bước chân.";
-  if (currentFloor.grid[y][x] === "s") description = "Nền cát.";
-  if (currentFloor.grid[y][x] === "b") description = "Nền thư viện.";
-  if (currentFloor.grid[y][x] === "^") description = "Nền đất cháy.";
-  if (x === EXIT.x && y === EXIT.y) description = "Cửa thoát sang tầng tiếp theo.";
-  if (enemy) description = `${enemy.name} · HP ${enemy.hp}/${enemy.maxHp}`;
-  if (event) description = `${EVENT_INFO[event.id]?.name || "Sự kiện"} · nhấn E khi đứng gần để tương tác.`;
-  if (loot) description = `Vật phẩm rơi: ${loot.item?.name || "vật phẩm"}.`;
-  if (trap?.revealed) description = `Bẫy ${({ spikes: "chông", flame: "lửa", poison: "độc", snare: "trói", alarm: "báo động" })[trap.kind] || "ẩn"} · ${trap.armed ? "đang kích hoạt" : "đã vô hiệu"}.`;
-  if (currentFloor.secretDoors?.some(door => door.x === x && door.y === y && door.revealed)) description = "Cửa bí mật đã được phát hiện. Có thể bước qua để vào phòng ẩn.";
-  setMessage(`Ô (${x}, ${y}): ${description}`);
+function searchNearby() {
+  if(!hero||gameEnded||overlayAction)return;
+  searchMode=!searchMode;ui.canvas.style.cursor=searchMode?"crosshair":"default";
+  setMessage(searchMode?"Khảo sát: nhấp một ô trong vùng xanh 3×3. Bẫy vô hình cần Thuốc Reveal.":"Đã hủy khảo sát.");render();
 }
 
 function handleCanvasExamine(event) {
-  if (!examineMode || !hero || gameEnded || overlayAction) return;
-  const rect = ui.canvas.getBoundingClientRect();
-  const screenX = (event.clientX - rect.left) * (ui.canvas.width / rect.width);
-  const screenY = (event.clientY - rect.top) * (ui.canvas.height / rect.height);
-  const cameraZoom = CAMERA_SCALE + Math.max(0, Number(settings.zoom) - 6) * 0.075;
-  const cameraProgress = Math.min(1, Math.max(0, (performance.now() - hero.moveAt) / 180));
-  const cameraX = hero.moveFrom.x + (hero.x - hero.moveFrom.x) * cameraProgress;
-  const cameraY = hero.moveFrom.y + (hero.y - hero.moveFrom.y) * cameraProgress;
-  const offsetX = ui.canvas.width / 2 - (cameraX * TILE + TILE / 2) * cameraZoom;
-  const offsetY = ui.canvas.height / 2 - (cameraY * TILE + TILE / 2) * cameraZoom;
-  const x = Math.floor((screenX - offsetX) / (TILE * cameraZoom));
-  const y = Math.floor((screenY - offsetY) / (TILE * cameraZoom));
-  examineMode = false;
-  ui.canvas.style.cursor = "default";
-  examineTile(x, y);
+  if(!searchMode||!hero||gameEnded||overlayAction)return;
+  const rect=ui.canvas.getBoundingClientRect(),sx=(event.clientX-rect.left)*(ui.canvas.width/rect.width),sy=(event.clientY-rect.top)*(ui.canvas.height/rect.height);
+  const zoom=CAMERA_SCALE+Math.max(0,Number(settings.zoom)-6)*0.075,p=Math.min(1,Math.max(0,(performance.now()-hero.moveAt)/180));
+  const cx=hero.moveFrom.x+(hero.x-hero.moveFrom.x)*p,cy=hero.moveFrom.y+(hero.y-hero.moveFrom.y)*p;
+  const ox=ui.canvas.width/2-(cx*TILE+TILE/2)*zoom,oy=ui.canvas.height/2-(cy*TILE+TILE/2)*zoom;
+  revealSearchTarget(Math.floor((sx-ox)/(TILE*zoom)),Math.floor((sy-oy)/(TILE*zoom)));
 }
 
 function handleKey(event) {
@@ -5415,9 +5374,8 @@ function handleKey(event) {
   } else if (key === "f") {
     searchNearby();
   } else if (key === "x") {
-    examineMode = !examineMode;
-    ui.canvas.style.cursor = examineMode ? "crosshair" : "default";
-    setMessage(examineMode ? "Chế độ Examine: nhấp vào một ô đã khám phá để xem thông tin. Nhấn X để hủy." : "Đã thoát chế độ Examine.");
+    scanPulse={x:hero.x,y:hero.y,startedAt:performance.now(),duration:850};
+    setMessage("Xung dò tìm 3×3! Vật thể ẩn cần được khảo sát bằng F.");render();
   } else if (key === "q") {
     usePotion();
   } else if (key === "e") {
