@@ -1179,15 +1179,16 @@ function startRun() {
   equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
   // Roguelike start: no free random gear; equipment is earned during the run.
   hero = makeHero(chosenClassId);
-  hero.potions = godMode ? 99 : 2;
+  hero.potions = godMode ? 99 : 0;
+  const starterMysteryPotion = USABLE_ITEMS.find(item => item.type === "heal" && item.rarity === "common");
+  if (!godMode && starterMysteryPotion) {
+    addUsableItem(starterMysteryPotion, 2);
+    quickSlots[0] = starterMysteryPotion.id;
+  }
   if (godMode) {
     hero.gold = 999999;
     hero.materials = Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 99]));
     hero.skillPoints = 75;
-  }
-  if (typeof RPGCodex !== "undefined") {
-    RPGCodex.setDiscovery("item:starter-health-potion", "discovered", "Bình hồi máu khởi đầu");
-    RPGCodex.record("item-collected", { id: "starter-health-potion", title: "Bình hồi máu", quantity: 2, source: "run-start" });
   }
   run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0 };
   if (godMode) { hero.hp = effectiveMaxHp(); hero.mana = effectiveMaxMana(); }
@@ -2847,8 +2848,17 @@ function render() {
   ui.attack.textContent = effectiveAttack();
   ui.defense.textContent = effectiveDefense();
   ui.crit.textContent = `${effectiveCrit()}%`;
-  ui.potionCount.textContent = hero.potions;
-  ui.potionButtonCount.textContent = `× ${hero.potions}`;
+  const qPotion = usableInventory.find(item => item.id === quickSlots[0]);
+  const qPotionCount = qPotion?.count || 0;
+  ui.potionCount.textContent = qPotionCount;
+  ui.potionButtonCount.textContent = `× ${qPotionCount}`;
+  const qPotionButton = ui.potionButton;
+  if (qPotionButton) {
+    qPotionButton.querySelector("b").textContent = qPotion ? consumableDisplayName(qPotion) : "Ô thuốc trống";
+    qPotionButton.querySelector("small").textContent = qPotion ? consumableDisplayDescription(qPotion) : "Gán thuốc vào ô số 3 trong túi đồ.";
+    qPotionButton.title = qPotion ? consumableDisplayDescription(qPotion) : "Chưa gán vật phẩm cho phím Q.";
+    qPotionButton.disabled = !qPotion || gameEnded || Boolean(overlayAction);
+  }
   ui.gold.textContent = normalizeGold();
   ui.kills.textContent = hero.kills;
   ui.turn.textContent = run.turns || 0;
@@ -3917,20 +3927,8 @@ function movePlayer(dx, dy) {
 }
 
 function usePotion() {
-  if (!hero || gameEnded || overlayAction || hero.potions <= 0 || hero.hp >= effectiveMaxHp()) {
-    if (hero && hero.hp >= effectiveMaxHp()) setMessage("HP của bạn đã đầy.");
-    else if (hero && hero.potions <= 0) setMessage("Bạn đã dùng hết bình hồi máu.");
-    return;
-  }
-  hero.hidden = false;
-  const previousCooldowns = [...hero.cd];
-  hero.potions--;
-  if (typeof RPGCodex !== "undefined") RPGCodex.record("item-used", { id: "starter-health-potion", title: "Bình hồi máu" });
-  saveConsumableInventory();
-  const recovery = hero.classId === "swordsman" ? 0.28 : 0.4;
-  healHero(Math.ceil(effectiveMaxHp() * recovery));
-  setMessage("Bạn dùng bình hồi máu.");
-  completeTurn(previousCooldowns);
+  if (!hero || gameEnded || overlayAction) return;
+  useQuickSlot(0);
 }
 
 function useConsumable(index, fromInventory = false) {
