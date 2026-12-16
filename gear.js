@@ -106,7 +106,7 @@ function makeGearItem(id, slot, index) {
   }
   const slotIcon = GEAR_SLOTS.find(item => item.id === slot).models[index % 8];
   return {
-    id, slot, rarity: rarityId, name: `${modifier} ${theme.name} ${base} ${String(index + 1).padStart(3, "0")}`,
+    id, slot, rarity: rarityId, name: `${modifier} ${theme.name} ${base}`,
     theme: theme.tag, colors: theme.colors, model: slotIcon, stats,
     description: Object.entries(stats).map(([key, value]) => `${key === "atk" ? "+" + value + " ATK" : key === "def" ? "+" + value + " GIÁP" : key === "maxHp" ? "+" + value + " HP" : key === "crit" ? "+" + value + "% CHÍ MẠNG" : key === "dodge" ? "+" + value + "% NÉ" : key === "leech" ? "+" + Math.round(value * 100) + "% HÚT MÁU" : key === "regen" ? "+" + value + " HỒI MÁU/LƯỢT" : key === "ward" ? "+" + value + " KHIÊN" : "+" + Math.round(value * 100) + "% VÀNG"}`).join(" · ")
   };
