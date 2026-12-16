@@ -696,6 +696,24 @@ const SPRITES = {
     "..AlllllA...",
     ".AAAAAAAAAA."
   ]},
+  "statue-war": { pal: { r: "#d94d42", R: "#742a2a", y: "#ffca62" }, rows: [
+    "....aaaa....","...aRRRRa...","..aRRrrrrRa.","..aRrRRRrRa.","...aRRRR a..".replace(" ",""),"..aallllaa..",".a.rrrrrr.a.",".a.rrrrrr.a.","...aRRRRa...","..AAAAAAAA..","..ARRRRRRA..",".AAAAAAAAAA."
+  ]},
+  "statue-guard": { pal: { b: "#70cfff", B: "#315c9a", y: "#dff6ff" }, rows: [
+    "....aaaa....","...aBBBBa...","..aBBbbbbBa.","..aBbbBBbbBa","...aBBBBa...","..aallllaa..",".a.bbbbbba..",".a.bbbbbba..","...aBBBBa...","..AAAAAAAA..","..ABBBBBBA..",".AAAAAAAAAA."
+  ]},
+  "statue-life": { pal: { g: "#8ce65d", G: "#376e3c", y: "#e4ff9b" }, rows: [
+    "....aaaa....","...aGGGGa...","..aGGggGGa..","..aGggggGa..","...aGGGGa...","..aallllaa..",".a.gggggg.a.",".a.gggggg.a.","...aGGGGa...","..AAAAAAAA..","..AGGGGGGA..",".AAAAAAAAAA."
+  ]},
+  "statue-time": { pal: { p: "#c29aff", P: "#6543a1", y: "#f4e5ff" }, rows: [
+    "....aaaa....","...aPPPPa...","..aPPppPPa..","..aPpPPpPa..","...aPPPPa...","..aallllaa..",".a.pppppp.a.",".a.pPPppp.a.","...aPPPPa...","..AAAAAAAA..","..APPPPPPA..",".AAAAAAAAAA."
+  ]},
+  "statue-shadow": { pal: { d: "#8061b6", D: "#33284d", y: "#d9c4ff" }, rows: [
+    "....aaaa....","...aDDDDa...","..aDDddDDa..","..aDdkDddDa.","...aDDDDa...","..aallllaa..",".a.dddddd.a.",".a.dddddd.a.","...aDDDDa...","..AAAAAAAA..","..ADDDDDDA..",".AAAAAAAAAA."
+  ]},
+  "statue-fortune": { pal: { y: "#ffe46a", Y: "#a97824", g: "#fff1a1" }, rows: [
+    "....aaaa....","...aYYYYa...","..aYYyyyyYa.","..aYyYYyyYa.","...aYYYYa...","..aallllaa..",".a.yyyyyy.a.",".a.yyyyyy.a.","...aYYYYa...","..AAAAAAAA..","..AYYYYYYA..",".AAAAAAAAAA."
+  ]},
   potion: { pal: {}, rows: [
     "............",
     "............",
