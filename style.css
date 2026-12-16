@@ -71,7 +71,8 @@ h1, h2, h3, p { margin-top: 0; }
 .map-legend #map-hint { margin-left: auto; color: #717a72; }
 .legend-dot { width: 8px; height: 8px; display: inline-block; border-radius: 2px; }
 .player-dot { background: var(--accent); }
-.enemy-dot { background: #f18277; }
+.enemy-dot { background: #f04444; }
+.boss-dot { background: #ffd15c; }
 .event-dot { background: #8fcaff; }
 .exit-dot { background: #f5d875; }
 .sidebar { display: flex; flex-direction: column; gap: 10px; }
