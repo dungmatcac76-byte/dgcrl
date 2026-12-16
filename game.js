@@ -4118,7 +4118,8 @@ function openEvent(event) {
 }
 
 function renderEvent(event) {
-  const info = { ...EVENT_INFO[event.id], sprite: event.sprite || EVENT_INFO[event.id].sprite };
+  const deity = event.id === "statue" ? GODS.find(god => god.id === event.godId) : null;
+  const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: event.sprite || EVENT_INFO[event.id].sprite };
   if (event.id === "blacksmith" || event.id === "enchanter") {
     renderWorkshop(event, event.id);
     return;
