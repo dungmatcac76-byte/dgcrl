@@ -2548,8 +2548,9 @@ function heroDamage(enemy, multiplier = 1, options = {}) {
     if (options.skill && skillId) damage *= 1 + skillComboValue(skillId, "critOnlyBonus");
   }
   const penetrationStat = damageType === "physical" ? "armorPenetration" : "elementalPenetration";
-  const penetration = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === penetrationStat), penetrationStat) - 1 + (options.skill && skillId ? skillComboValue(skillId, "penetration") : 0);
-  const defense = Math.ceil(enemy.def * (1 - penetration));
+  const penetration = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === penetrationStat), penetrationStat) - 1;
+  const comboArmorBreak = options.skill && skillId ? skillComboValue(skillId, "penetration") : 0;
+  const defense = Math.max(0, Math.ceil(enemy.def * (1 - penetration)) - comboArmorBreak);
   damage = Math.max(1, Math.floor(damage) - defense);
   enemy.hp -= damage;
   addDamageFloat(enemy.x, enemy.y, damage, critical);
@@ -3001,7 +3002,7 @@ function performSkill(index) {
       return true;
     case "leap":
       target = { x: hero.x, y: hero.y };
-      for (let step = 1; step <= 3; step++) {
+      for (let step = 1; step <= 3 + skillComboValue("leap", "rangeBonus"); step++) {
         const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
         if (isWall(x, y) || currentFloor.enemies.some(item => item.x === x && item.y === y)) break;
         target = { x, y };
@@ -3036,9 +3037,10 @@ function performSkill(index) {
           hero.x = step.x;
           hero.y = step.y;
         }
-        const lethal = enemy.hp / enemy.maxHp < 0.3 + skillComboValue("execute", "executeThreshold");
-        attackMonster(enemy, lethal && enemy.boss ? 3.25 : 2.25, { skill: true, ranged: true });
-        if (lethal && !enemy.boss && currentFloor.enemies.includes(enemy)) {
+        const baseLethal = enemy.hp / enemy.maxHp < 0.3;
+        const comboLethal = enemy.hp / enemy.maxHp < 0.3 + skillComboValue("execute", "executeThreshold");
+        attackMonster(enemy, baseLethal && enemy.boss ? 3.25 : 2.25, { skill: true, ranged: true });
+        if (comboLethal && !enemy.boss && currentFloor.enemies.includes(enemy)) {
           enemy.hp = 0;
           killMonster(enemy);
           setMessage(`${enemy.name} bị kết liễu!`);
