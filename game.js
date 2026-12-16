@@ -3798,38 +3798,72 @@ function tickEnemyStatuses() {
 }
 
 
-const BOSS_SKILLS = {
+const MINI_BOSS_SKILLS = {
   treantKing: [
-    { id: "rootBurst", name: "Rễ Trói", shape: "burst", radius: 1, range: 5, cooldown: 4, damage: 1.15, status: "poison", statusTurns: 2, damageType: "physical", effect: "poison" },
-    { id: "thornLine", name: "Mưa Gai", shape: "line", length: 4, range: 6, cooldown: 5, damage: 1.35, status: "poison", statusTurns: 2, damageType: "physical", effect: "poison" }
+    { id: "rootBurst", name: "Rễ Trói", shape: "burst", radius: 1, range: 5, cooldown: 5, damage: 0.72, status: "poison", statusTurns: 1, damageType: "physical", effect: "poison" },
+    { id: "thornLine", name: "Mưa Gai", shape: "line", length: 4, range: 6, cooldown: 6, damage: 0.78, status: "poison", statusTurns: 1, damageType: "physical", effect: "poison" }
   ],
   pharaoh: [
-    { id: "sandstorm", name: "Bão Cát", shape: "burst", radius: 2, range: 7, cooldown: 5, damage: 1.1, status: "blind", statusTurns: 2, damageType: "shadow", effect: "shadow" },
-    { id: "scarabWave", name: "Sóng Bọ Hung", shape: "line", length: 5, range: 7, cooldown: 4, damage: 1.25, status: "poison", statusTurns: 2, damageType: "physical", effect: "poison" }
+    { id: "sandstorm", name: "Bão Cát", shape: "burst", radius: 1, range: 6, cooldown: 6, damage: 0.7, status: "blind", statusTurns: 1, damageType: "shadow", effect: "shadow" },
+    { id: "scarabWave", name: "Sóng Bọ Hung", shape: "line", length: 4, range: 6, cooldown: 5, damage: 0.76, status: "poison", statusTurns: 1, damageType: "physical", effect: "poison" }
   ],
   archivist: [
-    { id: "runeNova", name: "Bùng Nổ Cổ Ngữ", shape: "cross", radius: 2, range: 7, cooldown: 5, damage: 1.3, status: "blind", statusTurns: 3, damageType: "shadow", effect: "shadow" },
-    { id: "bindingGlyph", name: "Phù Văn Trói Buộc", shape: "burst", radius: 1, range: 6, cooldown: 4, damage: 1.05, status: "blind", statusTurns: 2, damageType: "shadow", effect: "holy" }
+    { id: "runeNova", name: "Bùng Nổ Cổ Ngữ", shape: "cross", radius: 1, range: 6, cooldown: 6, damage: 0.78, status: "blind", statusTurns: 1, damageType: "shadow", effect: "shadow" },
+    { id: "bindingGlyph", name: "Phù Văn Trói Buộc", shape: "burst", radius: 1, range: 5, cooldown: 5, damage: 0.68, status: "blind", statusTurns: 1, damageType: "shadow", effect: "holy" }
   ],
   demonLord: [
-    { id: "infernoLine", name: "Hỏa Tuyến Địa Ngục", shape: "line", length: 5, range: 7, cooldown: 4, damage: 1.35, status: "burn", statusTurns: 3, damageType: "fire", effect: "fire" },
-    { id: "hellMeteor", name: "Thiên Thạch Địa Ngục", shape: "burst", radius: 1, range: 7, cooldown: 5, damage: 1.55, status: "burn", statusTurns: 3, damageType: "fire", effect: "fire" }
+    { id: "infernoLine", name: "Hỏa Tuyến Địa Ngục", shape: "line", length: 4, range: 6, cooldown: 6, damage: 0.78, status: "burn", statusTurns: 1, damageType: "fire", effect: "fire" },
+    { id: "hellMeteor", name: "Thiên Thạch Địa Ngục", shape: "burst", radius: 1, range: 6, cooldown: 7, damage: 0.82, status: "burn", statusTurns: 1, damageType: "fire", effect: "fire" }
+  ]
+};
+
+const BOSS_SKILLS = {
+  treantKing: [
+    { id: "rootCage", name: "Lồng Rễ Cổ Thụ", shape: "burst", radius: 1, range: 6, cooldown: 5, damage: 0.72, status: "stickyTurns", statusTurns: 1, damageType: "physical", effect: "boss-root-cage" },
+    { id: "thornFan", name: "Nanh Gai Hình Quạt", shape: "cone", length: 6, width: 1, range: 7, cooldown: 6, damage: 0.78, status: "poison", statusTurns: 1, damageType: "physical", effect: "boss-thorn-fan" },
+    { id: "seedVolley", name: "Mưa Hạt Gai", shape: "burst", radius: 2, range: 7, cooldown: 7, damage: 0.68, status: "poison", statusTurns: 1, damageType: "physical", effect: "boss-seed-volley" },
+    { id: "vineCross", name: "Giao Kích Dây Leo", shape: "cross", radius: 2, range: 6, cooldown: 6, damage: 0.72, status: "stickyTurns", statusTurns: 1, damageType: "physical", effect: "boss-vine-cross" },
+    { id: "ancientPulse", name: "Nhịp Đập Cổ Mộc", shape: "burst", radius: 2, range: 5, cooldown: 8, damage: 0.88, status: "stun", statusTurns: 1, damageType: "physical", effect: "boss-ancient-pulse" }
+  ],
+  pharaoh: [
+    { id: "duneBlade", name: "Lưỡi Liềm Sa Mạc", shape: "line", length: 6, range: 7, cooldown: 5, damage: 0.78, status: "blind", statusTurns: 1, damageType: "physical", effect: "boss-dune-blade" },
+    { id: "scarabSpiral", name: "Vòng Xoáy Bọ Hung", shape: "burst", radius: 2, range: 7, cooldown: 7, damage: 0.72, status: "poison", statusTurns: 1, damageType: "physical", effect: "boss-scarab-spiral" },
+    { id: "sunLance", name: "Thương Nhật Thực", shape: "line", length: 7, range: 7, cooldown: 6, damage: 0.88, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-sun-lance" },
+    { id: "tombWave", name: "Sóng Chấn Lăng Mộ", shape: "cross", radius: 2, range: 6, cooldown: 7, damage: 0.76, status: "stun", statusTurns: 1, damageType: "physical", effect: "boss-tomb-wave" },
+    { id: "royalBrand", name: "Ấn Vương Triều", shape: "cone", length: 6, width: 1, range: 7, cooldown: 8, damage: 0.9, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-royal-brand" }
+  ],
+  archivist: [
+    { id: "runePrism", name: "Lăng Kính Cổ Ngữ", shape: "cross", radius: 2, range: 7, cooldown: 6, damage: 0.78, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-rune-prism" },
+    { id: "inkFlood", name: "Thủy Triều Mực Đen", shape: "burst", radius: 2, range: 7, cooldown: 7, damage: 0.72, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-ink-flood" },
+    { id: "pageCyclone", name: "Lốc Xoáy Trang Sách", shape: "cone", length: 6, width: 1, range: 7, cooldown: 6, damage: 0.82, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-page-cyclone" },
+    { id: "bindingCircle", name: "Vòng Khóa Tri Thức", shape: "burst", radius: 1, range: 6, cooldown: 5, damage: 0.7, status: "stun", statusTurns: 1, damageType: "shadow", effect: "boss-binding-circle" },
+    { id: "voidQuill", name: "Bút Lông Hư Không", shape: "line", length: 7, range: 7, cooldown: 8, damage: 0.9, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-void-quill" }
+  ],
+  demonLord: [
+    { id: "emberCrescent", name: "Nguyệt Liềm Tro Đỏ", shape: "cone", length: 6, width: 1, range: 7, cooldown: 5, damage: 0.78, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-ember-crescent" },
+    { id: "meteorFall", name: "Mưa Thiên Thạch", shape: "burst", radius: 1, range: 7, cooldown: 7, damage: 0.9, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-meteor-fall" },
+    { id: "lavaFissure", name: "Khe Nứt Dung Nham", shape: "line", length: 7, range: 7, cooldown: 6, damage: 0.84, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-lava-fissure" },
+    { id: "hellChains", name: "Xiềng Xích Địa Ngục", shape: "cross", radius: 2, range: 6, cooldown: 7, damage: 0.74, status: "stickyTurns", statusTurns: 1, damageType: "physical", effect: "boss-hell-chains" },
+    { id: "infernalNova", name: "Tâm Chấn Hỏa Ngục", shape: "burst", radius: 2, range: 6, cooldown: 9, damage: 0.92, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-infernal-nova" }
   ]
 };
 
 function bossSkillTiles(enemy, skill, target) {
-  if (skill.shape === "line") {
+  const tiles = [];
+  if (skill.shape === "line" || skill.shape === "cone") {
     const dx = Math.sign(target.x - enemy.x), dy = Math.sign(target.y - enemy.y);
     const axis = Math.abs(target.x - enemy.x) >= Math.abs(target.y - enemy.y) ? { x: dx, y: 0 } : { x: 0, y: dy };
-    const tiles = [];
+    const side = { x: -axis.y, y: axis.x };
     for (let step = 1; step <= skill.length; step++) {
-      const point = { x: enemy.x + axis.x * step, y: enemy.y + axis.y * step };
-      if (!inBounds(point.x, point.y) || isWall(point.x, point.y)) break;
-      tiles.push(point);
+      const width = skill.shape === "cone" ? Math.min(skill.width || 1, Math.floor(step / 3)) : 0;
+      for (let lateral = -width; lateral <= width; lateral++) {
+        const point = { x: enemy.x + axis.x * step + side.x * lateral, y: enemy.y + axis.y * step + side.y * lateral };
+        if (!inBounds(point.x, point.y) || isWall(point.x, point.y)) continue;
+        tiles.push(point);
+      }
     }
     return tiles;
   }
-  const tiles = [];
   for (let y = target.y - skill.radius; y <= target.y + skill.radius; y++) {
     for (let x = target.x - skill.radius; x <= target.x + skill.radius; x++) {
       const dx = Math.abs(x - target.x), dy = Math.abs(y - target.y);
@@ -3849,14 +3883,18 @@ function resolveBossTelegraph(enemy) {
     setMessage(`${enemy.name}: ${pending.name} trượt mục tiêu!`);
     return true;
   }
-  const damage = Math.max(1, Math.ceil(enemy.atk * pending.damage + (enemy.bossPhase > 1 ? 1 : 0)));
+  const rawDamage = Math.ceil(enemy.atk * pending.damage + (enemy.bossPhase > 1 && enemy.boss ? 1 : 0));
+  const damageCap = Math.max(1, Math.ceil(effectiveMaxHp() * (enemy.miniBoss ? 0.16 : 0.24)));
+  const damage = Math.max(1, Math.min(damageCap, rawDamage));
   const applied = damageHero(damage, enemy.name, { damageType: pending.damageType });
   if (applied && !gameEnded && pending.status) {
-    hero[pending.status] = Math.max(hero[pending.status] || 0, pending.statusTurns);
+    const statusTurns = Math.min(enemy.miniBoss ? 1 : 2, pending.statusTurns || 1);
+    hero[pending.status] = Math.max(hero[pending.status] || 0, statusTurns);
   }
   if (pending.effect) {
-    RPGCombatAnimation.emit(pending.effect, hero.x, hero.y,
-      pending.effect === "fire" ? "#ff7542" : pending.effect === "poison" ? "#9bd45b" : "#b49aff", 3);
+    const effectColor = pending.color || (pending.effect.includes("hell") || pending.effect.includes("meteor") || pending.effect.includes("ember") || pending.effect.includes("lava") ? "#ff7542" : pending.effect.includes("root") || pending.effect.includes("thorn") || pending.effect.includes("vine") ? "#9bd45b" : pending.effect.includes("dune") || pending.effect.includes("scarab") || pending.effect.includes("sun") || pending.effect.includes("tomb") || pending.effect.includes("royal") ? "#e8c46b" : "#b49aff");
+    if (pending.effect.startsWith("boss-")) RPGCombatAnimation.emit("boss-skill", hero.x, hero.y, effectColor, 1, { bossStyle: pending.effect, duration: 560 });
+    else RPGCombatAnimation.emit(pending.effect, hero.x, hero.y, effectColor, 3);
   }
   if (gameEnded) return true;
   setMessage(applied
@@ -3867,11 +3905,11 @@ function resolveBossTelegraph(enemy) {
 
 function updateBossPhase(enemy) {
   const ratio = enemy.hp / enemy.maxHp;
-  const nextPhase = ratio <= (enemy.id === "demonLord" ? 0.5 : 0.55) ? 2 : 1;
+  const nextPhase = ratio <= (enemy.id === "demonLord" ? 0.42 : 0.4) ? 2 : 1;
   if (nextPhase <= enemy.bossPhase) return;
   enemy.bossPhase = nextPhase;
   if (enemy.id === "demonLord" && !enemy.enraged) {
-    enemy.atk = Math.ceil(enemy.atk * 1.35);
+    enemy.atk = Math.ceil(enemy.atk * 1.15);
     enemy.enraged = true;
   }
   setMessage(enemy.id === "demonLord"
@@ -3883,7 +3921,7 @@ function runBossTurn(enemy) {
   updateBossPhase(enemy);
   if (enemy.bossPending) return resolveBossTelegraph(enemy);
 
-  const skills = BOSS_SKILLS[enemy.id] || [];
+  const skills = enemy.miniBoss ? (MINI_BOSS_SKILLS[enemy.id] || []) : (BOSS_SKILLS[enemy.id] || []);
   if (!skills.length) return false;
   for (let offset = 0; offset < skills.length; offset++) {
     const index = (enemy.bossSkillCursor + offset) % skills.length;
@@ -3894,12 +3932,12 @@ function runBossTurn(enemy) {
         (skill.shape === "line" && !lineAligned)) continue;
     const tiles = bossSkillTiles(enemy, skill, { x: hero.x, y: hero.y });
     if (!tiles.length) continue;
-    enemy.bossCooldowns[skill.id] = Math.max(2, skill.cooldown - (enemy.bossPhase > 1 ? 1 : 0));
+    enemy.bossCooldowns[skill.id] = Math.max(enemy.miniBoss ? 4 : 3, skill.cooldown + (enemy.miniBoss ? 1 : 0) - (enemy.bossPhase > 1 ? 1 : 0));
     enemy.bossSkillCursor = (index + 1) % skills.length;
     enemy.bossPending = {
       id: skill.id, name: skill.name, tiles,
-      damage: skill.damage, status: skill.status, statusTurns: skill.statusTurns,
-      damageType: skill.damageType, effect: skill.effect
+      damage: skill.damage * (enemy.miniBoss ? 0.62 : 1), status: skill.status, statusTurns: enemy.miniBoss ? Math.min(1, skill.statusTurns || 1) : skill.statusTurns,
+      damageType: skill.damageType, effect: skill.effect, color: skill.color
     };
     setMessage(`${enemy.name} chuẩn bị ${skill.name}! Hãy rời khỏi vùng cảnh báo.`);
     return true;
