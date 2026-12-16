@@ -901,3 +901,17 @@ body.in-run .inventory-tabs button.active,body.in-run .inventory-filters button.
 .hunger-bar { height:6px; overflow:hidden; margin-top:5px; border-radius:8px; background:#30291f; box-shadow:inset 0 1px 2px #0009; }
 .hunger-bar span { display:block; width:100%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#a36c37,#e0b56d); transition:width .2s ease,background .2s ease; }
 .hunger-bar span.starving { background:linear-gradient(90deg,#a63d36,#ef7967); }
+
+/* Keep the dungeon canvas and combat deck clean; controls live in the Guide. */
+.guide-open-button { padding:8px 12px; border:1px solid #65734f; border-radius:4px; background:#20291f; color:#d6e5bd; font:10px var(--mono); letter-spacing:.08em; cursor:pointer; white-space:nowrap; }
+.guide-open-button:hover { background:#2b3828; border-color:#9bad72; }
+.event-hint { display:none !important; }
+.touch-controls { display:none !important; }
+.guide-dialog { width:min(680px,100%); }
+.guide-content { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding-top:16px; }
+.guide-group { min-width:0; padding:12px; border:1px solid #303b30; background:#1d251e; }
+.guide-group h3 { margin:0 0 8px; color:var(--accent); font:10px var(--mono); letter-spacing:.1em; }
+.guide-row { display:grid; grid-template-columns:minmax(90px,auto) 1fr; gap:10px; align-items:start; padding:8px 0; border-top:1px solid #30382f; }
+.guide-row b { color:#f0d18a; font:600 10px var(--mono); }
+.guide-row span { color:#aab4a7; font-size:10px; line-height:1.45; }
+@media (max-width:560px) { .guide-content { grid-template-columns:1fr; } .run-badges { flex-wrap:wrap; justify-content:flex-end; } }
