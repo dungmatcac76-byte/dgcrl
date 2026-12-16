@@ -101,10 +101,12 @@
     { id:"demonHorn",name:"Sừng Ác Quỷ",sprite:"horn",description:"Sừng quỷ chứa năng lượng hắc ám." },
     { id:"bossCore",name:"Lõi Trùm",sprite:"core",description:"Lõi năng lượng của boss." }
   ];
-  MATERIALS.push(...(root.CRAFTED_ARMOR_BLUEPRINTS || []).map(blueprint => ({
-    id: blueprint.materialId, name: "Nguyên Liệu " + blueprint.name,
-    sprite: "material", description: "Nguyên liệu độc quyền rơi từ " + blueprint.monsterId + "; dùng để rèn " + blueprint.name + "."
-  })));
+  MATERIALS.push(...(root.CRAFTED_ARMOR_BLUEPRINTS || [])
+    .filter(blueprint => !MATERIALS.some(material => material.id === blueprint.materialId))
+    .map(blueprint => ({
+      id: blueprint.materialId, name: "Nguyên Liệu " + blueprint.name,
+      sprite: "material", description: "Nguyên liệu độc quyền rơi từ " + blueprint.monsterId + "; dùng để rèn " + blueprint.name + "."
+    })));
   const CRAFT_RECIPES = [
     { id: "craft-iron-helm", name: "Mũ Thành Đồng", resultItemId: "gear-helmet-001", materials: { scrap: 4 }, gold: 20, requiredDepth: 1 },
     { id: "craft-vital-armor", name: "Giáp Rễ Sống", resultItemId: "gear-armor-001", materials: { scrap: 5, essence: 1 }, gold: 35, requiredDepth: 2 },
