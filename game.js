@@ -2800,7 +2800,7 @@ function performSkill(index) {
       });
       if (stunnedCount) {
         const gainedShield = Math.min(10, stunnedCount * 2);
-        hero.shield = Math.max(hero.shield, gainedShield);
+        hero.shield += gainedShield;
         hero.shieldTurns = Math.max(hero.shieldTurns, 3);
       }
       setMessage(`Chấn Địa làm choáng ${stunnedCount} kẻ địch và tạo tối đa ${Math.min(10, stunnedCount * 2)} khiên.`);
@@ -2941,7 +2941,9 @@ function performSkill(index) {
       hero.x = target.x;
       hero.y = target.y;
       RPGCombatAnimation.emit("impact", target.x, target.y, "#ffd078", 1, { duration: 360 });
-      target = currentFloor.enemies.filter(item => distance(hero, item) <= 1);
+      target = currentFloor.enemies.filter(item =>
+        Math.max(Math.abs(item.x - hero.x), Math.abs(item.y - hero.y)) <= 1
+      );
       if (!target.length) setMessage("Bạn đáp xuống trong tiếng động dữ dội.");
       target.forEach(item => {
         attackMonster(item, 1.8, { skill: true });
