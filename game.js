@@ -2083,6 +2083,12 @@ function drawMap() {
         const terrain = currentFloor.grid[y][x];
         ctx.fillStyle = terrain === "^" ? "#d95737" : terrain === "~" ? "#3d8793" : tileHash(x, y, depth) > 0.53 ? colors.floor2 : colors.floor;
         ctx.fillRect(px, py, TILE, TILE);
+        if (terrain === "d") {
+          ctx.fillStyle = "#463126"; ctx.fillRect(px + 5, py + 3, 14, 19);
+          ctx.fillStyle = "#9b7046"; ctx.fillRect(px + 7, py + 5, 10, 16);
+          ctx.fillStyle = "#e4c17b"; ctx.fillRect(px + 14, py + 12, 2, 2);
+          ctx.fillStyle = "#30251d"; ctx.fillRect(px + 4, py + 2, 16, 2);
+        }
         if (terrain === "~") {
           ctx.fillStyle = "#9ce3d6";
           const ripple = Math.sin(animationTime * 4 + x + y) * 2;
@@ -4022,6 +4028,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   actEnemies();
   if (gameEnded) return;
   tickHunger();
+  if (gameEnded) return;
   if (hero.blockTurns > 0) { hero.blockTurns = 0; hero.blockReduction = 0; }
   if (hero.stickyTurns > 0) hero.stickyTurns--;
   tickHeroStatuses();
