@@ -1363,14 +1363,14 @@ function createMonster(id, x, y) {
     id, x, y, sprite: template.sprite, name: template.name, type: template.type,
     damageType: template.damageType || ({ demon: "fire", spirit: "shadow", undead: "shadow" }[template.type] || "physical"),
     moveFrom: { x, y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0,
-    hp: maxHp, maxHp, atk: Math.ceil((template.atk * (boss ? 0.75 : 1) + Math.floor((depth - 1) / 8) + gearStat("enemyAtk")) * difficulty),
+    hp: maxHp, maxHp, atk: Math.min(depth === 1 && !boss ? 3 : Infinity, Math.ceil((template.atk * (boss ? 0.75 : 1) + Math.floor((depth - 1) / 8) + gearStat("enemyAtk")) * difficulty)),
     def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : 1))),
     xp: template.xp, gold: template.gold, boss,
-    turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
+    turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0, alerted: false, howlCooldown: 0,
     rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
     ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
       "slow", "regen", "thorns", "burrow", "ghost", "dodge", "lifesteal", "steal", "explode",
-      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage"]
+      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage", "howl", "deathBurst", "deathPoison"]
       .filter(key => template[key] !== undefined)
       .map(key => [key, template[key]])),
     fast: Boolean(template.fast || gearStat("enemyFast")),
@@ -2190,6 +2190,59 @@ function drawMiniMap() {
   ctx.fillRect(hero.x * cellW, hero.y * cellH, Math.max(3, cellW), Math.max(3, cellH));
 }
 
+
+function openCharacterStats() {
+  if (!hero) return;
+  const modal = document.querySelector("#character-stats-modal");
+  const content = document.querySelector("#character-stats-content");
+  const rows = [
+    ["HP tối đa", effectiveMaxHp(), "Máu có thể chịu trước khi gục ngã."],
+    ["MP tối đa", effectiveMaxMana(), "Năng lượng dùng kỹ năng."],
+    ["Tấn công", effectiveAttack(), "Sát thương cơ bản trước hệ số kỹ năng."],
+    ["Giáp", effectiveDefense(), "Giảm sát thương nhận vào sau kháng."],
+    ["Chí mạng", effectiveCrit() + "%", "Tỉ lệ đòn đánh gây sát thương chí mạng."],
+    ["Né tránh", Math.min(75, effectiveDodge()) + "%", "Cơ hội né hoàn toàn một đòn."],
+    ["Sát thương kỹ năng", Math.round(effectiveSkillDamage() * 100) + "%", "Phần trăm cộng thêm cho kỹ năng."],
+    ["Giảm sát thương", Math.round(effectiveDamageReduction() * 100) + "%", "Giảm sát thương trước khi trừ giáp."],
+    ["Hồi MP mỗi lượt", effectiveManaRegen(), "Năng lượng hồi sau mỗi lượt."],
+    ["Giảm hồi chiêu", effectiveCooldownReduction() + treeStat("cd"), "Mức giảm hồi chiêu hiện tại."],
+    ["Kháng vật lý", Math.round(effectiveResistance("physical") * 100) + "%", "Kháng sát thương vật lý."],
+    ["Kháng lửa", Math.round(effectiveResistance("fire") * 100) + "%", "Kháng sát thương lửa."],
+    ["Kháng băng", Math.round(effectiveResistance("ice") * 100) + "%", "Kháng sát thương băng."],
+    ["Kháng độc", Math.round(effectiveResistance("poison") * 100) + "%", "Kháng sát thương độc."],
+    ["Kháng bóng tối", Math.round(effectiveResistance("shadow") * 100) + "%", "Kháng sát thương bóng tối."],
+    ["Hút máu", Math.round(gearStat("leech") * 100) + "%", "Hồi máu theo sát thương gây ra."],
+    ["Tốc độ di chuyển", RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === "moveSpeed"), "moveSpeed").toFixed(2) + "x", "Số ô di chuyển trung bình mỗi hành động."]
+  ];
+  content.replaceChildren();
+  for (const [heading, entries] of [["CHIẾN ĐẤU", rows.slice(0, 10)], ["KHÁNG & HIỆU ỨNG", rows.slice(10)]]) {
+    const section = document.createElement("section");
+    section.className = "stats-group";
+    const title = document.createElement("h3");
+    title.textContent = heading;
+    section.append(title);
+    for (const [name, value, description] of entries) {
+      const row = document.createElement("div");
+      row.className = "stats-entry";
+      const copy = document.createElement("span");
+      const label = document.createElement("b");
+      const detail = document.createElement("small");
+      label.textContent = name; detail.textContent = description;
+      copy.append(label, detail);
+      const amount = document.createElement("strong");
+      amount.textContent = value;
+      row.append(copy, amount);
+      section.append(row);
+    }
+    content.append(section);
+  }
+  const note = document.createElement("p");
+  note.className = "stats-footnote";
+  note.textContent = "Đây là chỉ số hiệu lực sau khi cộng class, cấp độ, cây kỹ năng và trang bị. Hiệu ứng có điều kiện chỉ kích hoạt khi điều kiện được đáp ứng.";
+  content.append(note);
+  modal.hidden = false;
+}
+
 function render() {
   if (!hero || !run || !currentFloor) return;
   drawMap();
@@ -2741,6 +2794,14 @@ function killMonster(enemy) {
   if (enemy.poison > 0 && hero.classId === "witch") {
     const nearby = currentFloor.enemies.find(other => distance(other, enemy) <= 1);
     if (nearby) nearby.poison = Math.max(nearby.poison, 2);
+  }
+  if (enemy.deathBurst) {
+    if (distance(hero, enemy) <= 1) {
+      damageHero(enemy.deathBurst, `${enemy.name} phát nổ`, { ignoreInvisible: true, damageType: enemy.damageType });
+      if (hero.hp > 0 && enemy.deathPoison) hero.poison = Math.max(hero.poison, enemy.deathPoison);
+      setMessage(`${enemy.name} phát nổ khi bị hạ! Rời khỏi xác ong để tránh độc.`);
+      if (typeof RPGSound !== "undefined") RPGSound.SFX.beeBurst();
+    }
   }
   if (enemy.explode) {
     if (distance(hero, enemy) <= 1) damageHero(enemy.explode, `${enemy.name} phát nổ`, { ignoreInvisible: true, damageType: enemy.damageType });
@@ -3497,6 +3558,23 @@ function actEnemies() {
     if (distance(enemy, hero) > 7) continue;
     enemy.turns++;
     if (enemy.hp <= 0) continue;
+    if (!enemy.alerted) {
+      enemy.alerted = true;
+      setMessage(`${enemy.name} đã phát hiện ra bạn!`);
+      if (typeof RPGSound !== "undefined") RPGSound.SFX.alert();
+    }
+    if (enemy.howl) {
+      enemy.howlCooldown = Math.max(0, enemy.howlCooldown - 1);
+      if (enemy.howlCooldown === 0 && distance(enemy, hero) <= 5 && currentFloor.enemies.length < 9) {
+        const callPoint = adjacentOpenSpot(enemy.x, enemy.y);
+        if (callPoint) {
+          enemy.howlCooldown = 6;
+          setMessage(`${enemy.name} tru lên gọi bầy! Một con sói khác đang tới.`);
+          if (typeof RPGSound !== "undefined") RPGSound.SFX.howl();
+          currentFloor.enemies.push(createMonster("wolf", callPoint.x, callPoint.y));
+        }
+      }
+    }
     if (hero.hidden && hero.hiddenTurns <= 2) continue;
     if (hero.hidden) {
       hero.hidden = false;
@@ -4544,6 +4622,9 @@ ui.overlayContent.addEventListener("click", event => {
     if (overlayAction?.id === "spring") RPGSound.SFX.potion();
   }
 });
+document.querySelector("#character-stats-button")?.addEventListener("click", openCharacterStats);
+document.querySelector("#close-character-stats")?.addEventListener("click", () => { document.querySelector("#character-stats-modal").hidden = true; });
+document.querySelector("#character-stats-modal")?.addEventListener("click", event => { if (event.target.id === "character-stats-modal") event.currentTarget.hidden = true; });
 bindSettings();
 RPGCodex.init();
 const soundToggleButton = document.querySelector("#toggle-sound-button");
