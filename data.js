@@ -6,8 +6,8 @@ const CLASSES = [
     lore: "Chiến binh râu rậm vác cây chùy gai, mỗi cú vung đủ khiến kẻ địch choáng váng.",
     stats: { hp: 26, atk: 5, def: 3, crit: 0, dodge: 0, critMult: 1.6 },
     skills: [
-      { id: "stunStrike", name: "Đập Choáng", cd: 4, desc: "Nện kẻ địch ngay trước mặt (hoặc kế bên) 160% sát thương và làm choáng 2 lượt." },
-      { id: "quake", name: "Địa Chấn", cd: 7, desc: "Đập đất: mọi kẻ địch trong bán kính 2 ô nhận 110% sát thương và bị choáng 1 lượt." }
+      { id: "stunStrike", name: "Nện Phá Giáp", cd: 4, mana: 4, desc: "Đánh mục tiêu phía trước 185% sát thương, choáng 2 lượt; gây 225% nếu mục tiêu đã bị choáng." },
+      { id: "quake", name: "Chấn Địa", cd: 7, mana: 7, desc: "Gây 125% sát thương và choáng kẻ địch trong bán kính 2 ô; mỗi mục tiêu bị choáng tạo 2 khiên, tối đa 10, trong 3 lượt." }
     ],
     passive: {
       name: "Xương Đồng Da Sắt",
@@ -20,8 +20,8 @@ const CLASSES = [
     lore: "Kiếm khách lang bạt, nhanh nhẹn và cân bằng giữa công lẫn thủ.",
     stats: { hp: 24, atk: 6, def: 1, crit: 15, dodge: 5, critMult: 1.6 },
     skills: [
-      { id: "whirl", name: "Chém Xoáy", cd: 4, desc: "Xoay kiếm chém toàn bộ 8 ô xung quanh, 120% sát thương." },
-      { id: "lunge", name: "Đột Kích", cd: 6, desc: "Lao tới tối đa 4 ô theo hướng đang nhìn, đâm kẻ địch đầu tiên 220% sát thương." }
+      { id: "whirl", name: "Kiếm Vũ", cd: 4, mana: 4, desc: "Chém 8 ô xung quanh, gây 150% sát thương lên mỗi mục tiêu." },
+      { id: "lunge", name: "Xuyên Tâm", cd: 6, mana: 6, desc: "Lao theo hướng nhìn tối đa 4 ô, gây 240% sát thương; tăng lên 280% nếu mục tiêu đang bị choáng." }
     ],
     passive: {
       name: "Kiếm Tâm",
@@ -34,8 +34,8 @@ const CLASSES = [
     lore: "Xạ thủ của rừng xanh, thấy kẻ địch từ xa trước khi chúng kịp thấy mình.",
     stats: { hp: 20, atk: 5, def: 0, crit: 12, dodge: 20, critMult: 1.6 },
     skills: [
-      { id: "pierceShot", name: "Tên Xuyên Thấu", cd: 2, desc: "Bắn mũi tên theo hướng đang nhìn, xuyên qua mọi kẻ địch trong 7 ô, 140% sát thương." },
-      { id: "arrowRain", name: "Mưa Tên", cd: 7, desc: "Trút mưa tên lên mọi kẻ địch nhìn thấy trong 5 ô, mỗi mục tiêu 80% sát thương." }
+      { id: "pierceShot", name: "Xuyên Vân Tiễn", cd: 2, mana: 3, desc: "Bắn xuyên theo hướng nhìn tối đa 7 ô, gây 165% sát thương lên từng kẻ địch trên đường bay." },
+      { id: "arrowRain", name: "Thiên Vũ", cd: 7, mana: 6, desc: "Bắn phá mọi kẻ địch trong tầm nhìn 5 ô, gây 105% sát thương lên mỗi mục tiêu." }
     ],
     passive: {
       name: "Mắt Ưng",
@@ -48,8 +48,8 @@ const CLASSES = [
     lore: "Học giả của những ngôn ngữ cổ, biến lửa và băng thành vũ khí.",
     stats: { hp: 18, atk: 5, def: 0, crit: 5, dodge: 5, critMult: 1.6 },
     skills: [
-      { id: "fireball", name: "Cầu Lửa", cd: 3, desc: "Phóng cầu lửa theo hướng đang nhìn (6 ô), nổ trúng 3×3 ô gây 200% sát thương và thiêu đốt." },
-      { id: "frost", name: "Bão Băng", cd: 8, desc: "Mọi kẻ địch trong 3 ô nhận 100% sát thương và bị đóng băng 2 lượt." }
+      { id: "fireball", name: "Hỏa Cầu Bạo Liệt", cd: 3, mana: 5, desc: "Phóng cầu lửa tối đa 6 ô, phát nổ 3×3 gây 200% sát thương và thiêu đốt 3 lượt." },
+      { id: "frost", name: "Hàn Triều", cd: 8, mana: 8, desc: "Gây 120% sát thương lên kẻ địch trong 3 ô và đóng băng chúng 2 lượt." }
     ],
     passive: {
       name: "Thông Thái Cổ Ngữ",
@@ -62,8 +62,8 @@ const CLASSES = [
     lore: "Kẻ giao kèo với bóng tối, dùng độc dược và linh hồn kẻ thù để sống sót.",
     stats: { hp: 21, atk: 5, def: 1, crit: 5, dodge: 8, critMult: 1.6 },
     skills: [
-      { id: "curse", name: "Lời Nguyền Độc", cd: 4, desc: "Nguyền kẻ địch gần nhất trong 5 ô: trúng độc 5 lượt và giảm 30% tấn công." },
-      { id: "drain", name: "Hút Hồn", cd: 6, desc: "Hút linh hồn kẻ địch gần nhất trong 5 ô, 160% sát thương và hồi 60% lượng đó." }
+      { id: "curse", name: "Độc Chú Ăn Mòn", cd: 4, mana: 4, desc: "Đánh kẻ địch gần nhất trong 5 ô gây 110% sát thương, đầu độc 5 lượt và giảm 30% ATK một lần." },
+      { id: "drain", name: "Thực Hồn", cd: 6, mana: 6, desc: "Gây 185% sát thương lên kẻ địch gần nhất trong 5 ô và hồi 70% sát thương thực gây ra thành HP." }
     ],
     passive: {
       name: "Khế Ước Bóng Tối",
@@ -76,8 +76,8 @@ const CLASSES = [
     lore: "Hiệp sĩ mang lời thề thánh, khiên và đức tin là bức tường không thể phá.",
     stats: { hp: 28, atk: 4, def: 3, crit: 5, dodge: 0, critMult: 1.6 },
     skills: [
-      { id: "holyShield", name: "Khiên Thánh", cd: 7, desc: "Tạo khiên chặn sát thương (6 + 2× Giáp) trong 5 lượt và giải mọi độc, bỏng." },
-      { id: "judgement", name: "Phán Xét", cd: 5, desc: "Giáng búa thánh lên kẻ địch kế bên 170% sát thương và hồi 3 HP + 1 mỗi cấp." }
+      { id: "holyShield", name: "Thánh Thuẫn Phản Kích", cd: 7, mana: 5, desc: "Tạo khiên (10 + 2× Giáp) trong 5 lượt, phản 30% sát thương nhận vào trong 3 lượt, hồi 3 HP và giải độc/bỏng." },
+      { id: "judgement", name: "Thẩm Phán", cd: 5, mana: 5, desc: "Giáng búa thánh lên kẻ địch kế bên, gây 200% sát thương và hồi 5 HP + 1 mỗi cấp." }
     ],
     passive: {
       name: "Ánh Sáng Thánh",
@@ -90,8 +90,8 @@ const CLASSES = [
     lore: "Đứa con của bão tuyết phương Bắc, càng đổ máu càng mạnh.",
     stats: { hp: 30, atk: 6, def: 0, crit: 8, dodge: 0, critMult: 1.6 },
     skills: [
-      { id: "rage", name: "Cuồng Nộ", cd: 8, desc: "Trong 4 lượt: +60% tấn công và hút thêm 20% máu từ sát thương gây ra." },
-      { id: "leap", name: "Nhảy Bổ", cd: 6, desc: "Nhảy tối đa 3 ô theo hướng đang nhìn, nện mọi kẻ địch quanh chỗ đáp 150% và làm choáng 1 lượt." }
+      { id: "rage", name: "Huyết Cuồng", cd: 8, mana: 4, desc: "Trong 4 lượt: +75% ATK và chuyển thêm 25% sát thương gây ra thành HP." },
+      { id: "leap", name: "Sơn Băng Địa Liệt", cd: 6, mana: 6, desc: "Nhảy tối đa 3 ô theo hướng nhìn, gây 180% sát thương và choáng 1 lượt trong vùng quanh điểm đáp." }
     ],
     passive: {
       name: "Máu Chiến",
@@ -104,8 +104,8 @@ const CLASSES = [
     lore: "Bóng ma của hội sát thủ, một nhát dao là đủ — nếu đánh đúng chỗ.",
     stats: { hp: 18, atk: 6, def: 0, crit: 25, dodge: 15, critMult: 2.2 },
     skills: [
-      { id: "vanish", name: "Ẩn Thân", cd: 8, desc: "Tàng hình 4 lượt: kẻ địch mất dấu bạn. Đòn đánh kế tiếp chắc chắn chí mạng ×1.5." },
-      { id: "execute", name: "Đoạt Mệnh", cd: 5, desc: "Dịch chuyển tới kẻ địch gần nhất trong 5 ô, đâm 200%. Kẻ địch dưới 35% HP bị kết liễu (trùm nhận 300%)." }
+      { id: "vanish", name: "Vô Ảnh", cd: 8, mana: 4, desc: "Tàng hình trong 4 lượt khiến quái mất dấu; đòn đánh kế tiếp chắc chắn chí mạng." },
+      { id: "execute", name: "Tử Ảnh", cd: 5, mana: 6, desc: "Áp sát kẻ địch gần nhất trong 5 ô, gây 225% sát thương; kết liễu mục tiêu thường dưới 30% HP, boss nhận 325% sát thương."}
     ],
     passive: {
       name: "Bóng Ma",
