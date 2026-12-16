@@ -1657,6 +1657,7 @@ function drawHero(x, y, size) {
   const leapProgress = hero.leapAt ? Math.min(1, (now - hero.leapAt) / 420) : 1;
   const moveProgress = Math.min(1, Math.max(0, (now - (hero.moveAt || 0)) / 180));
   const moving = moveProgress < 1, attacking = attackProgress < 1, leaping = leapProgress < 1;
+  const blocking = Boolean(hero.blockAt && now - hero.blockAt < 520);
   const dx = hero.attackTarget ? Math.sign(hero.attackTarget.x - hero.x) : hero.facing.x;
   const dy = hero.attackTarget ? Math.sign(hero.attackTarget.y - hero.y) : hero.facing.y;
   const walkPhase = animationTime * 17 + hero.classId.length * 0.7;
@@ -1676,6 +1677,7 @@ function drawHero(x, y, size) {
   ctx.translate(x + size / 2 + dx * (swing * 3 + (moving ? stride * 1.1 : 0)), y + size / 2 + bob - jump);
   ctx.rotate((moving ? (dx || 0) * 0.055 : 0) + (attacking && !hero.attackRanged ? (dx || dy * 0.35) * swing * 0.15 : 0));
   ctx.scale(squash * (attacking ? 1 + swing * 0.07 : 1), (2 - squash) * (attacking ? 1 - swing * 0.035 : 1));
+  if (blocking) ctx.rotate(-dx * 0.055 - dy * 0.035);
   ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
 
   const accent = ({ mace:"#d9a15e", swordsman:"#d9e3e8", archer:"#9bdc72", mage:"#9edbff", witch:"#c99bff", crusader:"#ffe2a0", berserker:"#ff8959", assassin:"#b6a1e8" })[hero.classId] || "#e8d7ad";
@@ -1695,6 +1697,15 @@ function drawHero(x, y, size) {
     ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(dx * 7 - dy * 4, dy * 7 + dx * 4);
     ctx.lineTo(dx * 13 + dy * 3, dy * 13 - dx * 3); ctx.stroke();
+  }
+  if (blocking) {
+    const shieldPulse = 0.82 + Math.sin(animationTime * 15) * 0.12;
+    ctx.save(); ctx.translate(dx * size * 0.25, dy * size * 0.22);
+    ctx.globalAlpha = shieldPulse;
+    ctx.fillStyle = "#2c7188"; ctx.strokeStyle = "#b8efff"; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(0, -size * 0.25); ctx.lineTo(size * 0.18, -size * 0.16); ctx.lineTo(size * 0.15, size * 0.1); ctx.lineTo(0, size * 0.25); ctx.lineTo(-size * 0.15, size * 0.1); ctx.lineTo(-size * 0.18, -size * 0.16); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e9fbff"; ctx.fillRect(-1.5, -size * 0.12, 3, size * 0.24); ctx.fillRect(-size * 0.08, -1.5, size * 0.16, 3);
+    ctx.restore();
   }
   ctx.restore();
   if (attacking && hero.attackRanged) {
@@ -3946,6 +3957,7 @@ function actEnemies() {
       }
       if (hit) {
         enemy.rangedPending = null;
+        RPGCombatAnimation.emit("impact", hero.x, hero.y, pending.color || "#ef9b79", 2, { duration: 260 });
         monsterAttack(enemy, true, false, { projectileAlreadyEmitted: true, target: pending });
       } else if (pending.index >= pending.path.length) {
         enemy.rangedPending = null;
