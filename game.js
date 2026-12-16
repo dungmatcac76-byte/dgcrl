@@ -3328,7 +3328,9 @@ function runBossTurn(enemy) {
     const index = (enemy.bossSkillCursor + offset) % skills.length;
     const skill = skills[index];
     const cooldown = enemy.bossCooldowns[skill.id] || 0;
-    if (cooldown > 0 || distance(enemy, hero) > skill.range || !hasLineOfSight(enemy, hero)) continue;
+    const lineAligned = enemy.x === hero.x || enemy.y === hero.y;
+    if (cooldown > 0 || distance(enemy, hero) > skill.range || !hasLineOfSight(enemy, hero) ||
+        (skill.shape === "line" && !lineAligned)) continue;
     const tiles = bossSkillTiles(enemy, skill, { x: hero.x, y: hero.y });
     if (!tiles.length) continue;
     enemy.bossCooldowns[skill.id] = Math.max(2, skill.cooldown - (enemy.bossPhase > 1 ? 1 : 0));
