@@ -4137,50 +4137,51 @@ function renderEvent(event) {
       } }];
       break;
     }
-    case "peddler":
-      description = "Người bán hàng rong mở chiếc túi da. Chỉ kịp chọn một món trước khi ông ta rời đi.";
-      actions = WARES.slice(0, 4).map(ware => {
-        const price = Math.ceil(ware.price * (1 + gearStat("shop")));
+    case "peddler": {
+      if (!event.stock) {
+        event.stock = [
+          ...WARES.map(ware => ({ kind: "ware", id: ware.id, item: ware, remaining: 1 })),
+          ...Array.from({ length: 2 }, () => {
+            const item = randomItem(randomRarity());
+            return { kind: "gear", id: item?.id || "empty", item, remaining: item ? 1 : 0 };
+          }),
+          ...Array.from({ length: 2 }, () => {
+            const item = randomUsableItem(randomRarity());
+            return { kind: "usable", id: item.id, item, remaining: 1 };
+          })
+        ];
+      }
+      description = "Người bán hàng rong đã dựng quầy tại đây. Ông sẽ ở lại cho đến khi bạn rời tầng; mỗi món chỉ có một chiếc.";
+      actions = event.stock.filter(stock => stock.remaining > 0).map(stock => {
+        const item = stock.item;
+        const isWare = stock.kind === "ware";
+        const price = isWare
+          ? Math.ceil(item.price * (1 + gearStat("shop")))
+          : stock.kind === "gear"
+            ? Math.ceil((20 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 30) * (1 + gearStat("shop")))
+            : Math.ceil(12 + item.magnitude * 6);
         return {
-        label: ware.name, detail: `${ware.desc} · ${price} vàng`,
-        disabled: hero.gold < price,
-        run: () => {
-          if (!purchaseWithGold(price, () => ware.buy(hero, run, { revealMap: () => { revealMap = true; } }))) return;
-          if (typeof RPGCodex !== "undefined") RPGCodex.setDiscovery(`ware:${ware.id}`, "discovered", "Mua từ thương nhân");
-          saveConsumableInventory();
-          event.used = true;
-          setMessage(`Đã mua ${ware.name}.`);
-        }
-      };
-      }).concat(Array.from({ length: 2 }, () => {
-        const item = randomItem(randomRarity());
-        const price = item ? Math.ceil((20 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 30) * (1 + gearStat("shop"))) : 20;
-        return {
-          label: item ? `Trang bị: ${item.name}` : "Hết hàng",
-          detail: `${item?.rarity?.toUpperCase() || ""} · ${price} vàng`,
-          disabled: !item || hero.gold < price,
-          run: () => {
-            if (!item || !purchaseWithGold(price, () => addItem(item))) return;
-            event.used = true;
-            setMessage(`Đã mua ${item.name}.`);
-          }
-        };
-      }));
-      actions.push(...Array.from({ length: 2 }, () => {
-        const item = randomUsableItem(randomRarity());
-        const price = Math.ceil(12 + item.magnitude * 6);
-        return {
-          label: `Vật phẩm: ${item.name}`,
-          detail: `${item.rarity.toUpperCase()} · ${price} vàng · ×1`,
+          label: isWare ? item.name : stock.kind === "gear" ? `Trang bị: ${item.name}` : `Vật phẩm: ${item.name}`,
+          detail: `${isWare ? item.desc : item.rarity.toUpperCase()} · ${price} vàng`,
           disabled: hero.gold < price,
           run: () => {
-            if (!purchaseWithGold(price, () => { addUsableItem(item); return true; })) return;
-            event.used = true;
-            setMessage(`Đã mua ${item.name}.`);
+            const purchased = purchaseWithGold(price, () => {
+              if (stock.kind === "ware") return item.buy(hero, run, { revealMap: () => { revealMap = true; } }) !== false;
+              if (stock.kind === "gear") return addItem(item) !== false;
+              addUsableItem(item);
+              return true;
+            });
+            if (!purchased) return;
+            stock.remaining = 0;
+            if (typeof RPGCodex !== "undefined" && isWare) RPGCodex.setDiscovery(`ware:${item.id}`, "discovered", "Mua từ thương nhân");
+            saveConsumableInventory();
+            setMessage(`Đã mua ${item.name}. Người bán vẫn ở đây; bạn có thể xem các món còn lại.`);
           }
         };
-      }));
+      });
+      if (!actions.length) description += " Quầy hàng đã bán hết.";
       break;
+    }
     case "blacksmith":
       description = "Thợ rèn già nhận sửa trang bị. Ông chỉ đủ thời gian nâng cấp một món.";
       actions = [
@@ -4313,6 +4314,10 @@ function renderEvent(event) {
           return;
         }
         closeOverlay();
+        completeTurn(previousCooldowns);
+      } else if (event.id === "peddler") {
+        renderEvent(event);
+        render();
         completeTurn(previousCooldowns);
       } else {
         renderEvent(event);
