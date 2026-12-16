@@ -73,10 +73,30 @@ const RPGSound = (() => {
     beeBurst:()=>{noise(0.16,{freq:1600,endFreq:180,gain:0.2});tone(110,0.2,{type:"sawtooth",endFreq:48,gain:0.18});},
     monsterDeath:(boss=false)=>boss?seq([220,196,165,130,98,65],0.09,{type:"sawtooth",gain:0.25}):tone(240,0.2,{endFreq:68}),
     bossAbility:()=>seq([130,110,146,98],0.08,{type:"sawtooth",gain:0.23}),
-    skill:(id)=>{ const notes={stunStrike:[210,760],quake:[110,92,78,65],whirl:[330,440,554,440],lunge:[260,480,680],pierceShot:[880,620,280],arrowRain:[740,700,660,620],fireball:[360,240,120],frost:[880,1046,1318,987],curse:[246,233,207,185],drain:[220,293,392,523,659],holyShield:[523,659,784,1046],judgement:[392,523,784],rage:[146,185,220,293],leap:[200,480,130],vanish:[660,440,220],execute:[780,360,180]}; seq(notes[id]||[440,660],0.055,{type:id==="fireball"||id==="quake"?"sawtooth":"triangle",gain:0.2}); },
+    skill:(id)=>{
+      switch(id){
+        case "stunStrike": tone(210,0.2,{type:"square",endFreq:58,gain:0.25}); tone(760,0.14,{type:"sine",delay:0.08,gain:0.16}); break;
+        case "quake": noise(0.4,{freq:320,endFreq:70,gain:0.25}); seq([110,92,78,65],0.08,{type:"sawtooth",gain:0.23}); break;
+        case "whirl": noise(0.24,{freq:2400,endFreq:600,gain:0.2}); seq([330,440,554,440],0.05,{type:"sawtooth",gain:0.18}); break;
+        case "lunge": tone(260,0.18,{type:"sawtooth",endFreq:680,gain:0.22}); noise(0.12,{freq:1800,delay:0.06,gain:0.18}); break;
+        case "pierceShot": tone(880,0.22,{type:"triangle",endFreq:280,gain:0.22}); noise(0.16,{freq:3000,gain:0.14}); break;
+        case "arrowRain": for(let i=0;i<5;i++) tone(740-i*40,0.1,{type:"triangle",endFreq:260,delay:i*0.05,gain:0.15}); break;
+        case "fireball": tone(360,0.22,{type:"sawtooth",endFreq:120,gain:0.22}); noise(0.32,{freq:950,endFreq:180,delay:0.12,gain:0.24}); break;
+        case "frost": seq([880,1046,1318,987,1174],0.055,{type:"sine",gain:0.18}); noise(0.26,{freq:3400,endFreq:1600,gain:0.13}); break;
+        case "curse": seq([246,233,207,185],0.075,{type:"sawtooth",gain:0.2}); break;
+        case "drain": seq([220,293,392,523,659],0.06,{type:"sine",gain:0.2}); break;
+        case "holyShield": seq([523,659,784,1046],0.065,{type:"triangle",gain:0.2}); break;
+        case "judgement": seq([392,523,784],0.055,{type:"square",gain:0.22}); tone(140,0.22,{type:"sawtooth",endFreq:65,delay:0.1,gain:0.22}); break;
+        case "rage": seq([146,185,220,293],0.06,{type:"sawtooth",gain:0.23}); break;
+        case "leap": tone(200,0.16,{type:"triangle",endFreq:480,gain:0.18}); tone(130,0.24,{type:"square",endFreq:55,delay:0.14,gain:0.25}); noise(0.2,{freq:450,delay:0.14,gain:0.2}); break;
+        case "vanish": noise(0.24,{freq:2600,endFreq:500,gain:0.16}); tone(660,0.18,{type:"sine",endFreq:220,gain:0.13}); break;
+        case "execute": tone(780,0.09,{type:"square",endFreq:190,gain:0.24}); tone(180,0.2,{type:"sawtooth",endFreq:55,delay:0.07,gain:0.25}); break;
+        default: seq([440,660],0.06,{type:"triangle",gain:0.18});
+      }
+    },
     potion:()=>seq([392,523,659,784],0.055,{type:"sine"}), consumable:(type)=>{const map={heal:[392,523,659],cleanse:[523,659,784],fire:[360,240,120],stun:[110,92,78],smoke:[660,440,220],ward:[523,659,784],poison:[246,207,185],torch:[440,587,880],key:[523,659,784,1046]};seq(map[type]||[440,660],0.055,{type:"triangle"});},
     chestOpen:(special=false)=>seq(special?[392,494,587,784,988]:[330,440,554,659],0.06,{type:"triangle"}),
-    mimic:()=>seq([196,185,165,131],0.07,{type:"sawtooth"}), pickup:(rarity="common")=>seq(rarity==="legendary"||rarity==="epic"?[523,659,784,1046,1318]:rarity==="rare"||rarity==="uncommon"?[494,659,880]:[523,698],0.055,{type:"triangle"}),
+    mimic:()=>seq([196,185,165,131],0.07,{type:"sawtooth"}), pickup:(rarity="common")=>seq(rarity==="legend"||rarity==="mythic"||rarity==="legendary"||rarity==="epic"?[523,659,784,1046,1318]:rarity==="rare"||rarity==="uncommon"?[494,659,880]:[523,698],0.055,{type:"triangle"}),
     equip:()=>tone(310,0.07,{endFreq:460}), gold:()=>seq([988,1318],0.045,{type:"sine"}),
     levelUp:()=>seq([392,494,587,784,659,1046],0.075,{gain:0.22}), skillTree:()=>seq([523,659,988],0.06,{type:"triangle"}),
     craft:()=>{seq([620,420,740],0.08);noise(0.08,{freq:2800});}, enchant:()=>seq([440,554,659,880,1109],0.055,{type:"sine"}),
