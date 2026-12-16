@@ -1783,7 +1783,8 @@ function enemyTelegraphTiles(enemy) {
   if (enemy.bossPending?.tiles?.length) return enemy.bossPending.tiles;
   const dist = distance(enemy, hero);
   if (dist === 1) return [{ x: hero.x, y: hero.y }];
-  if (enemy.ranged && dist <= enemy.ranged) return [{ x: hero.x, y: hero.y }];
+  if (enemy.ranged && dist <= enemy.ranged && hasLineOfSight(enemy, hero)) return [{ x: hero.x, y: hero.y }];
+  if ((enemy.charge && dist <= 4) || (enemy.fast && dist <= 2)) return [{ x: hero.x, y: hero.y }];
   return [];
 }
 
@@ -3579,16 +3580,15 @@ function actMercenary() {
     if (target.hp <= 0) killMonster(target);
     return;
   }
-  const destination = target && distance(merc, target) > 4 ? target : hero;
-  if (distance(merc, destination) <= (destination === hero ? 2 : 1)) return;
-  const options = DIRECTIONS.map(direction => ({ x: merc.x + direction.x, y: merc.y + direction.y }))
-    .filter(point => inBounds(point.x, point.y) && !isWall(point.x, point.y) &&
-      !(point.x === hero.x && point.y === hero.y) && !monsterOccupies(point.x, point.y));
-  options.sort((a, b) => distance(a, destination) - distance(b, destination));
-  const next = options[0];
-  if (next && distance(next, destination) < distance(merc, destination)) {
+  const destination = target || hero;
+  if (!target && distance(merc, hero) <= 2) return;
+  const occupied = new Set(currentFloor.enemies
+    .filter(enemy => enemy !== target)
+    .map(enemy => `${enemy.x},${enemy.y}`));
+  const step = findPathStep(merc, destination, occupied);
+  if (step && !(step.x === hero.x && step.y === hero.y)) {
     merc.moveFrom = { x: merc.x, y: merc.y };
-    merc.x = next.x; merc.y = next.y; merc.moveAt = performance.now();
+    merc.x = step.x; merc.y = step.y; merc.moveAt = performance.now();
   }
 }
 
