@@ -124,10 +124,10 @@ const GEAR_ITEMS = (() => {
 })();
 
 GEAR_ITEMS.push(
-{id:"crafted-wolf-warden",slot:"armor",rarity:"legend",name:"Giáp Hộ Vệ Bầy Sói",theme:"dodge",tag:"dodge",model:"scale",colors:["#6c6254","#24252a","#d7bd8a"],stats:{def:4,maxHp:12,dodge:5},visualEffect:"wolf",description:"+4 giáp · +12 HP · +5% né tránh"},
-{id:"crafted-venom-stalker",slot:"armor",rarity:"legend",name:"Giáp Kẻ Săn Nọc",theme:"poison",tag:"poison",model:"leather",colors:["#7d9651","#26331f","#c8df79"],stats:{def:3,poisonResistance:0.25,dodge:3,atk:-1},visualEffect:"venom",description:"+3 giáp · +25% kháng độc · +3% né tránh · −1 ATK"},
-{id:"crafted-ashen-plate",slot:"armor",rarity:"mythic",name:"Giáp Tro Tàn",theme:"burn",tag:"burn",model:"plate",colors:["#9b5140","#38201f","#ffb45e"],stats:{def:6,maxHp:18,fireResistance:0.3,dodge:-5},visualEffect:"ember",description:"+6 giáp · +18 HP · +30% kháng lửa · −5% né tránh"},
-{id:"crafted-spore-mantle",slot:"armor",rarity:"legend",name:"Áo Choàng Bào Tử",theme:"ward",tag:"ward",model:"mantle",colors:["#82925a","#293322","#d7e7a0"],stats:{def:2,maxMana:10,manaRegen:1,poisonResistance:0.15,atk:-1},visualEffect:"spore",description:"+2 giáp · +10 MP · +1 hồi MP/lượt · +15% kháng độc · −1 ATK"}
+{id:"crafted-wolf-warden",craftedOnly:true,slot:"armor",rarity:"legend",name:"Giáp Hộ Vệ Bầy Sói",theme:"dodge",tag:"dodge",model:"scale",colors:["#6c6254","#24252a","#d7bd8a"],stats:{def:4,maxHp:12,dodge:5},visualEffect:"wolf",description:"+4 giáp · +12 HP · +5% né tránh"},
+{id:"crafted-venom-stalker",craftedOnly:true,slot:"armor",rarity:"legend",name:"Giáp Kẻ Săn Nọc",theme:"poison",tag:"poison",model:"leather",colors:["#7d9651","#26331f","#c8df79"],stats:{def:3,poisonResistance:0.25,dodge:3,atk:-1},visualEffect:"venom",description:"+3 giáp · +25% kháng độc · +3% né tránh · −1 ATK"},
+{id:"crafted-ashen-plate",craftedOnly:true,slot:"armor",rarity:"mythic",name:"Giáp Tro Tàn",theme:"burn",tag:"burn",model:"plate",colors:["#9b5140","#38201f","#ffb45e"],stats:{def:6,maxHp:18,fireResistance:0.3,dodge:-5},visualEffect:"ember",description:"+6 giáp · +18 HP · +30% kháng lửa · −5% né tránh"},
+{id:"crafted-spore-mantle",craftedOnly:true,slot:"armor",rarity:"legend",name:"Áo Choàng Bào Tử",theme:"ward",tag:"ward",model:"mantle",colors:["#82925a","#293322","#d7e7a0"],stats:{def:2,maxMana:10,manaRegen:1,poisonResistance:0.15,atk:-1},visualEffect:"spore",description:"+2 giáp · +10 MP · +1 hồi MP/lượt · +15% kháng độc · −1 ATK"}
 );
 const GEAR_LOOT_TABLES = Object.freeze({
   monster: { chance: 0.14, rarity: "depth", allowTotem: false },
