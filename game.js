@@ -746,6 +746,14 @@ function skillTreeUpgrade(branch) {
   return RPGSkills.nodeFor(hero?.classId, branch, treeRank(branch));
 }
 
+function skillComboValue(skillId, key) {
+  return RPGSkills.comboValue(hero?.classId, skillId, hero?.skillTree, key);
+}
+
+function skillComboDamage(skillId) {
+  return RPGSkills.comboDamageMultiplier(hero?.classId, skillId, hero?.skillTree);
+}
+
 function equipItem(item, spendTurn = true) {
   if (!item) return;
   const slot = item.slot;
@@ -2330,28 +2338,36 @@ function openSkillTree() {
   ui.overlayContent.className = "overlay-card skill-tree-overlay";
   const spentPoints = Object.values(hero.skillTree || {}).reduce((sum, rank) => sum + rank, 0);
   const respecCost = RPGSkills.respecCost(hero.skillTree);
-  ui.overlayContent.innerHTML = `<p class="eyebrow">CẤP ${hero.level} · ${hero.skillPoints || 0} ĐIỂM CHƯA DÙNG</p><h2>Cây kỹ năng</h2><p>Chọn một nút để cộng điểm. Cấp 2 mở nâng cấp kỹ năng thực tế; điểm có thể hoàn lại bằng cách đặt lại cây.</p><div class="tree-core"><span>✦</span><b>${classById(hero.classId).name}</b><small>${hero.skillPoints ? "CHỌN NÚT ĐỂ NÂNG" : "CHƯA CÓ ĐIỂM NÂNG CẤP"}</small></div><div class="tree-branches"></div><div class="tree-builds"></div><button class="event-action tree-respec" ${spentPoints ? "" : "disabled"}><span>Đặt lại cây kỹ năng</span><small>${spentPoints} điểm hoàn lại · ${respecCost} vàng</small></button><button class="overlay-close">ĐÓNG CÂY KỸ NĂNG</button>`;
+  ui.overlayContent.innerHTML = `<p class="eyebrow">CẤP ${hero.level} · ${hero.skillPoints || 0} ĐIỂM CHƯA DÙNG</p><h2>Cây kỹ năng</h2><p>Chọn một nút để cộng điểm. Cấp 2 mở nâng cấp kỹ năng thực tế; điểm có thể hoàn lại bằng cách đặt lại cây.</p><div class="tree-core"><span>✦</span><b>${classById(hero.classId).name}</b><small>${hero.skillPoints ? "CHỌN NÚT ĐỂ NÂNG" : "CHƯA CÓ ĐIỂM NÂNG CẤP"}</small></div><div class="tree-branches"></div><div class="tree-builds"></div><section class="tree-combos"></section><button class="event-action tree-respec" ${spentPoints ? "" : "disabled"}><span>Đặt lại cây kỹ năng</span><small>${spentPoints} điểm hoàn lại · ${respecCost} vàng</small></button><button class="overlay-close">ĐÓNG CÂY KỸ NĂNG</button>`;
   const branchList = ui.overlayContent.querySelector(".tree-branches");
   for (const branch of data) {
     const option = document.createElement("button");
     option.type = "button";
     option.className = `tree-branch tree-choice ${branch.rank ? "branch-active" : ""}`;
-    option.disabled = !hero.skillPoints || branch.rank >= 5;
+    option.disabled = !hero.skillPoints || branch.rank >= 15;
     const upgrade = skillTreeUpgrade(branch.id);
     const upgradeCopy = upgrade
       ? `<small class="tree-unlocked">MỞ KHÓA · ${upgrade.name}: ${upgrade.text}</small>`
       : `<small>MỐC 2 · ${branch.upgrade}</small>`;
-    const nodes = Array.from({ length: 5 }, (_, index) =>
+    const nodes = Array.from({ length: 15 }, (_, index) =>
       `<i class="tree-node ${index < branch.rank ? "node-filled" : ""}">${index + 1}</i>`
     ).join("");
-    option.innerHTML = `<canvas width="38" height="38"></canvas><span class="tree-branch-copy"><b>${branch.name}</b><small>${branch.description}</small>${upgradeCopy}<span class="tree-rank-track">${nodes}</span></span><i class="tree-rank">${branch.rank}/5</i>`;
+    option.innerHTML = `<canvas width="38" height="38"></canvas><span class="tree-branch-copy"><b>${branch.name}</b><small>${branch.description}</small>${upgradeCopy}<span class="tree-rank-track">${nodes}</span></span><i class="tree-rank">${branch.rank}/15</i>`;
     option.querySelector("canvas").replaceWith(branch.icon);
     option.addEventListener("click", () => chooseTreeBranch(branch.id));
     branchList.append(option);
   }
   ui.overlayContent.querySelector(".tree-builds").innerHTML = builds.length
-    ? `CỘNG HƯỞNG: ${builds.map(build => `<span>${build.name}</span>`).join(" · ")}`
-    : "CỘNG HƯỞNG: đầu tư ít nhất một điểm vào hai nhánh khác nhau.";
+    ? `NỘI TẠI KẾT HỢP: ${builds.map(build => `<span>${build.name}</span>`).join(" · ")}`
+    : "NỘI TẠI KẾT HỢP: đầu tư vào hai nhánh để kích hoạt cộng hưởng.";
+  const activeCombos = RPGSkills.activeCombos(hero.classId, hero.skillTree);
+  const comboData = RPGSkills.CLASS_COMBOS[hero.classId] || [];
+  ui.overlayContent.querySelector(".tree-combos").innerHTML = `<h3>THỨC TỈNH KỸ NĂNG · ${activeCombos.length}/${comboData.length}</h3><div class="tree-combo-grid">${comboData.map(combo => {
+    const unlocked = activeCombos.some(active => active.id === combo.id);
+    const requirement = Object.entries(combo.required).map(([branch, rank]) => `${BRANCH_LABELS[branch]} ${rank}`).join(" + ");
+    const skillName = classById(hero.classId).skills.find(skill => skill.id === combo.skillId)?.name || combo.skillId;
+    return `<article class="tree-combo ${unlocked ? "combo-unlocked" : ""}"><b>${unlocked ? "✦ " : "◇ "}${combo.name}</b><small>${skillName} · ${requirement}</small><span>${combo.text}</span></article>`;
+  }).join("")}</div>`;
   ui.overlayContent.querySelector(".tree-respec").addEventListener("click", () => {
     if (!spentPoints || !purchaseWithGold(respecCost, () => {
       hero.skillTree = { str: 0, agi: 0, int: 0, def: 0, luck: 0 };
@@ -2369,15 +2385,19 @@ function openSkillTree() {
 }
 
 function chooseTreeBranch(branch) {
-  if (!hero || !hero.skillPoints || treeRank(branch) >= 5) return;
+  if (!hero || !hero.skillPoints || treeRank(branch) >= 15) return;
+  const previousCombos = new Set(RPGSkills.activeCombos(hero.classId, hero.skillTree).map(combo => combo.id));
   hero.skillTree[branch]++;
   hero.skillPoints--;
+  const newlyUnlocked = RPGSkills.activeCombos(hero.classId, hero.skillTree).filter(combo => !previousCombos.has(combo.id));
   if (typeof RPGCodex !== "undefined") {
     RPGCodex.setDiscovery(`tree:${hero.classId}:${branch}`, "discovered", "Nâng nhánh cây kỹ năng");
     RPGCodex.record("skill-tree-upgraded", { id: branch, title: branchData(branch).name, rank: treeRank(branch) });
   }
   hero.hp = Math.min(effectiveMaxHp(), hero.hp + (branch === "def" ? 2 : 0));
-  setMessage(`${branchData(branch).name} đạt cấp ${treeRank(branch)}. Nội tại mới đã được kích hoạt.`);
+  setMessage(newlyUnlocked.length
+    ? `${branchData(branch).name} đạt cấp ${treeRank(branch)}. Mở khóa combo: ${newlyUnlocked.map(combo => combo.name).join(", ")}.`
+    : `${branchData(branch).name} đạt cấp ${treeRank(branch)}. Nội tại nhánh được tăng cường.`);
   render();
   openSkillTree();
 }
@@ -2481,6 +2501,7 @@ function heroDamage(enemy, multiplier = 1, options = {}) {
   const skillId = options.skill && hero.activeSkillIndex >= 0
     ? classById(hero.classId).skills[hero.activeSkillIndex]?.id
     : null;
+  if (options.skill && skillId) damage *= skillComboDamage(skillId);
   const damageType = options.damageType || (options.skill
     ? skillDamageType(skillId, hero.classId)
     : "physical");
@@ -2680,9 +2701,9 @@ function killMonster(enemy) {
 }
 
 function gainXp(amount) {
-  if (!amount) return;
+  if (!amount || hero.level >= 15) return;
   hero.xp += amount;
-  while (hero.xp >= hero.xpNext) {
+  while (hero.xp >= hero.xpNext && hero.level < 15) {
     hero.xp -= hero.xpNext;
     hero.level++;
     hero.xpNext = Math.ceil(hero.xpNext * 1.35);
@@ -2697,6 +2718,11 @@ function gainXp(amount) {
       milestoneReward = true;
     }
     setMessage(`Lên cấp ${hero.level}! +1 ATK, +3 HP tối đa và một điểm nội tại.${milestoneReward ? " Thưởng mốc: thêm vàng." : ""}`);
+  }
+  if (hero.level >= 15) {
+    hero.xp = 0;
+    hero.xpNext = 0;
+    setMessage("Đã đạt cấp tối đa 15. Kinh nghiệm không còn tăng cấp.");
   }
 }
 
@@ -2734,7 +2760,8 @@ function skillCooldown(index) {
     .reduce((sum, modifier) => sum + modifier.value, 0);
   const equipmentCd = Math.round(gearStat("cd")) + Math.floor(skill.cd * Math.min(0.4, Math.max(0, effectiveCooldownReduction())));
   const attackSpeedCd = Math.floor(skill.cd * Math.min(0.2, Math.max(0, effectiveModifierValue("attackSpeed"))));
-  return Math.max(1, skill.cd - mageBonus - hero.cdBonus[index] - equipmentCd - attackSpeedCd - Math.round(treeStat("cd")) - treeCd);
+  const comboCd = skillComboValue(skill.id, "cooldownReduction");
+  return Math.max(1, skill.cd - mageBonus - hero.cdBonus[index] - equipmentCd - attackSpeedCd - Math.round(treeStat("cd")) - treeCd - comboCd);
 }
 
 function useSkill(index) {
@@ -2752,6 +2779,9 @@ function useSkill(index) {
   if (!success) return;
   hero.mana = Math.max(0, hero.mana - manaCost);
   hero.cd[index] = skillCooldown(index);
+  const castSkillId = classById(hero.classId).skills[index].id;
+  const castShield = skillComboValue(castSkillId, "shieldOnCast");
+  if (castShield) { hero.shield += castShield; hero.shieldTurns = Math.max(hero.shieldTurns || 0, 2); }
   if (treeRank("def") >= 2) {
     hero.skillWard = Math.max(hero.skillWard || 0, 2);
     hero.skillWardTurns = Math.max(hero.skillWardTurns || 0, 2);
@@ -2799,7 +2829,7 @@ function performSkill(index) {
         }
       });
       if (stunnedCount) {
-        const gainedShield = Math.min(10, stunnedCount * 2);
+        const gainedShield = Math.min(10, stunnedCount * (2 + skillComboValue("quake", "shieldPerTarget")));
         hero.shield += gainedShield;
         hero.shieldTurns = Math.max(hero.shieldTurns, 3);
       }
@@ -2807,14 +2837,14 @@ function performSkill(index) {
       return true;
     case "whirl":
       target = currentFloor.enemies.filter(item =>
-        Math.max(Math.abs(item.x - hero.x), Math.abs(item.y - hero.y)) <= 1
+        Math.max(Math.abs(item.x - hero.x), Math.abs(item.y - hero.y)) <= 1 + skillComboValue("whirl", "radiusBonus")
       );
       if (!target.length) return noTarget();
       target.forEach(item => attackMonster(item, 1.5, { skill: true }));
       setMessage(`Kiếm Vũ quét trúng ${target.length} mục tiêu quanh bạn.`);
       return true;
     case "lunge":
-      for (let step = 1; step <= 4; step++) {
+      for (let step = 1; step <= 4 + skillComboValue("lunge", "rangeBonus"); step++) {
         const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
         if (isWall(x, y)) break;
         enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
@@ -2827,7 +2857,7 @@ function performSkill(index) {
       }
       return noTarget();
     case "pierceShot":
-      for (let step = 1; step <= 7; step++) {
+      for (let step = 1; step <= 7 + skillComboValue("pierceShot", "rangeBonus"); step++) {
         const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
         if (isWall(x, y)) break;
         enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
@@ -2839,7 +2869,7 @@ function performSkill(index) {
       if (!hit) return noTarget();
       return true;
     case "arrowRain":
-      target = currentFloor.enemies.filter(item => distance(hero, item) <= 5 && hasLineOfSight(hero, item));
+      target = currentFloor.enemies.filter(item => distance(hero, item) <= 5 + skillComboValue("arrowRain", "rangeBonus") && hasLineOfSight(hero, item));
       if (!target.length) return noTarget();
       target.forEach(item => attackMonster(item, 1.05, { skill: true, ranged: true }));
       return true;
@@ -2856,7 +2886,7 @@ function performSkill(index) {
       for (const item of [...currentFloor.enemies]) {
         if (Math.abs(item.x - center.x) <= 1 && Math.abs(item.y - center.y) <= 1) {
           attackMonster(item, 2, { skill: true, ranged: true });
-          item.burn = Math.max(item.burn, 3);
+          item.burn = Math.max(item.burn, 3 + skillComboValue("fireball", "durationBonus"));
           hit = true;
         }
       }
@@ -2867,7 +2897,7 @@ function performSkill(index) {
       if (!target.length) return noTarget();
       target.forEach(item => {
         attackMonster(item, 1.2, { skill: true });
-        item.freeze = Math.max(item.freeze, 2 + Math.floor(gearStat("freeze")) + (treeRank("int") >= 2 ? 1 : 0));
+        item.freeze = Math.max(item.freeze, 2 + Math.floor(gearStat("freeze")) + (treeRank("int") >= 2 ? 1 : 0) + skillComboValue("frost", "statusBonus"));
       });
       return true;
     case "curse":
@@ -2875,7 +2905,7 @@ function performSkill(index) {
       if (!enemy) return noTarget();
       attackMonster(enemy, 1.1, { skill: true, ranged: true });
       if (currentFloor.enemies.includes(enemy)) {
-        enemy.poison = Math.max(enemy.poison, 5);
+        enemy.poison = Math.max(enemy.poison, 5 + skillComboValue("curse", "durationBonus"));
         if (!enemy.curseWeakened) {
           enemy.atk = Math.max(1, Math.floor(enemy.atk * 0.7));
           enemy.curseWeakened = true;
@@ -2891,7 +2921,7 @@ function performSkill(index) {
         const before = enemy.hp;
         attackMonster(enemy, 1.85, { skill: true, ranged: true });
         const hpBeforeHeal = hero.hp;
-        healHero(Math.floor(Math.max(0, before - Math.max(0, enemy.hp)) * 0.7));
+        healHero(Math.floor(Math.max(0, before - Math.max(0, enemy.hp)) * (0.7 + skillComboValue("drain", "healRatioBonus"))));
         const healed = hero.hp - hpBeforeHeal;
         if (healed > 0) {
           RPGCombatAnimation.emit("heal", hero.x, hero.y, "#8de3a1", 1);
@@ -2900,9 +2930,9 @@ function performSkill(index) {
       }
       return true;
     case "holyShield":
-      hero.shield = Math.max(hero.shield, 10 + 2 * hero.def);
-      hero.shieldTurns = 5;
-      hero.holyRetaliation = 0.3;
+      hero.shield = Math.max(hero.shield, Math.ceil((10 + 2 * hero.def) * (1 + skillComboValue("holyShield", "shieldMultiplier"))));
+      hero.shieldTurns = 5 + skillComboValue("holyShield", "durationBonus");
+      hero.holyRetaliation = 0.3 + skillComboValue("holyShield", "reflectionBonus");
       hero.holyRetaliationTurns = 3;
       hero.poison = 0;
       hero.burn = 0;
@@ -2924,8 +2954,9 @@ function performSkill(index) {
       }
       return true;
     case "rage":
-      hero.rage = 5;
-      setMessage("Huyết Cuồng: +75% tấn công và hút thêm 25% sát thương gây ra thành HP trong 4 lượt.");
+      hero.rage = 4 + skillComboValue("rage", "durationBonus");
+      hero.rageBonus = skillComboValue("rage", "rageBonus");
+      setMessage("Huyết Cuồng: tăng sức tấn công và hút máu trong thời gian hiệu lực.");
       return true;
     case "leap":
       target = { x: hero.x, y: hero.y };
@@ -2951,8 +2982,10 @@ function performSkill(index) {
       });
       return true;
     case "vanish":
-      hero.invisible = 4;
+      hero.invisible = 4 + skillComboValue("vanish", "durationBonus");
       hero.guaranteedCrit = true;
+      const vanishShield = skillComboValue("vanish", "shieldOnCast");
+      if (vanishShield) { hero.shield += vanishShield; hero.shieldTurns = Math.max(hero.shieldTurns || 0, 2); }
       setMessage("Bạn tan vào bóng tối. Đòn kế tiếp chắc chắn chí mạng.");
       return true;
     case "execute":
@@ -2964,7 +2997,7 @@ function performSkill(index) {
           hero.x = step.x;
           hero.y = step.y;
         }
-        const lethal = enemy.hp / enemy.maxHp < 0.3;
+        const lethal = enemy.hp / enemy.maxHp < 0.3 + skillComboValue("execute", "executeThreshold");
         attackMonster(enemy, lethal && enemy.boss ? 3.25 : 2.25, { skill: true, ranged: true });
         if (lethal && !enemy.boss && currentFloor.enemies.includes(enemy)) {
           enemy.hp = 0;
@@ -2981,7 +3014,8 @@ function performSkill(index) {
 function applyStun(enemy, duration) {
   if (!currentFloor.enemies.includes(enemy)) return;
   const newlyStunned = enemy.stun === 0;
-  enemy.stun = Math.max(enemy.stun, duration + (treeRank("int") >= 2 ? 1 : 0) + effectiveStatusDuration());
+  const activeSkillId = hero.activeSkillIndex >= 0 ? classById(hero.classId).skills[hero.activeSkillIndex]?.id : null;
+  enemy.stun = Math.max(enemy.stun, duration + (treeRank("int") >= 2 ? 1 : 0) + effectiveStatusDuration() + (activeSkillId ? skillComboValue(activeSkillId, "statusBonus") : 0));
   if (newlyStunned && hero.classId === "mace") healHero(2);
 }
 
