@@ -3905,24 +3905,38 @@ const BOSS_SKILLS = {
 
 function bossSkillTiles(enemy, skill, target) {
   const tiles = [];
-  if (skill.shape === "line" || skill.shape === "cone") {
-    const dx = Math.sign(target.x - enemy.x), dy = Math.sign(target.y - enemy.y);
-    const axis = Math.abs(target.x - enemy.x) >= Math.abs(target.y - enemy.y) ? { x: dx, y: 0 } : { x: 0, y: dy };
-    const side = { x: -axis.y, y: axis.x };
+  const dx = target.x - enemy.x, dy = target.y - enemy.y;
+  const targetDistance = Math.max(Math.abs(dx), Math.abs(dy));
+  if (skill.shape === "line") {
+    const axis = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
     for (let step = 1; step <= skill.length; step++) {
-      const width = skill.shape === "cone" ? Math.min(skill.width || 1, Math.floor(step / 3)) : 0;
+      const point = { x: enemy.x + axis.x * step, y: enemy.y + axis.y * step };
+      if (!inBounds(point.x, point.y) || isWall(point.x, point.y)) break;
+      tiles.push(point);
+    }
+    return tiles;
+  }
+  if (skill.shape === "cone") {
+    const steps = Math.max(1, Math.min(skill.length, targetDistance));
+    const unitX = dx / Math.max(1, targetDistance), unitY = dy / Math.max(1, targetDistance);
+    const sideX = -unitY, sideY = unitX;
+    for (let step = 1; step <= steps; step++) {
+      const centerX = enemy.x + unitX * step, centerY = enemy.y + unitY * step;
+      const width = step < steps ? Math.min(skill.width || 1, Math.floor(step / 3)) : 0;
       for (let lateral = -width; lateral <= width; lateral++) {
-        const point = { x: enemy.x + axis.x * step + side.x * lateral, y: enemy.y + axis.y * step + side.y * lateral };
-        if (!inBounds(point.x, point.y) || isWall(point.x, point.y)) continue;
-        tiles.push(point);
+        const point = { x: Math.round(centerX + sideX * lateral), y: Math.round(centerY + sideY * lateral) };
+        if (inBounds(point.x, point.y) && !isWall(point.x, point.y) && !tiles.some(tile => tile.x === point.x && tile.y === point.y)) tiles.push(point);
       }
     }
     return tiles;
   }
-  for (let y = target.y - skill.radius; y <= target.y + skill.radius; y++) {
-    for (let x = target.x - skill.radius; x <= target.x + skill.radius; x++) {
-      const dx = Math.abs(x - target.x), dy = Math.abs(y - target.y);
-      const inside = skill.shape === "cross" ? dx + dy <= skill.radius : Math.max(dx, dy) <= skill.radius;
+  const radius = Math.min(skill.radius, Math.max(1, targetDistance - 1));
+  const axis = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
+  const center = { x: target.x - axis.x * radius, y: target.y - axis.y * radius };
+  for (let y = center.y - radius; y <= center.y + radius; y++) {
+    for (let x = center.x - radius; x <= center.x + radius; x++) {
+      const offsetX = Math.abs(x - center.x), offsetY = Math.abs(y - center.y);
+      const inside = skill.shape === "cross" ? offsetX + offsetY <= radius : Math.max(offsetX, offsetY) <= radius;
       if (inside && inBounds(x, y) && !isWall(x, y)) tiles.push({ x, y });
     }
   }
