@@ -150,6 +150,7 @@ let lootNotifications = [];
 let animationTime = 0;
 let animationHandle = 0;
 let combatPreview = { type: "attack", index: -1 };
+let examineMode = false;
 
 function classById(id) {
   return CLASSES.find(heroClass => heroClass.id === id);
@@ -1414,7 +1415,9 @@ function buildFloor() {
     occupied.add(key);
   }
   const floorRandom = grid.random || Math.random;
-  const eventCount = bossFloor ? 0 : Math.min(5, 3 + Math.floor(floorRandom() * 3));
+  // Events must never consume every available room. Reserve at least two rooms for combat.
+  const eventRoomBudget = Math.max(0, currentFloor.rooms.filter(room => room.role === "unassigned").length - 2);
+  const eventCount = bossFloor ? 0 : Math.min(eventRoomBudget, 1 + Math.floor(floorRandom() * 2));
   const availableEvents = [...EVENT_KEYS];
   const eventRooms = currentFloor.rooms.filter(room => room.role === "unassigned");
   for (let i = eventRooms.length - 1; i > 0; i--) {
@@ -1442,7 +1445,7 @@ function buildFloor() {
   }
   const monsterIds = bossFloor ? biome.monsters.slice(0, 3) : biome.monsters;
   const combatRooms = currentFloor.rooms.filter(room => room.role === "unassigned");
-  const monstersPerRoom = bossFloor || miniBossFloor ? 1 : Math.min(4, 2 + Math.floor((floorDepth() - 1) / 10));
+  const monstersPerRoom = bossFloor || miniBossFloor ? 2 : Math.min(4, 2 + Math.floor((floorDepth() - 1) / 10));
   for (const room of combatRooms) {
     room.role = "combat";
     const roomTiles = openTiles.filter(pos => pos.x > room.x && pos.x < room.x + room.width - 1 && pos.y > room.y && pos.y < room.y + room.height - 1 && !occupied.has(`${pos.x},${pos.y}`));
@@ -1460,6 +1463,21 @@ function buildFloor() {
     const miniBossSpot = { x: miniBossRoom.cx, y: miniBossRoom.cy };
     occupied.add(`${miniBossSpot.x},${miniBossSpot.y}`);
     currentFloor.enemies.push(createMonster(biome.boss, miniBossSpot.x, miniBossSpot.y, { miniBoss: true }));
+  }
+  // Safety net: a floor must not roll into an empty dungeon because room allocation
+  // or a small procedural layout left too few eligible combat-room tiles.
+  const minimumRegularEnemies = bossFloor ? 4 : miniBossFloor ? 4 : 6;
+  const regularEnemyCount = () => currentFloor.enemies.filter(enemy => !enemy.boss && !enemy.miniBoss).length;
+  if (regularEnemyCount() < minimumRegularEnemies) {
+    const fallbackTiles = openTiles
+      .filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 2)
+      .sort(() => floorRandom() - 0.5);
+    while (regularEnemyCount() < minimumRegularEnemies && fallbackTiles.length) {
+      const spawn = fallbackTiles.pop();
+      occupied.add(`${spawn.x},${spawn.y}`);
+      const monsterId = monsterIds[Math.floor(floorRandom() * monsterIds.length)];
+      currentFloor.enemies.push(createMonster(monsterId, spawn.x, spawn.y));
+    }
   }
   if (bossFloor) {
     const bossRoom = currentFloor.rooms.find(room => room.role === "bossArena");
@@ -2510,7 +2528,7 @@ function revealVisible() {
       if (isVisible(x, y)) currentFloor.explored.add(`${x},${y}`);
     }
   }
-  for(const trap of currentFloor.traps||[])if(isVisible(trap.x,trap.y))trap.revealed=true;
+  // Hidden traps are not exposed by ordinary line of sight; the player must search.
   const milestone = Math.floor(currentFloor.explored.size / 120);
   while (currentFloor.explorationMilestone < milestone) {
     currentFloor.explorationMilestone++;
@@ -5150,6 +5168,71 @@ function revealEntireMap() {
   setMessage("Bản đồ tầng này đã được mở hoàn toàn.");
 }
 
+function searchNearby() {
+  if (!hero || gameEnded || overlayAction) return;
+  const found = (currentFloor.traps || []).filter(trap =>
+    trap.armed && !trap.revealed && Math.max(Math.abs(trap.x - hero.x), Math.abs(trap.y - hero.y)) <= 1
+  );
+  for (const trap of found) {
+    trap.revealed = true;
+    trap.detectedAt = run.turns || 0;
+  }
+  if (found.length) {
+    const labels = { spikes: "chông", flame: "lửa", poison: "khí độc", snare: "dây siết", alarm: "chuông báo động" };
+    setMessage(`Bạn rà soát xung quanh và phát hiện ${found.length} bẫy: ${found.map(trap => labels[trap.kind] || "lạ").join(", ")}.`);
+  } else {
+    setMessage("Bạn rà soát khu vực xung quanh nhưng không phát hiện bẫy.");
+  }
+  render();
+  completeTurn([...hero.cd]);
+}
+
+function examineTile(x, y) {
+  if (!currentFloor || x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT) {
+    setMessage("Ô này nằm ngoài bản đồ.");
+    return;
+  }
+  const key = `${x},${y}`;
+  if (!currentFloor.explored.has(key) && !isVisible(x, y) && !revealMap) {
+    setMessage("Khu vực này chưa được khám phá.");
+    return;
+  }
+  const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+  const loot = currentFloor.loot.find(item => item.x === x && item.y === y);
+  const event = currentFloor.events.find(item => item.x === x && item.y === y);
+  const trap = currentFloor.traps.find(item => item.x === x && item.y === y);
+  let description = currentFloor.grid[y][x] === "#" ? "Tường đá" : "Nền dungeon";
+  if (currentFloor.grid[y][x] === "g") description = "Bụi cỏ — có thể che giấu bước chân.";
+  if (currentFloor.grid[y][x] === "s") description = "Nền cát.";
+  if (currentFloor.grid[y][x] === "b") description = "Nền thư viện.";
+  if (currentFloor.grid[y][x] === "^") description = "Nền đất cháy.";
+  if (x === EXIT.x && y === EXIT.y) description = "Cửa thoát sang tầng tiếp theo.";
+  if (enemy) description = `${enemy.name} · HP ${enemy.hp}/${enemy.maxHp}`;
+  if (event) description = `${EVENT_INFO[event.id]?.name || "Sự kiện"} · nhấn E khi đứng gần để tương tác.`;
+  if (loot) description = `Vật phẩm rơi: ${loot.item?.name || "vật phẩm"}.`;
+  if (trap?.revealed) description = `Bẫy ${({ spikes: "chông", flame: "lửa", poison: "độc", snare: "trói", alarm: "báo động" })[trap.kind] || "ẩn"} · ${trap.armed ? "đang kích hoạt" : "đã vô hiệu"}.`;
+  else if (trap) description += " · Có dấu hiệu bất thường, hãy dùng Tìm kiếm.";
+  setMessage(`Ô (${x}, ${y}): ${description}`);
+}
+
+function handleCanvasExamine(event) {
+  if (!examineMode || !hero || gameEnded || overlayAction) return;
+  const rect = ui.canvas.getBoundingClientRect();
+  const screenX = (event.clientX - rect.left) * (ui.canvas.width / rect.width);
+  const screenY = (event.clientY - rect.top) * (ui.canvas.height / rect.height);
+  const cameraZoom = CAMERA_SCALE + Math.max(0, Number(settings.zoom) - 6) * 0.075;
+  const cameraProgress = Math.min(1, Math.max(0, (performance.now() - hero.moveAt) / 180));
+  const cameraX = hero.moveFrom.x + (hero.x - hero.moveFrom.x) * cameraProgress;
+  const cameraY = hero.moveFrom.y + (hero.y - hero.moveFrom.y) * cameraProgress;
+  const offsetX = ui.canvas.width / 2 - (cameraX * TILE + TILE / 2) * cameraZoom;
+  const offsetY = ui.canvas.height / 2 - (cameraY * TILE + TILE / 2) * cameraZoom;
+  const x = Math.floor((screenX - offsetX) / (TILE * cameraZoom));
+  const y = Math.floor((screenY - offsetY) / (TILE * cameraZoom));
+  examineMode = false;
+  ui.canvas.style.cursor = "default";
+  examineTile(x, y);
+}
+
 function handleKey(event) {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (ui.classScreen.hidden === false && !ui.start.disabled && key === "Enter") {
@@ -5173,6 +5256,12 @@ function handleKey(event) {
   if (directions[key]) {
     event.preventDefault();
     movePlayer(...directions[key]);
+  } else if (key === "f") {
+    searchNearby();
+  } else if (key === "x") {
+    examineMode = !examineMode;
+    ui.canvas.style.cursor = examineMode ? "crosshair" : "default";
+    setMessage(examineMode ? "Chế độ Examine: nhấp vào một ô đã khám phá để xem thông tin. Nhấn X để hủy." : "Đã thoát chế độ Examine.");
   } else if (key === "q") {
     usePotion();
   } else if (key === "e") {
@@ -5418,3 +5507,4 @@ ui.treeButton.addEventListener("click", openSkillTree);
 ui.inventoryButton.addEventListener("click", () => openInventory());
 ui.equipmentSlots.forEach(button => button.addEventListener("click", () => openInventory(button.dataset.slot)));
 document.addEventListener("keydown", handleKey);
+ui.canvas.addEventListener("click", handleCanvasExamine);
