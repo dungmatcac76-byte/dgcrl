@@ -3318,7 +3318,7 @@ function useConsumable(index, fromInventory = false) {
       if(!hero.poison&&!hero.burn&&!hero.blind&&!hero.stickyTurns)return setMessage("Không có hiệu ứng bất lợi cần tẩy uế.");
       hero.poison=hero.burn=hero.blind=hero.stickyTurns=0;message="Dược tẩy uế loại bỏ các hiệu ứng bất lợi.";break;
     case "scout": {
-      const target=monsterOnRay(5),center=target?{x:target.x,y:target.y}:{x:hero.x+hero.facing.x*4,y:hero.y+hero.facing.y*4};
+      const target=monsterOnRay(5)?.enemy,center=target?{x:target.x,y:target.y}:{x:hero.x+hero.facing.x*4,y:hero.y+hero.facing.y*4};
       let revealed=0;for(const trap of currentFloor.traps||[])if(distance(trap,center)<=4){trap.revealed=true;revealed++;}
       currentFloor.scoutReveal={x:center.x,y:center.y,radius:4,turns:6+Math.ceil(item.potency)};revealVisible();
       message=`Bình trinh sát soi rõ khu vực; phát hiện ${revealed} bẫy.`;break;
