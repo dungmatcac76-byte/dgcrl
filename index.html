@@ -15,6 +15,7 @@
           <span class="brand-mark">✦</span><span>AI <b>DUNGEON</b> FINAL BOSS</span>
         </a>
         <span class="chapter-label">A TURN-BASED PIXEL ROGUELIKE</span>
+        <button id="toggle-sound-button" class="codex-top-button" type="button" title="Bật / Tắt âm thanh">🔊 ÂM THANH</button>
         <button id="open-codex-button" class="codex-top-button" type="button">✦ GRAND CODEX</button>
       </header>
 
@@ -38,6 +39,8 @@
         <button class="back-button" data-menu="home">← MENU CHÍNH</button>
         <div class="subscreen-heading"><p class="eyebrow">TÙY CHỈNH TRẢI NGHIỆM</p><h1>Cài đặt</h1></div>
         <div class="settings-grid">
+          <label class="setting-row"><span><b>Âm thanh & Nhạc nền</b><small>Bật hoặc tắt toàn bộ hiệu ứng và nhạc nền</small></span><input id="setting-sound" type="checkbox" checked></label>
+          <label class="setting-row range-row"><span><b>Âm lượng tổng</b><small>Điều chỉnh độ lớn âm thanh</small></span><input id="setting-volume" type="range" min="0" max="100" value="70"><output id="setting-volume-value">70%</output></label>
           <label class="setting-row"><span><b>Độ khó</b><small>Điều chỉnh sức mạnh quái vật</small></span><select id="setting-difficulty"><option value="story">Cốt truyện</option><option value="normal" selected>Phiêu lưu</option><option value="hard">Ác mộng</option></select></label>
           <label class="setting-row range-row"><span><b>Độ phóng bản đồ</b><small>Điều chỉnh tầm nhìn của dungeon</small></span><input id="setting-zoom" type="range" min="6" max="12" value="8"><output id="setting-zoom-value">8</output></label>
           <label class="setting-row"><span><b>Minimap</b><small>Hiện bản đồ thu nhỏ trong dungeon</small></span><input id="setting-minimap" type="checkbox" checked></label>
@@ -192,6 +195,7 @@
     <script src="rpg-skills.js"></script>
     <script src="combat-animation.js"></script>
     <script src="grand-codex.js"></script>
+    <script src="sound-engine.js"></script>
     <script src="game.js"></script>
   </body>
 </html>
