@@ -1512,7 +1512,7 @@ function createMonster(id, x, y, options = {}) {
       .filter(key => template[key] !== undefined)
       .map(key => [key, template[key]])),
     fast: Boolean(template.fast || gearStat("enemyFast")),
-    ...(miniBoss ? { summonEvery: template.summonEvery ? template.summonEvery + 3 : undefined, rangedEvery: template.rangedEvery ? template.rangedEvery + 2 : undefined } : {}),
+    ...(boss || miniBoss ? { ranged: 0, rangedEvery: undefined, summonEvery: template.summonEvery ? template.summonEvery + (miniBoss ? 3 : 2) : undefined } : {}),
     effects: { poison: template.poison || 0, burn: template.burn || 0, blind: template.blind || 0 }
   };
 }
