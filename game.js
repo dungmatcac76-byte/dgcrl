@@ -1632,6 +1632,14 @@ function drawEnemy(enemy, x, y, size) {
     ctx.fillRect(-size / 2, -size / 2, size, size);
   }
   ctx.restore();
+  if (state === "windup") {
+    const pulse = 0.5 + Math.sin(animationTime * 12 + enemy.animationSeed) * 0.5;
+    ctx.save(); ctx.globalAlpha = 0.45 + pulse * 0.45;
+    ctx.strokeStyle = enemy.boss ? "#ffd45e" : "#ff7659"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size * (0.48 + pulse * 0.12), 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = ctx.strokeStyle; ctx.fillRect(x + size / 2 - 2, y - 8 - pulse * 2, 4, 4);
+    ctx.restore();
+  }
   if (enemyIntent(enemy) === "attack" || enemyIntent(enemy) === "charge") {
     const poisonThreat = Boolean(enemy.effects?.poison);
     ctx.fillStyle = poisonThreat ? "#b9ed69" : "#ff7659";
@@ -3941,9 +3949,9 @@ function actEnemies() {
         monsterAttack(enemy, true, false, { projectileAlreadyEmitted: true, target: pending });
       } else if (pending.index >= pending.path.length) {
         enemy.rangedPending = null;
-        setMessage(`${enemy.name}'s projectile passed by without hitting you.`);
+        setMessage(`Đạn của ${enemy.name} bay qua mà không trúng bạn.`);
       } else {
-        setMessage(`${enemy.name}'s projectile is travelling toward you. Keep moving!`);
+        setMessage(`Đạn của ${enemy.name} đang bay tới — hãy tiếp tục di chuyển!`);
       }
       if (gameEnded) return;
       continue;
