@@ -235,6 +235,7 @@ function setGodMode(enabled) {
 
 function showPanel(panel) {
   activePanel = panel;
+  document.body.classList.toggle("on-main-menu", panel === "home");
   document.body.classList.toggle("in-run", panel === "game");
   updateGodModeUI();
   for (const [name, element] of Object.entries({
