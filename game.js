@@ -2010,7 +2010,6 @@ function drawMap() {
     ctx.strokeStyle = enemy.boss ? "#ffe08a" : "#ff8585";
     ctx.lineWidth = enemy.boss ? 2.4 : 1.6;
     for (const tile of tiles) {
-      if (!revealMap && !isVisible(tile.x, tile.y)) continue;
       ctx.fillRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
       ctx.strokeRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
     }
