@@ -915,3 +915,74 @@ body.in-run .inventory-tabs button.active,body.in-run .inventory-filters button.
 .guide-row b { color:#f0d18a; font:600 10px var(--mono); }
 .guide-row span { color:#aab4a7; font-size:10px; line-height:1.45; }
 @media (max-width:560px) { .guide-content { grid-template-columns:1fr; } .run-badges { flex-wrap:wrap; justify-content:flex-end; } }
+
+
+/* Main menu refresh — stone-framed pixel dungeon presentation */
+body.on-main-menu { background: #080806; }
+body.on-main-menu .app-shell { width: 100%; max-width: none; }
+body.on-main-menu .topbar, body.on-main-menu .page-footer { display: none; }
+body.on-main-menu #menu-screen { min-height: 100svh; height: 100svh; padding: 34px 22px; overflow: hidden; background:
+  radial-gradient(ellipse at 50% 45%, #79613a2b 0, transparent 47%),
+  linear-gradient(180deg, #08080666, #08080699),
+  repeating-linear-gradient(0deg, #17140e 0 2px, #0b0a07 2px 5px); }
+.menu-backdrop { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none;
+  background: radial-gradient(ellipse at 50% 45%, #6b563333, transparent 55%),
+  linear-gradient(90deg,#080806 0%,transparent 20%,transparent 80%,#080806 100%); }
+.menu-backdrop::before { content:""; position:absolute; inset:-8%;
+  background:
+   repeating-linear-gradient(90deg, transparent 0 7%, #4c402b18 7.2% 7.8%, transparent 8% 14%),
+   repeating-linear-gradient(0deg, transparent 0 13%, #5b4b321b 13.2% 13.8%, transparent 14% 26%);
+  transform:perspective(700px) rotateX(7deg) scale(1.08); opacity:.75; }
+.menu-ruin { position:absolute; bottom:-13%; width:34%; height:88%; opacity:.55;
+  background: repeating-linear-gradient(0deg,#403725 0 13px,#17150f 13px 17px),
+  repeating-linear-gradient(90deg,#4b402d 0 30px,#17150f 30px 36px);
+  border:10px ridge #51452f; box-shadow:inset 0 0 55px #000,0 0 55px #000; }
+.menu-ruin-left { left:-13%; transform:rotate(9deg) skewY(-8deg); clip-path:polygon(0 0,80% 8%,100% 100%,0 100%); }
+.menu-ruin-right { right:-13%; transform:rotate(-8deg) skewY(7deg); clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
+.menu-backdrop .fire-field { top:auto; bottom:-10%; height:42%; opacity:.42; filter:saturate(.72); }
+.menu-backdrop .fire-field::before { background:radial-gradient(ellipse at 50% 100%,#d18a36 0,#75451e 25%,transparent 70%); }
+.menu-backdrop .fire-field::after { background:linear-gradient(0deg,#b87a2b55,transparent 80%); }
+.menu-content { position:relative; z-index:1; display:flex; min-height:100%; flex-direction:column; align-items:center; justify-content:center; }
+.menu-content .title-lockup { margin:0 0 30px; text-align:center; }
+.menu-content .title-lockup .eyebrow { color:#b9a47a; font:9px var(--mono); letter-spacing:.25em; }
+.menu-content .game-title { margin:12px 0 14px; color:#e7e0c7; font:900 clamp(42px,7vw,82px)/.88 Georgia,serif; letter-spacing:.025em; text-shadow:0 2px #6c6047,0 5px #332d20,0 8px 0 #17150f,0 12px 25px #000; transform:none; }
+.menu-content .game-title b { color:#c3b58e; font-size:.78em; letter-spacing:.075em; text-shadow:0 2px #62583f,0 5px #29251a,0 0 24px #c5a86b44; }
+.menu-content .title-subtitle { margin:16px 0 0; color:#b6a98a; font:10px var(--mono); letter-spacing:.035em; }
+.main-menu { display:grid; gap:12px; width:min(690px,100%); margin:0; }
+.menu-feature-row { display:grid; grid-template-columns:1.08fr 1fr; gap:9px; }
+.menu-utility-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
+.main-menu .menu-button { position:relative; display:flex; min-width:0; min-height:58px; align-items:center; gap:12px; padding:10px 15px;
+  border:3px ridge #8b846e; border-radius:2px; background:linear-gradient(180deg,#555347eF,#27271fF2 48%,#191a15F5);
+  box-shadow:inset 0 0 0 2px #171811, inset 0 1px #d0c7a166,0 5px 0 #090a07,0 8px 18px #0009;
+  color:#f0ecda; cursor:pointer; text-align:left; transition:transform .12s,filter .12s,border-color .12s; }
+.main-menu .menu-button:hover { border-color:#d0b77b; filter:brightness(1.2); transform:translateY(-2px); }
+.main-menu .menu-button:active { transform:translateY(2px); box-shadow:inset 0 0 0 2px #171811,0 2px 0 #090a07; }
+.menu-button .menu-icon { display:grid; flex:0 0 35px; width:35px; height:35px; place-items:center; border:2px solid #6d6855; background:#181a14; color:#d7c99b; font:22px Georgia,serif; text-shadow:0 2px #000; box-shadow:inset 0 0 0 2px #29291e; }
+.menu-button b { display:block; color:#f3efdc; font:700 12px var(--display); letter-spacing:.035em; text-shadow:0 2px #000; }
+.menu-button small { display:block; margin-top:4px; color:#c0b99f; font-size:9px; line-height:1.35; }
+.menu-button i { margin-left:auto; color:#d9c48b; font-style:normal; font-size:18px; }
+.main-menu .menu-button-primary { min-height:72px; border-color:#a18e60; background:linear-gradient(180deg,#686044,#353322 52%,#242217); }
+.menu-button-primary .menu-icon { color:#e4cf8c; border-color:#a08b58; font-size:25px; }
+.main-menu .menu-button-primary b { color:#fff2b8; font-size:14px; }
+.main-menu .menu-button-support { border-color:#a08b58; background:linear-gradient(180deg,#5a5134,#302b1d 55%,#211e16); }
+.menu-button-support .menu-icon { color:#f2c85b; border-color:#a58b4d; }
+.menu-utility-row .menu-button { justify-content:center; min-height:54px; padding:8px 10px; }
+.menu-utility-row .menu-icon { flex-basis:28px; width:28px; height:28px; font-size:18px; }
+.menu-edition { margin:26px 0 0; color:#8f8469; font:8px var(--mono); letter-spacing:.19em; }
+.menu-edition span { color:#d2b36d; }
+body.on-main-menu .menu-screen .ember { background:#f4ca73; box-shadow:0 0 13px 4px #c18a35; }
+@media (max-width:600px) {
+ body.on-main-menu #menu-screen { min-height:100svh; height:auto; padding:34px 16px 26px; }
+ .menu-content { min-height:calc(100svh - 60px); }
+ .menu-content .title-lockup { margin-bottom:25px; }
+ .menu-content .game-title { font-size:clamp(36px,10vw,58px); }
+ .menu-content .title-subtitle { max-width:310px; font-size:8px; line-height:1.5; }
+ .main-menu { gap:9px; }
+ .menu-feature-row { grid-template-columns:1fr; }
+ .main-menu .menu-button-primary,.main-menu .menu-button-support { min-height:58px; }
+ .menu-utility-row { gap:6px; }
+ .menu-utility-row .menu-button { flex-direction:column; gap:5px; min-height:65px; padding:7px 3px; }
+ .menu-utility-row .menu-button b { font-size:9px; }
+ .menu-utility-row .menu-icon { width:26px; height:26px; flex-basis:26px; }
+ .menu-edition { margin-top:20px; }
+}
