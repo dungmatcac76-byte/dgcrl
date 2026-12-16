@@ -1787,6 +1787,24 @@ function drawMap() {
     if (isVisible(light.x, light.y)) drawLightFixture(light);
   }
 
+  for (const trap of currentFloor.traps || []) {
+    if (!trap.revealed && !revealMap) continue;
+    if (!revealMap && !currentFloor.explored.has(`${trap.x},${trap.y}`)) continue;
+    const tx = trap.x * TILE, ty = trap.y * TILE;
+    if (trap.kind === "spikes") {
+      ctx.fillStyle = trap.armed ? "#9aa5a8" : "#4b5558";
+      ctx.strokeStyle = "#242a2d"; ctx.lineWidth = 1;
+      for (let spike = 0; spike < 3; spike++) {
+        const sx = tx + 4 + spike * 7;
+        ctx.beginPath(); ctx.moveTo(sx, ty + 19); ctx.lineTo(sx + 3, ty + 6); ctx.lineTo(sx + 6, ty + 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = trap.armed ? "#b94a2d" : "#553027";
+      ctx.fillRect(tx + 6, ty + 15, 12, 5);
+      ctx.fillStyle = trap.armed ? "#ffb34f" : "#8a4a32";
+      ctx.beginPath(); ctx.moveTo(tx + 8, ty + 17); ctx.quadraticCurveTo(tx + 4, ty + 7, tx + 12, ty + 4); ctx.quadraticCurveTo(tx + 20, ty + 10, tx + 16, ty + 17); ctx.fill();
+    }
+  }
   const events = currentFloor.events.filter(event => !event.used);
   for (const event of events) {
     if (revealMap || isVisible(event.x, event.y)) drawSprite(EVENT_INFO[event.id].sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
@@ -3030,6 +3048,19 @@ function noTarget() {
   return false;
 }
 
+function triggerTrapAt(x, y) {
+  const trap = currentFloor?.traps?.find(candidate => candidate.x === x && candidate.y === y && candidate.armed);
+  if (!trap) return false;
+  trap.armed = false;
+  trap.revealed = true;
+  const source = trap.kind === "spikes" ? "bẫy chông" : "bẫy lửa";
+  damageHero(trap.damage, source, { damageType: trap.kind === "flame" ? "fire" : "physical", ignoreInvisible: true });
+  if (trap.kind === "flame" && !gameEnded) hero.burn = Math.max(hero.burn, 2);
+  if (!gameEnded) setMessage(trap.kind === "spikes"
+    ? `Bẫy chông bật lên! Bạn nhận ${trap.damage} sát thương.`
+    : `Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`);
+  return true;
+}
 function hasLineOfSight(from, to) {
   const dx = Math.sign(to.x - from.x), dy = Math.sign(to.y - from.y);
   let x = from.x, y = from.y;
@@ -3072,6 +3103,8 @@ function movePlayer(dx, dy) {
       hero.y = nextY;
       if (step > 0) hero.moveRemainder -= 1;
       updateStealth();
+      triggerTrapAt(nextX, nextY);
+      if (gameEnded) break;
       if (collectLootAt(nextX, nextY)) {
         lootCollected = true;
         break;
