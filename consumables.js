@@ -51,7 +51,7 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
   rareChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
-    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1, antidote: 2, scout: 3, purge: 2 }
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1, antidote: 2, scout: 3, purge: 2, ration: 4 }
   },
   exploration: {
     chance: 0.18, quantity: [1, 1],
