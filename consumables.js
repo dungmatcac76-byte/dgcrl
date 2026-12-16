@@ -123,49 +123,91 @@ function consumableRandom(seed) {
 function createConsumableModel(item, scale = 2) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 20 * scale;
-  const context = canvas.getContext("2d");
-  context.imageSmoothingEnabled = false;
-  const [main, shadow, glow] = item.color;
-  const random = consumableRandom(consumableHash(item.id));
-  const pixel = (x, y, color, size = 1) => {
-    context.fillStyle = color;
-    context.fillRect(x * scale, y * scale, size * scale, size * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const [main, shadow, glow] = item.color || ["#d9b866", "#654328", "#fff0a8"];
+  const hash = consumableHash(item.id || item.name || "consumable");
+  const random = consumableRandom(hash);
+  const px = (x,y,color,w=1,h=1) => { ctx.fillStyle=color; ctx.fillRect(x*scale,y*scale,w*scale,h*scale); };
+  const profiles = [
+    {neck:4, shoulder:8, body:10, foot:8},
+    {neck:6, shoulder:10, body:12, foot:10},
+    {neck:3, shoulder:7, body:9, foot:7},
+    {neck:5, shoulder:9, body:13, foot:11},
+    {neck:4, shoulder:11, body:11, foot:9},
+    {neck:7, shoulder:9, body:11, foot:9},
+    {neck:3, shoulder:9, body:12, foot:10},
+    {neck:5, shoulder:7, body:10, foot:8}
+  ];
+  const suffix = Number(String(item.id || "").slice(-2)) || 1;
+  const profile = profiles[(suffix-1)%profiles.length];
+  const bottle = (variant=0) => {
+    const n = profile.neck + (variant%2);
+    const left = 10 - Math.floor(n/2);
+    const shoulderLeft = 10 - Math.floor(profile.shoulder/2);
+    const bodyLeft = 10 - Math.floor(profile.body/2);
+    const footLeft = 10 - Math.floor(profile.foot/2);
+    for (let y=2; y<5; y++) px(left,y,shadow,n,1);
+    px(shoulderLeft,5,shadow,profile.shoulder,1);
+    px(shoulderLeft-1,6,shadow,profile.shoulder+2,1);
+    for (let y=7; y<14; y++) px(bodyLeft,y,shadow,profile.body,1);
+    px(footLeft,14,shadow,profile.foot,1); px(footLeft+1,15,shadow,profile.foot-2,1);
+    for (let y=3; y<5; y++) px(left+1,y,main,Math.max(1,n-2),1);
+    px(shoulderLeft+1,6,main,profile.shoulder,1);
+    for (let y=7; y<14; y++) px(bodyLeft+1,y,main,Math.max(1,profile.body-2),1);
+    px(footLeft+1,14,main,Math.max(1,profile.foot-2),1);
+    px(bodyLeft+2,8,glow,2,3);
+    px(9,10,glow,2,2);
+    px(8,2,glow,4,1);
   };
-  const silhouettes = {
-    heal: [[7, 2, 6, 2], [5, 4, 10, 2], [4, 6, 12, 8], [5, 14, 10, 2], [7, 16, 6, 2]],
-    poison: [[8, 2, 4, 2], [6, 4, 8, 2], [5, 6, 10, 9], [6, 15, 8, 2], [8, 17, 4, 1]],
-    stun: [[7, 3, 6, 2], [5, 5, 10, 8], [6, 13, 8, 3], [8, 16, 4, 2]],
-    revive: [[9, 2, 2, 4], [6, 5, 8, 2], [4, 7, 12, 6], [6, 13, 8, 2], [9, 15, 2, 3]],
-    fire: [[8, 2, 4, 3], [6, 5, 8, 2], [4, 7, 12, 7], [5, 14, 10, 3], [8, 17, 4, 1]],
-    smoke: [[7, 3, 6, 2], [4, 5, 12, 3], [3, 8, 14, 4], [5, 12, 10, 4], [7, 16, 6, 2]],
-    cleanse: [[8, 2, 4, 2], [6, 4, 8, 3], [5, 7, 10, 6], [6, 13, 8, 3], [8, 16, 4, 2]],
-    ward: [[9, 2, 2, 3], [6, 5, 8, 2], [4, 7, 12, 6], [6, 13, 8, 2], [9, 15, 2, 3]],
-    torch: [[8, 2, 4, 2], [9, 4, 2, 6], [6, 9, 8, 3], [7, 12, 6, 2], [5, 14, 10, 2]],
-    key: [[7, 3, 5, 5], [10, 7, 3, 3], [11, 9, 2, 6], [8, 12, 5, 2], [7, 14, 2, 3], [12, 13, 2, 3]]
+  const drawBomb = (fire=false) => {
+    px(7,4,shadow,6,2); px(5,6,shadow,10,8); px(7,14,shadow,6,2);
+    px(7,6,main,6,7); px(8,13,main,4,1); px(8,8,glow,4,3);
+    if (fire) { px(9,1,glow,2,3); px(7,3,main,2,3); px(12,3,main,2,3); }
+    else { px(6,3,glow,2,2); px(13,3,glow,2,2); }
   };
-  const silhouette = silhouettes[item.type];
-  for (const [x, y, width, height] of silhouette) {
-    for (let py = y; py < y + height; py++) {
-      for (let px = x; px < x + width; px++) {
-        pixel(px, py, px === x || px === x + width - 1 || py === y + height - 1 ? shadow : main);
-      }
-    }
+  switch (item.type) {
+    case "heal": case "poison": case "cleanse": case "ward": case "smoke":
+      bottle();
+      if (item.type === "heal") { px(9,8,"#ffffff",2,5); px(7,10,"#ffffff",6,2); }
+      if (item.type === "poison") { px(8,8,"#d8ff8c",4,3); px(12,7,shadow,2,2); }
+      if (item.type === "cleanse") { px(9,7,"#ffffff",2,5); px(7,9,"#ffffff",6,2); }
+      if (item.type === "ward") { px(8,8,glow,4,4); px(9,7,"#ffffff",2,6); }
+      if (item.type === "smoke") { px(4,5,glow,3,2); px(13,5,glow,3,2); px(3,9,shadow,2,3); px(15,9,shadow,2,3); }
+      break;
+    case "stun": drawBomb(false); px(9,7,"#ffffff",2,4); break;
+    case "fire": drawBomb(true); break;
+    case "revive":
+      px(9,2,glow,2,5); px(6,5,shadow,8,2); px(4,7,shadow,12,6); px(6,13,shadow,8,2);
+      px(9,6,"#ffffff",2,8); px(6,9,"#ffffff",8,2); px(8,15,glow,4,2); break;
+    case "torch":
+      px(8,4,shadow,4,12); px(7,12,shadow,6,3); px(8,5,main,2,9);
+      px(7,4,main,6,3); px(8,1,glow,4,4); px(6,4,glow,2,3); px(12,4,glow,2,3); break;
+    case "key":
+      px(5,4,shadow,8,2); px(4,6,shadow,2,6); px(6,6,main,6,2); px(6,8,shadow,2,4);
+      px(8,10,main,8,2); px(13,12,shadow,2,4); px(15,12,main,2,2); px(8,2,glow,2,2); break;
+    default:
+      bottle();
   }
-  pixel(9, 7, glow, 2);
-  pixel(8, 10, glow);
-  for (let index = 0; index < 3; index++) {
-    const x = 5 + Math.floor(random() * 10);
-    const y = 5 + Math.floor(random() * 10);
-    pixel(x, y, index % 2 ? main : glow);
-  }
+  // Rarity is legible through a tiny crest, not by changing the item's base silhouette.
+  if (item.rarity === "uncommon") px(9,1,glow,2,1);
+  if (item.rarity === "rare") { px(8,1,glow,4,1); px(9,0,glow,2,1); }
   if (item.rarity === "legend" || item.rarity === "mythic") {
-    pixel(9, 1, glow, 2);
-    pixel(8, 0, glow);
-    pixel(11, 0, glow);
+    px(8,1,glow,4,1); px(9,0,"#ffffff",2,1); px(7,2,glow,1,1); px(12,2,glow,1,1);
+    if (item.rarity === "mythic") { px(5,1,glow,2,1); px(13,1,glow,2,1); }
   }
+  // Small label glyph varies by suffix, so same-type variants remain distinguishable.
+  const glyph = (suffix-1)%4;
+  if (["heal","poison","cleanse","ward","smoke"].includes(item.type)) {
+    if (glyph===0) px(9,11,glow,2,1);
+    if (glyph===1) { px(8,10,glow,1,2); px(10,10,glow,1,2); }
+    if (glyph===2) px(8,12,glow,4,1);
+    if (glyph===3) { px(9,9,glow,2,1); px(9,12,glow,2,1); }
+  }
+  // deterministic tiny glint, placed away from the silhouette's key identifying features
+  if (random() > 0.5) px(4 + Math.floor(random()*12), 5 + Math.floor(random()*8), glow);
   return canvas;
 }
-
 const ACTION_ICON_THEMES = Object.freeze({
   attack: ["#d9d4c6", "#51483c", "#fff0a8", "blade"],
   stunStrike: ["#d8bd82", "#66502d", "#fff0a8", "mace"],

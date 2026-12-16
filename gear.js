@@ -164,50 +164,89 @@ const TOTEMS = TOTEM_DEFINITIONS.map((definition, index) => ({
 
 function createItemModel(item, scale = 2) {
   const canvas = document.createElement("canvas");
-  canvas.width = 20 * scale;
-  canvas.height = 20 * scale;
-  const context = canvas.getContext("2d");
-  context.imageSmoothingEnabled = false;
+  canvas.width = canvas.height = 20 * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
   const [main, shadow, highlight] = item.colors || ["#d9b866", "#654328", "#fff0a8"];
-  const hash = gearHash(item.id);
-  const random = gearRandom(hash);
-  const draw = (x, y, color) => {
-    context.fillStyle = color;
-    context.fillRect(x * scale, y * scale, scale, scale);
+  const accent = item.colors?.[2] || highlight;
+  const hash = gearHash(item.id || item.name || "item");
+  const rand = gearRandom(hash);
+  const pixel = (x, y, color, w = 1, h = 1) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * scale, y * scale, w * scale, h * scale);
   };
+  const rect = (x, y, w, h, color) => pixel(x, y, color, w, h);
   const slot = item.slot || "totem";
-  const shapes = {
-    helmet: [[6, 4, 8, 2], [4, 6, 12, 4], [5, 10, 10, 3], [3, 8, 3, 2], [14, 8, 3, 2], [8, 13, 4, 3]],
-    armor: [[6, 3, 8, 2], [4, 5, 12, 3], [3, 7, 14, 6], [5, 13, 10, 3], [7, 16, 6, 2]],
-    boots: [[5, 4, 4, 7], [11, 4, 4, 7], [4, 10, 6, 3], [10, 10, 6, 3], [3, 13, 7, 3], [10, 13, 7, 3]],
-    accessory: [[8, 3, 4, 3], [5, 6, 10, 2], [4, 8, 12, 5], [6, 13, 8, 2], [8, 15, 4, 2]],
-    totem: [[7, 3, 6, 3], [5, 6, 10, 2], [7, 8, 6, 7], [5, 15, 10, 2]]
+  const model = item.model || "relic";
+  const silhouettes = {
+    helm: [[6,4,8,2],[4,6,12,5],[5,11,10,3],[7,14,6,2]],
+    crown: [[4,7,12,7],[4,5,2,4],[7,3,2,5],[11,4,2,4],[14,5,2,4],[6,13,8,2]],
+    mask: [[5,4,10,2],[4,6,12,7],[6,13,8,2]],
+    hood: [[7,3,6,2],[5,5,10,3],[4,8,12,6],[7,14,6,2]],
+    horns: [[6,5,8,9],[4,3,2,6],[3,2,2,3],[14,3,2,6],[15,2,2,3]],
+    circlet: [[4,8,12,2],[5,6,2,3],[8,4,4,4],[13,6,2,3]],
+    cap: [[6,4,8,2],[4,6,12,4],[5,10,10,2],[12,10,4,2]],
+    visor: [[5,4,10,3],[4,7,12,5],[6,12,8,2],
+    ],
+    chest: [[6,3,8,2],[4,5,12,3],[3,8,14,6],[5,14,10,3]],
+    robe: [[7,3,6,2],[5,5,10,3],[4,8,12,7],[2,15,16,2]],
+    plate: [[6,3,8,3],[4,6,12,7],[3,13,14,3],[8,7,4,5]],
+    coat: [[6,3,8,3],[4,6,12,8],[5,14,4,2],[11,14,4,2]],
+    scale: [[6,3,8,3],[4,6,12,8],[5,14,10,2]],
+    mantle: [[7,3,6,2],[5,5,10,3],[3,8,14,7],[6,15,8,2]],
+    leather: [[6,3,8,2],[4,5,12,8],[5,13,10,3]],
+    mail: [[6,3,8,2],[4,5,12,9],[5,14,10,2]],
+    boots: [[5,3,4,9],[11,3,4,9],[4,11,6,3],[10,11,6,3],[3,14,7,2],[10,14,7,2]],
+    greaves: [[5,3,4,10],[11,3,4,10],[4,12,6,4],[10,12,6,4]],
+    sandals: [[5,5,3,7],[12,5,3,7],[4,12,6,2],[10,12,6,2],[3,15,7,2],[10,15,7,2]],
+    shoes: [[5,4,4,8],[11,4,4,8],[4,12,7,3],[10,12,7,3]],
+    sabaton: [[5,3,4,11],[11,3,4,11],[4,13,6,3],[10,13,6,3]],
+    treads: [[5,4,4,9],[11,4,4,9],[3,12,8,4],[9,12,8,4]],
+    wraps: [[5,4,4,10],[11,4,4,10],[4,13,6,2],[10,13,6,2]],
+    steps: [[5,4,4,8],[11,4,4,8],[3,12,8,3],[9,12,8,3]],
+    ring: [[7,4,6,2],[5,6,2,7],[13,6,2,7],[7,13,6,2]],
+    amulet: [[8,3,4,3],[6,6,8,2],[5,8,10,5],[8,13,4,3]],
+    orb: [[7,3,6,2],[5,5,10,2],[4,7,12,6],[5,13,10,2],[7,15,6,2]],
+    charm: [[8,3,4,3],[6,6,8,2],[7,8,6,6],[5,14,10,2]],
+    relic: [[6,3,8,3],[5,6,10,8],[7,14,6,2]],
+    brooch: [[8,3,4,3],[6,6,8,2],[5,8,10,5],[8,13,4,2]],
+    crystal: [[8,2,4,3],[6,5,8,3],[5,8,10,5],[7,13,6,3]],
+    seal: [[6,4,8,2],[4,6,12,8],[6,14,8,2]],
+    totem: [[7,3,6,3],[5,6,10,2],[7,8,6,7],[5,15,10,2]]
   };
-  const shape = shapes[slot] || shapes.totem;
-  for (const [x, y, width, height] of shape) {
-    for (let py = y; py < y + height; py++) {
-      for (let px = x; px < x + width; px++) {
-        const edge = px === x || px === x + width - 1 || py === y || py === y + height - 1;
-        draw(px, py, edge ? shadow : main);
-      }
-    }
+  const modelShapes = silhouettes[model] || silhouettes[slot] || silhouettes.totem;
+  for (const [x,y,w,h] of modelShapes) {
+    rect(x,y,w,h,shadow);
+    if (w > 2 && h > 2) rect(x+1,y+1,w-2,h-2,main);
   }
-  for (let index = 0; index < 8; index++) {
-    const x = 5 + Math.floor(random() * 10);
-    const y = 5 + Math.floor(random() * 10);
-    draw(x, y, index % 3 === 0 ? highlight : main);
+  // Slot-specific construction details make silhouettes readable at 20px.
+  if (slot === "helmet") {
+    rect(7,8,6,2,shadow); rect(8,8,4,1,highlight);
+    if (model === "crown" || model === "circlet") rect(9,5,2,2,accent);
+    if (model === "horns") { rect(4,3,2,2,highlight); rect(14,3,2,2,highlight); }
+  } else if (slot === "armor") {
+    rect(9,7,2,6,shadow); rect(7,8,2,2,highlight); rect(11,8,2,2,highlight);
+    if (model === "scale" || model === "mail") {
+      for (let row=0; row<3; row++) for (let col=0; col<4; col++) pixel(6+col*2,9+row*2,(row+col)%2?highlight:shadow);
+    } else if (model === "robe" || model === "mantle") rect(9,13,2,3,accent);
+  } else if (slot === "boots") {
+    rect(6,8,2,4,highlight); rect(12,8,2,4,highlight);
+    rect(4,15,5,1,accent); rect(11,15,5,1,accent);
+    if (model === "treads") { rect(4,13,5,1,shadow); rect(11,13,5,1,shadow); }
+  } else {
+    if (model === "ring") { rect(8,7,4,1,highlight); rect(8,12,4,1,highlight); rect(7,8,1,4,highlight); rect(12,8,1,4,highlight); }
+    else { rect(9,7,2,5,highlight); rect(7,9,6,2,accent); }
+    if (model === "crystal" || model === "orb") rect(9,8,2,3,"#ffffff");
   }
-  draw(9, 8, highlight);
-  draw(10, 8, highlight);
-  if ((hash & 1) === 0) {
-    draw(9, 9, shadow);
-    draw(10, 9, shadow);
-  }
-  if (item.rarity === "mythic" || item.rarity === "legend") {
-    draw(9, 2, highlight);
-    draw(10, 2, highlight);
-    draw(9, 1, main);
-    draw(10, 1, main);
+  // A small, deterministic maker's mark distinguishes variants without visual noise.
+  const markX = 5 + (hash % 10);
+  const markY = 5 + ((hash >>> 8) % 9);
+  pixel(markX, markY, accent);
+  if (item.rarity === "uncommon") pixel(9,2,highlight);
+  if (item.rarity === "rare") { pixel(9,2,highlight); pixel(10,2,highlight); }
+  if (item.rarity === "legend" || item.rarity === "mythic") {
+    pixel(9,1,highlight); pixel(10,1,highlight); pixel(9,2,accent); pixel(10,2,accent);
+    if (item.rarity === "mythic") { pixel(8,0,highlight); pixel(11,0,highlight); }
   }
   return canvas;
 }
