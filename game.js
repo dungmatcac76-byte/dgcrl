@@ -1177,35 +1177,50 @@ function startRun() {
 }
 
 function makeBossArenaGrid() {
+  const seed = Math.floor(Math.random() * 0x7fffffff);
+  let state = seed || 1;
+  const random = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
   const grid = Array.from({ length: MAP_HEIGHT }, () => Array(MAP_WIDTH).fill("#"));
+  const cx = 14 + Math.floor(random() * 4), cy = 9 + Math.floor(random() * 5);
+  const rx = 4 + Math.floor(random() * 3), ry = 3 + Math.floor(random() * 3);
+  const arena = { x: cx - rx, y: cy - ry, width: rx * 2 + 1, height: ry * 2 + 1, cx, cy, role: "bossArena" };
   const rooms = [
     { x: 1, y: 1, width: 4, height: 3, cx: 2, cy: 2, role: "entrance" },
-    { x: 7, y: 3, width: 17, height: 17, cx: 15, cy: 11, role: "bossArena" },
+    arena,
     { x: 26, y: 19, width: 4, height: 3, cx: 28, cy: 20, role: "exit" }
   ];
-  const arena = rooms[1];
+  // Irregular, compact boss chamber: enough room to read telegraphs, but not
+  // a giant empty rectangle that removes positional pressure from the fight.
   for (let y = arena.y; y < arena.y + arena.height; y++) {
     for (let x = arena.x; x < arena.x + arena.width; x++) {
-      const dx = (x - arena.cx) / 8.2, dy = (y - arena.cy) / 8.2;
-      if (dx * dx + dy * dy <= 1.04) grid[y][x] = ".";
+      const nx = (x - cx) / (rx + 0.35), ny = (y - cy) / (ry + 0.35);
+      const edgeNoise = (random() - 0.5) * 0.22;
+      if (Math.pow(Math.abs(nx), 3.2) + Math.pow(Math.abs(ny), 3.2) + edgeNoise < 1.12) grid[y][x] = ".";
     }
   }
+  grid[cy][cx] = ".";
   const carve = (from, to) => {
     let x = from.x, y = from.y;
     grid[y][x] = ".";
+    let horizontalFirst = random() < 0.5;
     while (x !== to.x || y !== to.y) {
-      if (x !== to.x && (y === to.y || Math.abs(to.x - x) >= Math.abs(to.y - y))) x += Math.sign(to.x - x);
+      if (x !== to.x && y !== to.y && random() < 0.25) horizontalFirst = !horizontalFirst;
+      if (x !== to.x && (! (y !== to.y) || horizontalFirst)) x += Math.sign(to.x - x);
       else y += Math.sign(to.y - y);
       grid[y][x] = ".";
+      if (random() < 0.16) {
+        const sx = x + (random() < 0.5 ? 1 : -1), sy = y;
+        if (sx > 0 && sx < MAP_WIDTH - 1) grid[sy][sx] = ".";
+      }
     }
   };
-  carve(START, { x: 9, y: 6 });
-  carve({ x: 21, y: 16 }, EXIT);
+  carve(START, { x: Math.max(1, arena.x - 1), y: cy });
+  carve({ x: Math.min(MAP_WIDTH - 2, arena.x + arena.width), y: cy }, EXIT);
   grid[START.y][START.x] = ".";
   grid[EXIT.y][EXIT.x] = ".";
   grid.rooms = rooms;
-  grid.seed = Math.floor(Math.random() * 0x7fffffff);
-  grid.random = Math.random;
+  grid.seed = seed;
+  grid.random = random;
   return grid;
 }
 
