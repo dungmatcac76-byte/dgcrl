@@ -13,6 +13,8 @@ Open `index.html` in a browser. From the main menu choose **Vào trận**, selec
 - **1 / 2:** use the selected class's two skill cards.
 - **Q:** use a healing-potion card (two at the start of each run); **3 / 4 / 5:** use the consumable assigned to that quick slot.
 - **E:** interact with a nearby event.
+- **F:** search the eight surrounding tiles for hidden traps; searching consumes a turn.
+- **X:** enter Examine mode, then click an explored tile to inspect its terrain, occupants, loot, event, or discovered trap; examining does not consume a turn.
 - **R:** reveal the current map (debug/assist).
 - Each level grants a skill point shown in the character panel. Open **Cây kỹ năng** when you want to spend it; the branching tree is optional and never interrupts a turn.
 - Click a card or use the on-screen directional buttons on touch devices.
@@ -32,7 +34,8 @@ Open `index.html` in a browser. From the main menu choose **Vào trận**, selec
 - The dungeon camera follows the hero closely. Torch, fire, and crystal light reveal nearby rooms; the viewport, minimap, and animated pixel sprites keep exploration focused on the current room.
 - The HUD uses a dark, brass-trimmed pixel-RPG layout: character and passive panels sit to the left of the dungeon, with objectives, inventory, and log to the right; combat cards form a compact action bar beneath the map. Mobile layouts stack these regions for readability.
 - Enemies have animated idle, movement, and attack motions.
-- Procedural floors vary room footprints and corridor widths; narrow chokepoints, small chambers, larger junctions, and winding connections are mixed per floor. Hidden traps are placed using corridor topology and nearby encounter context rather than scattered uniformly. Trap placement is biome-weighted; scouting effects can reveal traps before entry.
+- Procedural floors vary room footprints and corridor widths; narrow chokepoints, small chambers, larger junctions, and winding connections are mixed per floor. Event placement reserves combat rooms, and a floor-generation safety check fills missing regular enemy spawns so ordinary floors cannot accidentally become empty. Hidden traps are placed using corridor topology and nearby encounter context rather than scattered uniformly. Normal vision does not reveal them: use Search (**F**) to detect nearby traps before stepping onto them. Trap placement is biome-weighted; scouting effects can reveal traps before entry.
+- Examine (**X**) lets you inspect an explored tile without spending a turn, including terrain, visible enemies, loot, events, and detected traps. This is designed as a low-friction information tool rather than a free map reveal.
 - Hover or keyboard-focus the basic attack and skill cards to preview the exact target tiles or affected area on the dungeon map. The preview updates with the hero's facing and the selected skill.
 
 - The main menu includes seven persisted settings and credits the game to `dungmatcac76-byte`.
