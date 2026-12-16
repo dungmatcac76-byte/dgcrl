@@ -238,6 +238,7 @@ function setGodMode(enabled) {
 function showPanel(panel) {
   activePanel = panel;
   document.body.classList.toggle("on-main-menu", panel === "home");
+  document.body.classList.toggle("on-menu-subscreen", ["settings", "credits", "classes"].includes(panel));
   document.body.classList.toggle("in-run", panel === "game");
   updateGodModeUI();
   for (const [name, element] of Object.entries({
@@ -1034,7 +1035,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
     filters.classList.add("inventory-filters-hidden"); buildOverview.hidden = true;
     rightContent.innerHTML = `<h3 class="inventory-section-title">NGUYÊN LIỆU RUN NÀY</h3><p class="inventory-material-note">Nguyên liệu chỉ tồn tại trong chuyến đi hiện tại.</p><div class="inventory-quick-slots"></div>`;
     const materialList=document.createElement("div");materialList.className="material-inventory-list";
-    for(const material of RPGSystems.MATERIALS){const row=document.createElement("article");row.className="material-inventory-row";const copy=document.createElement("span"),name=document.createElement("b"),detail=document.createElement("small"),count=document.createElement("strong");name.textContent=material.name;detail.textContent=material.description;copy.append(name,detail);count.textContent="×"+(hero.materials?.[material.id]||0);row.append(copy,count);materialList.append(row);}
+    for(const material of RPGSystems.MATERIALS){const row=document.createElement("article");row.className="material-inventory-row";const copy=document.createElement("span"),name=document.createElement("b"),detail=document.createElement("small"),count=document.createElement("strong");name.textContent=material.name;detail.textContent=material.description;row.title=material.description;copy.append(name,detail);count.textContent="×"+(hero.materials?.[material.id]||0);row.append(copy,count);materialList.append(row);}
     list.append(materialList);
   }
   const quickSlotPanel = rightContent.querySelector(".inventory-quick-slots");
@@ -2924,7 +2925,8 @@ function renderUsableCards() {
     button.className = `skill-button action-card consumable-card rarity-${item.rarity}`;
     button.disabled = gameEnded || Boolean(overlayAction);
     button.title = `${consumableDisplayName(item)}: ${consumableDisplayDescription(item)}`;
-    button.innerHTML = `<span class="card-art"><canvas width="42" height="42"></canvas><kbd>${index + 3}</kbd></span><span><b>${item.short}</b><small>${item.name}</small></span><em>× ${item.count}</em>`;
+    const mystery = isMysteryPotion(item);
+    button.innerHTML = `<span class="card-art"><canvas width="42" height="42"></canvas><kbd>${index + 3}</kbd></span><span><b>${mystery ? "?" : item.short}</b><small>${consumableDisplayName(item)}</small></span><em>× ${item.count}</em>`;
     button.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
     button.addEventListener("click", () => useQuickSlot(index));
     ui.usableCards.append(button);
@@ -3962,7 +3964,7 @@ function useConsumable(index, fromInventory = false) {
       message = `${item.name} giúp bạn phục hồi sức lực.`;
       break;
     case "heal":
-      if (hero.hp >= effectiveMaxHp()) return setMessage("HP của bạn đã đầy.");
+      if (hero.hp >= effectiveMaxHp() && !wasUnknownPotion) return setMessage("HP của bạn đã đầy.");
       healHero(Math.ceil(effectiveMaxHp() * Math.min(0.9, item.magnitude)));
       message = `${item.name} hồi máu cho bạn.`;
       break;
@@ -4018,10 +4020,10 @@ function useConsumable(index, fromInventory = false) {
       message = "Làn khói che khuất bạn; quái mất dấu trong vài lượt.";
       break;
     case "antidote":
-      if(!hero.poison)return setMessage("Bạn không bị nhiễm độc.");
+      if(!hero.poison && !wasUnknownPotion)return setMessage("Bạn không bị nhiễm độc.");
       hero.poison=0;message="Thuốc giải độc trung hòa độc tố.";break;
     case "purge":
-      if(!hero.poison&&!hero.burn&&!hero.blind&&!hero.stickyTurns)return setMessage("Không có hiệu ứng bất lợi cần tẩy uế.");
+      if(!hero.poison&&!hero.burn&&!hero.blind&&!hero.stickyTurns && !wasUnknownPotion)return setMessage("Không có hiệu ứng bất lợi cần tẩy uế.");
       hero.poison=hero.burn=hero.blind=hero.stickyTurns=0;message="Dược tẩy uế loại bỏ các hiệu ứng bất lợi.";break;
     case "scout": {
       const center={x:hero.x,y:hero.y};currentFloor.scoutReveal={x:center.x,y:center.y,radius:4,turns:6+Math.ceil(item.potency)};revealVisible();
@@ -4033,7 +4035,7 @@ function useConsumable(index, fromInventory = false) {
     }
     case "cleanse": {
       const hadStatus = hero.poison || hero.burn || hero.blind;
-      if (!hadStatus && hero.hp >= effectiveMaxHp()) return setMessage("Bạn không có hiệu ứng xấu cần thanh tẩy.");
+      if (!hadStatus && hero.hp >= effectiveMaxHp() && !wasUnknownPotion) return setMessage("Bạn không có hiệu ứng xấu cần thanh tẩy.");
       hero.poison = hero.burn = hero.blind = 0;
       healHero(Math.ceil(effectiveMaxHp() * Math.min(0.25, 0.06 * item.potency)));
       message = "Độc tố và hiệu ứng bất lợi đã được thanh tẩy.";
