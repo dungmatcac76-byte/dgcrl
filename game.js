@@ -1073,11 +1073,7 @@ function startRun() {
   usableInventory = [];
   quickSlots = Array(QUICK_SLOT_COUNT).fill(null);
   equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
-  for (const slot of GEAR_SLOTS) {
-    const starter = GEAR_ITEMS.find(item => item.slot === slot.id && item.rarity === "common");
-    if (starter) addItem(starter);
-  }
-  for (let index = 0; index < 3; index++) addItem(randomItem("common"));
+  // Roguelike start: no free random gear; equipment is earned during the run.
   hero = makeHero(chosenClassId);
   hero.potions = 2;
   if (typeof RPGCodex !== "undefined") {
@@ -1114,42 +1110,42 @@ function makeGrid() {
   const grid = Array.from({ length: MAP_HEIGHT }, () => Array(MAP_WIDTH).fill("#"));
   const rooms = [];
   const biomeId = currentBiome().id;
-  const cellW = 7, cellH = 7;
-
-  // Jittered room sites avoid the rigid, perfectly aligned 4x3 board.
-  for (let row = 0; row < 3; row++) {
-    for (let column = 0; column < 4; column++) {
-      const baseX = 4 + column * cellW;
-      const baseY = 4 + row * cellH;
-      const cx = Math.max(3, Math.min(MAP_WIDTH - 4, baseX + Math.round((random() - 0.5) * 3)));
-      const cy = Math.max(3, Math.min(MAP_HEIGHT - 4, baseY + Math.round((random() - 0.5) * 3)));
-      const rx = 2 + Math.floor(random() * 2);
-      const ry = 2 + Math.floor(random() * 2);
-      const room = {
-        x: Math.max(1, cx - rx - 1), y: Math.max(1, cy - ry - 1),
-        width: Math.min(MAP_WIDTH - 2, cx + rx + 2) - Math.max(1, cx - rx - 1),
-        height: Math.min(MAP_HEIGHT - 2, cy + ry + 2) - Math.max(1, cy - ry - 1),
-        cx, cy
-      };
-      rooms.push(room);
-      const irregularity = biomeId === "library" ? 0.10 : biomeId === "desert" ? 0.24 : 0.34;
-      for (let y = Math.max(1, cy - ry - 1); y <= Math.min(MAP_HEIGHT - 2, cy + ry + 1); y++) {
-        for (let x = Math.max(1, cx - rx - 1); x <= Math.min(MAP_WIDTH - 2, cx + rx + 1); x++) {
-          const nx = (x - cx) / (rx + 0.45);
-          const ny = (y - cy) / (ry + 0.45);
-          const edgeNoise = (random() - 0.5) * irregularity;
-          if (nx * nx + ny * ny + edgeNoise < 1.08) grid[y][x] = ".";
-        }
-      }
-      // Keep a walkable heart in every room, even if its rim is jagged.
-      grid[cy][cx] = ".";
-      grid[cy][cx - 1] = ".";
-      grid[cy][cx + 1] = ".";
-      grid[cy - 1][cx] = ".";
-      grid[cy + 1][cx] = ".";
-    }
+  const xSites = [4, 15, 26], ySites = [3, 11, 19];
+  const sites = [];
+  for (let row = 0; row < 3; row++) for (let column = 0; column < 3; column++) {
+    sites.push({ column, row, cx: xSites[column], cy: ySites[row] });
   }
-
+  const roomCount = 5 + Math.floor(random() * 5);
+  const requiredSites = [sites[0], sites[8]];
+  const optionalSites = sites.filter(site => site !== sites[0] && site !== sites[8]);
+  for (let i = optionalSites.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [optionalSites[i], optionalSites[j]] = [optionalSites[j], optionalSites[i]];
+  }
+  const selectedSites = [...requiredSites, ...optionalSites.slice(0, roomCount - 2)];
+  for (const site of selectedSites) {
+    const cx = Math.max(3, Math.min(MAP_WIDTH - 4, site.cx + Math.round((random() - 0.5) * 3)));
+    const cy = Math.max(3, Math.min(MAP_HEIGHT - 4, site.cy + Math.round((random() - 0.5) * 2)));
+    const rx = 2 + Math.floor(random() * 2);
+    const ry = 1 + Math.floor(random() * 2);
+    const left = Math.max(1, cx - rx - 1), top = Math.max(1, cy - ry - 1);
+    const right = Math.min(MAP_WIDTH - 2, cx + rx + 1), bottom = Math.min(MAP_HEIGHT - 2, cy + ry + 1);
+    const room = { x: left, y: top, width: right - left + 1, height: bottom - top + 1, cx, cy, role: "unassigned" };
+    rooms.push(room);
+    const irregularity = biomeId === "library" ? 0.10 : biomeId === "desert" ? 0.24 : 0.34;
+    for (let y = top; y <= bottom; y++) {
+      for (let x = left; x <= right; x++) {
+        const nx = (x - cx) / (rx + 0.45), ny = (y - cy) / (ry + 0.45);
+        const edgeNoise = (random() - 0.5) * irregularity;
+        if (nx * nx + ny * ny + edgeNoise < 1.08) grid[y][x] = ".";
+      }
+    }
+    grid[cy][cx] = ".";
+    grid[cy][cx - 1] = ".";
+    grid[cy][cx + 1] = ".";
+    grid[cy - 1][cx] = ".";
+    grid[cy + 1][cx] = ".";
+  }
   const carveWinding = (from, to) => {
     let x = from.x, y = from.y;
     grid[y][x] = ".";
@@ -1201,6 +1197,8 @@ function makeGrid() {
     Math.abs(room.cx - point.x) + Math.abs(room.cy - point.y) <
     Math.abs(best.cx - point.x) + Math.abs(best.cy - point.y) ? room : best, rooms[0]);
   const startRoom = nearestTo(START), exitRoom = nearestTo(EXIT);
+  startRoom.role = "entrance";
+  exitRoom.role = "exit";
   carveWinding(START, { x: startRoom.cx, y: startRoom.cy });
   carveWinding({ x: exitRoom.cx, y: exitRoom.cy }, EXIT);
   grid[START.y][START.x] = ".";
@@ -1221,6 +1219,7 @@ function makeGrid() {
   }
   grid.rooms = rooms;
   grid.seed = seed;
+  grid.random = random;
   return grid;
 }
 
@@ -1239,7 +1238,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid();
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, explored: new Set(), explorationMilestone: 0 };
   const openTiles = [];
   for (let y = 1; y < MAP_HEIGHT - 1; y++) {
     for (let x = 1; x < MAP_WIDTH - 1; x++) {
@@ -1262,50 +1261,57 @@ function buildFloor() {
     });
     occupied.add(key);
   }
-  const eventCount = Math.random() < 0.18 ? 0 : (Math.random() < 0.72 ? 2 : 3);
+  const floorRandom = grid.random || Math.random;
+  const eventCount = Math.min(3, Math.max(1, 1 + Math.floor((currentFloor.rooms.length - 5) / 2)));
   const availableEvents = [...EVENT_KEYS];
-  for (let index = 0; index < eventCount; index++) {
-    const eventPool = availableEvents.filter(eventId =>
-      !currentFloor.events.some(event => event.id === eventId));
-    let eventId = eventPool[Math.floor(Math.random() * eventPool.length)];
-    if (!eventId) break;
-    if (eventId === "lockedChest" && !usableInventory.some(item => item.type === "key" && item.count > 0) && floorDepth() < 4) {
-      eventId = currentFloor.events.some(event => event.id === "chest")
-        ? eventPool.find(candidate => candidate !== "lockedChest") || "chest"
-        : "chest";
-    }
-    const spot = openTiles.find(tile => !occupied.has(`${tile.x},${tile.y}`));
+  const protectedRooms = currentFloor.rooms.filter(room => room.role === "entrance" || room.role === "exit");
+  const eventRooms = currentFloor.rooms.filter(room => !protectedRooms.includes(room));
+  for (let i = eventRooms.length - 1; i > 0; i--) {
+    const j = Math.floor(floorRandom() * (i + 1));
+    [eventRooms[i], eventRooms[j]] = [eventRooms[j], eventRooms[i]];
+  }
+  const reservedEventRooms = eventRooms.slice(0, Math.min(eventCount, eventRooms.length));
+  for (let index = 0; index < reservedEventRooms.length; index++) {
+    const eventPool = availableEvents.filter(eventId => !currentFloor.events.some(event => event.id === eventId));
+    let eventId = eventPool[Math.floor(floorRandom() * eventPool.length)];
+    if (eventId === "lockedChest" && !usableInventory.some(item => item.type === "key" && item.count > 0) && floorDepth() < 4) eventId = "chest";
+    const room = reservedEventRooms[index];
+    const candidates = openTiles.filter(tile => tile.x > room.x && tile.x < room.x + room.width - 1 && tile.y > room.y && tile.y < room.y + room.height - 1 && !occupied.has(`${tile.x},${tile.y}`));
+    const spot = candidates.find(tile => tile.x === room.cx && tile.y === room.cy) || candidates[Math.floor(floorRandom() * candidates.length)];
     if (!spot) continue;
-    currentFloor.events.push({ id: eventId, x: spot.x, y: spot.y, used: false });
+    room.role = "event";
+    currentFloor.events.push({ id: eventId, x: spot.x, y: spot.y, used: false, roomIndex: currentFloor.rooms.indexOf(room) });
     occupied.add(`${spot.x},${spot.y}`);
   }
-  const monsterIds = bossFloor
-    ? biome.monsters.slice(0, 3)
-    : biome.monsters;
-  const count = bossFloor ? 2 : 2 + run.floorIndex;
-  const encounterRooms = currentFloor.rooms.filter(room =>
-    distance(room, START) > 6 && distance(room, EXIT) > 4);
-  const encounterRoom = bossFloor
-    ? encounterRooms.sort((a, b) => distance(b, EXIT) - distance(a, EXIT))[0]
-    : encounterRooms[Math.floor(Math.random() * encounterRooms.length)];
-  for (let index = 0; index < count; index++) {
-    const roomTiles = encounterRoom && openTiles.filter(pos =>
-      pos.x >= encounterRoom.x && pos.x < encounterRoom.x + encounterRoom.width &&
-      pos.y >= encounterRoom.y && pos.y < encounterRoom.y + encounterRoom.height &&
-      !occupied.has(`${pos.x},${pos.y}`));
-    const spawn = roomTiles?.length
-      ? roomTiles[Math.floor(Math.random() * roomTiles.length)]
-      : openTiles.find(pos => !occupied.has(`${pos.x},${pos.y}`));
-    if (!spawn) break;
-    occupied.add(`${spawn.x},${spawn.y}`);
-    const monsterId = monsterIds[Math.floor(Math.random() * monsterIds.length)];
-    currentFloor.enemies.push(createMonster(monsterId, spawn.x, spawn.y));
+  const monsterIds = bossFloor ? biome.monsters.slice(0, 3) : biome.monsters;
+  const combatRooms = currentFloor.rooms.filter(room => room.role === "unassigned");
+  const monstersPerRoom = bossFloor ? 1 : Math.min(4, 2 + Math.floor((floorDepth() - 1) / 6));
+  for (const room of combatRooms) {
+    room.role = "combat";
+    const roomTiles = openTiles.filter(pos => pos.x > room.x && pos.x < room.x + room.width - 1 && pos.y > room.y && pos.y < room.y + room.height - 1 && !occupied.has(`${pos.x},${pos.y}`));
+    const spawnCount = Math.min(roomTiles.length, monstersPerRoom + (floorRandom() < 0.35 ? 1 : 0));
+    for (let index = 0; index < spawnCount; index++) {
+      const spawnIndex = Math.floor(floorRandom() * roomTiles.length);
+      const [spawn] = roomTiles.splice(spawnIndex, 1);
+      if (!spawn) break;
+      occupied.add(`${spawn.x},${spawn.y}`);
+      const monsterId = monsterIds[Math.floor(floorRandom() * monsterIds.length)];
+      currentFloor.enemies.push(createMonster(monsterId, spawn.x, spawn.y));
+    }
   }
   if (bossFloor) {
-    const bossSpot = openTiles
-      .filter(point => !occupied.has(`${point.x},${point.y}`))
-      .sort((a, b) => distance(a, EXIT) - distance(b, EXIT))[0];
-    if (bossSpot) currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
+    const bossRoom = currentFloor.rooms.find(room => room.role === "exit") || currentFloor.rooms[currentFloor.rooms.length - 1];
+    const bossSpot = openTiles.find(point => point.x > bossRoom.x && point.x < bossRoom.x + bossRoom.width - 1 && point.y > bossRoom.y && point.y < bossRoom.y + bossRoom.height - 1 && !occupied.has(`${point.x},${point.y}`));
+    if (bossSpot) { occupied.add(`${bossSpot.x},${bossSpot.y}`); currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y)); }
+  }
+  const trapCandidates = openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 4 && distance(tile, EXIT) > 3);
+  const trapCount = Math.min(trapCandidates.length, 2 + Math.floor(floorRandom() * 4));
+  for (let index = 0; index < trapCount; index++) {
+    const pick = Math.floor(floorRandom() * trapCandidates.length);
+    const tile = trapCandidates.splice(pick, 1)[0];
+    if (!tile) break;
+    const kind = floorRandom() < 0.55 ? "spikes" : "flame";
+    currentFloor.traps.push({ x: tile.x, y: tile.y, kind, damage: kind === "spikes" ? Math.max(3, Math.ceil(effectiveMaxHp() * 0.10)) : Math.max(4, Math.ceil(effectiveMaxHp() * 0.12)), armed: true, revealed: false });
   }
   if (hero.mercenary) {
     const spot = openTiles.find(pos => !occupied.has(`${pos.x},${pos.y}`));
