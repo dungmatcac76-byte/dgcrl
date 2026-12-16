@@ -927,7 +927,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       card.querySelector("canvas").replaceWith(createItemModel(item, 2));
       card.querySelector("b").textContent = item.name;
       card.querySelector("span small").textContent = `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()} · ${item.description || item.pros?.join(" · ") || ""}`;
-      card.querySelectorAll("small")[1].textContent = item.con ? `Điểm yếu: ${item.con}` : "";
+      card.querySelectorAll("small")[1].textContent = [item.affix ? `ĐẶC TÍNH · ${item.affix}` : "", item.con ? `Điểm yếu: ${item.con}` : ""].filter(Boolean).join(" · ");
       card.addEventListener("click", () => {
         equipItem(item);
         if (!gameEnded) openInventory(filterSlot, "equipment");
@@ -944,6 +944,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       button.innerHTML = `<canvas width="34" height="34"></canvas><span></span><b></b>`;
       button.querySelector("span").textContent = slotNames[slot];
       button.querySelector("b").textContent = item?.name || "Trống";
+      button.title = item?.affix ? `Đặc tính: ${item.affix}` : (item?.name || "Ô trang bị");
       button.querySelector("canvas").replaceWith(item
         ? createItemModel(item, 2)
         : cardModel(`inventory-empty-${slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
@@ -1634,53 +1635,59 @@ function drawEnemy(enemy, x, y, size) {
 function drawHero(x, y, size) {
   const ctx = ui.ctx;
   const now = performance.now();
-  const attackProgress = hero.attackAt ? Math.min(1, (now - hero.attackAt) / 210) : 1;
-  const leapProgress = hero.leapAt ? Math.min(1, (now - hero.leapAt) / 360) : 1;
-  const attacking = attackProgress < 1;
-  const leaping = leapProgress < 1;
+  const attackProgress = hero.attackAt ? Math.min(1, (now - hero.attackAt) / 250) : 1;
+  const leapProgress = hero.leapAt ? Math.min(1, (now - hero.leapAt) / 420) : 1;
+  const moveProgress = Math.min(1, Math.max(0, (now - (hero.moveAt || 0)) / 180));
+  const moving = moveProgress < 1, attacking = attackProgress < 1, leaping = leapProgress < 1;
   const dx = hero.attackTarget ? Math.sign(hero.attackTarget.x - hero.x) : hero.facing.x;
   const dy = hero.attackTarget ? Math.sign(hero.attackTarget.y - hero.y) : hero.facing.y;
+  const walkPhase = animationTime * 17 + hero.classId.length * 0.7;
+  const stride = moving ? Math.sin(walkPhase) : Math.sin(animationTime * 2.8 + hero.classId.length) * 0.12;
   const swing = attacking ? Math.sin(attackProgress * Math.PI) : 0;
-  const jump = leaping ? Math.sin(leapProgress * Math.PI) * 8 : 0;
+  const jump = leaping ? Math.sin(leapProgress * Math.PI) * 9 : moving ? Math.abs(stride) * 1.7 : 0;
   const sprite = SpriteCache.get(classById(hero.classId).sprite, { flip: dx < 0 });
-  const bob = Math.sin(animationTime * 5 + (x + y) * 0.05) * 1.15;
+  const bob = moving ? -Math.abs(stride) * 1.8 : Math.sin(animationTime * 3.1 + hero.classId.length) * 0.75;
+  const squash = moving ? 1 + Math.abs(stride) * 0.035 : 1 + Math.sin(animationTime * 3.1) * 0.012;
 
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#08090888";
   ctx.beginPath();
-  ctx.ellipse(x + size / 2, y + size - 1, size * 0.34, Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
+  ctx.ellipse(x + size / 2, y + size - 1, size * (0.34 - jump * 0.004), Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
-  ctx.translate(x + size / 2 + dx * swing * 3, y + size / 2 + bob - jump);
-  if (attacking && !hero.attackRanged) ctx.rotate((dx || dy * 0.35) * swing * 0.12);
+  ctx.translate(x + size / 2 + dx * (swing * 3 + (moving ? stride * 1.1 : 0)), y + size / 2 + bob - jump);
+  ctx.rotate((moving ? (dx || 0) * 0.055 : 0) + (attacking && !hero.attackRanged ? (dx || dy * 0.35) * swing * 0.15 : 0));
+  ctx.scale(squash * (attacking ? 1 + swing * 0.07 : 1), (2 - squash) * (attacking ? 1 - swing * 0.035 : 1));
   ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+
+  const accent = ({ mace:"#d9a15e", swordsman:"#d9e3e8", archer:"#9bdc72", mage:"#9edbff", witch:"#c99bff", crusader:"#ffe2a0", berserker:"#ff8959", assassin:"#b6a1e8" })[hero.classId] || "#e8d7ad";
+  if (hero.classId === "witch" || hero.classId === "mage" || hero.classId === "assassin") {
+    ctx.fillStyle = accent; ctx.globalAlpha = 0.55 + Math.sin(animationTime * 7) * 0.2;
+    const drift = Math.sin(animationTime * 4.5) * 1.4;
+    ctx.fillRect(size * 0.23, size * 0.68 + drift, 2, 2);
+    ctx.fillRect(size * 0.68, size * 0.55 - drift, 2, 2); ctx.globalAlpha = 1;
+  }
+  if (moving && hero.classId === "archer") {
+    ctx.strokeStyle = "#b9e99a"; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.moveTo(-size * 0.25, size * 0.15); ctx.lineTo(-size * 0.42, size * 0.28 + stride); ctx.stroke(); ctx.globalAlpha = 1;
+  }
   if (attacking && !hero.attackRanged) {
     ctx.globalAlpha = 1 - attackProgress;
     ctx.strokeStyle = hero.classId === "mace" || hero.classId === "berserker" ? "#ffd078" : "#eef0db";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
+    ctx.lineWidth = 2; ctx.beginPath();
     ctx.moveTo(dx * 7 - dy * 4, dy * 7 + dx * 4);
-    ctx.lineTo(dx * 13 + dy * 3, dy * 13 - dx * 3);
-    ctx.stroke();
+    ctx.lineTo(dx * 13 + dy * 3, dy * 13 - dx * 3); ctx.stroke();
   }
   ctx.restore();
   if (attacking && hero.attackRanged) {
-    ctx.globalAlpha = 0.8 * (1 - attackProgress);
-    ctx.fillStyle = "#f4df9b";
-    ctx.fillRect(x + size / 2 + dx * 7 - 2, y + size / 2 + dy * 7 - 1, 4, 2);
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.8 * (1 - attackProgress); ctx.fillStyle = hero.classId === "archer" ? "#d6f0a2" : "#f4df9b";
+    ctx.beginPath(); ctx.arc(x + size / 2 + dx * 8, y + size / 2 + dy * 8, hero.classId === "archer" ? 2 : 3, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
   }
   if (hero.rage > 0) {
-    ctx.globalAlpha = 0.65 + Math.sin(animationTime * 8) * 0.2;
-    ctx.strokeStyle = "#ff7447";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x + size / 2, y + size / 2 - jump, size * (0.35 + Math.sin(animationTime * 6) * 0.025), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.65 + Math.sin(animationTime * 8) * 0.2; ctx.strokeStyle = "#ff7447"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2 - jump, size * (0.35 + Math.sin(animationTime * 6) * 0.025), 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1;
   }
 }
-
 function drawDyingMonster(death) {
   const elapsed = performance.now() - death.diedAt;
   const duration = RPGCombatAnimation.ANIMATION_CONFIGS.death.frameCount *
@@ -2036,7 +2043,7 @@ function drawMap() {
       ctx.fillStyle = "#eb776b";
       ctx.fillRect(position.x * TILE + 5, position.y * TILE + 2, 22 * Math.max(0, enemy.hp / enemy.maxHp), 3);
     }
-    drawDirectionMarker(position.x, position.y, hero.x - enemy.x, hero.y - enemy.y, enemy.boss ? "#ffd15c" : "#ff7777");
+
   }
   if (hero.mercenary && isVisible(hero.mercenary.x, hero.mercenary.y)) {
     drawSprite(hero.mercenary.sprite, hero.mercenary.x * TILE + 2, hero.mercenary.y * TILE + 1, TILE - 4, hero.mercenary.x < hero.x);
@@ -2044,7 +2051,7 @@ function drawMap() {
   ctx.save();
   if (hero.hidden) ctx.globalAlpha = 0.38 + Math.sin(animationTime * 5) * 0.08;
   drawHero(cameraX * TILE + 1, cameraY * TILE, TILE - 2);
-  drawDirectionMarker(hero.x, hero.y, hero.facing?.x || 0, hero.facing?.y || 0, "#ffe39a");
+
   if (hero.hidden) {
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = "#baf18b";
@@ -2538,6 +2545,7 @@ function renderEquipment() {
       canvas.replaceWith(createItemModel(item, 1));
       button.querySelector("canvas").className = `equipped-model rarity-${item.rarity}`;
       title.textContent = item.name;
+      button.title = item.affix ? `Đặc tính: ${item.affix}` : item.name;
       button.style.setProperty("--rarity-color", rarityColor(item.rarity));
     } else {
       canvas.replaceWith(cardModel(`empty-${button.dataset.slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
