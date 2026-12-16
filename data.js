@@ -226,5 +226,5 @@ const EVENT_INFO = {
   statue: { name: "Tượng Thần", sprite: "statue" },
   sacrifice: { name: "Bàn Tế Giao Hoán", sprite: "statue" },
   mercenary: { name: "Lính Đánh Thuê", sprite: "mercCaptain" },
-  librarian: { name: "Thủ Thư", sprite: "librarian" }
+  relicTrader: { name: "Người Buôn Di Vật", sprite: "librarian" }
 };
