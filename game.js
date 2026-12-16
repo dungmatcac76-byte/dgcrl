@@ -1639,6 +1639,38 @@ function drawMap() {
           ctx.fillStyle = colors.wallMoss;
           ctx.fillRect(px + 4, py + 5, 5, 2);
         }
+        if (currentBiome().id === "desert") {
+          // Sandstone courses give tomb walls a carved-block silhouette.
+          ctx.fillStyle = "#d5a66a";
+          ctx.fillRect(px + 3, py + 8, 18, 1);
+          ctx.fillRect(px + 7, py + 16, 14, 1);
+          ctx.fillStyle = "#8d633b";
+          ctx.fillRect(px + 4, py + 18, 2, 2);
+        } else if (currentBiome().id === "library") {
+          // Book spines embedded in the dark archive walls.
+          const shelfY = py + 7;
+          ctx.fillStyle = "#24140f";
+          ctx.fillRect(px + 3, shelfY + 9, 19, 3);
+          ctx.fillStyle = "#9b3945";
+          ctx.fillRect(px + 5, shelfY, 3, 9);
+          ctx.fillStyle = "#d0ad58";
+          ctx.fillRect(px + 9, shelfY + 1, 3, 8);
+          ctx.fillStyle = "#526d78";
+          ctx.fillRect(px + 13, shelfY, 3, 9);
+          ctx.fillStyle = "#6d8b55";
+          ctx.fillRect(px + 17, shelfY + 2, 3, 7);
+        } else if (currentBiome().id === "hell") {
+          // Fine glowing fissures in the basalt.
+          ctx.strokeStyle = "#d94a2f";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px + 6, py + 6);
+          ctx.lineTo(px + 10, py + 11);
+          ctx.lineTo(px + 8, py + 16);
+          ctx.moveTo(px + 10, py + 11);
+          ctx.lineTo(px + 16, py + 13);
+          ctx.stroke();
+        }
       } else {
         const terrain = currentFloor.grid[y][x];
         ctx.fillStyle = terrain === "^" ? "#d95737" : terrain === "~" ? "#3d8793" : tileHash(x, y, depth) > 0.53 ? colors.floor2 : colors.floor;
