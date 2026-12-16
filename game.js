@@ -653,7 +653,7 @@ function effectiveCrit() {
 }
 
 function effectiveDodge() {
-  return calculateCharacterStat("dodge", hero.dodge);
+  return calculateCharacterStat("dodge", hero.dodge) + (hero.invisible > 0 ? skillComboValue("vanish", "dodgeBonus") : 0);
 }
 
 function effectiveMaxHp() {
@@ -2188,7 +2188,7 @@ function render() {
   ui.heroName.textContent = heroClass.name;
   ui.role.textContent = heroClass.role;
   ui.level.textContent = hero.level;
-  ui.xp.textContent = `${hero.xp} / ${hero.xpNext}`;
+  ui.xp.textContent = hero.level >= 15 ? "MAX CẤP" : `${hero.xp} / ${hero.xpNext}`;
   ui.health.textContent = `${hero.hp} / ${effectiveMaxHp()}`;
   ui.healthFill.style.width = `${Math.max(0, hero.hp / effectiveMaxHp() * 100)}%`;
   ui.healthFill.style.background = hero.hp / effectiveMaxHp() <= 0.25 ? "var(--danger)" : "#a7d879";
@@ -2206,7 +2206,7 @@ function render() {
   renderThreatPriorities();
   ui.passiveName.textContent = heroClass.passive.name;
   const treePros = BRANCH_IDS.filter(branch => treeRank(branch) > 0)
-    .map(branch => `${BRANCH_LABELS[branch]} ${treeRank(branch)}/5 · ${CLASS_TREE_DESIGNS[hero.classId][0][BRANCH_IDS.indexOf(branch)]}`);
+    .map(branch => `${BRANCH_LABELS[branch]} ${treeRank(branch)}/15 · ${CLASS_TREE_DESIGNS[hero.classId][0][BRANCH_IDS.indexOf(branch)]}`);
   const buildPros = skillTreeSummary().builds.map(build => `Cộng hưởng: ${build.name}`);
   ui.passivePros.replaceChildren(...[...heroClass.passive.pros, ...treePros, ...buildPros].map(pro => {
     const line = document.createElement("span");
@@ -2497,7 +2497,7 @@ function effectiveAttack() {
   let attack = calculateCharacterStat("atk", hero.atk);
   if (hero.hp / effectiveMaxHp() >= 0.75) attack += Math.round(gearStat("highHpAtk"));
   if (hero.classId === "berserker") attack += Math.floor((1 - hero.hp / effectiveMaxHp()) * 5 + 0.0001);
-  if (hero.rage > 0) attack = Math.ceil(attack * 1.75);
+  if (hero.rage > 0) attack = Math.ceil(attack * (1.75 + (hero.rageBonus || 0)));
   return attack;
 }
 
@@ -2515,6 +2515,8 @@ function rollCrit(extraChance = 0) {
 
 function heroDamage(enemy, multiplier = 1, options = {}) {
   let damage = effectiveAttack() * multiplier;
+  const targetWasFullHp = enemy.hp >= enemy.maxHp;
+  const targetWasAboveHalfHp = enemy.hp / enemy.maxHp > 0.5;
   if (options.skill && hero.classId === "mage") damage *= 1.25;
   if (hero.classId === "swordsman" && hero.hp / effectiveMaxHp() >= 0.8) damage *= 1.2;
   if (hero.classId === "archer" && enemy.hp === enemy.maxHp) damage *= 1.5;
@@ -2525,7 +2527,11 @@ function heroDamage(enemy, multiplier = 1, options = {}) {
   const skillId = options.skill && hero.activeSkillIndex >= 0
     ? classById(hero.classId).skills[hero.activeSkillIndex]?.id
     : null;
-  if (options.skill && skillId) damage *= skillComboDamage(skillId);
+  if (options.skill && skillId) {
+    damage *= skillComboDamage(skillId);
+    if (targetWasFullHp) damage *= 1 + skillComboValue(skillId, "fullHpBonus");
+    if (targetWasAboveHalfHp) damage *= 1 + skillComboValue(skillId, "highHpBonus");
+  }
   const damageType = options.damageType || (options.skill
     ? skillDamageType(skillId, hero.classId)
     : "physical");
@@ -2533,16 +2539,24 @@ function heroDamage(enemy, multiplier = 1, options = {}) {
   const skillCrit = options.skill
     ? RPGSkills.skillModifiers(hero.classId, options.skillIndex || 0, hero.skillTree)
       .filter(modifier => modifier.stat === "skillCrit")
-      .reduce((sum, modifier) => sum + modifier.value, 0)
+      .reduce((sum, modifier) => sum + modifier.value, 0) + skillComboValue(skillId, "critBonus")
     : 0;
   const critical = rollCrit(skillCrit);
-  if (critical) damage *= RPGSystems.calculateFinalStat(hero.critMult, equippedStatModifiers().filter(modifier => modifier.stat === "critDamage"), "critDamage");
+  if (critical) {
+    damage *= RPGSystems.calculateFinalStat(hero.critMult, equippedStatModifiers().filter(modifier => modifier.stat === "critDamage"), "critDamage");
+    if (options.skill && skillId) damage *= 1 + skillComboValue(skillId, "critOnlyBonus");
+  }
   const penetrationStat = damageType === "physical" ? "armorPenetration" : "elementalPenetration";
-  const penetration = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === penetrationStat), penetrationStat) - 1;
+  const penetration = RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === penetrationStat), penetrationStat) - 1 + (options.skill && skillId ? skillComboValue(skillId, "penetration") : 0);
   const defense = Math.ceil(enemy.def * (1 - penetration));
   damage = Math.max(1, Math.floor(damage) - defense);
   enemy.hp -= damage;
   addDamageFloat(enemy.x, enemy.y, damage, critical);
+  if (options.skill && skillId) {
+    const comboShield = skillComboValue(skillId, "shieldOnHit") + skillComboValue(skillId, "shieldPerTarget");
+    if (comboShield > 0) { hero.shield += comboShield; hero.shieldTurns = Math.max(hero.shieldTurns || 0, 2); }
+    if (skillComboValue(skillId, "slowOnHit") > 0 && enemy.hp > 0) enemy.stun = Math.max(enemy.stun, skillComboValue(skillId, "slowOnHit"));
+  }
 
   const leech = Math.min(0.35, Math.max(0, gearStat("leech") + gearStat("lifeSteal")));
   healHero(Math.floor(damage * (hero.classId === "berserker" ? 0.1 : 0) + damage * leech + gearStat("lifeOnHit")));
@@ -2672,6 +2686,8 @@ function attackMonster(enemy, multiplier = 1, options = {}) {
   if (enemy.hp <= 0) {
     const goldBeforeKill = hero.gold;
     const killed = killMonster(enemy);
+    const killShield = skillId ? skillComboValue(skillId, "shieldOnKill") : 0;
+    if (killed && killShield > 0) { hero.shield += killShield; hero.shieldTurns = Math.max(hero.shieldTurns || 0, 2); }
     text += ` ${enemy.name} bị hạ!`;
     const goldReward = hero.gold - goldBeforeKill;
     if (killed && goldReward > 0) text += ` Nhận ${goldReward} vàng.`;
@@ -2846,7 +2862,7 @@ function performSkill(index) {
       if (!target.length) return noTarget();
       let stunnedCount = 0;
       target.forEach(item => {
-        attackMonster(item, 1.25, { skill: true });
+        attackMonster(item, item.stun > 0 ? 1.25 + skillComboValue("quake", "stunnedBonus") : 1.25, { skill: true });
         if (currentFloor.enemies.includes(item)) {
           applyStun(item, 1);
           stunnedCount++;
@@ -2908,7 +2924,7 @@ function performSkill(index) {
         }
       }
       for (const item of [...currentFloor.enemies]) {
-        if (Math.abs(item.x - center.x) <= 1 && Math.abs(item.y - center.y) <= 1) {
+        if (Math.abs(item.x - center.x) <= 1 + skillComboValue("fireball", "radiusBonus") && Math.abs(item.y - center.y) <= 1 + skillComboValue("fireball", "radiusBonus")) {
           attackMonster(item, 2, { skill: true, ranged: true });
           item.burn = Math.max(item.burn, 3 + skillComboValue("fireball", "durationBonus"));
           hit = true;
@@ -2969,7 +2985,7 @@ function performSkill(index) {
       attackMonster(enemy, 2.0, { skill: true });
       {
         const hpBefore = hero.hp;
-        healHero(5 + hero.level);
+        healHero(5 + hero.level + skillComboValue("judgement", "healBonus"));
         const healed = hero.hp - hpBefore;
         if (healed > 0) {
           RPGCombatAnimation.emit("heal", hero.x, hero.y, "#8de3a1", 1);
@@ -3002,7 +3018,7 @@ function performSkill(index) {
       if (!target.length) setMessage("Bạn đáp xuống trong tiếng động dữ dội.");
       target.forEach(item => {
         attackMonster(item, 1.8, { skill: true });
-        item.stun = Math.max(item.stun, 1);
+        item.stun = Math.max(item.stun, 1 + skillComboValue("leap", "statusBonus"));
       });
       return true;
     case "vanish":
@@ -3307,6 +3323,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   if (hero.holyRetaliationTurns > 0 && --hero.holyRetaliationTurns === 0) hero.holyRetaliation = 0;
   for (const key of ["rage", "invisible"]) {
     if (hero[key] > 0) hero[key]--;
+    if (key === "rage" && hero.rage === 0) hero.rageBonus = 0;
   }
   if (hero.hidden) hero.hiddenTurns++;
   if (hero.mercenary && hero.mercenary.hp > 0) {
