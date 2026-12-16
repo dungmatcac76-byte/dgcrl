@@ -32,8 +32,9 @@ CONSUMABLE_TYPES.push(
 
 const CONSUMABLE_LOOT_TABLES = Object.freeze({
   monster: {
-    chance: 0.2, quantity: [1, 1],
-    rarityWeights: { common: 72, uncommon: 23, rare: 5, legend: 0, mythic: 0 },
+    // Low baseline chance keeps potion drops meaningful across many combat rooms.
+    chance: 0.10, quantity: [1, 1],
+    rarityWeights: { common: 82, uncommon: 16, rare: 2, legend: 0, mythic: 0 },
     typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1 }
   },
   boss: {
