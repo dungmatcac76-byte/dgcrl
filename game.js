@@ -1664,8 +1664,8 @@ function drawHero(x, y, size) {
   if (hero.classId === "witch" || hero.classId === "mage" || hero.classId === "assassin") {
     ctx.fillStyle = accent; ctx.globalAlpha = 0.55 + Math.sin(animationTime * 7) * 0.2;
     const drift = Math.sin(animationTime * 4.5) * 1.4;
-    ctx.fillRect(size * 0.23, size * 0.68 + drift, 2, 2);
-    ctx.fillRect(size * 0.68, size * 0.55 - drift, 2, 2); ctx.globalAlpha = 1;
+    ctx.fillRect(-size * 0.3, size * 0.1 + drift, 2, 2);
+    ctx.fillRect(size * 0.3, -size * 0.18 - drift, 2, 2); ctx.globalAlpha = 1;
   }
   if (moving && hero.classId === "archer") {
     ctx.strokeStyle = "#b9e99a"; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.7;
