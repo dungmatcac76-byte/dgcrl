@@ -808,3 +808,18 @@ body.codex-open { overflow: hidden; }
   .chapter-label { display: none; }
   .codex-top-button { padding: 7px; font-size: 7px; }
 }
+
+
+/* Skill-combo codex */
+.tree-rank-track .tree-node { width: 8px; height: 8px; min-width: 8px; font-size: 0; }
+.tree-combos { margin: 12px 0; padding: 10px; border: 1px solid #59412e; background: #15100d; }
+.tree-combos > h3 { margin: 0 0 8px; color: #e5bd7d; font: 9px var(--mono); letter-spacing: .1em; }
+.tree-combo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto; padding-right: 3px; }
+.tree-combo { min-width: 0; padding: 7px; border: 1px solid #49382a; background: #201812; opacity: .62; }
+.tree-combo.combo-unlocked { border-color: #9b7545; background: linear-gradient(135deg, #3b2b1b, #211810); opacity: 1; box-shadow: inset 2px 0 #d6a75e; }
+.tree-combo b, .tree-combo small, .tree-combo span { display: block; }
+.tree-combo b { color: #e2c99e; font-size: 8px; line-height: 1.4; }
+.tree-combo.combo-unlocked b { color: #ffe1a3; }
+.tree-combo small { margin-top: 4px; color: #b38e62; font: 7px/1.4 var(--mono); }
+.tree-combo span { margin-top: 5px; color: #c9b9a2; font-size: 8px; line-height: 1.45; }
+@media (max-width: 520px) { .tree-combo-grid { grid-template-columns: 1fr; } }
