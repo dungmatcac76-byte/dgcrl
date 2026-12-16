@@ -3800,7 +3800,7 @@ function triggerTrapAt(x, y) {
   trap.revealed = true;
   trap.sprung = true;
   trap.triggeredAt = performance.now();
-  RPGCombatAnimation.emit(trap.kind === "flame" ? "flare" : trap.kind === "poison" ? "spore" : trap.kind === "alarm" ? "rune" : "impact", x, y, trap.kind === "flame" ? "#ff8b43" : trap.kind === "poison" ? "#9bd45b" : "#d6b47b", 4, { duration: 520 });
+  RPGCombatAnimation.emit(trap.kind === "flame" ? "flare" : trap.kind === "poison" ? "spore" : trap.kind === "alarm" ? "rune" : "impact", x, y, trap.kind === "flame" ? "#ff8b43" : trap.kind === "poison" ? "#9bd45b" : "#d6b47b", 6, { duration: 900 });
   const names={spikes:"bẫy chông",flame:"bẫy lửa",poison:"bẫy khí độc",snare:"bẫy dây siết",alarm:"bẫy chuông báo động"};
   damageHero(trap.damage,names[trap.kind]||"bẫy",{damageType:trap.kind==="flame"?"fire":trap.kind==="poison"?"poison":"physical",ignoreInvisible:true});
   if(trap.kind==="flame"&&!gameEnded)hero.burn=Math.max(hero.burn,2);
