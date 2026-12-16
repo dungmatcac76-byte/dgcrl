@@ -86,6 +86,8 @@ const ui = {
   floorSubtitle: document.querySelector("#floor-subtitle"),
   biomeName: document.querySelector("#biome-name"),
   enemyCount: document.querySelector("#enemy-count"),
+  hungerValue: document.querySelector("#hunger-value"),
+  hungerFill: document.querySelector("#hunger-fill"),
   depth: document.querySelector("#depth-value"),
   turn: document.querySelector("#turn-value"),
   portrait: document.querySelector("#hero-portrait"),
@@ -1128,6 +1130,9 @@ function makeHero(classId) {
     berserkerRevive: true,
     regenRemainder: 0,
     floorTurns: 0,
+    hunger: 100,
+    hungerTicks: 0,
+    starvationTicks: 0,
     facing: { x: 1, y: 0 },
     x: START.x,
     y: START.y
@@ -1380,7 +1385,30 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
+  // Rare optional chambers sit behind a concealed wall tile and never block the main route.
+  const secretRandom = grid.random || Math.random;
+  if (!bossFloor && secretRandom() < 0.34) {
+    const candidates = [];
+    for (let y = 3; y < MAP_HEIGHT - 3; y++) for (let x = 3; x < MAP_WIDTH - 3; x++) {
+      if (grid[y][x] === "#" || distance({x,y}, START) < 6 || distance({x,y}, EXIT) < 5) continue;
+      for (const direction of DIRECTIONS) {
+        const door = { x: x + direction.x, y: y + direction.y };
+        const px = door.x + direction.x, py = door.y + direction.y;
+        const side = { x: -direction.y, y: direction.x };
+        const pocket = [{x:px,y:py},{x:px+side.x,y:py+side.y},{x:px+direction.x,y:py+direction.y},{x:px+direction.x+side.x,y:py+direction.y+side.y}];
+        if (grid[door.y]?.[door.x] !== "#" || pocket.some(tile => tile.x < 2 || tile.y < 2 || tile.x >= MAP_WIDTH-2 || tile.y >= MAP_HEIGHT-2 || grid[tile.y][tile.x] !== "#")) continue;
+        candidates.push({ door, pocket });
+      }
+    }
+    if (candidates.length) {
+      const secret = candidates[Math.floor(secretRandom() * candidates.length)];
+      const roomId = `secret-${run.depth}-${Math.floor(secretRandom()*9999)}`;
+      for (const tile of secret.pocket) grid[tile.y][tile.x] = ".";
+      currentFloor.secretDoors.push({ ...secret.door, revealed: false, roomId });
+      currentFloor.secretRooms.push({ id: roomId, tiles: secret.pocket, center: secret.pocket[0], discovered: false });
+    }
+  }
   const openTiles = [];
   for (let y = 1; y < MAP_HEIGHT - 1; y++) {
     for (let x = 1; x < MAP_WIDTH - 1; x++) {
@@ -1444,6 +1472,19 @@ function buildFloor() {
     occupied.add(`${spot.x},${spot.y}`);
   }
   const monsterIds = bossFloor ? biome.monsters.slice(0, 3) : biome.monsters;
+  // A secret room always hides a cache; a small chance of a guardian protects it.
+  for (const room of currentFloor.secretRooms) {
+    const point = room.center;
+    currentFloor.events.push({ id: "hiddenChest", x: point.x, y: point.y, exhausted: false, uses: 0, secretRoomId: room.id });
+    occupied.add(`${point.x},${point.y}`);
+    if (floorRandom() < 0.28) {
+      const guardTile = room.tiles.find(tile => tile.x !== point.x || tile.y !== point.y);
+      if (guardTile) {
+        currentFloor.enemies.push(createMonster(monsterIds[Math.floor(floorRandom() * monsterIds.length)], guardTile.x, guardTile.y));
+        occupied.add(`${guardTile.x},${guardTile.y}`);
+      }
+    }
+  }
   const combatRooms = currentFloor.rooms.filter(room => room.role === "unassigned");
   const monstersPerRoom = bossFloor || miniBossFloor ? 2 : Math.min(4, 2 + Math.floor((floorDepth() - 1) / 10));
   for (const room of combatRooms) {
@@ -2706,6 +2747,8 @@ function render() {
   ui.kills.textContent = hero.kills;
   ui.turn.textContent = run.turns || 0;
   ui.enemyCount.textContent = `${currentFloor.enemies.length} QUÁI CÒN LẠI`;
+  if (ui.hungerValue) ui.hungerValue.textContent = `${Math.max(0, Math.ceil(hero.hunger ?? 100))}%`;
+  if (ui.hungerFill) { ui.hungerFill.style.width = `${Math.max(0, hero.hunger ?? 100)}%`; ui.hungerFill.classList.toggle("starving", (hero.hunger ?? 100) <= 15); }
   renderThreatPriorities();
   ui.passiveName.textContent = heroClass.passive.name;
   const treePros = BRANCH_IDS.filter(branch => treeRank(branch) > 0)
@@ -3795,6 +3838,12 @@ function useConsumable(index, fromInventory = false) {
   let used = true;
   let message = "";
   switch (item.type) {
+    case "ration":
+      if ((hero.hunger ?? 100) >= 100) return setMessage("Bạn chưa đói; hãy giữ khẩu phần cho chuyến đi sâu hơn.");
+      hero.hunger = Math.min(100, (hero.hunger ?? 100) + Math.ceil(item.magnitude));
+      hero.starvationTicks = 0;
+      message = `${item.name} giúp bạn phục hồi sức lực.`;
+      break;
     case "heal":
       if (hero.hp >= effectiveMaxHp()) return setMessage("HP của bạn đã đầy.");
       healHero(Math.ceil(effectiveMaxHp() * Math.min(0.9, item.magnitude)));
@@ -3972,6 +4021,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   }
   actEnemies();
   if (gameEnded) return;
+  tickHunger();
   if (hero.blockTurns > 0) { hero.blockTurns = 0; hero.blockReduction = 0; }
   if (hero.stickyTurns > 0) hero.stickyTurns--;
   tickHeroStatuses();
@@ -3990,6 +4040,21 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   revealVisible();
   render();
   if (hero.x === EXIT.x && hero.y === EXIT.y) advanceFloor();
+}
+
+function tickHunger() {
+  if (godMode || !hero) return;
+  hero.hungerTicks = (hero.hungerTicks || 0) + 1;
+  if (hero.hungerTicks >= 5) { hero.hungerTicks = 0; hero.hunger = Math.max(0, (hero.hunger ?? 100) - 1); }
+  if (hero.hunger <= 0) {
+    hero.starvationTicks = (hero.starvationTicks || 0) + 1;
+    if (hero.starvationTicks >= 5) {
+      hero.starvationTicks = 0;
+      hero.hp = Math.max(0, hero.hp - 1);
+      setMessage("Bạn đang kiệt sức vì đói. Hãy tìm và ăn khẩu phần lương khô.");
+      if (hero.hp <= 0) endRun(false);
+    }
+  } else hero.starvationTicks = 0;
 }
 
 function tickHeroStatuses() {
@@ -5174,16 +5239,23 @@ function searchNearby() {
   const found = (currentFloor.traps || []).filter(trap =>
     trap.armed && !trap.revealed && Math.max(Math.abs(trap.x - hero.x), Math.abs(trap.y - hero.y)) <= 1
   );
-  for (const trap of found) {
-    trap.revealed = true;
-    trap.detectedAt = run.turns || 0;
+  const secretDoors = (currentFloor.secretDoors || []).filter(door =>
+    !door.revealed && Math.max(Math.abs(door.x - hero.x), Math.abs(door.y - hero.y)) <= 1
+  );
+  for (const trap of found) { trap.revealed = true; trap.detectedAt = run.turns || 0; }
+  for (const door of secretDoors) {
+    door.revealed = true;
+    currentFloor.grid[door.y][door.x] = "d";
+    const room = currentFloor.secretRooms.find(entry => entry.id === door.roomId);
+    if (room) room.discovered = true;
+    if (typeof RPGCodex !== "undefined") RPGCodex.record("secret-room-found", { id: door.roomId, depth: run.depth });
   }
-  if (found.length) {
+  if (found.length || secretDoors.length) {
     const labels = { spikes: "chông", flame: "lửa", poison: "khí độc", snare: "dây siết", alarm: "chuông báo động" };
-    setMessage(`Bạn rà soát xung quanh và phát hiện ${found.length} bẫy: ${found.map(trap => labels[trap.kind] || "lạ").join(", ")}.`);
-  } else {
-    setMessage("Bạn rà soát khu vực xung quanh nhưng không phát hiện bẫy.");
-  }
+    const trapText = found.length ? ` ${found.length} bẫy: ${found.map(trap => labels[trap.kind] || "lạ").join(", ")}.` : "";
+    const doorText = secretDoors.length ? ` Phát hiện ${secretDoors.length} lối đi bí mật trong tường!` : "";
+    setMessage(`Bạn rà soát khu vực.${trapText}${doorText}`);
+  } else setMessage("Bạn rà soát xung quanh nhưng không phát hiện bẫy hay lối bí mật.");
   render();
   completeTurn([...hero.cd]);
 }
@@ -5212,6 +5284,7 @@ function examineTile(x, y) {
   if (event) description = `${EVENT_INFO[event.id]?.name || "Sự kiện"} · nhấn E khi đứng gần để tương tác.`;
   if (loot) description = `Vật phẩm rơi: ${loot.item?.name || "vật phẩm"}.`;
   if (trap?.revealed) description = `Bẫy ${({ spikes: "chông", flame: "lửa", poison: "độc", snare: "trói", alarm: "báo động" })[trap.kind] || "ẩn"} · ${trap.armed ? "đang kích hoạt" : "đã vô hiệu"}.`;
+  if (currentFloor.secretDoors?.some(door => door.x === x && door.y === y && door.revealed)) description = "Cửa bí mật đã được phát hiện. Có thể bước qua để vào phòng ẩn.";
   setMessage(`Ô (${x}, ${y}): ${description}`);
 }
 
