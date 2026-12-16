@@ -980,7 +980,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       button.innerHTML = `<canvas width="34" height="34"></canvas><span></span><b></b>`;
       button.querySelector("span").textContent = slotNames[slot];
       button.querySelector("b").textContent = item?.name || "Trống";
-      button.title = item?.affix ? `Đặc tính: ${item.affix}` : (item?.name || "Ô trang bị");
+      button.title = item ? `${item.name}: ${item.description || item.pros?.join(" · ") || "Trang bị dungeon."}` : "Ô trang bị";
       button.querySelector("canvas").replaceWith(item
         ? createItemModel(item, 2)
         : cardModel(`inventory-empty-${slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
@@ -1029,7 +1029,8 @@ function openInventory(filterSlot = null, tab = "equipment") {
       card.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", `consumable:${item.id}`));
       list.append(card);
     }
-    rightContent.innerHTML = `<h3 class="inventory-section-title">VẬT PHẨM ĐÃ GÁN</h3><div class="inventory-quick-slots"></div><p class="inventory-potion-note">Q · Bình máu × ${hero.potions}</p>`;
+    const quickPotion = usableInventory.find(item => item.id === quickSlots[0]);
+    rightContent.innerHTML = `<h3 class="inventory-section-title">VẬT PHẨM ĐÃ GÁN</h3><div class="inventory-quick-slots"></div><p class="inventory-potion-note">Q · ${quickPotion ? `${consumableDisplayName(quickPotion)} × ${quickPotion.count}` : "Chưa gán thuốc"} </p>`;
   } else {
     instructions.textContent = "Nguyên liệu rơi từ từng loài quái, dùng để chế tạo trang bị đặc biệt và vật phẩm.";
     filters.classList.add("inventory-filters-hidden"); buildOverview.hidden = true;
@@ -3963,7 +3964,7 @@ function useConsumable(index, fromInventory = false) {
       for (const entry of usableInventory.filter(candidate => candidate.type === type)) {
         if (typeof RPGCodex !== "undefined") RPGCodex.markItem(entry.id);
       }
-      message = `Cuộn giấy hé lộ: đây là ${USABLE_ITEMS.find(entry => entry.type === type)?.name || "một loại thuốc đã biết"}.`;
+      message = `Cuộn giấy hé lộ: đây là ${CONSUMABLE_TYPES.find(entry => entry.id === type)?.name || "một loại thuốc đã biết"}.`;
       break;
     }
     case "ration":
