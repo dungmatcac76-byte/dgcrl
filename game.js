@@ -1337,7 +1337,8 @@ function createMonster(id, x, y) {
     def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : 1))),
     xp: template.xp, gold: template.gold, boss,
     turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0,
-    ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
+    rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
+    ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", charge:
       "slow", "regen", "thorns", "burrow", "ghost", "dodge", "lifesteal", "steal", "explode",
       "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage"]
       .filter(key => template[key] !== undefined)
@@ -1784,6 +1785,18 @@ function drawMap() {
   currentFloor.deaths = currentFloor.deaths.filter(death => performance.now() - death.diedAt < deathDuration);
   for (const death of currentFloor.deaths) {
     if (revealMap || isVisible(death.x, death.y)) drawDyingMonster(death);
+  }
+  for (const enemy of currentFloor.enemies) {
+    if (!enemy.bossPending || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
+    const pulse = 0.18 + (Math.sin(animationTime * 12) + 1) * 0.12;
+    ctx.fillStyle = `rgba(255, 74, 54, ${pulse})`;
+    ctx.strokeStyle = "#ff9b69";
+    ctx.lineWidth = 2;
+    for (const tile of enemy.bossPending.tiles) {
+      if (!revealMap && !isVisible(tile.x, tile.y)) continue;
+      ctx.fillRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
+      ctx.strokeRect(tile.x * TILE + 2, tile.y * TILE + 2, TILE - 4, TILE - 4);
+    }
   }
   for (const enemy of currentFloor.enemies) {
     if (enemy.hp <= 0 || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
@@ -3223,6 +3236,110 @@ function tickEnemyStatuses() {
   }
 }
 
+
+const BOSS_SKILLS = {
+  treantKing: [
+    { id: "rootBurst", name: "Rễ Trói", shape: "burst", radius: 1, range: 5, cooldown: 4, damage: 1.15, status: "poison", statusTurns: 2, damageType: "physical", effect: "poison" },
+    { id: "thornLine", name: "Mưa Gai", shape: "line", length: 4, range: 6, cooldown: 5, damage: 1.35, status: "poison", statusTurns: 2, damageType: "physical", effect: "poison" }
+  ],
+  pharaoh: [
+    { id: "sandstorm", name: "Bão Cát", shape: "burst", radius: 2, range: 7, cooldown: 5, damage: 1.1, status: "blind", statusTurns: 2, damageType: "shadow", effect: "shadow" },
+    { id: "scarabWave", name: "Sóng Bọ Hung", shape: "line", length: 5, range: 7, cooldown: 4, damage: 1.25, status: "poison", statusTurns: 2, damageType: "physical", effect: "poison" }
+  ],
+  archivist: [
+    { id: "runeNova", name: "Bùng Nổ Cổ Ngữ", shape: "cross", radius: 2, range: 7, cooldown: 5, damage: 1.3, status: "blind", statusTurns: 3, damageType: "shadow", effect: "shadow" },
+    { id: "bindingGlyph", name: "Phù Văn Trói Buộc", shape: "burst", radius: 1, range: 6, cooldown: 4, damage: 1.05, status: "blind", statusTurns: 2, damageType: "shadow", effect: "holy" }
+  ],
+  demonLord: [
+    { id: "infernoLine", name: "Hỏa Tuyến Địa Ngục", shape: "line", length: 5, range: 7, cooldown: 4, damage: 1.35, status: "burn", statusTurns: 3, damageType: "fire", effect: "fire" },
+    { id: "hellMeteor", name: "Thiên Thạch Địa Ngục", shape: "burst", radius: 1, range: 7, cooldown: 5, damage: 1.55, status: "burn", statusTurns: 3, damageType: "fire", effect: "fire" }
+  ]
+};
+
+function bossSkillTiles(enemy, skill, target) {
+  if (skill.shape === "line") {
+    const dx = Math.sign(target.x - enemy.x), dy = Math.sign(target.y - enemy.y);
+    const axis = Math.abs(target.x - enemy.x) >= Math.abs(target.y - enemy.y) ? { x: dx, y: 0 } : { x: 0, y: dy };
+    return Array.from({ length: skill.length }, (_, index) => ({
+      x: enemy.x + axis.x * (index + 1), y: enemy.y + axis.y * (index + 1)
+    })).filter(point => inBounds(point.x, point.y) && !isWall(point.x, point.y));
+  }
+  const tiles = [];
+  for (let y = target.y - skill.radius; y <= target.y + skill.radius; y++) {
+    for (let x = target.x - skill.radius; x <= target.x + skill.radius; x++) {
+      const dx = Math.abs(x - target.x), dy = Math.abs(y - target.y);
+      const inside = skill.shape === "cross" ? dx + dy <= skill.radius : Math.max(dx, dy) <= skill.radius;
+      if (inside && inBounds(x, y) && !isWall(x, y)) tiles.push({ x, y });
+    }
+  }
+  return tiles;
+}
+
+function resolveBossTelegraph(enemy) {
+  const pending = enemy.bossPending;
+  if (!pending) return false;
+  enemy.bossPending = null;
+  const hit = pending.tiles.some(tile => tile.x === hero.x && tile.y === hero.y);
+  if (!hit) {
+    setMessage(`${enemy.name}: ${pending.name} trượt mục tiêu!`);
+    return true;
+  }
+  const damage = Math.max(1, Math.ceil(enemy.atk * pending.damage + (enemy.bossPhase > 1 ? 1 : 0)));
+  const applied = damageHero(damage, enemy.name, { damageType: pending.damageType });
+  if (applied && !gameEnded && pending.status) {
+    hero[pending.status] = Math.max(hero[pending.status] || 0, pending.statusTurns);
+  }
+  if (pending.effect) {
+    RPGCombatAnimation.emit(pending.effect, hero.x, hero.y,
+      pending.effect === "fire" ? "#ff7542" : pending.effect === "poison" ? "#9bd45b" : "#b49aff", 3);
+  }
+  if (gameEnded) return true;
+  setMessage(applied
+    ? `${enemy.name} thi triển ${pending.name}, gây ${damage} sát thương!`
+    : `Bạn né được ${pending.name} của ${enemy.name}.`);
+  return true;
+}
+
+function updateBossPhase(enemy) {
+  const ratio = enemy.hp / enemy.maxHp;
+  const nextPhase = ratio <= (enemy.id === "demonLord" ? 0.5 : 0.55) ? 2 : 1;
+  if (nextPhase <= enemy.bossPhase) return;
+  enemy.bossPhase = nextPhase;
+  if (enemy.id === "demonLord" && !enemy.enraged) {
+    enemy.atk = Math.ceil(enemy.atk * 1.35);
+    enemy.enraged = true;
+  }
+  setMessage(enemy.id === "demonLord"
+    ? "Malgrath bước vào PHA CUỒNG NỘ! Sức mạnh của hắn tăng vọt."
+    : `${enemy.name} chuyển sang PHA ${nextPhase}: nhịp kỹ năng trở nên dồn dập hơn!`);
+}
+
+function runBossTurn(enemy) {
+  updateBossPhase(enemy);
+  if (enemy.bossPending) return resolveBossTelegraph(enemy);
+
+  const skills = BOSS_SKILLS[enemy.id] || [];
+  if (!skills.length) return false;
+  for (let offset = 0; offset < skills.length; offset++) {
+    const index = (enemy.bossSkillCursor + offset) % skills.length;
+    const skill = skills[index];
+    const cooldown = enemy.bossCooldowns[skill.id] || 0;
+    if (cooldown > 0 || distance(enemy, hero) > skill.range) continue;
+    const tiles = bossSkillTiles(enemy, skill, { x: hero.x, y: hero.y });
+    if (!tiles.length) continue;
+    enemy.bossCooldowns[skill.id] = Math.max(2, skill.cooldown - (enemy.bossPhase > 1 ? 1 : 0));
+    enemy.bossSkillCursor = (index + 1) % skills.length;
+    enemy.bossPending = {
+      id: skill.id, name: skill.name, tiles,
+      damage: skill.damage, status: skill.status, statusTurns: skill.statusTurns,
+      damageType: skill.damageType, effect: skill.effect
+    };
+    setMessage(`${enemy.name} chuẩn bị ${skill.name}! Hãy rời khỏi vùng cảnh báo.`);
+    return true;
+  }
+  return false;
+}
+
 function actEnemies() {
   for (const enemy of [...currentFloor.enemies]) {
     if (gameEnded) return;
@@ -3241,21 +3358,18 @@ function actEnemies() {
     }
     if (hero.invisible > 0) continue;
 
-    if (enemy.boss && enemy.summon && enemy.summonEvery && enemy.turns % enemy.summonEvery === 0) {
-      summonMinion(enemy);
-    }
-    if (enemy.boss && enemy.slamEvery && enemy.turns % enemy.slamEvery === 0 && distance(enemy, hero) <= 2) {
-      damageHero(enemy.atk + 3, enemy.name);
-      if (gameEnded) return;
-      setMessage(`${enemy.name} giáng đòn diện rộng!`);
-      continue;
-    }
-    if (enemy.boss && enemy.teleportEvery && enemy.turns % enemy.teleportEvery === 0) {
-      const spot = adjacentOpenSpot(hero.x, hero.y);
-      if (spot) {
-        moveMonster(enemy, spot.x, spot.y);
+    if (enemy.boss) {
+      for (const key of Object.keys(enemy.bossCooldowns || {})) {
+        enemy.bossCooldowns[key] = Math.max(0, enemy.bossCooldowns[key] - 1);
+      }
+      if (enemy.summon && enemy.summonEvery && enemy.turns % enemy.summonEvery === 0) summonMinion(enemy);
+      if (runBossTurn(enemy)) continue;
+      if (enemy.teleportEvery && enemy.turns % enemy.teleportEvery === 0) {
+        const spot = adjacentOpenSpot(hero.x, hero.y);
+        if (spot) moveMonster(enemy, spot.x, spot.y);
       }
     }
+
     if (enemy.burrow && enemy.turns % enemy.burrow === 0) {
       const spot = adjacentOpenSpot(hero.x, hero.y);
       if (spot) {
@@ -3263,17 +3377,15 @@ function actEnemies() {
         setMessage(`${enemy.name} độn thổ rồi trồi lên cạnh bạn!`);
       }
     }
-    if (enemy.boss && enemy.enrage && enemy.hp / enemy.maxHp < 0.5 && !enemy.enraged) {
-      enemy.atk = Math.ceil(enemy.atk * 1.35);
-      enemy.enraged = true;
-      setMessage(`${enemy.name} nổi điên, tấn công mạnh hơn!`);
-    }
 
     const dist = distance(enemy, hero);
     if (enemy.ranged && dist <= enemy.ranged && (dist > 1 || enemy.stationary)) {
-      monsterAttack(enemy, true);
-      if (gameEnded) return;
-      continue;
+      if (!enemy.boss || enemy.rangedCooldown <= 0) {
+        monsterAttack(enemy, true);
+        if (enemy.boss) enemy.rangedCooldown = Math.max(1, enemy.rangedEvery || 1);
+        if (gameEnded) return;
+        continue;
+      }
     }
     if (dist === 1) {
       monsterAttack(enemy, false);
@@ -3295,9 +3407,7 @@ function actEnemies() {
     if (enemy.erratic && Math.random() < 0.25) {
       const direction = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
       const x = enemy.x + direction.x, y = enemy.y + direction.y;
-      if (!isWall(x, y) && !monsterOccupies(x, y, enemy)) {
-        moveMonster(enemy, x, y);
-      }
+      if (!isWall(x, y) && !monsterOccupies(x, y, enemy)) moveMonster(enemy, x, y);
       continue;
     }
     let steps = enemy.fast && !enemy.slow ? 2 : 1;
