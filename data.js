@@ -6,7 +6,7 @@ const CLASSES = [
     lore: "Chiến binh râu rậm vác cây chùy gai, mỗi cú vung đủ khiến kẻ địch choáng váng.",
     stats: { hp: 26, atk: 5, def: 3, crit: 0, dodge: 0, critMult: 1.6 },
     skills: [
-      { id: "stunStrike", name: "Nện Phá Giáp", cd: 4, mana: 4, desc: "Đánh mục tiêu phía trước 185% sát thương, choáng 2 lượt; gây 225% nếu mục tiêu đã bị choáng." },
+      { id: "stunStrike", name: "Nện Chấn Cốt", cd: 4, mana: 4, desc: "Đánh mục tiêu phía trước 185% sát thương, choáng 2 lượt; gây 225% nếu mục tiêu đã bị choáng." },
       { id: "quake", name: "Chấn Địa", cd: 7, mana: 7, desc: "Gây 125% sát thương và choáng kẻ địch trong bán kính 2 ô; mỗi mục tiêu bị choáng tạo 2 khiên, tối đa 10, trong 3 lượt." }
     ],
     passive: {
