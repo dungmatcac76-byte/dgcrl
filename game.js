@@ -2216,7 +2216,7 @@ function drawCombatEffect(effect) {
     if (style.includes("root")) {
       for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, -r * 0.35); ctx.lineTo(2, -r * 0.7); ctx.lineTo(-3, -r); ctx.stroke(); ctx.restore(); }
       ctx.beginPath(); ctx.arc(0, 0, r * 0.3, 0, Math.PI * 2); ctx.stroke();
-    } else if (style.includes("thorn") || style.includes("blade") || style.includes("crescent")) {
+    } else if ((style.includes("thorn") || style.includes("blade") || style.includes("crescent")) && !style.includes("dune") && !style.includes("ember")) {
       for (let i = 0; i < 7; i++) shard(-1.1 + i * 0.36, r * (0.72 + (i % 2) * 0.16));
       ctx.beginPath(); ctx.arc(0, 0, r * 0.6, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
     } else if (style.includes("seed") || style.includes("scarab") || style.includes("swarm")) {
@@ -3578,8 +3578,10 @@ function movePlayer(dx, dy) {
         setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
         break;
       }
-      if (nextX === EXIT.x && nextY === EXIT.y && currentFloor.enemies.length) {
-        setMessage(`Bạn đang rút lui khỏi tầng với ${currentFloor.enemies.length} quái còn sống.`);
+      if (nextX === EXIT.x && nextY === EXIT.y) {
+        if (currentFloor.enemies.length) setMessage(`Bạn đang rút lui khỏi tầng với ${currentFloor.enemies.length} quái còn sống.`);
+        else setMessage("Bạn đã tìm thấy lối sang tầng tiếp theo.");
+        break;
       }
     }
     if (hero.x === x && hero.y === y && currentFloor.enemies.some(item => item.x === x + dx && item.y === y + dy) && extraSteps) {
@@ -4239,7 +4241,7 @@ function advanceFloor() {
     RPGCodex.record(floorCleared ? "dungeon-cleared" : "dungeon-escaped", { id: `${currentBiome().id}-${run.floorIndex + 1}`, title: currentFloorName(), depth: run.depth, enemiesLeft: currentFloor.enemies.length });
   }
   const fullFloorReward = 10 + run.depth * 5;
-  const floorReward = floorCleared ? fullFloorReward : Math.floor(fullFloorReward * 0.25);
+  const floorReward = floorCleared || (currentFloor.bossFloor && finalBossDefeated) ? fullFloorReward : Math.floor(fullFloorReward * 0.25);
   grantGold(floorReward);
   let mercenaryDismissed = false;
   if (hero.mercenary) {
