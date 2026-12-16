@@ -1356,8 +1356,10 @@ function buildFloor() {
   openTiles.sort(() => Math.random() - 0.5);
   const occupied = new Set([`${START.x},${START.y}`, `${EXIT.x},${EXIT.y}`]);
   const fireTypes = ["torch", "torch", "torch", "campfire", "crystal"];
+  const bossArenaRoom = bossFloor ? currentFloor.rooms.find(room => room.role === "bossArena") : null;
   for (const tile of openTiles) {
     if (currentFloor.lights.length >= 6) break;
+    if (bossArenaRoom && tile.x === bossArenaRoom.cx && tile.y === bossArenaRoom.cy) continue;
     const key = `${tile.x},${tile.y}`;
     if (occupied.has(key) || distance(tile, START) < 4 || distance(tile, EXIT) < 4) continue;
     const kind = fireTypes[Math.floor(Math.random() * fireTypes.length)];
