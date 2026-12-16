@@ -53,3 +53,7 @@ This is a static site and can be deployed from the repository root on Netlify wi
 - **X:** emit a brief cyan 3×3 scan pulse centered on the hero; it is a visual range marker, not a reveal effect.
 - **F:** toggle targeted search mode, then click one tile inside the 3×3 area to investigate concealed doors/objects; the search consumes a turn.
 - Invisible traps are revealed only by the dedicated **Reveal** potion, not by scan/search. The Scout flask expands vision but does not expose traps.
+
+
+## Examine địa hình
+Nhấn **F** để bật chế độ Examine, sau đó nhấp một ô trong vùng 3×3 quanh nhân vật. Bảng mô tả sẽ cho biết đó là tường, nền đá, cỏ, nước, lửa, vật phẩm, rương, bẫy đã lộ diện hay sinh vật. Examine không tiêu hao lượt; rê chuột lên bản đồ cũng hiện mô tả nhanh.
