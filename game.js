@@ -1312,6 +1312,7 @@ function buildFloor() {
     if (!tile) break;
     const kind = floorRandom() < 0.55 ? "spikes" : "flame";
     currentFloor.traps.push({ x: tile.x, y: tile.y, kind, damage: kind === "spikes" ? Math.max(3, Math.ceil(effectiveMaxHp() * 0.10)) : Math.max(4, Math.ceil(effectiveMaxHp() * 0.12)), armed: true, revealed: false });
+    occupied.add(`${tile.x},${tile.y}`);
   }
   if (hero.mercenary) {
     const spot = openTiles.find(pos => !occupied.has(`${pos.x},${pos.y}`));
