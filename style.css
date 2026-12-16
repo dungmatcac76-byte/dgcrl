@@ -1055,3 +1055,6 @@ body.on-menu-subscreen .credit-label, body.on-menu-subscreen .credit-small, body
  .codex-navigation { display:flex; gap:6px; overflow-x:auto; overflow-y:hidden; padding:8px; border-right:0; border-bottom:3px ridge #8d8b79; }
  .codex-nav-item { min-width:116px; }
 }
+
+/* The Codex root uses grid for layout; restore the native hidden behavior explicitly. */
+.codex-root[hidden] { display: none !important; }
