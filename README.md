@@ -49,3 +49,7 @@ Open the **GRAND CODEX** button in the top bar at any time, or interact with the
 Codex discovery history is stored separately in `localStorage` under `adfb-grand-codex-v1`; existing game saves are not migrated into it, and no pre-installation discoveries or run history are invented. Enemies are recorded when they become visible, items and materials when acquired, skills when used, and a dungeon when entered or completed. Loot source probabilities are derived from active loot tables where the game exposes enough information; item-specific equipment chances are labeled as source-level chances when ownership and eligibility affect the result.
 
 This is a static site and can be deployed from the repository root on Netlify without a build command.
+
+- **X:** emit a brief cyan 3×3 scan pulse centered on the hero; it is a visual range marker, not a reveal effect.
+- **F:** toggle targeted search mode, then click one tile inside the 3×3 area to investigate concealed doors/objects; the search consumes a turn.
+- Invisible traps are revealed only by the dedicated **Reveal** potion, not by scan/search. The Scout flask expands vision but does not expose traps.
