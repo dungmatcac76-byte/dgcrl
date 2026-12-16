@@ -2906,9 +2906,20 @@ function render() {
     button.disabled = Boolean(cooldown) || gameEnded || Boolean(overlayAction);
     button.classList.toggle("ready", !cooldown);
   });
-  ui.potionButton.disabled = hero.potions <= 0 || hero.hp >= effectiveMaxHp() || gameEnded || overlayAction;
+  const qPotion = usableInventory.find(item => item.id === quickSlots[0]);
+  const qPotionCount = qPotion?.count || 0;
+  ui.potionCount.textContent = qPotionCount;
+  ui.potionButtonCount.textContent = `× ${qPotionCount}`;
+  ui.potionButton.disabled = !qPotion || gameEnded || Boolean(overlayAction);
   ui.potionButton.querySelector(".card-art canvas").replaceWith(createActionModel("potion", 2));
-  ui.potionButton.querySelector("b").textContent = `× ${hero.potions}`;
+  ui.potionButton.querySelector("b").textContent = qPotion ? consumableDisplayName(qPotion) : "Ô thuốc trống";
+  ui.potionButton.querySelector("small").textContent = qPotion ? consumableDisplayDescription(qPotion) : "Gán thuốc vào ô số 3 trong túi đồ.";
+  ui.potionButton.title = qPotion ? consumableDisplayDescription(qPotion) : "Chưa gán vật phẩm cho phím Q.";
+  if (ui.touchPotion) {
+    ui.touchPotion.disabled = !qPotion || gameEnded || Boolean(overlayAction);
+    ui.touchPotion.textContent = qPotion ? `✦ ${consumableDisplayName(qPotion)} × ${qPotionCount}` : "✦ CHƯA GÁN THUỐC";
+    ui.touchPotion.title = qPotion ? consumableDisplayDescription(qPotion) : "Gán một bình thuốc vào ô số 3 trong túi đồ.";
+  }
   renderUsableCards();
   if (hero.mercenary) {
     ui.objective.dataset.mercenary = `Đồng hành: ${hero.mercenary.name} · ${classById(hero.mercenary.classId).name} · ${hero.mercenary.gear.name}`;
@@ -5689,11 +5700,6 @@ document.querySelector("#close-character-stats")?.addEventListener("click", () =
 document.querySelector("#character-stats-modal")?.addEventListener("click", event => { if (event.target.id === "character-stats-modal") event.currentTarget.hidden = true; });
 bindSettings();
 RPGCodex.init();
-document.querySelector("#open-codex-button")?.addEventListener("click", event => {
-  event.preventDefault();
-  event.stopPropagation();
-  RPGCodex.open("items");
-});
 const soundToggleButton = document.querySelector("#toggle-sound-button");
 if (soundToggleButton) {
   soundToggleButton.addEventListener("click", () => {
