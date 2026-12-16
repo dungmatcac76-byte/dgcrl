@@ -3025,8 +3025,6 @@ function performSkill(index) {
     case "vanish":
       hero.invisible = 4 + skillComboValue("vanish", "durationBonus");
       hero.guaranteedCrit = true;
-      const vanishShield = skillComboValue("vanish", "shieldOnCast");
-      if (vanishShield) { hero.shield += vanishShield; hero.shieldTurns = Math.max(hero.shieldTurns || 0, 2); }
       setMessage("Bạn tan vào bóng tối. Đòn kế tiếp chắc chắn chí mạng.");
       return true;
     case "execute":
