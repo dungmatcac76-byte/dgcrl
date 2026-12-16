@@ -123,6 +123,12 @@ const GEAR_ITEMS = (() => {
   return inventory;
 })();
 
+GEAR_ITEMS.push(
+{id:"crafted-wolf-warden",slot:"armor",rarity:"legend",name:"Giáp Hộ Vệ Bầy Sói",theme:"dodge",tag:"dodge",model:"scale",colors:["#6c6254","#24252a","#d7bd8a"],stats:{def:4,maxHp:12,dodge:5},visualEffect:"wolf",description:"+4 giáp · +12 HP · +5% né tránh"},
+{id:"crafted-venom-stalker",slot:"armor",rarity:"legend",name:"Giáp Kẻ Săn Nọc",theme:"poison",tag:"poison",model:"leather",colors:["#7d9651","#26331f","#c8df79"],stats:{def:3,poisonResistance:0.25,dodge:3,atk:-1},visualEffect:"venom",description:"+3 giáp · +25% kháng độc · +3% né tránh · −1 ATK"},
+{id:"crafted-ashen-plate",slot:"armor",rarity:"mythic",name:"Giáp Tro Tàn",theme:"burn",tag:"burn",model:"plate",colors:["#9b5140","#38201f","#ffb45e"],stats:{def:6,maxHp:18,fireResistance:0.3,dodge:-5},visualEffect:"ember",description:"+6 giáp · +18 HP · +30% kháng lửa · −5% né tránh"},
+{id:"crafted-spore-mantle",slot:"armor",rarity:"legend",name:"Áo Choàng Bào Tử",theme:"ward",tag:"ward",model:"mantle",colors:["#82925a","#293322","#d7e7a0"],stats:{def:2,maxMana:10,manaRegen:1,poisonResistance:0.15,atk:-1},visualEffect:"spore",description:"+2 giáp · +10 MP · +1 hồi MP/lượt · +15% kháng độc · −1 ATK"}
+);
 const GEAR_LOOT_TABLES = Object.freeze({
   monster: { chance: 0.14, rarity: "depth", allowTotem: false },
   boss: { chance: 1, rarity: "boss-depth", allowTotem: true },
@@ -214,6 +220,7 @@ function createItemModel(item, scale = 2) {
     seal: [[6,4,8,2],[4,6,12,8],[6,14,8,2]],
     totem: [[7,3,6,3],[5,6,10,2],[7,8,6,7],[5,15,10,2]]
   };
+  if(item.visualEffect||item.rarity==="mythic"||item.rarity==="legend"){const ac=item.visualEffect==="ember"?"#ff8148":item.visualEffect==="venom"?"#9ed65d":item.visualEffect==="wolf"?"#c2cbd4":item.visualEffect==="spore"?"#b5c77a":accent;const gr=ctx.createRadialGradient(10*scale,10*scale,2*scale,10*scale,10*scale,10*scale);gr.addColorStop(0,ac+"55");gr.addColorStop(1,ac+"00");ctx.fillStyle=gr;ctx.fillRect(0,0,20*scale,20*scale);}
   const modelShapes = silhouettes[model] || silhouettes[slot] || silhouettes.totem;
   for (const [x,y,w,h] of modelShapes) {
     rect(x,y,w,h,shadow);
@@ -242,6 +249,10 @@ function createItemModel(item, scale = 2) {
   const markX = 5 + (hash % 10);
   const markY = 5 + ((hash >>> 8) % 9);
   pixel(markX, markY, accent);
+  if(item.visualEffect==="ember"){pixel(3,5,"#ff9b4d");pixel(16,4,"#ffd27a");pixel(4,14,"#c84b31");pixel(15,15,"#ff9b4d");}
+  else if(item.visualEffect==="venom"){pixel(3,7,"#a7df59");pixel(16,10,"#8acb4d");pixel(9,4,"#d9ff9a");}
+  else if(item.visualEffect==="wolf"){pixel(3,4,"#e1e6ec");pixel(16,4,"#e1e6ec");pixel(2,5,"#9aa9b8");}
+  else if(item.visualEffect==="spore"){pixel(3,5,"#d9e89b");pixel(16,7,"#c6d88a");pixel(4,14,"#a8c26d");}
   if (item.rarity === "uncommon") pixel(9,2,highlight);
   if (item.rarity === "rare") { pixel(9,2,highlight); pixel(10,2,highlight); }
   if (item.rarity === "legend" || item.rarity === "mythic") {
