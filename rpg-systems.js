@@ -75,7 +75,8 @@
     atk: [1, 4], def: [1, 3], maxHp: [3, 12], crit: [2, 8], critDamage: [0.08, 0.3],
     dodge: [2, 7], attackSpeed: [0.03, 0.12], moveSpeed: [0.03, 0.12], regen: [0.3, 1.5], goldPct: [0.03, 0.12],
     maxMana: [3, 12], manaRegen: [0.3, 1.5], cooldownReduction: [0.02, 0.1],
-    damageReduction: [0.02, 0.09], physicalDamage: [0.04, 0.16], shadowDamage: [0.04, 0.16],
+    damageReduction: [0.02, 0.09], physicalResistance: [0.04, 0.12], fireResistance: [0.04, 0.12], iceResistance: [0.04, 0.12],
+    physicalDamage: [0.04, 0.16], shadowDamage: [0.04, 0.16],
     fireDamage: [0.04, 0.16], iceDamage: [0.04, 0.16], lightningDamage: [0.04, 0.16],
     armorPenetration: [0.03, 0.12], elementalPenetration: [0.03, 0.12], lifeSteal: [0.015, 0.07],
     lifeOnHit: [0.5, 2], healingBonus: [0.04, 0.16], statusChance: [0.04, 0.15], statusDuration: [1, 2]
