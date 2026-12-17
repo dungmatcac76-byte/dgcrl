@@ -125,7 +125,10 @@ function rollConsumableLoot(source, random = Math.random) {
   };
   const rarity = weightedChoice(table.rarityWeights);
   const type = weightedChoice(table.typeWeights);
-  const candidates = USABLE_ITEMS.filter(item => item.rarity === rarity && item.type === type);
+  const potionType = POTION_TYPE_IDS.has(type);
+  const size = rarity === "common" || rarity === "uncommon" ? "mini" : "grand";
+  const candidates = USABLE_ITEMS.filter(item => item.type === type &&
+    (potionType ? item.size === size : item.rarity === rarity));
   if (!candidates.length) return null;
   const item = candidates[Math.floor(random() * candidates.length)];
   const [min, max] = table.quantity;
