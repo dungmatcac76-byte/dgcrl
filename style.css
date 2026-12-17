@@ -299,7 +299,7 @@ body { background: #090707; }
 .action-card:disabled { filter: grayscale(.5); }
 .equipment-panel { padding-bottom: 10px; }
 .inventory-open { border: 0; background: transparent; color: #e4946c; cursor: pointer; font: 8px var(--mono); }
-.equipment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 11px; }
+.equipment-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 11px; }
 .equip-slot { min-width: 0; display: grid; justify-items: center; gap: 3px; padding: 5px 2px; border: 1px solid #36312c; border-radius: 3px; background: #1c1917; color: #91877f; cursor: pointer; }
 .equip-slot:hover { border-color: #aa5838; }
 .equip-slot canvas { width: 32px; height: 32px; image-rendering: pixelated; }
@@ -386,7 +386,7 @@ body { background: #090707; }
 .consumable-card .card-art { flex-basis: 34px; width: 34px; height: 34px; }
 .consumable-card .card-art canvas { width: 34px; height: 34px; }
 .consumable-card .card-art kbd { right: -4px; bottom: -3px; }
-.equipment-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.equipment-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .inventory-section-title { margin: 15px 0 7px; color: #c89b73; font: 8px var(--mono); letter-spacing: .08em; }
 .skill-tree-overlay { width: min(900px, 100%); }
 .skill-tree-overlay > p { line-height: 1.5; }
