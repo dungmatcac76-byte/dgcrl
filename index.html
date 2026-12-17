@@ -103,6 +103,9 @@
               <div class="hero-card">
                 <canvas id="hero-portrait" width="56" height="56" aria-label="Chân dung nhân vật"></canvas>
                 <div class="hero-copy"><h2 id="hero-name"></h2><p>CẤP <b id="hero-level">1</b> · <span id="hero-xp"></span> XP</p><span id="stealth-indicator" hidden>🌿 ĐANG LẨN TRỐN</span></div>
+                <button id="inventory-button" class="inventory-icon-button" type="button" aria-label="Mở túi đồ" title="Túi đồ">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7V5.8A3.8 3.8 0 0 1 11.8 2h.4A3.8 3.8 0 0 1 16 5.8V7" /><path d="M5.2 7h13.6l1.1 14H4.1L5.2 7Z" /><path d="M9 11v1.2a3 3 0 0 0 6 0V11M8 9h8" /></svg>
+                </button>
               </div>
               <div class="skill-point-readout"><span>ĐIỂM KỸ NĂNG</span><b id="skill-points">0</b></div>
               <button id="skill-tree-button" class="tree-button">✦ MỞ CÂY KỸ NĂNG</button>
@@ -175,26 +178,6 @@
           </section>
 
           <aside class="sidebar sidebar-right">
-            <section class="panel objective-panel">
-              <div class="panel-heading"><span>MỤC TIÊU</span><span id="floor-progress" class="panel-note"></span></div>
-              <p id="objective-text" class="objective-text"></p>
-              <div id="threat-priorities" class="threat-priorities" aria-live="polite"></div>
-
-            </section>
-
-            <section class="panel equipment-panel">
-              <div class="panel-heading"><span>TRANG BỊ & TOTEM</span><button id="inventory-button" class="inventory-open">TÚI ĐỒ ▦</button></div>
-              <div class="equipment-grid">
-                <button class="equip-slot" data-slot="helmet"><canvas width="32" height="32"></canvas><span>MŨ</span><b>Trống</b></button>
-                <button class="equip-slot" data-slot="armor"><canvas width="32" height="32"></canvas><span>GIÁP</span><b>Trống</b></button>
-                <button class="equip-slot" data-slot="boots"><canvas width="32" height="32"></canvas><span>CHÂN</span><b>Trống</b></button>
-                <button class="equip-slot" data-slot="accessory"><canvas width="32" height="32"></canvas><span>PHỤ KIỆN</span><b>Trống</b></button>
-                <button class="equip-slot totem-slot" data-slot="totem"><canvas width="32" height="32"></canvas><span>TOTEM</span><b>Trống</b></button>
-              </div>
-              <p id="synergy-text" class="synergy-text">Trang bị vật phẩm cùng hệ để kích hoạt cộng hưởng.</p>
-            </section>
-
-
             <button id="abandon-button" class="text-button">BỎ CUỘC / CHỌN CLASS KHÁC</button>
           </aside>
         </div>
