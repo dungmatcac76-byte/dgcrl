@@ -445,8 +445,9 @@ function equippedItems() {
 function synergyCounts() {
   const counts = {};
   for (const item of equippedItems()) {
-    if (item.theme) counts[item.theme] = (counts[item.theme] || 0) + 1;
-    if (item.tag) counts[item.tag] = (counts[item.tag] || 0) + 1;
+    // Only Common/Uncommon set pieces count. Totems, crafted rewards and
+    // standalone Rare+ items do not contribute to set completion.
+    if (item.setId) counts[item.setId] = (counts[item.setId] || 0) + 1;
   }
   return counts;
 }
@@ -2999,7 +3000,7 @@ function renderEquipment() {
   }
   const active = Object.entries(synergyCounts()).filter(([, count]) => count >= 2)
     .map(([tag, count]) => `${SYNERGIES[tag]?.name || tag} ${count >= 3 ? "III" : "II"}`);
-  ui.synergyText.textContent = active.length ? `CỘNG HƯỞNG: ${active.join(" · ")}` : `${itemInventory.length} vật phẩm trong túi · 512 trang bị được tạo`;
+  ui.synergyText.textContent = active.length ? `CỘNG HƯỞNG: ${active.join(" · ")}` : `${itemInventory.length} vật phẩm trong túi · 92 trang bị trong loot pool`;
 }
 
 function drawSkillIcon(branch, classId, size = 40) {
