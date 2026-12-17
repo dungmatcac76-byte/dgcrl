@@ -3949,7 +3949,7 @@ function movePlayer(dx, dy) {
         lootCollected = true;
         break;
       }
-      const event = currentFloor.events.find(item => item.x === nextX && item.y === nextY);
+      const event = currentFloor.events.find(item => !item.hidden && item.x === nextX && item.y === nextY);
       if (event) {
         setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
         break;
@@ -5325,7 +5325,7 @@ function interact() {
     completeTurn([...hero.cd]);
     return;
   }
-  const event = currentFloor.events.find(item => distance(item, hero) <= 1);
+  const event = currentFloor.events.find(item => !item.hidden && distance(item, hero) <= 1);
   if (event) {
     openEvent(event);
     return;
