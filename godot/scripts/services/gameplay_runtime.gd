@@ -197,6 +197,9 @@ func unequip_slot(slot: String) -> Dictionary:
 		return {"ok": false, "reason": "runtime_not_initialized"}
 	if slot == "totem":
 		var previous_totem := totems.unequip()
+		if not previous_totem.is_empty():
+			inventory.add_stack(StringName(str(previous_totem.get("id", ""))))
+			run["inventory"] = inventory.to_dict()
 		return {"ok": not previous_totem.is_empty(), "item": previous_totem}
 	var previous := equipment.unequip(StringName(slot))
 	if previous == null:
