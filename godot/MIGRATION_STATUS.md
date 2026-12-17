@@ -7,7 +7,7 @@ Port the current JavaScript branch `dungmatcac76-byte-basic-dungeon-crawler` int
 - JavaScript source branch: `dungmatcac76-byte-basic-dungeon-crawler`.
 - Source commit imported in the current catalogs: `4957bd7da5903354eb280a5d5bb1ff784d715b8f`.
 - Current project contract: 92 random gear items, 13 sets, 40 standalone Rare+ pieces, 18 totems, 34 crafting-only armor definitions.
-- The old 512-item README is obsolete and has been replaced on the JavaScript branch and synchronized to this migration branch.
+- The obsolete legacy README has been replaced on the JavaScript branch and synchronized to this migration branch.
 
 ## Imported authoritative content
 | Dataset | Imported count |
