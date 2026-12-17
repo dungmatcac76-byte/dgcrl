@@ -177,6 +177,9 @@ function startThrow(index, fromInventory = false) {
   if (!item || !isPotion(item) || gameEnded) return;
   if (fromInventory) closeOverlay();
   searchMode = false;
+  searchPerformed = false;
+  const searchHint = document.querySelector("#search-hint");
+  if (searchHint) searchHint.hidden = true;
   throwAim = item.id;
   ui.canvas.style.cursor = "crosshair";
   setMessage(`Ném ${consumableDisplayName(item)}: chọn một ô trong tầm ${THROW_RANGE} (Esc để hủy).`);
