@@ -1765,8 +1765,8 @@ function drawEnemy(enemy, x, y, size) {
   };
   const attackProfile = attackProfiles[enemy.id] || (enemy.ranged ? "spell" : "slash");
   const attackMotion = state === "attack" ? Math.sin(progress * Math.PI) : 0;
-  const moveMotion = state === "move" ? (1 - progress) * 2.5 : 0;
-  const hitMotion = state === "hit" ? (1 - progress) * 2.5 : 0;
+  const moveMotion = state === "move" ? Math.sin(progress * Math.PI) * 4.5 : 0;
+  const hitMotion = state === "hit" ? (1 - progress) * 3.5 : 0;
   const facing = Math.sign(hero.x - enemy.x);
   const facingY = Math.sign(hero.y - enemy.y);
   const profileMotion = {
@@ -1806,6 +1806,50 @@ function drawEnemy(enemy, x, y, size) {
     ctx.fillRect(-size / 2, -size / 2, size, size);
   }
   ctx.restore();
+  if (state === "attack" && progress > 0.12 && progress < 0.94) {
+    const strike = Math.sin(Math.min(1, (progress - 0.12) / 0.82) * Math.PI);
+    const trailColors = {
+      slime:"#b7e88b", goblin:"#e4c58a", snake:"#a9df79", bee:"#f8e78c", wolf:"#d8c6ad",
+      mushroom:"#a9db72", boar:"#d6a77a", treantKing:"#9bd477", scorpion:"#e9c17a",
+      vulture:"#d4c3aa", skeleton:"#e1e8e9", mummy:"#d5bb91", cactus:"#b5df78",
+      sandworm:"#e5c48b", pharaoh:"#f1d88b", book:"#c7e4f2", inkblob:"#c49be8",
+      wisp:"#ffd18a", ghost:"#c7b7ef", gargoyle:"#bdc9d0", armor:"#d9d0bd",
+      archivist:"#c4b3ff", imp:"#ff966d", hellhound:"#ff9b75", fireElemental:"#ffb15c",
+      boneKnight:"#eee0c9", demon:"#ff8b75", lavaGolem:"#ffad67", demonLord:"#ff795c", mimic:"#e6bd83"
+    };
+    ctx.save();
+    ctx.translate(x + size / 2, y + size / 2);
+    ctx.scale(facing || 1, 1);
+    ctx.globalAlpha = 0.82 * strike;
+    ctx.strokeStyle = trailColors[enemy.id] || "#f0c99a";
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = enemy.boss || enemy.miniBoss ? 2.8 : 1.8;
+    if (["slam","heavy","bounce","burrow","inferno"].includes(attackProfile)) {
+      ctx.beginPath();
+      ctx.ellipse(0, size * 0.28, size * (0.25 + strike * 0.55), size * 0.12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const angle = i * Math.PI / 2 + progress * 1.8;
+        ctx.fillRect(Math.cos(angle) * size * 0.42 - 1.5, Math.sin(angle) * size * 0.32 - 1.5, 3, 3);
+      }
+    } else if (["spell","staff","flare","pulse","phase","spit","splash","flap","dart"].includes(attackProfile)) {
+      for (let i = 0; i < 3; i++) {
+        const angle = progress * 5 + i * Math.PI * 2 / 3;
+        const px = Math.cos(angle) * size * 0.34;
+        const py = Math.sin(angle) * size * 0.28;
+        ctx.beginPath(); ctx.arc(px, py, 1.5 + strike * 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(0, 0, size * (0.25 + strike * 0.18), 0, Math.PI * 2); ctx.stroke();
+    } else {
+      for (let i = 0; i < 2; i++) {
+        ctx.save(); ctx.rotate((i ? 1 : -1) * (0.32 + progress * 0.75));
+        ctx.beginPath(); ctx.moveTo(-size * 0.08, size * 0.08);
+        ctx.quadraticCurveTo(size * 0.08, -size * 0.36, size * (0.38 + strike * 0.12), -size * 0.22);
+        ctx.stroke(); ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
   if (state === "windup") {
     const pulse = 0.5 + Math.sin(animationTime * 12 + enemy.animationSeed) * 0.5;
     ctx.save(); ctx.globalAlpha = 0.45 + pulse * 0.45;
@@ -1830,6 +1874,12 @@ function drawHero(x, y, size) {
   const attackProgress = hero.attackAt ? Math.min(1, (now - hero.attackAt) / 250) : 1;
   const leapProgress = hero.leapAt ? Math.min(1, (now - hero.leapAt) / 420) : 1;
   const moveProgress = Math.min(1, Math.max(0, (now - (hero.moveAt || 0)) / 180));
+  const skillCast = hero.skillAnimation && now - hero.skillAnimation.startedAt < hero.skillAnimation.duration
+    ? hero.skillAnimation : null;
+  if (!skillCast && hero.skillAnimation) hero.skillAnimation = null;
+  const skillProgress = skillCast ? Math.min(1, (now - skillCast.startedAt) / skillCast.duration) : 1;
+  const casting = Boolean(skillCast);
+  const castPulse = casting ? Math.sin(skillProgress * Math.PI) : 0;
   const moving = moveProgress < 1, attacking = attackProgress < 1, leaping = leapProgress < 1;
   const blocking = Boolean(hero.blockAt && now - hero.blockAt < 520);
   const dx = hero.attackTarget ? Math.sign(hero.attackTarget.x - hero.x) : hero.facing.x;
@@ -1848,13 +1898,42 @@ function drawHero(x, y, size) {
   ctx.ellipse(x + size / 2, y + size - 1, size * (0.34 - jump * 0.004), Math.max(2, size * 0.07), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.save();
-  ctx.translate(x + size / 2 + dx * (swing * 3 + (moving ? stride * 1.1 : 0)), y + size / 2 + bob - jump);
-  ctx.rotate((moving ? (dx || 0) * 0.055 : 0) + (attacking && !hero.attackRanged ? (dx || dy * 0.35) * swing * 0.15 : 0));
-  ctx.scale(squash * (attacking ? 1 + swing * 0.07 : 1), (2 - squash) * (attacking ? 1 - swing * 0.035 : 1));
+  const castId = skillCast?.id || "";
+  const castLift = ({ fireball:4, frost:5, curse:3, drain:2, holyShield:7, judgement:4, rage:2, vanish:3, arrowRain:5, pierceShot:2, quake:1, whirl:1, stunStrike:1, lunge:1, leap:8, execute:2 })[castId] || 0;
+  const castLean = ({ lunge:0.2, leap:-0.18, execute:0.16, stunStrike:0.13, judgement:0.12, arrowRain:-0.08 })[castId] || 0;
+  ctx.translate(x + size / 2 + dx * (swing * 3 + (moving ? stride * 1.1 : 0) + (casting ? dx * castPulse * 2 : 0)),
+    y + size / 2 + bob - jump - castLift * castPulse);
+  ctx.rotate((moving ? (dx || 0) * 0.055 : 0) +
+    (attacking && !hero.attackRanged ? (dx || dy * 0.35) * swing * 0.15 : 0) + castLean * castPulse);
+  ctx.scale(squash * (attacking ? 1 + swing * 0.07 : 1) * (casting ? 1 + castPulse * 0.08 : 1),
+    (2 - squash) * (attacking ? 1 - swing * 0.035 : 1) * (casting ? 1 - castPulse * 0.06 : 1));
   if (blocking) ctx.rotate(-dx * 0.055 - dy * 0.035);
   ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
 
   const accent = ({ mace:"#d9a15e", swordsman:"#d9e3e8", archer:"#9bdc72", mage:"#9edbff", witch:"#c99bff", crusader:"#ffe2a0", berserker:"#ff8959", assassin:"#b6a1e8" })[hero.classId] || "#e8d7ad";
+  if (casting) {
+    const castColor = ({ stunStrike:"#f2bd71", quake:"#e7b66f", whirl:"#e2edf5", lunge:"#d8e6ee",
+      pierceShot:"#c7e99d", arrowRain:"#d6edab", fireball:"#ff8b43", frost:"#9be7ff",
+      curse:"#9cdd70", drain:"#bb94e9", holyShield:"#ffe5a0", judgement:"#fff0ad",
+      rage:"#ff7654", leap:"#ffc078", vanish:"#b59be9", execute:"#c9b4f2" })[castId] || accent;
+    ctx.save();
+    ctx.globalAlpha = (0.38 + castPulse * 0.5) * (castId === "vanish" ? 0.72 : 1);
+    ctx.strokeStyle = castColor; ctx.fillStyle = castColor;
+    ctx.lineWidth = 1.5;
+    if (["whirl","quake","holyShield","frost"].includes(castId)) {
+      ctx.beginPath(); ctx.arc(0, 0, size * (0.3 + castPulse * 0.38), animationTime * 2, animationTime * 2 + Math.PI * (castId === "whirl" ? 1.7 : 1.45)); ctx.stroke();
+    } else if (["fireball","curse","drain","vanish","rage"].includes(castId)) {
+      for (let i = 0; i < 4; i++) {
+        const angle = animationTime * 5 + i * Math.PI / 2;
+        const orbit = size * (0.27 + castPulse * 0.2);
+        ctx.fillRect(Math.cos(angle) * orbit - 1.5, Math.sin(angle) * orbit - 1.5, 3, 3);
+      }
+    } else {
+      ctx.beginPath(); ctx.moveTo(dx * 5, dy * 5); ctx.lineTo(dx * (size * 0.45), dy * (size * 0.45)); ctx.stroke();
+      ctx.fillRect(dx * size * 0.28 - 2, dy * size * 0.28 - 2, 4, 4);
+    }
+    ctx.restore();
+  }
   if (hero.classId === "witch" || hero.classId === "mage" || hero.classId === "assassin") {
     ctx.fillStyle = accent; ctx.globalAlpha = 0.55 + Math.sin(animationTime * 7) * 0.2;
     const drift = Math.sin(animationTime * 4.5) * 1.4;
@@ -3415,6 +3494,12 @@ function attackMonster(enemy, multiplier = 1, options = {}) {
   hero.hidden = false;
   const result = heroDamage(enemy, multiplier, options);
   const damageType = options.damageType || (options.skill ? skillDamageType(skillId, hero.classId) : "physical");
+  const skillImpact = {
+    stunStrike:["slam","#f2bd71"], quake:["quake","#e7b66f"], whirl:["slash","#e2edf5"],
+    lunge:["slash","#d8e6ee"], frost:["ice","#9be7ff"], curse:["poison","#9cdd70"],
+    judgement:["holy","#fff0ad"], execute:["shadow","#c9b4f2"]
+  }[skillId];
+  if (skillImpact) RPGCombatAnimation.emit(skillImpact[0], enemy.x, enemy.y, skillImpact[1], skillId === "quake" ? 2 : 1, { duration: 380 });
   RPGCombatAnimation.play(enemy, "hit", {
     effect: combatEffectForDamage(damageType, skillId), x: enemy.x, y: enemy.y,
     color: result.critical ? "#ffe28a" : damageType === "fire" ? "#ff813b" :
@@ -3661,10 +3746,25 @@ function useSkill(index) {
     RPGCodex.record("skill-used", { id: skillId, title: classById(hero.classId).skills[index].name, classId: hero.classId });
   }
   const effect = skillCastEffect(skillId);
-  const effectColor = effect === "fire" ? "#ff813b" : effect === "ice" ? "#83d8f2" :
+  const skillColors = {
+    stunStrike:"#f2bd71", quake:"#e7b66f", whirl:"#e2edf5", lunge:"#d8e6ee",
+    pierceShot:"#c7e99d", arrowRain:"#d6edab", fireball:"#ff8b43", frost:"#9be7ff",
+    curse:"#9cdd70", drain:"#bb94e9", holyShield:"#ffe5a0", judgement:"#fff0ad",
+    rage:"#ff7654", leap:"#ffc078", vanish:"#b59be9", execute:"#c9b4f2"
+  };
+  const effectColor = skillColors[skillId] || (effect === "fire" ? "#ff813b" : effect === "ice" ? "#83d8f2" :
     effect === "poison" ? "#91d252" : effect === "shadow" ? "#a487d2" :
-      effect === "shield" || effect === "holy" ? "#ffe18a" : "#f08c76";
+      effect === "shield" || effect === "holy" ? "#ffe18a" : "#f08c76");
+  hero.skillAnimation = { id: skillId, startedAt: performance.now(), duration: skillId === "leap" ? 620 : 540 };
   RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, count: ["shield", "rain", "whirl", "holy"].includes(effect) ? 3 : 1 });
+  const castEffects = {
+    stunStrike:["impact",1], quake:["quake",3], whirl:["whirl",3], lunge:["wind",2],
+    pierceShot:["arrow",1], arrowRain:["rain",4], fireball:["fire",3], frost:["ice",4],
+    curse:["poison",3], drain:["drain",2], holyShield:["holy",3], judgement:["holy",3],
+    rage:["buff",3], leap:["quake",3], vanish:["shadow",3], execute:["slash",2]
+  };
+  const [castType, castCount] = castEffects[skillId] || ["cast",1];
+  RPGCombatAnimation.emit(castType, hero.x, hero.y, effectColor, castCount, { duration: skillId === "quake" || skillId === "leap" ? 560 : 430 });
   if (hero.classId === "mage") healHero(1);
   completeTurn(previousCooldowns);
 }
@@ -3716,8 +3816,11 @@ function performSkill(index) {
         if (isWall(x, y)) break;
         enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
         if (enemy) {
+          hero.moveFrom = { x: hero.x, y: hero.y };
+          hero.moveAt = performance.now();
           hero.x = x - hero.facing.x;
           hero.y = y - hero.facing.y;
+          hero.leapAt = performance.now();
           attackMonster(enemy, enemy.stun > 0 ? 2.8 : 2.4, { skill: true });
           return true;
         }
