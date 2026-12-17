@@ -698,7 +698,7 @@ function dropGearLoot(source, origin, options = {}) {
   const rarity = table.rarity === "depth" && source !== "lockedChest" ? randomRarity() : lootGearRarity(source);
   const item = randomItem(rarity);
   if (!item) return null;
-  const defaultCurseChance = source === "boss" ? 0.25 : source === "monster" ? 0.30 : 0.12;
+  const defaultCurseChance = source === "boss" ? 0.25 : 0.30;
   return spawnLootDrop("gear", item, 1, origin, {
     curseChance: options.curseChance ?? defaultCurseChance,
     mystery: true,
@@ -714,7 +714,7 @@ function dropTotemLoot(source, origin) {
   if (!pool.length) return null;
   const item = pool[Math.floor(Math.random() * pool.length)];
   return spawnLootDrop("gear", item, 1, origin, {
-    source, mystery: true, curseChance: source === "boss" ? 0.25 : 0.12
+    source, mystery: true, curseChance: source === "boss" ? 0.25 : 0.30
   });
 }
 
