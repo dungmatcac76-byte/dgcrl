@@ -40,7 +40,7 @@ const CLASS_BUILD_TITLES = {
   berserker: ["Cuồng Phong Đẫm Máu", "Nộ Hỏa Sát Thương", "Chiến Binh Bất Tử", "Cuồng Nộ Tài Lộc", "Máu Nóng Tốc Chiến", "Cơn Thịnh Nộ Cuối Cùng"],
   assassin: ["Ám Sát Tốc Hành", "Độc Ảnh Chí Tử", "Bóng Ma Trường Tồn", "Dao Găm Tài Lộc", "Kẻ Săn Trong Đêm", "Ám Ảnh Không Thể Chết"]
 };
-const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader", "ancientWarrior"];
+const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader"];
 const USABLE_INVENTORY_KEY = "adfb-consumables-v1";
 const QUICK_SLOT_COUNT = 3;
 const MERCENARIES = [
@@ -143,7 +143,7 @@ let revealMap = false;
 let settings = loadSettings();
 let activePanel = "home";
 let itemInventory = [];
-let equipped = { weapon: null, helmet: null, armor: null, boots: null, accessory: null, totem: null };
+let equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
 let merchantStock = [];
 let damageFloats = [];
 let usableInventory = [];
@@ -883,12 +883,12 @@ function openInventory(filterSlot = null, tab = "equipment") {
   if (!hero || gameEnded) return;
   if (GEAR_SLOTS.some(slot => slot.id === filterSlot) || filterSlot === "totem") tab = "equipment";
   else filterSlot = null;
-  const validFilters = ["all", "weapon", "helmet", "armor", "boots", "accessory", "totem"];
+  const validFilters = ["all", "helmet", "armor", "boots", "accessory", "totem"];
   if (!validFilters.includes(filterSlot)) filterSlot = null;
   overlayAction = { id: "inventory" };
   ui.overlay.hidden = false;
   const items = itemInventory.filter(item => !filterSlot || item.slot === filterSlot);
-  const slotNames = { weapon: "Vũ khí", helmet: "Mũ", armor: "Giáp", boots: "Chân", accessory: "Phụ kiện", totem: "Totem" };
+  const slotNames = { helmet: "Mũ", armor: "Giáp", boots: "Chân", accessory: "Phụ kiện", totem: "Totem" };
   ui.overlayContent.className = "overlay-card inventory-overlay";
   ui.overlayContent.innerHTML = `
     <header class="inventory-header"><div><p class="eyebrow">KHO ĐỒ HÀNH TRÌNH</p><h2>Túi đồ <small>${itemInventory.length} trang bị · ${usableInventory.reduce((total, item) => total + item.count, 0)} vật phẩm</small></h2></div><button class="overlay-close" aria-label="Đóng túi đồ">×</button></header>
@@ -1172,7 +1172,7 @@ function startRun() {
   knownPotionTypes = new Set();
   shufflePotionLooks();
   throwAim = null;
-  equipped = { weapon: null, helmet: null, armor: null, boots: null, accessory: null, totem: null };
+  equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
   // Roguelike start: no free random gear; equipment is earned during the run.
   hero = makeHero(chosenClassId);
   hero.potions = 0;
@@ -3156,24 +3156,6 @@ function startAnimationLoop() {
 
 function attackBasic() {
   if (!hero || gameEnded || overlayAction) return;
-  const warrior = currentFloor.events.find(event => event.id === "ancientWarrior" && !event.exhausted &&
-    event.x === hero.x + hero.facing.x && event.y === hero.y + hero.facing.y);
-  if (warrior) {
-    const previous = [...hero.cd];
-    const damage = Math.max(1, Math.ceil(hero.atk + gearStat("atk") - (warrior.def || 3)));
-    warrior.hp = Math.max(0, (warrior.hp ?? 48) - damage);
-    warrior.engaged = true;
-    RPGCombatAnimation.emit("impact", warrior.x, warrior.y, "#d8bd83", 4, { duration: 420 });
-    if (warrior.hp <= 0) {
-      grantAncientWarriorWeapon(warrior);
-    } else {
-      damageHero(Math.max(1, (warrior.atk || 8) - hero.def), "Chiến Binh Cổ Đại", { damageType: "physical" });
-      setMessage(`Bạn gây ${damage} sát thương. Chiến binh cổ đại phản kích!`);
-    }
-    completeTurn(previous);
-    render();
-    return;
-  }
   const target = monsterOnRay(1);
   if (!target) {
     setMessage("Không có kẻ địch ngay phía trước.");
@@ -3478,15 +3460,6 @@ function killMonster(enemy) {
     });
   }
   hero.kills++;
-  const warriorQuest = currentFloor.events.find(event => event.id === "ancientWarrior" && event.quest?.active && !event.quest.completed);
-  if (warriorQuest && (!warriorQuest.quest.targetMonsterId || warriorQuest.quest.targetMonsterId === enemy.id) &&
-      !enemy.boss && !enemy.miniBoss) {
-    warriorQuest.quest.progress++;
-    if (warriorQuest.quest.progress >= warriorQuest.quest.targetKills) {
-      warriorQuest.quest.completed = true;
-      setMessage("Bạn đã hoàn thành nhiệm vụ bí mật. Hãy quay lại gặp Chiến Binh Cổ Đại.");
-    }
-  }
   awardMonsterMaterials(enemy);
   // Ordinary enemies have a restrained drop chance; mini-bosses and bosses
   // guarantee a useful consumable reward for surviving the encounter.
@@ -3956,7 +3929,6 @@ function movePlayer(dx, dy) {
   const previousCooldowns = [...hero.cd];
   const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
   let lootCollected = false;
-  let blockedByWarrior = false;
   if (enemy) {
     attackMonster(enemy, 1, { skill: false });
   } else {
@@ -3970,12 +3942,6 @@ function movePlayer(dx, dy) {
         break;
       }
       if (currentFloor.enemies.some(item => item.x === nextX && item.y === nextY)) break;
-      const ancientWarrior = currentFloor.events.find(event => event.id === "ancientWarrior" && event.x === nextX && event.y === nextY);
-      if (ancientWarrior) {
-        blockedByWarrior = true;
-        setMessage("Chiến Binh Cổ Đại chặn lối. Nhấn E để trò chuyện hoặc quay mặt về phía ông và nhấn Space để giao chiến.");
-        break;
-      }
       hero.moveFrom = { x: hero.x, y: hero.y };
       hero.moveAt = performance.now();
       hero.x = nextX;
@@ -3990,9 +3956,7 @@ function movePlayer(dx, dy) {
       }
       const event = currentFloor.events.find(item => !item.hidden && item.x === nextX && item.y === nextY);
       if (event) {
-        setMessage(event.id === "ancientWarrior"
-          ? "Chiến Binh Cổ Đại ở đây. Nhấn E để trò chuyện hoặc đối mặt bằng Space."
-          : `${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
+        setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
         break;
       }
       if (nextX === EXIT.x && nextY === EXIT.y) {
@@ -4003,14 +3967,14 @@ function movePlayer(dx, dy) {
     }
     if (hero.x === x && hero.y === y && currentFloor.enemies.some(item => item.x === x + dx && item.y === y + dy) && extraSteps) {
       setMessage("Bạn áp sát kẻ địch, nhưng không thể bước xuyên qua.");
-    } else if (!blockedByWarrior && !lootCollected && (hero.x !== x || hero.y !== y || !isWall(x, y))) {
+    } else if (!lootCollected && (hero.x !== x || hero.y !== y || !isWall(x, y))) {
       const event = currentFloor.events.find(item => !item.hidden && item.x === hero.x && item.y === hero.y);
       if (!event && !(hero.x === EXIT.x && hero.y === EXIT.y && currentFloor.enemies.length)) setMessage("Bạn thận trọng tiến sâu vào dungeon.");
     }
   }
   completeTurn(previousCooldowns);
   const event = currentFloor.events.find(item => !item.hidden && item.x === hero.x && item.y === hero.y);
-  if (event && !gameEnded && event.id !== "ancientWarrior") openEvent(event);
+  if (event && !gameEnded) openEvent(event);
 }
 
 function usePotion() {
@@ -4969,20 +4933,6 @@ function openEvent(event) {
   render();
 }
 
-function grantAncientWarriorWeapon(event) {
-  if (!event || event.exhausted) return false;
-  const blade = GEAR_ITEMS.find(item => item.id === "gear-ancient-cursed-blade");
-  if (!blade) return false;
-  if (!itemInventory.some(item => item.id === blade.id)) addItem(blade);
-  RPGCombatAnimation.emit("shadow", event.x, event.y, "#d8bd83", 7, { duration: 1000 });
-  event.exhausted = true;
-  event.dead = true;
-  currentFloor.events = currentFloor.events.filter(entry => entry !== event);
-  setMessage("Chiến Binh Cổ Đại gục xuống và tan vào bụi thời gian. Cổ Kiếm Huyết Nguyền được trao lại cho bạn.");
-  closeOverlay();
-  return true;
-}
-
 function renderEvent(event) {
   const deity = event.id === "statue" ? GODS.find(god => god.id === event.godId) : null;
   const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: event.sprite || EVENT_INFO[event.id].sprite };
@@ -5001,47 +4951,6 @@ function renderEvent(event) {
   let description = "";
   let actions = [];
   switch (event.id) {
-    case "ancientWarrior": {
-      if (event.engaged) {
-        description = `Chiến binh đã bị khiêu chiến và không còn muốn trò chuyện. Sinh lực còn lại: ${event.hp ?? 48}/48. Hãy tiếp tục giao chiến bằng Space.`;
-        actions = [{ label: "TIẾP TỤC GIAO CHIẾN", detail: "Đóng lời thoại và quay lại trận đấu", run: closeOverlay }];
-      } else if (!event.quest) {
-        description = "Một chiến binh cổ đại đứng lặng giữa căn phòng. Ông không chủ động tấn công. Nếu trò chuyện, ông sẽ giao một nhiệm vụ bí mật; nếu ra đòn trước, ông sẽ lập tức phản kháng.";
-        actions = [{ label: "TRÒ CHUYỆN", detail: "Nhận một nhiệm vụ bí mật ngẫu nhiên", run: () => {
-          const availableTargets = Object.entries(currentFloor.enemies
-            .filter(enemy => !enemy.boss && !enemy.miniBoss)
-            .reduce((counts, enemy) => ({ ...counts, [enemy.id]: (counts[enemy.id] || 0) + 1 }), {}))
-            .filter(([, count]) => count >= 2).map(([id]) => id);
-          const targetMonsterId = availableTargets.length && Math.random() < 0.5
-            ? availableTargets[Math.floor(Math.random() * availableTargets.length)]
-            : null;
-          const remainingMonsters = currentFloor.enemies.filter(enemy => !enemy.boss && !enemy.miniBoss).length;
-          const targetKills = targetMonsterId ? 2 : Math.min(3, remainingMonsters);
-          event.quest = {
-            active: true, completed: targetKills === 0, progress: 0,
-            targetMonsterId, targetKills
-          };
-          const targetName = targetMonsterId ? MONSTERS[targetMonsterId]?.name || targetMonsterId : "bất kỳ";
-          setMessage(targetMonsterId
-            ? `Nhiệm vụ bí mật: hạ 2 ${targetName}. Quay lại gặp ông khi hoàn thành.`
-            : targetKills > 0
-              ? `Nhiệm vụ bí mật: hạ ${targetKills} quái vật bất kỳ trong tầng này. Quay lại gặp ông khi hoàn thành.`
-              : "Nhiệm vụ đã hoàn thành. Hãy trò chuyện với ông lần nữa để nhận phần thưởng.");
-          closeOverlay();
-        } }];
-      } else if (event.quest.completed) {
-        description = "Ánh mắt chiến binh đã dịu xuống. Nhiệm vụ được hoàn thành; ông chuẩn bị trao lại thanh kiếm cuối cùng của mình.";
-        actions = [{ label: "NHẬN CỔ KIẾM BỊ NGUYỀN", detail: "Vũ khí mạnh, nhưng mang lời nguyền Linh Hồn Thủy Tinh.", run: () => grantAncientWarriorWeapon(event) }];
-      } else {
-        const targetName = event.quest.targetMonsterId ? MONSTERS[event.quest.targetMonsterId]?.name || event.quest.targetMonsterId : "quái vật bất kỳ";
-        description = `Nhiệm vụ bí mật: hạ ${event.quest.targetKills} ${targetName}. Tiến độ: ${event.quest.progress}/${event.quest.targetKills}.`;
-        actions = [{ label: "TIẾP TỤC NHIỆM VỤ", detail: "Quay lại đây sau khi hoàn thành mục tiêu.", run: () => {
-          setMessage(`Tiến độ nhiệm vụ: ${event.quest.progress}/${event.quest.targetKills}.`);
-          closeOverlay();
-        } }];
-      }
-      break;
-    }
     case "hiddenSwitch":
       description = "Một công tắc cổ bị che giấu trong căn phòng bí mật. Gạt nó để kích hoạt cơ cấu còn sót lại.";
       actions = [{ label: "GẠT CÔNG TẮC", detail: "Kích hoạt cơ cấu bí mật trong căn phòng", run: () => {
@@ -5493,7 +5402,6 @@ function describeDungeonTile(x, y) {
       sacrifice: ["Bệ hiến tế", "Một cơ chế cổ xưa đòi hỏi sự đánh đổi."],
       mercenary: ["Lính đánh thuê", "Có thể thuê đồng minh hỗ trợ chiến đấu."],
       hiddenSwitch: ["Công tắc ẩn", "Một cơ cấu nhỏ gắn trong tường. Gạt công tắc có thể kích hoạt phần thưởng bí mật." ],
-      ancientWarrior: ["Chiến Binh Cổ Đại", "Một chiến binh bí ẩn. Có thể trò chuyện để nhận nhiệm vụ bí mật hoặc chủ động giao chiến."]
     };
     const info = eventInfo[event.id] || ["Điểm tương tác", "Một vật thể có thể tương tác trong dungeon."];
     return { title: info[0], description: info[1] };
