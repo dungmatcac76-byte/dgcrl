@@ -21,7 +21,8 @@ static func describe(cell: Vector2i, player_position: Vector2i, tile_data: Dicti
 		return str(entity.get("name", "Thực thể")) + " · HP " + str(entity.get("hp", "?"))
 	if not tile_data.has(cell):
 		return "Khu vực chưa được khám phá."
-	var tile: Dictionary = tile_data[cell]
+	var raw_tile: Variant = tile_data[cell]
+	var tile: Dictionary = raw_tile if raw_tile is Dictionary else {"type": str(raw_tile)}
 	if bool(tile.get("trap_hidden", false)):
 		return "Nền đất có dấu hiệu bất thường, nhưng chưa thể xác định."
 	if bool(tile.get("secret", false)):
@@ -30,3 +31,4 @@ static func describe(cell: Vector2i, player_position: Vector2i, tile_data: Dicti
 
 static func consumes_turn() -> bool:
 	return false
+
