@@ -319,7 +319,7 @@ const CONSUMABLE_RECIPES = Object.freeze([
   { id: "antitoxin-vial", resultId: "use-cleanse-mini", amount: 1, gold: 18, materials: { essence: 1 } },
   { id: "stun-charge", resultId: "use-stun-mini", amount: 1, gold: 22, materials: { scrap: 2 } },
   { id: "dungeon-key", resultId: "use-silverKey", amount: 1, gold: 40, materials: { rareOre: 1, essence: 1 } },
-  { id: "antidote-craft", resultId: "use-antidote", amount: 2, gold: 14, materials: { venomSac: 1, slimeGel: 1 } },
-  { id: "scout-flask-craft", resultId: "use-scout", amount: 1, gold: 26, materials: { sporeSac: 1, essence: 1 } },
-  { id: "purge-draught-craft", resultId: "use-purge", amount: 1, gold: 34, materials: { cursedAsh: 1, essence: 2 } }
+  { id: "antidote-craft", resultId: "use-antidote-mini", amount: 2, gold: 14, materials: { venomSac: 1, slimeGel: 1 } },
+  { id: "scout-flask-craft", resultId: "use-scout-mini", amount: 1, gold: 26, materials: { sporeSac: 1, essence: 1 } },
+  { id: "purge-draught-craft", resultId: "use-purge-grand", amount: 1, gold: 34, materials: { cursedAsh: 1, essence: 2 } }
 ]);
