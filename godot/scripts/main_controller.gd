@@ -1,13 +1,14 @@
 extends Node2D
 
-const TILE := 24.0
+const TILE := 32.0
 const MAP_W := 31
 const MAP_H := 23
-const MAP_ORIGIN := Vector2(60, 76)
+const MAP_ORIGIN := Vector2(420, 360)
 const BIOME_ORDER := ["grass", "desert", "library", "hell"]
 const BIOME_COLORS := {"grass": Color("#42613c"), "desert": Color("#887044"), "library": Color("#4e466e"), "hell": Color("#794444")}
 
 var content_db: GameContentDatabase
+var sprite_catalog: Dictionary = {}
 var gameplay: GameplayRuntime
 var classes: Array = []
 var class_index := 0
@@ -31,6 +32,11 @@ var skill_cooldowns := [0, 0]
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#10131a"))
+	var visual_file := FileAccess.open("res://data/visuals/sprites.json", FileAccess.READ)
+	if visual_file != null:
+		var visual_data: Variant = JSON.parse_string(visual_file.get_as_text())
+		if visual_data is Dictionary:
+			sprite_catalog = visual_data.get("sprites", {})
 	content_db = GameContentDatabase.new()
 	var result := content_db.load_all()
 	if not result.get("ok", false):
@@ -486,6 +492,7 @@ func _draw_title() -> void:
 	draw_rect(Rect2(350, 205, 580, 300), Color("#202532"), true)
 	draw_string(ThemeDB.fallback_font, Vector2(395, 270), str(c.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#f4e6b5"))
 	draw_string(ThemeDB.fallback_font, Vector2(395, 310), str(c.get("role", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#9ec6ff"))
+	_draw_pixel_sprite(str(c.get("sprite", c.get("id", "mace"))), Rect2(735, 260, 150, 150))
 	draw_string(ThemeDB.fallback_font, Vector2(395, 350), "HP %d   ATK %d   DEF %d" % [c.stats.get("hp", 20), c.stats.get("atk", 4), c.stats.get("def", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(395, 395), str(c.get("passive", {}).get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3c76b"))
 	for i in mini(c.get("skills", []).size(), 2):
@@ -498,9 +505,22 @@ func _draw_game() -> void:
 	for pos in tiles:
 		if not explored.has(pos):
 			continue
-		var px := MAP_ORIGIN + Vector2(pos) * TILE
-		var shade := 1.12 if visible_tiles.has(pos) else 0.48
-		draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), base_color * shade, true)
+		var px := MAP_ORIGIN + Vector2(pos - player) * TILE
+		var pattern: int = pos.x * 13 + pos.y * 7 + int(run.get("depth", 1)) * 3
+		var shade: float = 1.12 if visible_tiles.has(pos) else 0.48
+		var tile_color: Color = base_color.lightened(float(posmod(pattern, 4)) * 0.035) * shade
+		draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), tile_color, true)
+		var speck_pos := px + Vector2(4 + posmod(pattern * 3, 23), 4 + posmod(pattern * 5, 23))
+		draw_rect(Rect2(speck_pos, Vector2(3, 3)), tile_color.lightened(0.2), true)
+		var edge_color: Color = base_color.darkened(0.42) * shade
+		if not tiles.has(pos + Vector2i.UP):
+			draw_rect(Rect2(px, Vector2(TILE - 1, 2)), edge_color, true)
+		if not tiles.has(pos + Vector2i.DOWN):
+			draw_rect(Rect2(px + Vector2(0, TILE - 3), Vector2(TILE - 1, 2)), edge_color, true)
+		if not tiles.has(pos + Vector2i.LEFT):
+			draw_rect(Rect2(px, Vector2(2, TILE - 1)), edge_color, true)
+		if not tiles.has(pos + Vector2i.RIGHT):
+			draw_rect(Rect2(px + Vector2(TILE - 3, 0), Vector2(2, TILE - 1)), edge_color, true)
 		if pos == stairs:
 			draw_string(ThemeDB.fallback_font, px + Vector2(5, 18), "⇩", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#ffe78a"))
 		if examine_flash and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 1:
@@ -508,13 +528,10 @@ func _draw_game() -> void:
 	for mob in monsters:
 		var p: Vector2i = mob.get("position", Vector2i.ZERO)
 		if int(mob.get("hp", 0)) > 0 and visible_tiles.has(p):
-			var color := Color("#ff6969") if mob.get("id", "") not in ["treantKing", "pharaoh", "archivist", "demonLord"] else Color("#ffbd5a")
-			var center := MAP_ORIGIN + Vector2(p) * TILE + Vector2(TILE * 0.5, TILE * 0.5)
-			draw_circle(center, 8, color)
-			draw_string(ThemeDB.fallback_font, center + Vector2(-4, 5), str(mob.get("name", "?")).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.BLACK)
-	var player_px := MAP_ORIGIN + Vector2(player) * TILE + Vector2(TILE * 0.5, TILE * 0.5)
-	draw_circle(player_px, 8, Color("#78d7ff"))
-	draw_circle(player_px, 12, Color(0.55, 0.85, 1.0, 0.35), false, 2)
+			var center := MAP_ORIGIN + Vector2(p - player) * TILE + Vector2(TILE * 0.5, TILE * 0.5)
+			_draw_pixel_sprite(str(mob.get("sprite", mob.get("id", "slime"))), Rect2(center - Vector2(16, 18), Vector2(32, 36)))
+	var player_px := MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)
+	_draw_pixel_sprite(str(selected_class.get("sprite", selected_class.get("id", "mace"))), Rect2(player_px - Vector2(16, 19), Vector2(32, 38)))
 	draw_rect(Rect2(840, 72, 400, 584), Color("#191e29"), true)
 	var hero: Dictionary = run.get("hero", {})
 	var biome_title: String = biome.capitalize()
@@ -553,4 +570,41 @@ func _draw_crafting() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(230, 205 + i * 27), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
 	if craft_recipes.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(240, 210), "Chưa có recipe hợp lệ trong catalog.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+
+func _draw_pixel_sprite(sprite_name: String, area: Rect2) -> void:
+	var sprite: Dictionary = sprite_catalog.get(sprite_name, {})
+	if sprite.is_empty():
+		draw_rect(area, Color("#d84e62"), true)
+		return
+	var rows: Array = sprite.get("rows", [])
+	if rows.is_empty():
+		return
+	var width := 0
+	for row in rows:
+		width = maxi(width, str(row).length())
+	var height := rows.size()
+	var cell_size := Vector2(area.size.x / float(width + 2), area.size.y / float(height + 2))
+	var palette: Dictionary = sprite.get("palette", {})
+	var outline := Color("#140e1a")
+	for y in range(-1, height + 1):
+		for x in range(-1, width + 1):
+			if _sprite_pixel_filled(rows, x, y):
+				continue
+			if _sprite_pixel_filled(rows, x - 1, y) or _sprite_pixel_filled(rows, x + 1, y) or _sprite_pixel_filled(rows, x, y - 1) or _sprite_pixel_filled(rows, x, y + 1):
+				var outline_pos := area.position + Vector2((x + 1) * cell_size.x, (y + 1) * cell_size.y)
+				draw_rect(Rect2(outline_pos, cell_size), outline, true)
+	for y in height:
+		var row := str(rows[y])
+		for x in row.length():
+			var pixel := row.substr(x, 1)
+			if pixel == ".":
+				continue
+			var pixel_pos := area.position + Vector2((x + 1) * cell_size.x, (y + 1) * cell_size.y)
+			draw_rect(Rect2(pixel_pos, cell_size), Color(str(palette.get(pixel, "#ff00ff"))), true)
+
+func _sprite_pixel_filled(rows: Array, x: int, y: int) -> bool:
+	if y < 0 or y >= rows.size():
+		return false
+	var row := str(rows[y])
+	return x >= 0 and x < row.length() and row.substr(x, 1) != "."
 
