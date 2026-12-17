@@ -1038,7 +1038,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
     }
     for (const item of usableInventory) {
       const card = document.createElement("button");
-      card.className = `inventory-item rarity-${item.rarity}`;
+      card.className = `inventory-item${isPotion(item) ? ` rarity-${item.rarity}` : ""}`;
       card.draggable = true;
       card.innerHTML = `<canvas width="36" height="36"></canvas><span><b></b><small></small></span><i></i>`;
       card.querySelector("canvas").replaceWith(itemModel(item, 2));
@@ -3175,7 +3175,7 @@ function renderUsableCards() {
       continue;
     }
     const button = document.createElement("button");
-    button.className = `skill-button action-card consumable-card rarity-${item.rarity}`;
+    button.className = `skill-button action-card consumable-card${isPotion(item) ? ` rarity-${item.rarity}` : ""}`;
     button.disabled = gameEnded || Boolean(overlayAction);
     button.title = `${consumableDisplayName(item)}: ${consumableDisplayDescription(item)}`;
     const mystery = isMysteryPotion(item);
