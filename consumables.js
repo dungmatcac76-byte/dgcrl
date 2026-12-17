@@ -159,8 +159,7 @@ function createConsumableModel(item, scale = 2) {
     {neck:3, shoulder:9, body:12, foot:10},
     {neck:5, shoulder:7, body:10, foot:8}
   ];
-  const suffix = Number(String(item.id || "").slice(-2)) || 1;
-  const profile = profiles[(suffix-1)%profiles.length];
+  const profile = profiles[hash % profiles.length];
   const bottle = (variant=0) => {
     const n = profile.neck + (variant%2);
     const left = 10 - Math.floor(n/2);
@@ -222,15 +221,15 @@ function createConsumableModel(item, scale = 2) {
     default:
       bottle();
   }
-  // Rarity is legible through a tiny crest, not by changing the item's base silhouette.
+  // Potion rarity is shown through a tiny crest; fixed utility items have no rarity.
   if (item.rarity === "uncommon") px(9,1,glow,2,1);
   if (item.rarity === "rare") { px(8,1,glow,4,1); px(9,0,glow,2,1); }
   if (item.rarity === "legend" || item.rarity === "mythic") {
     px(8,1,glow,4,1); px(9,0,"#ffffff",2,1); px(7,2,glow,1,1); px(12,2,glow,1,1);
     if (item.rarity === "mythic") { px(5,1,glow,2,1); px(13,1,glow,2,1); }
   }
-  // Small label glyph varies by suffix, so same-type variants remain distinguishable.
-  const glyph = (suffix-1)%4;
+  // A deterministic glyph keeps each item model visually consistent.
+  const glyph = hash % 4;
   if (["heal","poison","cleanse","ward","smoke"].includes(item.type)) {
     if (glyph===0) px(9,11,glow,2,1);
     if (glyph===1) { px(8,10,glow,1,2); px(10,10,glow,1,2); }
