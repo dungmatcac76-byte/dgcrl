@@ -228,7 +228,8 @@ function throwAt(x, y) {
   const index = usableInventory.findIndex(item => item.id === throwAim);
   if (index < 0) return cancelThrow();
   const target = { x, y };
-  if (isWall(x, y) || !isVisible(x, y) || Math.max(Math.abs(x - hero.x), Math.abs(y - hero.y)) > THROW_RANGE || !hasLineOfSight(hero, target)) {
+  const targetIsFireWall = Boolean(currentFloor.fireWallTiles?.[`${x},${y}`]?.active);
+  if ((isWall(x, y) && !targetIsFireWall) || !isVisible(x, y) || Math.max(Math.abs(x - hero.x), Math.abs(y - hero.y)) > THROW_RANGE || !hasLineOfSight(hero, target)) {
     setMessage("Không thể ném tới ô đó.");
     return false;
   }
