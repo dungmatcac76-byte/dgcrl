@@ -5376,9 +5376,9 @@ function revealEntireMap() {
 function describeDungeonTile(x, y) {
   if (x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT) return { title: "Ngoài bản đồ", description: "Không có địa hình nào ở phía bên kia ranh giới dungeon." };
   const key = `${x},${y}`;
-  if (!revealMap && !currentFloor.explored.has(key)) return { title: "Vùng chưa khám phá", description: "Bạn chưa từng nhìn thấy ô này. Bóng tối che khuất mọi chi tiết." };
+  if (!revealMap && (!currentFloor.explored.has(key) || !isVisible(x, y))) return null;
   if (hero.x === x && hero.y === y) return { title: classById(hero.classId).name, description: `Chính là bạn. HP ${hero.hp}/${effectiveMaxHp()}.` };
-  if (hero.mercenary?.hp > 0 && hero.mercenary.x === x && hero.mercenary.y === y) return { title: hero.mercenary.name, description: "Đồng hành đang chiến đấu bên bạn." };
+  if (hero.mercenary?.hp > 0 && hero.mercenary.x === x && hero.mercenary.y === y) return null;
   const enemy = currentFloor.enemies.find(entry => entry.hp > 0 && entry.x === x && entry.y === y);
   if (enemy && isVisible(x, y)) return { title: enemy.name, description: `Sinh vật đang chiếm ô này. ${enemy.boss ? "Đây là một kẻ địch trùm nguy hiểm." : enemy.elite ? "Có dấu hiệu mạnh hơn quái thường." : "Nó có thể phát hiện và tấn công bạn khi ở gần."}` };
   const drop = (currentFloor.loot || []).find(entry => entry.x === x && entry.y === y);
@@ -5391,31 +5391,37 @@ function describeDungeonTile(x, y) {
   const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
   if (event) {
     const eventInfo = {
-      chest: ["Rương kho báu", "Một chiếc rương có thể chứa trang bị, vật phẩm hoặc tài nguyên."],
-      rareChest: ["Rương cổ", "Một chiếc rương hiếm, thường cất giữ phần thưởng giá trị."],
-      lockedChest: ["Rương khóa", "Cần chìa khóa hoặc cách mở phù hợp để lấy phần thưởng."],
-      specialChest: ["Rương đặc biệt", "Một rương được bảo vệ bằng cơ chế riêng."],
-      spring: ["Suối hồi phục", "Nguồn nước kỳ lạ có thể mang lại lợi ích khi tương tác."],
-      statue: ["Tượng cổ", "Một pho tượng có vẻ gắn với nghi thức hoặc thử thách."],
-      peddler: ["Thương nhân", "Một người bán hàng rong có thể trao đổi vật phẩm."],
-      blacksmith: ["Thợ rèn", "Có thể hỗ trợ nâng cấp hoặc chế tạo trang bị."],
-      enchanter: ["Phù phép sư", "Có thể tác động lên trang bị bằng ma thuật."],
-      mailman: ["Người đưa thư", "Một nhân vật mang theo tin tức hoặc phần thưởng."],
-      sacrifice: ["Bệ hiến tế", "Một cơ chế cổ xưa đòi hỏi sự đánh đổi."],
-      mercenary: ["Lính đánh thuê", "Có thể thuê đồng minh hỗ trợ chiến đấu."],
-      hiddenSwitch: ["Công tắc ẩn", "Một cơ cấu nhỏ gắn trong tường. Gạt công tắc có thể kích hoạt phần thưởng bí mật." ],
+      chest: ["Rương báu", "Một rương chứa phần thưởng. Nhấn E khi đứng cạnh để mở."],
+      rareChest: ["Rương hiếm", "Rương có cơ hội chứa trang bị và vật phẩm có giá trị cao hơn."],
+      lockedChest: ["Rương khóa", "Rương cần chìa khóa dungeon mới có thể mở."],
+      specialChest: ["Rương đặc biệt", "Rương thưởng đặc biệt, có thể chứa nhiều loại chiến lợi phẩm."],
+      hiddenChest: ["Rương bí mật", "Một rương được giấu kín. Nó chỉ xuất hiện sau khi bí mật được phát hiện."],
+      spring: ["Suối hồi phục", "Nguồn nước ma thuật có thể mang lại lợi ích khi tương tác."],
+      statue: ["Tượng thần", "Tượng thờ một vị thần. Có thể dâng hiến để nhận một lời ban phước."],
+      sacrifice: ["Bàn tế giao hoán", "Bệ nghi lễ cổ đại. Tương tác có thể yêu cầu đánh đổi tài nguyên hoặc sinh lực."],
+      hiddenSwitch: ["Công tắc bí mật", "Cơ cấu giấu trong tường. Kích hoạt có thể mở ra phần thưởng hoặc lối đi bí mật."],
     };
     const info = eventInfo[event.id] || ["Điểm tương tác", "Một vật thể có thể tương tác trong dungeon."];
     return { title: info[0], description: info[1] };
   }
   const trap = (currentFloor.traps || []).find(entry => entry.x === x && entry.y === y && entry.revealed);
-  if (trap) return { title: trap.specialName || "Bẫy đã lộ diện",
-    description: trap.specialDescription || "Một cơ chế bẫy được phát hiện. Hãy cân nhắc đường đi trước khi bước lên ô này." };
+  if (trap) {
+    const trapNames = { spikes: "Bẫy chông", flame: "Bẫy lửa", poison: "Bẫy khí độc", snare: "Bẫy dây siết", alarm: "Bẫy báo động" };
+    const trapDetails = {
+      spikes: "Một bàn đạp áp lực bật các mũi chông từ mặt sàn. Tránh bước lên ô này.",
+      flame: "Miệng phun lửa giấu dưới nền đá. Khi kích hoạt có thể gây sát thương và bỏng.",
+      poison: "Cơ cấu phun khí độc. Khi kích hoạt có thể khiến bạn trúng độc.",
+      snare: "Dây bẫy bật lên để trói chân, làm chậm di chuyển.",
+      alarm: "Bẫy chuông báo động. Khi kích hoạt sẽ cảnh báo và thu hút quái vật gần đó."
+    };
+    return { title: trap.specialName || trapNames[trap.kind] || "Bẫy đã lộ diện",
+      description: trap.specialDescription || trapDetails[trap.kind] || "Một cơ chế bẫy đã được phát hiện. Hãy cẩn thận khi đi qua." };
+  }
   if (x === EXIT.x && y === EXIT.y) return { title: "Lối xuống tầng sâu", description: "Lối thoát dẫn đến khu vực tiếp theo. Hãy chuẩn bị trước khi rời tầng." };
   const light = currentFloor.lights.find(entry => entry.x === x && entry.y === y);
-  if (light?.kind === "campfire") return { title: "Lửa trại", description: light.rested ? "Đống lửa đã tàn dần, bạn đã nghỉ ở đây rồi." : "Một đống lửa ấm. Đứng cạnh và nhấn E để nghỉ một lần." };
-  if (light?.kind === "torch") return { title: "Đuốc tường", description: "Ngọn đuốc gắn trên tường. Đứng cạnh và nhấn E để châm hoặc dập." };
-  if (light?.kind === "crystal") return { title: "Pha lê phát sáng", description: "Tinh thể tỏa ánh sáng lạnh, soi rõ khu vực quanh nó." };
+  if (light?.kind === "campfire") return { title: "Lửa trại", description: light.rested ? "Đống lửa đã được sử dụng. Bạn đã nghỉ và hồi phục tại đây." : "Một đống lửa dựng tạm trong dungeon. Đứng cạnh và nhấn E để nghỉ, hồi một phần HP và giảm đói." };
+  if (light?.kind === "torch") return { title: "Đuốc tường", description: "Nguồn sáng gắn trên tường. Đứng cạnh và nhấn E để châm hoặc dập đuốc." };
+  if (light?.kind === "crystal") return { title: "Pha lê phát sáng", description: "Tinh thể ma thuật tỏa ánh sáng lạnh, soi rõ khu vực xung quanh." };
   const terrain = currentFloor.grid[y]?.[x] || "#";
   const descriptions = {
     "#": ["Tường đá", "Bức tường kiên cố ngăn lối đi. Không thể di chuyển xuyên qua."],
