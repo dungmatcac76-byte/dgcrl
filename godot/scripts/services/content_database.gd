@@ -6,12 +6,16 @@ const CONSUMABLE_PATH := "res://data/items/consumables_catalog.json"
 const WORLD_PATH := "res://data/world/game_content.json"
 const SKILL_PATH := "res://data/progression/skill_tree_catalog.json"
 const SYSTEM_PATH := "res://data/systems/progression_catalog.json"
+const BOSS_PATH := "res://data/world/boss_skill_catalog.json"
+const CLASS_TREE_PATH := "res://data/progression/class_tree_designs.json"
 
 var gear: Dictionary = {}
 var consumables: Dictionary = {}
 var world: Dictionary = {}
 var skills: Dictionary = {}
 var systems: Dictionary = {}
+var boss_skills: Dictionary = {}
+var class_trees: Dictionary = {}
 var item_database: ItemDatabase
 
 func load_all() -> Dictionary:
@@ -21,7 +25,9 @@ func load_all() -> Dictionary:
 		_load_into(CONSUMABLE_PATH, consumables),
 		_load_into(WORLD_PATH, world),
 		_load_into(SKILL_PATH, skills),
-		_load_into(SYSTEM_PATH, systems)
+		_load_into(SYSTEM_PATH, systems),
+		_load_into(BOSS_PATH, boss_skills),
+		_load_into(CLASS_TREE_PATH, class_trees)
 	]
 	for result in results:
 		if not result.ok:
