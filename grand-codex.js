@@ -103,7 +103,7 @@
     if (!table || !table.typeWeights[item.type] || !table.rarityWeights[item.rarity]) return null;
     const typeTotal = Object.values(table.typeWeights).reduce((sum, weight) => sum + weight, 0);
     const rarityTotal = Object.values(table.rarityWeights).reduce((sum, weight) => sum + weight, 0);
-    const potionType = typeof POTION_TYPE_IDS !== "undefined" && POTION_TYPE_IDS.has(item.type);
+    const potionType = item.size === "mini" || item.size === "grand";
     const rarityWeight = potionType
       ? item.size === "grand"
         ? (table.rarityWeights.rare || 0) + (table.rarityWeights.legend || 0) + (table.rarityWeights.mythic || 0)
