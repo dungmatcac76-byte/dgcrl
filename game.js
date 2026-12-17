@@ -3923,12 +3923,12 @@ function triggerTrapAt(x, y) {
   trap.triggeredAt = performance.now();
   RPGCombatAnimation.emit(trap.kind === "flame" ? "flare" : trap.kind === "poison" ? "spore" : trap.kind === "alarm" ? "rune" : "impact", x, y, trap.kind === "flame" ? "#ff8b43" : trap.kind === "poison" ? "#9bd45b" : "#d6b47b", 6, { duration: 900 });
   const names={spikes:"bẫy chông",flame:"bẫy lửa",poison:"bẫy khí độc",snare:"bẫy dây siết",alarm:"bẫy chuông báo động"};
-  damageHero(trap.damage,names[trap.kind]||"bẫy",{damageType:trap.kind==="flame"?"fire":trap.kind==="poison"?"poison":"physical",ignoreInvisible:true});
+  damageHero(trap.damage,trap.specialName || names[trap.kind] || "bẫy",{damageType:trap.kind==="flame"?"fire":trap.kind==="poison"?"poison":"physical",ignoreInvisible:true});
   if(trap.kind==="flame"&&!gameEnded)hero.burn=Math.max(hero.burn,2);
   if(trap.kind==="poison"&&!gameEnded)hero.poison=Math.max(hero.poison,3);
   if(trap.kind==="snare"&&!gameEnded)hero.stickyTurns=Math.max(hero.stickyTurns||0,3);
   if(trap.kind==="alarm"&&!gameEnded)for(const enemy of currentFloor.enemies){enemy.alerted=true;enemy.packHunt=true;enemy.packHuntTurns=5;}
-  if(!gameEnded)setMessage(({spikes:`Chông bật khỏi hố! Bạn nhận ${trap.damage} sát thương.`,flame:`Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`,poison:"Khí độc phun lên từ khe đá! Bạn bị nhiễm độc.",snare:"Dây siết bật khỏi nền đá, làm chậm bước chân.",alarm:"Chuông báo động vang khắp dungeon; quái vật gần đó kéo đến!"})[trap.kind]||"Bẫy đã kích hoạt.");
+  if(!gameEnded)setMessage(trap.specialDescription || ({spikes:`Chông bật khỏi hố! Bạn nhận ${trap.damage} sát thương.`,flame:`Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`,poison:"Khí độc phun lên từ khe đá! Bạn bị nhiễm độc.",snare:"Dây siết bật khỏi nền đá, làm chậm bước chân.",alarm:"Chuông báo động vang khắp dungeon; quái vật gần đó kéo đến!"})[trap.kind]||"Bẫy đã kích hoạt.");
   return true;
 }
 function hasLineOfSight(from, to) {
@@ -3954,6 +3954,7 @@ function movePlayer(dx, dy) {
   const previousCooldowns = [...hero.cd];
   const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
   let lootCollected = false;
+  let blockedByWarrior = false;
   if (enemy) {
     attackMonster(enemy, 1, { skill: false });
   } else {
@@ -3969,6 +3970,7 @@ function movePlayer(dx, dy) {
       if (currentFloor.enemies.some(item => item.x === nextX && item.y === nextY)) break;
       const ancientWarrior = currentFloor.events.find(event => event.id === "ancientWarrior" && event.x === nextX && event.y === nextY);
       if (ancientWarrior) {
+        blockedByWarrior = true;
         setMessage("Chiến Binh Cổ Đại chặn lối. Nhấn E để trò chuyện hoặc quay mặt về phía ông và nhấn Space để giao chiến.");
         break;
       }
@@ -3999,8 +4001,8 @@ function movePlayer(dx, dy) {
     }
     if (hero.x === x && hero.y === y && currentFloor.enemies.some(item => item.x === x + dx && item.y === y + dy) && extraSteps) {
       setMessage("Bạn áp sát kẻ địch, nhưng không thể bước xuyên qua.");
-    } else if (!lootCollected && (hero.x !== x || hero.y !== y || !isWall(x, y))) {
-      const event = currentFloor.events.find(item => item.x === hero.x && item.y === hero.y);
+    } else if (!blockedByWarrior && !lootCollected && (hero.x !== x || hero.y !== y || !isWall(x, y))) {
+      const event = currentFloor.events.find(item => !item.hidden && item.x === hero.x && item.y === hero.y);
       if (!event && !(hero.x === EXIT.x && hero.y === EXIT.y && currentFloor.enemies.length)) setMessage("Bạn thận trọng tiến sâu vào dungeon.");
     }
   }
@@ -5457,7 +5459,7 @@ function describeDungeonTile(x, y) {
   const drop = (currentFloor.loot || []).find(entry => entry.x === x && entry.y === y);
   if (drop) return { title: drop.kind === "gear" ? drop.item.name : consumableDisplayName(drop.item), description: drop.kind === "gear" ? (drop.item.description || "Một món trang bị nằm trên nền dungeon.") : consumableDisplayDescription(drop.item) };
   const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
-  if (bed) return { title: bed.hiddenCompartment ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
+  if (bed) return { title: bed.discovered ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
     description: bed.discovered ? "Bạn đã phát hiện cơ cấu ngăn bí mật dưới khung giường." :
       "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
   const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
