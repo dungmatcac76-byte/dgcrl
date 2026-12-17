@@ -11,7 +11,7 @@ const CONSUMABLE_TYPES = [
   { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để mở rộng tầm nhìn trong khu vực." },
   { id: "reveal", name: "Thuốc Reveal", short: "Reveal", category: "rare-utility", color: ["#65d9ff", "#214b72", "#e0fbff"], base: 4, description: "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn." },
   { id: "purge", name: "Dược Tẩy Uế", short: "Tẩy Uế", category: "recovery", color: ["#c6b8d9", "#57476c", "#f1e7ff"], base: 1, description: "Xóa độc, bỏng, mù và làm chậm." },
-  { id: "ration", name: "Khẩu Phần Lương Khô", short: "Lương Khô", category: "food", color: ["#d8a85f", "#68452a", "#ffe0a0"], base: 24, description: "Ăn để phục hồi no bụng." },
+  { id: "ration", name: "Khẩu Phần Lương Khô", short: "Lương Khô", category: "food", color: ["#d8a85f", "#68452a", "#ffe0a0"], base: 28, description: "Ăn để phục hồi no bụng." },
   { id: "rawMeat", name: "Thịt Sống", short: "Thịt Sống", category: "food-ingredient", color: ["#d66d73", "#713b45", "#f6b0a3"], base: 0, description: "Thịt sống rơi từ một số loài quái. Ném vào ô đang cháy để nướng thành Thịt Nướng." },
   { id: "grilledMeat", name: "Thịt Nướng", short: "Thịt Nướng", category: "food", color: ["#bd7540", "#63351f", "#f5c27a"], base: 32, description: "Thịt đã nướng chín, giúp phục hồi no bụng và một ít HP." },
   { id: "soup", name: "Súp", short: "Súp", category: "food", color: ["#d99b45", "#704225", "#ffe0a0"], base: 38, description: "Một bát súp nóng, phục hồi no bụng và HP." },
