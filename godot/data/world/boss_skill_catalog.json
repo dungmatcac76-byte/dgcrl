@@ -1,0 +1,393 @@
+{
+  "schema_version": 1,
+  "source_branch": "dungmatcac76-byte-basic-dungeon-crawler",
+  "source_commit": "6d5049c27661dd383dd28b7fc6fbfd79a2227de4",
+  "mini_boss_skills": {
+    "treantKing": [
+      {
+        "id": "rootBurst",
+        "name": "Rễ Trói",
+        "shape": "burst",
+        "radius": 1,
+        "range": 5,
+        "cooldown": 5,
+        "damage": 0.72,
+        "status": "poison",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "poison"
+      },
+      {
+        "id": "thornLine",
+        "name": "Mưa Gai",
+        "shape": "line",
+        "length": 4,
+        "range": 6,
+        "cooldown": 6,
+        "damage": 0.78,
+        "status": "poison",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "poison"
+      }
+    ],
+    "pharaoh": [
+      {
+        "id": "sandstorm",
+        "name": "Bão Cát",
+        "shape": "burst",
+        "radius": 1,
+        "range": 6,
+        "cooldown": 6,
+        "damage": 0.7,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "shadow"
+      },
+      {
+        "id": "scarabWave",
+        "name": "Sóng Bọ Hung",
+        "shape": "line",
+        "length": 4,
+        "range": 6,
+        "cooldown": 5,
+        "damage": 0.76,
+        "status": "poison",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "poison"
+      }
+    ],
+    "archivist": [
+      {
+        "id": "runeNova",
+        "name": "Bùng Nổ Cổ Ngữ",
+        "shape": "cross",
+        "radius": 1,
+        "range": 6,
+        "cooldown": 6,
+        "damage": 0.78,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "shadow"
+      },
+      {
+        "id": "bindingGlyph",
+        "name": "Phù Văn Trói Buộc",
+        "shape": "burst",
+        "radius": 1,
+        "range": 5,
+        "cooldown": 5,
+        "damage": 0.68,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "holy"
+      }
+    ],
+    "demonLord": [
+      {
+        "id": "infernoLine",
+        "name": "Hỏa Tuyến Địa Ngục",
+        "shape": "line",
+        "length": 4,
+        "range": 6,
+        "cooldown": 6,
+        "damage": 0.78,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "fire"
+      },
+      {
+        "id": "hellMeteor",
+        "name": "Thiên Thạch Địa Ngục",
+        "shape": "burst",
+        "radius": 1,
+        "range": 6,
+        "cooldown": 7,
+        "damage": 0.82,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "fire"
+      }
+    ]
+  },
+  "boss_skills": {
+    "treantKing": [
+      {
+        "id": "rootCage",
+        "name": "Lồng Rễ Cổ Thụ",
+        "shape": "burst",
+        "radius": 1,
+        "range": 6,
+        "cooldown": 5,
+        "damage": 0.72,
+        "status": "stickyTurns",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-root-cage"
+      },
+      {
+        "id": "thornFan",
+        "name": "Nanh Gai Hình Quạt",
+        "shape": "cone",
+        "length": 6,
+        "width": 1,
+        "range": 7,
+        "cooldown": 6,
+        "damage": 0.78,
+        "status": "poison",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-thorn-fan"
+      },
+      {
+        "id": "seedVolley",
+        "name": "Mưa Hạt Gai",
+        "shape": "burst",
+        "radius": 2,
+        "range": 7,
+        "cooldown": 7,
+        "damage": 0.68,
+        "status": "poison",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-seed-volley"
+      },
+      {
+        "id": "vineCross",
+        "name": "Giao Kích Dây Leo",
+        "shape": "cross",
+        "radius": 2,
+        "range": 6,
+        "cooldown": 6,
+        "damage": 0.72,
+        "status": "stickyTurns",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-vine-cross"
+      },
+      {
+        "id": "ancientPulse",
+        "name": "Nhịp Đập Cổ Mộc",
+        "shape": "burst",
+        "radius": 2,
+        "range": 5,
+        "cooldown": 8,
+        "damage": 0.88,
+        "status": "stun",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-ancient-pulse"
+      }
+    ],
+    "pharaoh": [
+      {
+        "id": "duneBlade",
+        "name": "Lưỡi Liềm Sa Mạc",
+        "shape": "line",
+        "length": 6,
+        "range": 7,
+        "cooldown": 5,
+        "damage": 0.78,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-dune-blade"
+      },
+      {
+        "id": "scarabSpiral",
+        "name": "Vòng Xoáy Bọ Hung",
+        "shape": "burst",
+        "radius": 2,
+        "range": 7,
+        "cooldown": 7,
+        "damage": 0.72,
+        "status": "poison",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-scarab-spiral"
+      },
+      {
+        "id": "sunLance",
+        "name": "Thương Nhật Thực",
+        "shape": "line",
+        "length": 7,
+        "range": 7,
+        "cooldown": 6,
+        "damage": 0.88,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "boss-sun-lance"
+      },
+      {
+        "id": "tombWave",
+        "name": "Sóng Chấn Lăng Mộ",
+        "shape": "cross",
+        "radius": 2,
+        "range": 6,
+        "cooldown": 7,
+        "damage": 0.76,
+        "status": "stun",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-tomb-wave"
+      },
+      {
+        "id": "royalBrand",
+        "name": "Ấn Vương Triều",
+        "shape": "cone",
+        "length": 6,
+        "width": 1,
+        "range": 7,
+        "cooldown": 8,
+        "damage": 0.9,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "boss-royal-brand"
+      }
+    ],
+    "archivist": [
+      {
+        "id": "runePrism",
+        "name": "Lăng Kính Cổ Ngữ",
+        "shape": "cross",
+        "radius": 2,
+        "range": 7,
+        "cooldown": 6,
+        "damage": 0.78,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "boss-rune-prism"
+      },
+      {
+        "id": "inkFlood",
+        "name": "Thủy Triều Mực Đen",
+        "shape": "burst",
+        "radius": 2,
+        "range": 7,
+        "cooldown": 7,
+        "damage": 0.72,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "boss-ink-flood"
+      },
+      {
+        "id": "pageCyclone",
+        "name": "Lốc Xoáy Trang Sách",
+        "shape": "cone",
+        "length": 6,
+        "width": 1,
+        "range": 7,
+        "cooldown": 6,
+        "damage": 0.82,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "boss-page-cyclone"
+      },
+      {
+        "id": "bindingCircle",
+        "name": "Vòng Khóa Tri Thức",
+        "shape": "burst",
+        "radius": 1,
+        "range": 6,
+        "cooldown": 5,
+        "damage": 0.7,
+        "status": "stun",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "boss-binding-circle"
+      },
+      {
+        "id": "voidQuill",
+        "name": "Bút Lông Hư Không",
+        "shape": "line",
+        "length": 7,
+        "range": 7,
+        "cooldown": 8,
+        "damage": 0.9,
+        "status": "blind",
+        "statusTurns": 1,
+        "damageType": "shadow",
+        "effect": "boss-void-quill"
+      }
+    ],
+    "demonLord": [
+      {
+        "id": "emberCrescent",
+        "name": "Nguyệt Liềm Tro Đỏ",
+        "shape": "cone",
+        "length": 6,
+        "width": 1,
+        "range": 7,
+        "cooldown": 5,
+        "damage": 0.78,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "boss-ember-crescent"
+      },
+      {
+        "id": "meteorFall",
+        "name": "Mưa Thiên Thạch",
+        "shape": "burst",
+        "radius": 1,
+        "range": 7,
+        "cooldown": 7,
+        "damage": 0.9,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "boss-meteor-fall"
+      },
+      {
+        "id": "lavaFissure",
+        "name": "Khe Nứt Dung Nham",
+        "shape": "line",
+        "length": 7,
+        "range": 7,
+        "cooldown": 6,
+        "damage": 0.84,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "boss-lava-fissure"
+      },
+      {
+        "id": "hellChains",
+        "name": "Xiềng Xích Địa Ngục",
+        "shape": "cross",
+        "radius": 2,
+        "range": 6,
+        "cooldown": 7,
+        "damage": 0.74,
+        "status": "stickyTurns",
+        "statusTurns": 1,
+        "damageType": "physical",
+        "effect": "boss-hell-chains"
+      },
+      {
+        "id": "infernalNova",
+        "name": "Tâm Chấn Hỏa Ngục",
+        "shape": "burst",
+        "radius": 2,
+        "range": 6,
+        "cooldown": 9,
+        "damage": 0.92,
+        "status": "burn",
+        "statusTurns": 1,
+        "damageType": "fire",
+        "effect": "boss-infernal-nova"
+      }
+    ]
+  }
+}
