@@ -197,10 +197,8 @@ const GEAR_LOOT_TABLES = Object.freeze({
   monster: { chance: 0.45, rarity: "depth", allowTotem: false },
   boss: { chance: 1, rarity: "boss-depth", allowTotem: true },
   chest: { chance: 0.55, rarity: "depth", allowTotem: false },
-  rareChest: { chance: 1, rarity: "rare-depth", allowTotem: true },
-  lockedChest: { chance: 1, rarity: "depth", allowTotem: false },
-  specialChest: { chance: 1, rarity: "boss-depth", allowTotem: true },
-  hiddenChest: { chance: 0.75, rarity: "rare-depth", allowTotem: false }
+  silverChest: { chance: 1, rarity: "rare-depth", allowTotem: true },
+  goldChest: { chance: 1, rarity: "boss-depth", allowTotem: true }
 });
 
 const TOTEM_DEFINITIONS = [
