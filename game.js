@@ -1639,6 +1639,15 @@ function buildFloor() {
       const chooseBedTiles = (entry, count) => {
         const room = entry.room;
         const center = { x: room.cx, y: room.cy };
+        if (count === 3) {
+          const alignedRows = [room.cy, room.cy - 1, room.cy + 1].map(y =>
+            [-1,0,1].map(offset => ({ x: room.cx + offset, y })));
+          const validRows = alignedRows.filter(line => line.every(tile =>
+            entry.tiles.some(open => open.x === tile.x && open.y === tile.y) &&
+            !occupied.has(`${tile.x},${tile.y}`) &&
+            !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y)));
+          if (validRows.length) return validRows[0];
+        }
         const ideal = room.width >= room.height
           ? Array.from({ length: count }, (_, i) => ({ x: room.cx + (i - (count - 1) / 2), y: room.cy }))
           : Array.from({ length: count }, (_, i) => ({ x: room.cx, y: room.cy + (i - (count - 1) / 2) }));
