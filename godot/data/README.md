@@ -1,33 +1,27 @@
 # Godot data catalog contract
 
-All runtime content is loaded from data files; do not hard-code item names or balance values in gameplay scripts.
+The current JavaScript feature branch is the authoritative source for migrated content. JSON files are exported with stable IDs and source branch/commit metadata. Do not regenerate item names or balance values from the Claude prototype's placeholder gear generator.
 
-## Item catalog
+## Imported catalogs
 
-Expected file: `data/items/items.json` (JSON array).
-
-Each entry:
-- `id`: stable unique identifier.
-- `name`: Vietnamese display name.
-- `slot`: helmet, armor, boots, accessory, totem, consumable, or material.
-- `rarity`: common, uncommon, rare, legend, mythic, or none.
-- `stats`: numeric stat dictionary.
-- `passive_effects`: structured effect list.
-- `set_id`: only for actual set pieces.
-- `random_loot`: whether the item may enter the random loot pool.
-- `crafting_only`: whether the item is obtained only through crafting.
-- `visual_profile`: stable visual motif identifier.
+- `items/gear_catalog.json`: root object containing rarity/slot/theme definitions, 92 random-loot gear items, 13 set definitions with 2/3/4-piece effects, 34 crafting-only armor definitions, 18 totems and gear loot tables.
+- `items/consumables_catalog.json`: 16 consumable types, 184 usable item variants and six source loot tables.
+- `world/game_content.json`: eight classes, 30 monsters, four biome definitions with ten named floors each, gods, wares and event definitions.
+- `world/boss_skill_catalog.json`: mini-boss and boss skill/telegraph definitions.
+- `progression/skill_tree_catalog.json`: five branch effects, class flavor and class-specific skill combos.
+- `progression/class_tree_designs.json`: named class tree nodes, build titles, mercenaries and equipment synergy definitions.
+- `systems/progression_catalog.json`: stat rules, materials, recipes, enchantment ranges and curses.
 
 ## Invariants
 
-- Random gear loot: 92 definitions.
+- Random gear loot: exactly 92 definitions.
 - Set gear: 13 sets, 4 pieces each (helmet, armor, boots, accessory).
-- Independent Rare+ gear: 40 definitions; these must have an empty `set_id`.
+- Independent Rare+ gear: 40 definitions; no `setId` and no set bonuses.
 - Totems: 18 definitions; separate from the four regular equipment slots.
-- Crafting-only gear: 34 definitions; never enters random loot.
-- Rare+ standalone gear never activates set bonuses.
+- Crafting-only armor: 34 definitions; never enters random loot or set bonuses.
 - A gear item cannot be both random-loot and crafting-only.
 - Consumables and materials are not equipable.
 - Never reuse display names as IDs. IDs are permanent machine identifiers.
+- Preserve source effect payloads; unmapped fields must be retained and reported rather than silently discarded.
 
-The importer must preserve source IDs and effect payloads exactly. If a source field cannot be mapped, keep it in an `legacy_data` field and report it; do not silently discard it.
+The catalog loader validates expected counts and key invariants. Full gameplay integration and runtime QA remain separate completion gates.
