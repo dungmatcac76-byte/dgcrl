@@ -5015,14 +5015,18 @@ function renderEvent(event) {
           const targetMonsterId = availableTargets.length && Math.random() < 0.5
             ? availableTargets[Math.floor(Math.random() * availableTargets.length)]
             : null;
+          const remainingMonsters = currentFloor.enemies.filter(enemy => !enemy.boss && !enemy.miniBoss).length;
+          const targetKills = targetMonsterId ? 2 : Math.min(3, remainingMonsters);
           event.quest = {
-            active: true, completed: false, progress: 0,
-            targetMonsterId, targetKills: targetMonsterId ? 2 : 3
+            active: true, completed: targetKills === 0, progress: 0,
+            targetMonsterId, targetKills
           };
           const targetName = targetMonsterId ? MONSTERS[targetMonsterId]?.name || targetMonsterId : "bất kỳ";
           setMessage(targetMonsterId
             ? `Nhiệm vụ bí mật: hạ 2 ${targetName}. Quay lại gặp ông khi hoàn thành.`
-            : "Nhiệm vụ bí mật: hạ 3 quái vật bất kỳ trong tầng này. Quay lại gặp ông khi hoàn thành.");
+            : targetKills > 0
+              ? `Nhiệm vụ bí mật: hạ ${targetKills} quái vật bất kỳ trong tầng này. Quay lại gặp ông khi hoàn thành.`
+              : "Nhiệm vụ đã hoàn thành. Hãy trò chuyện với ông lần nữa để nhận phần thưởng.");
           closeOverlay();
         } }];
       } else if (event.quest.completed) {
@@ -5414,6 +5418,20 @@ function interact() {
   if (nearbyTorch) {
     nearbyTorch.lit = nearbyTorch.lit === false;
     setMessage(nearbyTorch.lit ? "Bạn châm lại ngọn đuốc trên tường." : "Bạn dập tắt ngọn đuốc trên tường.");
+    completeTurn([...hero.cd]);
+    return;
+  }
+  const hiddenBed = (currentFloor.beds || []).find(bed =>
+    bed.hiddenCompartment && bed.discovered && !bed.opened && distance(bed, hero) <= 1);
+  if (hiddenBed) {
+    hiddenBed.opened = true;
+    addMaterials({ scrap: 2 });
+    const reward = randomUsableItem("common");
+    if (reward) addUsableItem(reward);
+    saveConsumableInventory();
+    setMessage(reward
+      ? `Bạn mở ngăn bí mật dưới giường: nhận 2 Mảnh Kim Loại và ${consumableDisplayName(reward)}.`
+      : "Bạn mở ngăn bí mật dưới giường và nhận 2 Mảnh Kim Loại.");
     completeTurn([...hero.cd]);
     return;
   }
