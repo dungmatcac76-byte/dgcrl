@@ -1570,7 +1570,7 @@ function buildFloor() {
   if (miniBossFloor && miniBossRoom) {
     const miniBossSpot = { x: miniBossRoom.cx, y: miniBossRoom.cy };
     occupied.add(`${miniBossSpot.x},${miniBossSpot.y}`);
-    currentFloor.enemies.push(createMonster(biome.boss, miniBossSpot.x, miniBossSpot.y, { miniBoss: true }));
+    currentFloor.enemies.push(createMonster(biome.miniBoss, miniBossSpot.x, miniBossSpot.y, { miniBoss: true }));
   }
   // Safety net: a floor must not roll into an empty dungeon because room allocation
   // or a small procedural layout left too few eligible combat-room tiles.
@@ -1682,7 +1682,7 @@ function buildFloor() {
   }
   ui.biomeName.textContent = biome.name.toLocaleUpperCase("vi");
   ui.depth.textContent = `${floorDepth()} / 40`;
-  setMessage(bossFloor ? `TRÙM TẦNG 10 · ${MONSTERS[biome.boss].name} đang chờ phía trước.` : miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[biome.boss].name} đang canh giữ một căn phòng.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`);
+  setMessage(bossFloor ? `TRÙM TẦNG 10 · ${MONSTERS[biome.boss].name} đang chờ phía trước.` : miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[biome.miniBoss].name} đang canh giữ một căn phòng.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`);
   revealVisible();
 }
 
@@ -4672,21 +4672,21 @@ function tickEnemyStatuses() {
 
 
 const MINI_BOSS_SKILLS = {
-  treantKing: [
-    { id: "rootBurst", name: "Rễ Trói", shape: "burst", radius: 1, range: 5, cooldown: 5, damage: 0.72, status: "poison", statusTurns: 1, damageType: "physical", effect: "poison" },
-    { id: "thornLine", name: "Mưa Gai", shape: "line", length: 4, range: 6, cooldown: 6, damage: 0.78, status: "poison", statusTurns: 1, damageType: "physical", effect: "poison" }
+  briarMatriarch: [
+    { id: "briarSnare", name: "Rễ Gai Trói Chân", shape: "burst", radius: 1, range: 5, cooldown: 5, damage: 0.7, status: "stickyTurns", statusTurns: 1, damageType: "physical", effect: "boss-root-cage" },
+    { id: "crownOfThorns", name: "Vương Miện Gai", shape: "cone", length: 4, width: 1, range: 6, cooldown: 6, damage: 0.76, status: "poison", statusTurns: 1, damageType: "physical", effect: "boss-thorn-fan" }
   ],
-  pharaoh: [
-    { id: "sandstorm", name: "Bão Cát", shape: "burst", radius: 1, range: 6, cooldown: 6, damage: 0.7, status: "blind", statusTurns: 1, damageType: "shadow", effect: "shadow" },
-    { id: "scarabWave", name: "Sóng Bọ Hung", shape: "line", length: 4, range: 6, cooldown: 5, damage: 0.76, status: "poison", statusTurns: 1, damageType: "physical", effect: "poison" }
+  scarabRegent: [
+    { id: "buriedSwarm", name: "Đàn Bọ Trồi Mộ", shape: "burst", radius: 1, range: 6, cooldown: 6, damage: 0.7, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-scarab-spiral" },
+    { id: "duneCleave", name: "Liềm Cát Xé Đất", shape: "line", length: 4, range: 6, cooldown: 5, damage: 0.76, status: "poison", statusTurns: 1, damageType: "physical", effect: "boss-dune-blade" }
   ],
-  archivist: [
-    { id: "runeNova", name: "Bùng Nổ Cổ Ngữ", shape: "cross", radius: 1, range: 6, cooldown: 6, damage: 0.78, status: "blind", statusTurns: 1, damageType: "shadow", effect: "shadow" },
-    { id: "bindingGlyph", name: "Phù Văn Trói Buộc", shape: "burst", radius: 1, range: 5, cooldown: 5, damage: 0.68, status: "blind", statusTurns: 1, damageType: "shadow", effect: "holy" }
+  inkboundCurator: [
+    { id: "livingInkTide", name: "Thủy Triều Mực Sống", shape: "cross", radius: 1, range: 6, cooldown: 6, damage: 0.74, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-ink-flood" },
+    { id: "forbiddenFootnote", name: "Chú Giải Cấm", shape: "burst", radius: 1, range: 5, cooldown: 5, damage: 0.68, status: "blind", statusTurns: 1, damageType: "shadow", effect: "boss-rune-prism" }
   ],
-  demonLord: [
-    { id: "infernoLine", name: "Hỏa Tuyến Địa Ngục", shape: "line", length: 4, range: 6, cooldown: 6, damage: 0.78, status: "burn", statusTurns: 1, damageType: "fire", effect: "fire" },
-    { id: "hellMeteor", name: "Thiên Thạch Địa Ngục", shape: "burst", radius: 1, range: 6, cooldown: 7, damage: 0.82, status: "burn", statusTurns: 1, damageType: "fire", effect: "fire" }
+  cinderJuggernaut: [
+    { id: "moltenCharge", name: "Xung Kích Dung Nham", shape: "line", length: 4, range: 6, cooldown: 6, damage: 0.76, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-lava-surge" },
+    { id: "ashfall", name: "Mưa Tro Đỏ", shape: "burst", radius: 1, range: 6, cooldown: 7, damage: 0.8, status: "burn", statusTurns: 1, damageType: "fire", effect: "boss-hell-meteor" }
   ]
 };
 
