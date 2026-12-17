@@ -22,6 +22,16 @@ static func calculate_damage(attacker: Dictionary, defender: Dictionary, options
 	var damage := maxi(1, roundi(reduced * (1.0 - reduction)))
 	return {"hit": true, "dodged": false, "damage": damage, "critical": critical}
 
+static func apply_status(target: Dictionary, status_id: String, duration: int, potency: float = 1.0) -> void:
+	if duration <= 0:
+		return
+	var statuses: Dictionary = target.get("statuses", {})
+	var current: Dictionary = statuses.get(status_id, {"duration": 0, "potency": 0.0})
+	current["duration"] = maxi(int(current.get("duration", 0)), duration)
+	current["potency"] = maxf(float(current.get("potency", 0.0)), potency)
+	statuses[status_id] = current
+	target["statuses"] = statuses
+
 static func apply_damage(target: Dictionary, damage: int) -> Dictionary:
 	var shield := maxi(0, int(target.get("shield", 0)))
 	var absorbed := mini(shield, maxi(0, damage))
