@@ -316,6 +316,18 @@ func _resolve_enemies() -> void:
 		var mob: Dictionary = monsters[index]
 		if int(mob.get("hp", 0)) <= 0:
 			continue
+		if bool(mob.get("boss", false)):
+			var pending_skill: Dictionary = mob.get("telegraph", {})
+			if not pending_skill.is_empty():
+				_resolve_boss_telegraph(mob, pending_skill)
+				mob.erase("telegraph")
+			else:
+				var chosen_skill := gameplay.boss_service.choose_telegraph(mob, int(run.get("local_floor", 1)) == 5)
+				if not chosen_skill.is_empty():
+					mob["telegraph"] = chosen_skill
+					_add_log("%s chuẩn bị %s! Né khỏi vùng báo trước." % [mob.get("name", "Boss"), chosen_skill.get("name", "đòn đánh")])
+			monsters[index] = mob
+			continue
 		var action := MonsterAIService.choose_action(mob, {"position": player}, occupied, tiles)
 		match str(action.get("type", "none")):
 			"melee_attack", "ranged_attack":
@@ -339,6 +351,30 @@ func _resolve_enemies() -> void:
 		_add_log("Bạn đã gục ngã. Enter để bắt đầu run mới.")
 	queue_redraw()
 
+func _resolve_boss_telegraph(boss: Dictionary, skill: Dictionary) -> void:
+	var shape := str(skill.get("shape", "burst"))
+	var target_in_area := false
+	var boss_position: Vector2i = boss.get("position", Vector2i.ZERO)
+	var distance := maxi(absi(player.x-boss_position.x), absi(player.y-boss_position.y))
+	if shape == "line":
+		target_in_area = (player.x == boss_position.x or player.y == boss_position.y) and distance <= int(skill.get("length", 4))
+	elif shape == "cross":
+		target_in_area = player.x == boss_position.x or player.y == boss_position.y
+	else:
+		target_in_area = distance <= int(skill.get("radius", 1))
+	if not target_in_area:
+		_add_log("Né được đòn %s của %s." % [skill.get("name", "boss"), boss.get("name", "Boss")])
+		return
+	var multiplier := float(skill.get("damage", 0.75))
+	var attack := CombatService.calculate_damage(boss, run.hero, {"multiplier": multiplier})
+	if attack.get("hit", false):
+		CombatService.apply_damage(run.hero, int(attack.get("damage", 1)))
+		var status_id := str(skill.get("status", ""))
+		if not status_id.is_empty():
+			CombatService.apply_status(run.hero, status_id, int(skill.get("statusTurns", 1)))
+		_add_log("%s tung %s gây %d sát thương." % [boss.get("name", "Boss"), skill.get("name", "đòn đánh"), attack.get("damage", 0)])
+	else:
+		_add_log("Bạn né được %s." % skill.get("name", "đòn đánh"))
 func _sync_runtime_world() -> void:
 	if gameplay == null:
 		return
@@ -371,19 +407,164 @@ func _use_skill(skill_index: int) -> void:
 	if int(run.hero.get("mana", 0)) < mana_cost:
 		_add_log("Không đủ mana.")
 		return
-	var target_index := -1
-	for i in monsters.size():
-		var p: Vector2i = monsters[i].get("position", Vector2i.ZERO)
-		if int(monsters[i].get("hp", 0)) > 0 and maxi(absi(p.x - player.x), absi(p.y - player.y)) <= 3:
-			target_index = i
-			break
-	if target_index < 0:
-		_add_log("Không có mục tiêu trong tầm kỹ năng.")
+	var skill_id := str(skill.get("id", ""))
+	var targets: Array[int] = []
+	var target_index := _nearest_living_monster(5)
+	var consumed := false
+	match skill_id:
+		"stunStrike", "judgement":
+			var index := _monster_at(player + facing)
+			if index >= 0:
+				targets.append(index)
+				_apply_skill_hit(index, 1.85 if skill_id == "stunStrike" else 2.0, "stun" if skill_id == "stunStrike" else "", 2)
+				consumed = true
+		"quake", "whirl":
+			for i in monsters.size():
+				if int(monsters[i].get("hp", 0)) <= 0:
+					continue
+				var pos: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+				var distance := maxi(absi(pos.x-player.x), absi(pos.y-player.y))
+				if distance <= (2 if skill_id == "quake" else 1):
+					targets.append(i)
+					_apply_skill_hit(i, 1.25 if skill_id == "quake" else 1.5, "stun" if skill_id == "quake" else "", 2)
+			consumed = not targets.is_empty()
+		"lunge", "pierceShot":
+			var limit := 4 if skill_id == "lunge" else 7
+			for distance in range(1, limit + 1):
+				var index := _monster_at(player + facing * distance)
+				if index >= 0 and not targets.has(index):
+					targets.append(index)
+					_apply_skill_hit(index, 2.4 if skill_id == "lunge" else 1.65)
+					if skill_id == "lunge":
+						break
+			consumed = not targets.is_empty()
+		"arrowRain":
+			for i in monsters.size():
+				var pos: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+				if int(monsters[i].get("hp", 0)) > 0 and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 5:
+					targets.append(i)
+					_apply_skill_hit(i, 1.05)
+			consumed = not targets.is_empty()
+		"fireball":
+			if target_index >= 0 and maxi(absi(Vector2i(monsters[target_index].position).x-player.x), absi(Vector2i(monsters[target_index].position).y-player.y)) <= 6:
+				var center: Vector2i = monsters[target_index].position
+				for i in monsters.size():
+					var pos: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+					if int(monsters[i].get("hp", 0)) > 0 and maxi(absi(pos.x-center.x), absi(pos.y-center.y)) <= 1:
+						targets.append(i)
+						_apply_skill_hit(i, 2.0, "burn", 3, 2.0)
+				consumed = true
+		"frost":
+			for i in monsters.size():
+				var pos: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+				if int(monsters[i].get("hp", 0)) > 0 and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 3:
+					targets.append(i)
+					_apply_skill_hit(i, 1.2, "stun", 2)
+			consumed = not targets.is_empty()
+		"curse", "drain", "execute":
+			if target_index >= 0:
+				targets.append(target_index)
+				var multiplier := 1.1 if skill_id == "curse" else 1.85 if skill_id == "drain" else 2.25
+				if skill_id == "execute" and bool(monsters[target_index].get("boss", false)):
+					multiplier = 3.25
+				var dealt := _apply_skill_hit(target_index, multiplier, "poison" if skill_id == "curse" else "", 5, 1.0)
+				if skill_id == "drain":
+					run.hero.hp = mini(int(run.hero.max_hp), int(run.hero.hp) + roundi(dealt * 0.7))
+				consumed = true
+		"holyShield":
+			run.hero.shield = int(run.hero.get("shield", 0)) + 10 + 2 * int(selected_class.stats.get("def", 0))
+			CombatService.apply_status(run.hero, "reflect", 3, 0.3)
+			run.hero.hp = mini(int(run.hero.max_hp), int(run.hero.hp) + 3)
+			consumed = true
+		"rage":
+			CombatService.apply_status(run.hero, "rage", 4, 0.75)
+			consumed = true
+		"vanish":
+			CombatService.apply_status(run.hero, "invisible", 4)
+			run.hero["guaranteed_crit"] = true
+			consumed = true
+		"leap":
+			var landing := player
+			for distance in range(1, 4):
+				var next_pos := player + facing * distance
+				if not tiles.has(next_pos) or _monster_at(next_pos) >= 0:
+					break
+				landing = next_pos
+			if landing != player:
+				player = landing
+				for i in monsters.size():
+					var pos: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+					if int(monsters[i].get("hp", 0)) > 0 and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 1:
+						targets.append(i)
+						_apply_skill_hit(i, 1.8, "stun", 1)
+				consumed = true
+	if not consumed:
+		_add_log("Kỹ năng chưa có mục tiêu hợp lệ.")
 		return
-	run.hero["mana"] = int(run.hero.mana) - mana_cost
+	run.hero.mana = int(run.hero.mana) - mana_cost
 	skill_cooldowns[skill_index] = int(skill.get("cd", 1))
-	_attack_monster(target_index, 1.5 if skill_index == 0 else 2.0)
+	_add_log("Dùng kỹ năng: " + str(skill.get("name", skill_id)))
+	_complete_skill_turn()
 
+func _monster_at(position: Vector2i) -> int:
+	for i in monsters.size():
+		if int(monsters[i].get("hp", 0)) > 0 and monsters[i].get("position", Vector2i.ZERO) == position:
+			return i
+	return -1
+
+func _nearest_living_monster(max_range: int) -> int:
+	var best := -1
+	var best_distance := max_range + 1
+	for i in monsters.size():
+		if int(monsters[i].get("hp", 0)) <= 0:
+			continue
+		var pos: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+		var distance := maxi(absi(pos.x-player.x), absi(pos.y-player.y))
+		if distance < best_distance:
+			best = i
+			best_distance = distance
+	return best
+
+func _apply_skill_hit(index: int, multiplier: float, status_id: String = "", duration: int = 0, potency: float = 1.0) -> int:
+	if index < 0 or index >= monsters.size() or int(monsters[index].get("hp", 0)) <= 0:
+		return 0
+	var hero_stats: Dictionary = selected_class.get("stats", {})
+	var mob: Dictionary = monsters[index]
+	var attacker := {"atk": float(hero_stats.get("atk", 4)), "crit": float(hero_stats.get("crit", 0)), "crit_damage": float(hero_stats.get("critMult", 1.6))}
+	if bool(run.hero.get("guaranteed_crit", false)):
+		attacker.crit = 100.0
+	var result := CombatService.calculate_damage(attacker, mob, {"multiplier": multiplier})
+	if not result.get("hit", false):
+		return 0
+	CombatService.apply_damage(mob, int(result.damage))
+	if not status_id.is_empty():
+		CombatService.apply_status(mob, status_id, duration, potency)
+	monsters[index] = mob
+	if int(mob.get("hp", 0)) <= 0:
+		mob["alive"] = false
+		monsters[index] = mob
+		var hero: Dictionary = run.hero
+		hero.xp = int(hero.get("xp", 0)) + int(mob.get("xp", 1))
+		hero.gold = int(hero.get("gold", 0)) + randi_range(1, 3)
+		run.gold = int(run.get("gold", 0)) + 1
+		_gain_levels()
+		SaveService.register_codex_entry("monsters", str(mob.get("id", "")))
+		var loot := gameplay.roll_loot("boss" if mob.get("boss", false) else "monster", int(run.get("depth", 1)))
+		if loot.get("ok", false) and loot.get("dropped", false):
+			inventory_items.append(str(loot.item.get("id", "")))
+		var consumable := gameplay.roll_consumable("monster")
+		if consumable.get("ok", false) and consumable.get("dropped", false):
+			inventory_items.append(str(consumable.item.get("id", "")))
+	return int(result.damage)
+
+func _complete_skill_turn() -> void:
+	run["turn"] = int(run.get("turn", 0)) + 1
+	_tick_player_needs()
+	_tick_skill_cooldowns()
+	_refresh_fog()
+	_sync_runtime_world()
+	_resolve_enemies()
+	queue_redraw()
 func _use_first_potion() -> void:
 	var all_items: Array = content_db.consumables.get("usable_items", [])
 	for item_id in inventory_items.duplicate():
@@ -642,13 +823,6 @@ func _sprite_pixel_filled(rows: Array, x: int, y: int) -> bool:
 		return false
 	var row := str(rows[y])
 	return x >= 0 and x < row.length() and row.substr(x, 1) != "."
-
-
-
-
-
-
-
 
 
 
