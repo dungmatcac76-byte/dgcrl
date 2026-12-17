@@ -119,7 +119,7 @@ const CLASSES = [
 const MONSTERS = {
   // Grass
   slime:   { name: "Slime Xanh", sprite: "slime", type: "beast", hp: 7, atk: 2, def: 0, xp: 3, gold: [1, 3], sticky: true, dodge: 5, desc: "Dẻo dai, chậm chạp. Chất nhầy làm chậm bước di chuyển của mục tiêu." },
-  goblin:  { name: "Yêu Tinh Cỏ", sprite: "goblin", type: "beast", hp: 9, atk: 3, def: 0, xp: 4, gold: [2, 5], dodge: 12, desc: "Tham lam, hay cướp vàng." , steal: true },
+  goblin:  { name: "Yêu Tinh Cỏ", sprite: "goblin", type: "beast", humanoid: true, hp: 9, atk: 3, def: 0, xp: 4, gold: [2, 5], dodge: 12, desc: "Tham lam, hay cướp vàng." , steal: true },
   snake:   { name: "Rắn Độc", sprite: "snake", type: "beast", hp: 8, atk: 3, def: 0, xp: 5, gold: [2, 4], poison: 3, dodge: 38, desc: "Răng nanh tẩm độc; hạ gục trước khi độc bào mòn HP." },
   bee:     { name: "Ong Bắp Cày", sprite: "bee", type: "beast", hp: 5, atk: 2, def: 0, xp: 3, gold: [0, 2], fast: true, erratic: true, poison: 1, flying: true, deathBurst: 3, deathPoison: 2, dodge: 28, desc: "Bay loạn xạ, chích độc nhẹ. Khi bị hạ, phát nổ trong phạm vi 1 ô và để lại độc." },
   wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, howl: true, dodge: 18, desc: "Di chuyển nhanh. Khi phát hiện bạn, hú gọi những quái vật còn sống trong dungeon kéo đến." },
@@ -131,31 +131,31 @@ const MONSTERS = {
   // Desert
   scorpion:{ name: "Bọ Cạp Cát", sprite: "scorpion", type: "beast", hp: 15, atk: 5, def: 2, xp: 7, gold: [3, 6], poison: 3, dodge: 8, desc: "Đuôi độc, vỏ cứng." },
   vulture: { name: "Kền Kền", sprite: "vulture", type: "beast", hp: 12, atk: 5, def: 0, xp: 6, gold: [2, 5], fast: true, erratic: true, flying: true, dodge: 30, desc: "Lượn quanh chờ con mồi kiệt sức." },
-  skeleton:{ name: "Xương Cướp Cát", sprite: "skeleton", type: "undead", hp: 16, atk: 6, def: 1, xp: 8, gold: [4, 9], dodge: 5, desc: "Tên cướp đã chết vẫn chưa buông đao." },
-  mummy:   { name: "Xác Ướp", sprite: "mummy", type: "undead", hp: 24, atk: 6, def: 2, xp: 9, gold: [3, 7], slow: true, regen: 1, dodge: 0, desc: "Chậm chạp nhưng tự hồi phục." },
+  skeleton:{ name: "Xương Cướp Cát", sprite: "skeleton", type: "undead", humanoid: true, hp: 16, atk: 6, def: 1, xp: 8, gold: [4, 9], dodge: 5, desc: "Tên cướp đã chết vẫn chưa buông đao." },
+  mummy:   { name: "Xác Ướp", sprite: "mummy", type: "undead", humanoid: true, hp: 24, atk: 6, def: 2, xp: 9, gold: [3, 7], slow: true, regen: 1, dodge: 0, desc: "Chậm chạp nhưng tự hồi phục." },
   cactus:  { name: "Xương Rồng Gai", sprite: "cactus", type: "plant", hp: 20, atk: 5, def: 2, xp: 8, gold: [2, 6], stationary: true, thorns: 3, dodge: 0, desc: "Đứng yên. Đánh cận chiến sẽ bị gai đâm." },
   sandworm:{ name: "Sâu Cát Khổng Lồ", sprite: "sandworm", type: "beast", hp: 22, atk: 8, def: 1, xp: 11, gold: [5, 10], burrow: 4, dodge: 18, desc: "Độn thổ rồi trồi lên cạnh bạn." },
-  pharaoh: { name: "Sa Hoàng Bất Tử", sprite: "pharaoh", type: "undead", boss: true, hp: 190, atk: 8, def: 3, xp: 120, gold: [110, 140],
+  pharaoh: { name: "Sa Hoàng Bất Tử", sprite: "pharaoh", type: "undead", boss: true, humanoid: true, hp: 190, atk: 8, def: 3, xp: 120, gold: [110, 140],
     summon: ["mummy", "scorpion"], summonEvery: 6, ranged: 6, rangedEvery: 2, slamEvery: 5, desc: "Vị vua bị chôn sống, nguyền rủa cả sa mạc." },
 
   // Library
   book:    { name: "Sách Ma", sprite: "book", type: "construct", hp: 18, atk: 7, def: 1, xp: 10, gold: [3, 8], fast: true, erratic: true, flying: true, dodge: 24, desc: "Trang sách sắc như dao cạo." },
   inkblob: { name: "Mực Sống", sprite: "inkblob", type: "spirit", hp: 22, atk: 6, def: 1, xp: 10, gold: [3, 7], blind: 3, dodge: 12, desc: "Bắn mực làm mù mắt, thu hẹp tầm nhìn." },
   wisp:    { name: "Hồn Nến", sprite: "wisp", type: "spirit", hp: 14, atk: 6, def: 0, xp: 11, gold: [4, 8], ranged: 4, burn: 2, dodge: 22, desc: "Bắn lửa nến từ xa, gây bỏng." },
-  ghost:   { name: "Hồn Ma Thủ Thư", sprite: "ghost", type: "undead", hp: 20, atk: 7, def: 0, xp: 12, gold: [4, 9], ghost: true, burrow: 5, dodge: 42, desc: "Né 42% đòn đánh và dịch chuyển xuyên tường." },
-  gargoyle:{ name: "Cú Đá Canh Gác", sprite: "gargoyle", type: "construct", hp: 26, atk: 8, def: 4, xp: 13, gold: [5, 10], fast: true, dodge: 6, desc: "Tượng đá biết bay, cứng và nhanh." },
-  armor:   { name: "Giáp Rỗng", sprite: "armor", type: "construct", hp: 34, atk: 9, def: 5, xp: 15, gold: [6, 12], slow: true, dodge: 0, desc: "Bộ giáp trống rỗng, cực kỳ cứng cáp." },
-  archivist: { name: "Đại Thủ Thư Vô Diện", sprite: "archivist", type: "spirit", boss: true, hp: 290, atk: 11, def: 4, xp: 200, gold: [160, 200],
+  ghost:   { name: "Hồn Ma Thủ Thư", sprite: "ghost", type: "undead", humanoid: true, hp: 20, atk: 7, def: 0, xp: 12, gold: [4, 9], ghost: true, burrow: 5, dodge: 42, desc: "Né 42% đòn đánh và dịch chuyển xuyên tường." },
+  gargoyle:{ name: "Cú Đá Canh Gác", sprite: "gargoyle", type: "construct", humanoid: true, hp: 26, atk: 8, def: 4, xp: 13, gold: [5, 10], fast: true, dodge: 6, desc: "Tượng đá biết bay, cứng và nhanh." },
+  armor:   { name: "Giáp Rỗng", sprite: "armor", type: "construct", humanoid: true, hp: 34, atk: 9, def: 5, xp: 15, gold: [6, 12], slow: true, dodge: 0, desc: "Bộ giáp trống rỗng, cực kỳ cứng cáp." },
+  archivist: { name: "Đại Thủ Thư Vô Diện", sprite: "archivist", type: "spirit", boss: true, humanoid: true, hp: 290, atk: 11, def: 4, xp: 200, gold: [160, 200],
     summon: ["book", "wisp"], summonEvery: 6, ranged: 7, rangedEvery: 2, teleportEvery: 5, blind: 3, desc: "Kẻ đã đọc mọi cuốn sách và đánh mất khuôn mặt." },
 
   // Hell
-  imp:     { name: "Tiểu Quỷ", sprite: "imp", type: "demon", hp: 22, atk: 9, def: 1, xp: 15, gold: [5, 10], ranged: 4, burn: 2, erratic: true, dodge: 22, desc: "Ném cầu lửa nhỏ rồi chạy lung tung." },
+  imp:     { name: "Tiểu Quỷ", sprite: "imp", type: "demon", humanoid: true, hp: 22, atk: 9, def: 1, xp: 15, gold: [5, 10], ranged: 4, burn: 2, erratic: true, dodge: 22, desc: "Ném cầu lửa nhỏ rồi chạy lung tung." },
   hellhound:{ name: "Chó Địa Ngục", sprite: "hellhound", type: "demon", hp: 30, atk: 10, def: 2, xp: 17, gold: [5, 11], fast: true, burn: 2, dodge: 20, desc: "Bờm lửa, chạy 2 ô mỗi lượt." },
-  fireElemental: { name: "Tinh Linh Lửa", sprite: "fireElemental", type: "spirit", hp: 26, atk: 10, def: 2, xp: 17, gold: [6, 12], explode: 8, burn: 3, dodge: 8, desc: "Phát nổ khi chết, đừng đứng gần." },
-  boneKnight:{ name: "Kỵ Sĩ Xương", sprite: "boneKnight", type: "undead", hp: 40, atk: 12, def: 5, xp: 20, gold: [8, 14], lifesteal: 0.3, dodge: 4, desc: "Hút máu bằng thanh kiếm nguyền." },
-  demon:   { name: "Ác Quỷ Sừng", sprite: "demon", type: "demon", hp: 48, atk: 13, def: 3, xp: 22, gold: [8, 15], charge: true, dodge: 8, desc: "Húc cực mạnh khi lao tới." },
-  lavaGolem:{ name: "Người Đá Dung Nham", sprite: "lavaGolem", type: "construct", hp: 56, atk: 13, def: 6, xp: 25, gold: [10, 16], slow: true, burn: 3, thorns: 4, dodge: 0, desc: "Chậm, cực cứng, chạm vào là bỏng." },
-  demonLord: { name: "Chúa Quỷ Malgrath", sprite: "demonLord", type: "demon", boss: true, hp: 430, atk: 15, def: 5, xp: 0, gold: [0, 0],
+  fireElemental: { name: "Tinh Linh Lửa", sprite: "fireElemental", type: "spirit", humanoid: true, hp: 26, atk: 10, def: 2, xp: 17, gold: [6, 12], explode: 8, burn: 3, dodge: 8, desc: "Phát nổ khi chết, đừng đứng gần." },
+  boneKnight:{ name: "Kỵ Sĩ Xương", sprite: "boneKnight", type: "undead", humanoid: true, hp: 40, atk: 12, def: 5, xp: 20, gold: [8, 14], lifesteal: 0.3, dodge: 4, desc: "Hút máu bằng thanh kiếm nguyền." },
+  demon:   { name: "Ác Quỷ Sừng", sprite: "demon", type: "demon", humanoid: true, hp: 48, atk: 13, def: 3, xp: 22, gold: [8, 15], charge: true, dodge: 8, desc: "Húc cực mạnh khi lao tới." },
+  lavaGolem:{ name: "Người Đá Dung Nham", sprite: "lavaGolem", type: "construct", humanoid: true, hp: 56, atk: 13, def: 6, xp: 25, gold: [10, 16], slow: true, burn: 3, thorns: 4, dodge: 0, desc: "Chậm, cực cứng, chạm vào là bỏng." },
+  demonLord: { name: "Chúa Quỷ Malgrath", sprite: "demonLord", type: "demon", boss: true, humanoid: true, hp: 430, atk: 15, def: 5, xp: 0, gold: [0, 0],
     summon: ["imp", "hellhound"], summonEvery: 6, ranged: 6, rangedEvery: 3, slamEvery: 4, burn: 3, enrage: true, desc: "Kẻ cai trị lò lửa, mục tiêu cuối cùng." },
 
   // Event monster
