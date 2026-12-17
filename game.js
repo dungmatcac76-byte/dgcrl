@@ -82,9 +82,6 @@ const ui = {
   minimapShell: document.querySelector("#minimap-shell"),
   overlay: document.querySelector("#game-overlay"),
   overlayContent: document.querySelector("#overlay-content"),
-  floorLabel: document.querySelector("#floor-label"),
-  floorName: document.querySelector("#floor-name"),
-  floorSubtitle: document.querySelector("#floor-subtitle"),
   biomeName: document.querySelector("#biome-name"),
   enemyCount: document.querySelector("#enemy-count"),
   hungerValue: document.querySelector("#hunger-value"),
@@ -1626,9 +1623,6 @@ function buildFloor() {
     hero.shield += gearStat("floorShield");
     hero.shieldTurns = 999;
   }
-  ui.floorLabel.textContent = `BIOME ${run.biomeIndex + 1} · DUNGEON ${run.biomeIndex + 1}-${run.floorIndex + 1}`;
-  ui.floorName.textContent = currentFloorName();
-  ui.floorSubtitle.textContent = biome.subtitle;
   ui.biomeName.textContent = biome.name.toLocaleUpperCase("vi");
   ui.depth.textContent = `${floorDepth()} / 40`;
   setMessage(bossFloor ? `TRÙM TẦNG 10 · ${MONSTERS[biome.boss].name} đang chờ phía trước.` : miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[biome.boss].name} đang canh giữ một căn phòng.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`);
