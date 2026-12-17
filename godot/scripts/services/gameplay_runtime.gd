@@ -75,7 +75,7 @@ func begin_run(class_id: String, hero_stats: Dictionary = {}) -> Dictionary:
 func add_item(item_id: String, quantity: int = 1) -> Dictionary:
 	if not initialized:
 		return {"ok": false, "reason": "runtime_not_initialized"}
-	if content.item_database.get_definition(StringName(item_id)) == null:
+	if content.item_database.get_definition(StringName(item_id)) == null and _find_by_id(content.consumables.get("usable_items", []), item_id).is_empty():
 		return {"ok": false, "reason": "unknown_item"}
 	var result := inventory.add_stack(StringName(item_id), quantity)
 	run["inventory"] = inventory.to_dict()
@@ -117,6 +117,48 @@ func roll_loot(source: String, depth: int = 1) -> Dictionary:
 	var add_result := inventory.add_stack(StringName(str(rolled.get("id", ""))))
 	run["inventory"] = inventory.to_dict()
 	return {"ok": bool(add_result.get("ok", false)), "dropped": true, "item": rolled, "inventory_result": add_result}
+
+func roll_consumable(source: String) -> Dictionary:
+	if not initialized:
+		return {"ok": false, "reason": "runtime_not_initialized"}
+	var table: Dictionary = content.consumables.get("lootTables", {}).get(source, {})
+	if table.is_empty() or randf() >= float(table.get("chance", 0.0)):
+		return {"ok": true, "dropped": false}
+	var rarity := LootService.roll_weighted(table.get("rarityWeights", {}))
+	var type_id := LootService.roll_weighted(table.get("typeWeights", {}))
+	var candidates: Array = content.consumables.get("usable_items", []).filter(func(item: Dictionary) -> bool:
+		return str(item.get("type", "")) == type_id and str(item.get("rarity", "")) == rarity
+	)
+	if candidates.is_empty():
+		candidates = content.consumables.get("usable_items", []).filter(func(item: Dictionary) -> bool:
+			return str(item.get("type", "")) == type_id
+		)
+	if candidates.is_empty():
+		return {"ok": false, "reason": "loot_table_has_no_matching_item", "type": type_id, "rarity": rarity}
+	var item: Dictionary = candidates.pick_random()
+	var added := inventory.add_stack(StringName(str(item.get("id", ""))))
+	run["inventory"] = inventory.to_dict()
+	return {"ok": bool(added.get("ok", false)), "dropped": true, "item": item, "inventory_result": added}
+
+func throw_consumable(item_id: String, target: Vector2i, enemies: Array, tiles: Dictionary = {}) -> Dictionary:
+	if not initialized:
+		return {"ok": false, "reason": "runtime_not_initialized"}
+	if inventory.count(StringName(item_id)) <= 0:
+		return {"ok": false, "reason": "item_not_owned"}
+	var item := _find_by_id(content.consumables.get("usable_items", []), item_id)
+	if item.is_empty():
+		return {"ok": false, "reason": "unknown_consumable"}
+	var center: Vector2i = run.get("player_position", Vector2i.ZERO)
+	if maxi(absi(target.x - center.x), absi(target.y - center.y)) > 5:
+		return {"ok": false, "reason": "out_of_throw_range"}
+	var result := turn_engine.resolve_player_action(run, func() -> Dictionary:
+		return consumable_service.throw_at(run, item, target, enemies, tiles)
+	)
+	if result.ok:
+		inventory.remove_stack(StringName(item_id), 1)
+		run["inventory"] = inventory.to_dict()
+	action_completed.emit(result)
+	return result
 
 func use_consumable(item_id: String, mode: String = "drink") -> Dictionary:
 	if not initialized:
