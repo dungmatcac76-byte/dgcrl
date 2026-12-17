@@ -46,7 +46,12 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
     typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, silverKey: 2, goldKey: 1, blackKey: 1, identify: 1 }
   },
-  rareChest: {
+  silverChest: {
+    chance: 1, quantity: [1, 1],
+    rarityWeights: { common: 45, uncommon: 35, rare: 16, legend: 4, mythic: 0 },
+    typeWeights: { heal: 3, poison: 1, stun: 1, revive: 0.5, fire: 1, smoke: 1, cleanse: 2, ward: 2, silverKey: 2, goldKey: 1, blackKey: 0.5, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
+  },
+  goldChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
     typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, silverKey: 2, goldKey: 2, blackKey: 1, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, grilledMeat: 3, soup: 3, identify: 1 }
