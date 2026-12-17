@@ -18,7 +18,7 @@ const CLASSES = [
   {
     id: "swordsman", sprite: "swordsman", name: "Kiếm Sĩ", en: "Swordman", role: "Cận chiến · Linh hoạt",
     lore: "Kiếm khách lang bạt, nhanh nhẹn và cân bằng giữa công lẫn thủ.",
-    stats: { hp: 24, atk: 6, def: 1, crit: 15, dodge: 5, critMult: 1.6 },
+    stats: { hp: 24, atk: 6, def: 1, crit: 15, dodge: 12, critMult: 1.6 },
     skills: [
       { id: "whirl", name: "Kiếm Vũ", cd: 4, mana: 4, desc: "Chém 8 ô xung quanh, gây 150% sát thương lên mỗi mục tiêu." },
       { id: "lunge", name: "Xuyên Tâm", cd: 6, mana: 6, desc: "Lao theo hướng nhìn tối đa 4 ô, gây 240% sát thương; tăng lên 280% nếu mục tiêu đang bị choáng." }
