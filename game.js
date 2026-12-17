@@ -93,7 +93,6 @@ const ui = {
   turn: document.querySelector("#turn-value"),
   portrait: document.querySelector("#hero-portrait"),
   heroName: document.querySelector("#hero-name"),
-  role: document.querySelector("#class-role"),
   level: document.querySelector("#hero-level"),
   xp: document.querySelector("#hero-xp"),
   health: document.querySelector("#health-value"),
@@ -116,9 +115,6 @@ const ui = {
   skillPoints: document.querySelector("#skill-points"),
   stealth: document.querySelector("#stealth-indicator"),
   lightLevel: document.querySelector("#light-level"),
-  passiveName: document.querySelector("#passive-name"),
-  passivePros: document.querySelector("#passive-pros"),
-  passiveCon: document.querySelector("#passive-con"),
   message: document.querySelector("#game-message"),
   abandon: document.querySelector("#abandon-button"),
   potionButton: document.querySelector("#potion-button"),
@@ -2891,6 +2887,33 @@ function openCharacterStats() {
     ["Tốc độ di chuyển", RPGSystems.calculateFinalStat(1, equippedStatModifiers().filter(modifier => modifier.stat === "moveSpeed"), "moveSpeed").toFixed(2) + "x", "Số ô di chuyển trung bình mỗi hành động."]
   ];
   content.replaceChildren();
+  const heroClass = classById(hero.classId);
+  const passiveSection = document.createElement("section");
+  passiveSection.className = "stats-group stats-passive-group";
+  const passiveTitle = document.createElement("h3");
+  passiveTitle.textContent = `NỘI TẠI · ${heroClass.passive.name}`;
+  passiveSection.append(passiveTitle);
+  const passiveLines = [
+    ...heroClass.passive.pros,
+    ...BRANCH_IDS.filter(branch => treeRank(branch) > 0)
+      .map(branch => `${BRANCH_LABELS[branch]} ${treeRank(branch)}/15 · ${CLASS_TREE_DESIGNS[hero.classId][0][BRANCH_IDS.indexOf(branch)]}`),
+    ...skillTreeSummary().builds.map(build => `Cộng hưởng: ${build.name}`)
+  ];
+  for (const description of passiveLines) {
+    const line = document.createElement("div");
+    line.className = "stats-passive-line";
+    line.textContent = description;
+    passiveSection.append(line);
+  }
+  const drawback = document.createElement("p");
+  drawback.className = "stats-passive-drawback";
+  const drawbackLabel = document.createElement("b");
+  drawbackLabel.textContent = "ĐIỂM YẾU";
+  const drawbackText = document.createElement("span");
+  drawbackText.textContent = heroClass.passive.con;
+  drawback.append(drawbackLabel, drawbackText);
+  passiveSection.append(drawback);
+  content.append(passiveSection);
   for (const [heading, entries] of [["CHIẾN ĐẤU", rows.slice(0, 10)], ["KHÁNG & HIỆU ỨNG", rows.slice(10)]]) {
     const section = document.createElement("section");
     section.className = "stats-group";
@@ -2927,7 +2950,6 @@ function render() {
   SpriteCache.portrait(ui.potionIcon, "potion", 1);
   SpriteCache.portrait(ui.goldIcon, "gold", 1);
   ui.heroName.textContent = heroClass.name;
-  ui.role.textContent = heroClass.role;
   ui.level.textContent = hero.level;
   ui.xp.textContent = hero.level >= 15 ? "MAX CẤP" : `${hero.xp} / ${hero.xpNext}`;
   ui.health.textContent = `${hero.hp} / ${effectiveMaxHp()}`;
@@ -2956,16 +2978,6 @@ function render() {
   if (ui.hungerValue) ui.hungerValue.textContent = `${Math.max(0, Math.ceil(hero.hunger ?? 100))}%`;
   if (ui.hungerFill) { ui.hungerFill.style.width = `${Math.max(0, hero.hunger ?? 100)}%`; ui.hungerFill.classList.toggle("starving", (hero.hunger ?? 100) <= 15); }
   renderThreatPriorities();
-  ui.passiveName.textContent = heroClass.passive.name;
-  const treePros = BRANCH_IDS.filter(branch => treeRank(branch) > 0)
-    .map(branch => `${BRANCH_LABELS[branch]} ${treeRank(branch)}/15 · ${CLASS_TREE_DESIGNS[hero.classId][0][BRANCH_IDS.indexOf(branch)]}`);
-  const buildPros = skillTreeSummary().builds.map(build => `Cộng hưởng: ${build.name}`);
-  ui.passivePros.replaceChildren(...[...heroClass.passive.pros, ...treePros, ...buildPros].map(pro => {
-    const line = document.createElement("span");
-    line.textContent = pro;
-    return line;
-  }));
-  ui.passiveCon.textContent = heroClass.passive.con;
   ui.stealth.hidden = !hero.hidden;
   ui.skillPoints.textContent = hero.skillPoints || 0;
   ui.treeButton.textContent = hero.skillPoints > 0 ? "✦ NÂNG CẤP CÂY KỸ NĂNG" : "✦ XEM CÂY KỸ NĂNG";
