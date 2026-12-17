@@ -3975,8 +3975,8 @@ function useSkill(index, aimTarget = null) {
   // skill whose hit is processed as a ranged attack in performSkill().
   const targetableSkills = ["pierceShot", "arrowRain", "fireball", "curse", "drain", "execute"];
 
-  // Handle a second click before cooldown/mana guards. The actual cast is called
-  // again with a concrete target and still passes through the normal guards below.
+  // Handle a repeated activation (keyboard hotkey or skill button) before cooldown/mana guards.
+  // The actual cast still passes through the normal guards below.
   if (!aimTarget && skillAim?.index === index && targetableSkills.includes(skillIdForAim)) {
     const validTiles = skillAimTiles(index);
     const validEnemies = currentFloor.enemies
@@ -6099,6 +6099,12 @@ function handleKey(event) {
   }
   if (!document.querySelector("#codex-root").hidden) return;
   if (key === "Escape" && skillAim) { cancelSkillAim(); return; }
+  // While aiming, pressing the same skill hotkey again auto-locks the nearest valid enemy.
+  if (skillAim && (key === "1" || key === "2")) {
+    const pressedSkillIndex = Number(key) - 1;
+    if (skillAim.index === pressedSkillIndex && !event.repeat) useSkill(pressedSkillIndex);
+    return;
+  }
   const aimMovementKeys = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft", "w", "a", "s", "d"];
   if (skillAim && !aimMovementKeys.includes(key)) return;
   if (key === "Escape" && throwAim) { cancelThrow(); return; }
