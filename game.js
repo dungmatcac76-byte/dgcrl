@@ -1501,6 +1501,12 @@ function buildFloor() {
   for (const room of currentFloor.secretRooms) {
     const point = room.center;
     currentFloor.events.push({ id: "hiddenChest", x: point.x, y: point.y, exhausted: false, uses: 0, secretRoomId: room.id });
+    const switchTile = room.tiles.find(tile => tile.x !== point.x &&
+      !currentFloor.events.some(event => event.x === tile.x && event.y === tile.y));
+    if (switchTile) currentFloor.events.push({
+      id: "hiddenSwitch", x: switchTile.x, y: switchTile.y, hidden: true,
+      revealed: false, exhausted: false, uses: 0, secretRoomId: room.id
+    });
     occupied.add(`${point.x},${point.y}`);
     if (floorRandom() < 0.28) {
       const guardTile = room.tiles.find(tile => tile.x !== point.x || tile.y !== point.y);
@@ -4940,6 +4946,14 @@ function renderEvent(event) {
   let description = "";
   let actions = [];
   switch (event.id) {
+    case "hiddenSwitch":
+      description = "Một công tắc cổ bị che giấu trong căn phòng bí mật. Gạt nó để kích hoạt cơ cấu còn sót lại.";
+      actions = [{ label: "GẠT CÔNG TẮC", detail: "Kích hoạt cơ cấu bí mật trong căn phòng", run: () => {
+        event.exhausted = true;
+        addMaterials({ essence: 1, cursedAsh: 1 });
+        setMessage("Cơ cấu bật mở. Bạn thu được 1 Tinh Chất Ma Thuật và 1 Tro Nguyền.");
+      } }];
+      break;
     case "relicTrader": {
       if (!event.stock) {
         event.stock = [
@@ -5366,7 +5380,8 @@ function describeDungeonTile(x, y) {
       enchanter: ["Phù phép sư", "Có thể tác động lên trang bị bằng ma thuật."],
       mailman: ["Người đưa thư", "Một nhân vật mang theo tin tức hoặc phần thưởng."],
       sacrifice: ["Bệ hiến tế", "Một cơ chế cổ xưa đòi hỏi sự đánh đổi."],
-      mercenary: ["Lính đánh thuê", "Có thể thuê đồng minh hỗ trợ chiến đấu."]
+      mercenary: ["Lính đánh thuê", "Có thể thuê đồng minh hỗ trợ chiến đấu."],
+      hiddenSwitch: ["Công tắc ẩn", "Một cơ cấu nhỏ gắn trong tường. Gạt công tắc có thể kích hoạt phần thưởng bí mật." ]
     };
     const info = eventInfo[event.id] || ["Điểm tương tác", "Một vật thể có thể tương tác trong dungeon."];
     return { title: info[0], description: info[1] };
