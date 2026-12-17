@@ -5394,6 +5394,7 @@ function describeDungeonTile(x, y) {
     if (["mailman", "peddler", "blacksmith", "enchanter", "mercenary", "relicTrader"].includes(event.id)) return null;
     const eventInfo = {
       chest: ["Rương báu", "Một rương chứa phần thưởng. Nhấn E khi đứng cạnh để mở."],
+      hiddenChest: ["Rương bí mật", "Một chiếc rương được giấu kín. Chỉ có thể nhìn thấy sau khi phát hiện ra."],
       rareChest: ["Rương hiếm", "Rương có cơ hội chứa trang bị và vật phẩm có giá trị cao hơn."],
       lockedChest: ["Rương khóa", "Rương cần chìa khóa dungeon mới có thể mở."],
       specialChest: ["Rương đặc biệt", "Rương thưởng đặc biệt, có thể chứa nhiều loại chiến lợi phẩm."],
