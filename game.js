@@ -1410,7 +1410,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], loot: [], lights: [], fireTiles: {}, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
   // Rare optional chambers sit behind a concealed wall tile and never block the main route.
   const secretRandom = grid.random || Math.random;
   if (!bossFloor && secretRandom() < 0.34) {
@@ -1554,53 +1554,60 @@ function buildFloor() {
       currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
     }
   }
-  // Trap placement is topology-aware, not a handful of random floor decals.
-  // Prefer narrow passages, room thresholds and retreat routes; keep spacing so
-  // one unlucky step never chains several invisible traps at once.
-  const trapCandidates = openTiles.filter(tile =>
-    !occupied.has(`${tile.x},${tile.y}`) && distance(tile, START) > 5 && distance(tile, EXIT) > 2 &&
-    (!bossFloor || (bossArenaRoom && tile.x > bossArenaRoom.x + 1 && tile.x < bossArenaRoom.x + bossArenaRoom.width - 2 && tile.y > bossArenaRoom.y + 1 && tile.y < bossArenaRoom.y + bossArenaRoom.height - 2)) &&
-    !(miniBossRoom && tile.x > miniBossRoom.x && tile.x < miniBossRoom.x + miniBossRoom.width - 1 && tile.y > miniBossRoom.y && tile.y < miniBossRoom.y + miniBossRoom.height - 1)
-  );
-  const walkableDegree = tile => DIRECTIONS.reduce((count, direction) =>
-    count + (currentFloor.grid[tile.y + direction.y]?.[tile.x + direction.x] !== undefined && currentFloor.grid[tile.y + direction.y][tile.x + direction.x] !== "#" ? 1 : 0), 0);
-  const scoredTrapTiles = trapCandidates.map(tile => {
-    const degree = walkableDegree(tile);
-    const nearThreat = currentFloor.enemies.some(enemy => distance(enemy, tile) >= 2 && distance(enemy, tile) <= 5);
-    const nearEventDoor = currentFloor.events.some(event => distance(event, tile) <= 2);
-    const score = (degree === 2 ? 7 : degree === 1 ? 4 : degree === 3 ? 2 : 0) +
-      (nearThreat ? 2 : 0) + (nearEventDoor ? 1 : 0) + (tile.x % 2 === 0 ? 0.2 : 0);
-    return { ...tile, score, degree };
-  }).sort((a, b) => b.score - a.score);
-  const trapCount = Math.min(scoredTrapTiles.length, bossFloor ? 2 + Math.floor(floorRandom() * 2) : 3 + Math.floor(floorRandom() * 3));
-  const trapKindsByBiome = {
-    grass: ["snare", "snare", "poison", "spikes", "alarm"],
-    desert: ["spikes", "spikes", "flame", "poison", "alarm"],
-    library: ["snare", "poison", "alarm", "snare", "spikes"],
-    hell: ["flame", "flame", "spikes", "poison", "alarm"]
-  };
-  const trapPool = trapKindsByBiome[biome.id] || ["spikes", "flame", "poison", "snare", "alarm"];
-  const placedTrapTiles = [];
-  for (let index = 0; index < trapCount; index++) {
-    const eligible = scoredTrapTiles.filter(tile => !placedTrapTiles.some(other => distance(tile, other) < 3));
-    if (!eligible.length) break;
-    // Randomize among the best structural positions to preserve unpredictability.
-    const shortlist = eligible.slice(0, Math.min(eligible.length, Math.max(4, Math.ceil(eligible.length * 0.42))));
-    const weighted = shortlist.reduce((sum, tile) => sum + Math.max(1, tile.score), 0);
-    let roll = floorRandom() * weighted;
-    let selected = shortlist[0];
-    for (const candidate of shortlist) { roll -= Math.max(1, candidate.score); if (roll <= 0) { selected = candidate; break; } }
-    const tileIndex = scoredTrapTiles.findIndex(tile => tile.x === selected.x && tile.y === selected.y);
-    if (tileIndex >= 0) scoredTrapTiles.splice(tileIndex, 1);
-    const tile = selected;
-    const kind = trapPool[Math.floor(floorRandom() * trapPool.length)];
-    const damage = kind === "spikes" ? Math.max(3, Math.ceil(effectiveMaxHp() * 0.10)) :
-      kind === "flame" ? Math.max(4, Math.ceil(effectiveMaxHp() * 0.12)) :
-      kind === "poison" ? Math.max(1, Math.ceil(effectiveMaxHp() * 0.035)) : 0;
-    currentFloor.traps.push({ x: tile.x, y: tile.y, kind, damage, armed: true, revealed: false, sprung: false,
-      placement: tile.degree <= 2 ? "chokepoint" : "junction", biome: biome.id, hiddenUntilDetected: true });
-    placedTrapTiles.push(tile);
-    occupied.add(`${tile.x},${tile.y}`);
+  // A deliberate sleeping-quarters encounter replaces scattered invisible traps.
+  // Its entrance remains clear; the first hidden mechanisms sit several tiles inside.
+  if (!bossFloor && currentFloor.rooms.length && floorRandom() < 0.58) {
+    const roomCandidates = currentFloor.rooms
+      .filter(room => room.role === "combat" && room.width >= 5 && room.height >= 4)
+      .map(room => ({ room, tiles: openTiles.filter(tile =>
+        tile.x > room.x && tile.x < room.x + room.width - 1 &&
+        tile.y > room.y && tile.y < room.y + room.height - 1) }))
+      .filter(entry => entry.tiles.length >= 8);
+    if (roomCandidates.length) {
+      const chosen = roomCandidates[Math.floor(floorRandom() * roomCandidates.length)];
+      const room = chosen.room;
+      room.role = "sleepingQuarters";
+      const entry = chosen.tiles.slice().sort((a,b) => distance(a, START)-distance(b, START))[0];
+      const interior = chosen.tiles.filter(tile => distance(tile, entry) >= 2 && distance(tile, entry) <= 4 &&
+        !occupied.has(`${tile.x},${tile.y}`));
+      const trapTiles = [];
+      for (const targetDistance of [2, 3]) {
+        const candidates = interior.filter(tile => distance(tile, entry) === targetDistance &&
+          !trapTiles.some(other => distance(other, tile) < 2));
+        const tile = candidates[Math.floor(floorRandom() * Math.max(1, candidates.length))];
+        if (tile) trapTiles.push(tile);
+      }
+      trapTiles.forEach((tile, index) => {
+        const kind = index === 0 ? "snare" : "poison";
+        currentFloor.traps.push({
+          x: tile.x, y: tile.y, kind, damage: index === 0 ? Math.max(4, Math.ceil(effectiveMaxHp() * 0.09)) : 1,
+          armed: true, revealed: false, sprung: false, placement: "sleeping-quarters",
+          specialName: index === 0 ? "Bẫy dây thép dưới thảm giường" : "Bẫy khí mê từ khe giường",
+          specialDescription: index === 0
+            ? "Dây thép bật ngang lối đi, ghim chân người xâm nhập."
+            : "Khí mê rỉ ra từ khe sàn, làm suy yếu và đầu độc kẻ bước qua.",
+          biome: biome.id, hiddenUntilDetected: true
+        });
+        occupied.add(`${tile.x},${tile.y}`);
+      });
+      const farBeds = chosen.tiles.filter(tile => distance(tile, entry) >= 3 &&
+        !trapTiles.some(trap => trap.x === tile.x && trap.y === tile.y))
+        .sort((a,b) => distance(b, entry)-distance(a, entry));
+      const bedCount = Math.min(3, Math.max(2, 1 + Math.floor(floorRandom() * 3)));
+      for (const tile of farBeds.slice(0, bedCount)) {
+        currentFloor.beds.push({ x: tile.x, y: tile.y, hiddenCompartment: false, discovered: false });
+        occupied.add(`${tile.x},${tile.y}`);
+      }
+      if (currentFloor.beds.length) {
+        const secretBed = currentFloor.beds[currentFloor.beds.length - 1];
+        secretBed.hiddenCompartment = true;
+        currentFloor.events.push({
+          id: "hiddenBed", x: secretBed.x, y: secretBed.y, hidden: true,
+          revealed: false, exhausted: false, uses: 0,
+          description: "Một ngăn bí mật được giấu dưới khung giường."
+        });
+      }
+    }
   }
   if (hero.mercenary) {
     const followerSpots = [];
@@ -2282,7 +2289,7 @@ function drawMap() {
   }
   const events = currentFloor.events;
   for (const event of events) {
-    if (revealMap || isVisible(event.x, event.y)) {
+    if (!event.hidden && (revealMap || isVisible(event.x, event.y))) {
       const sprite = event.sprite || EVENT_INFO[event.id].sprite;
       ctx.save();
       if (event.exhausted) ctx.globalAlpha = 0.5;
@@ -2295,6 +2302,19 @@ function drawMap() {
         ctx.fillRect(event.x * TILE + TILE - 7, event.y * TILE + 2, 5, 5);
         ctx.fillStyle = "#35443c";
         ctx.fillRect(event.x * TILE + TILE - 6, event.y * TILE + 4, 2, 2);
+      }
+    }
+  }
+  for (const bed of currentFloor.beds || []) {
+    if (revealMap || isVisible(bed.x, bed.y)) {
+      const bx = bed.x * TILE, by = bed.y * TILE;
+      ctx.fillStyle = "#38251d"; ctx.fillRect(bx + 3, by + 4, 18, 15);
+      ctx.fillStyle = "#9b6849"; ctx.fillRect(bx + 4, by + 3, 16, 12);
+      ctx.fillStyle = "#e0d1b2"; ctx.fillRect(bx + 5, by + 5, 6, 5);
+      ctx.fillStyle = "#a8b8b8"; ctx.fillRect(bx + 11, by + 5, 8, 9);
+      ctx.fillStyle = "#5a3827"; ctx.fillRect(bx + 4, by + 17, 3, 3); ctx.fillRect(bx + 17, by + 17, 3, 3);
+      if (bed.hiddenCompartment && bed.discovered) {
+        ctx.strokeStyle = "#72d8ef"; ctx.lineWidth = 1; ctx.strokeRect(bx + 2, by + 2, 20, 18);
       }
     }
   }
@@ -5354,12 +5374,17 @@ function describeDungeonTile(x, y) {
     return { title: info[0], description: info[1] };
   }
   const trap = (currentFloor.traps || []).find(entry => entry.x === x && entry.y === y && entry.revealed);
-  if (trap) return { title: "Bẫy đã lộ diện", description: "Một cơ chế bẫy được phát hiện. Hãy cân nhắc đường đi trước khi bước lên ô này." };
+  if (trap) return { title: trap.specialName || "Bẫy đã lộ diện",
+    description: trap.specialDescription || "Một cơ chế bẫy được phát hiện. Hãy cân nhắc đường đi trước khi bước lên ô này." };
   if (x === EXIT.x && y === EXIT.y) return { title: "Lối xuống tầng sâu", description: "Lối thoát dẫn đến khu vực tiếp theo. Hãy chuẩn bị trước khi rời tầng." };
   const light = currentFloor.lights.find(entry => entry.x === x && entry.y === y);
   if (light?.kind === "campfire") return { title: "Lửa trại", description: light.rested ? "Đống lửa đã tàn dần, bạn đã nghỉ ở đây rồi." : "Một đống lửa ấm. Đứng cạnh và nhấn E để nghỉ một lần." };
   if (light?.kind === "torch") return { title: "Đuốc tường", description: "Ngọn đuốc gắn trên tường. Đứng cạnh và nhấn E để châm hoặc dập." };
   if (light?.kind === "crystal") return { title: "Pha lê phát sáng", description: "Tinh thể tỏa ánh sáng lạnh, soi rõ khu vực quanh nó." };
+  const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
+  if (bed) return { title: bed.hiddenCompartment ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
+    description: bed.discovered ? "Bạn nhận ra phần khung giường có cơ cấu giấu đồ. Khu vực này từng là nơi nghỉ của những kẻ canh gác." :
+      "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
   const terrain = currentFloor.grid[y]?.[x] || "#";
   const descriptions = {
     "#": ["Tường đá", "Bức tường kiên cố ngăn lối đi. Không thể di chuyển xuyên qua."],
@@ -5394,6 +5419,9 @@ function inspectDungeonTile(x, y) {
     panel.hidden = false;
   }
   searchMode = false;
+  searchPerformed = false;
+  const searchHint = document.querySelector("#search-hint");
+  if (searchHint) searchHint.hidden = true;
   ui.canvas.style.cursor = "default";
   setMessage(`Examine: ${info.title}.`);
 }
@@ -5414,10 +5442,12 @@ function searchNearby() {
   throwAim = null;
   const panel = document.querySelector("#tile-examine");
   if (panel) panel.hidden = true;
+  const searchHint = document.querySelector("#search-hint");
   if (!searchMode) {
     searchMode = true;
     searchPerformed = false;
     ui.canvas.style.cursor = "crosshair";
+    if (searchHint) searchHint.hidden = false;
     setMessage("SEARCHING · Nhấn F lần nữa để quét sáu ô xung quanh. Sau đó click một ô để Examine.");
   } else if (!searchPerformed) {
     searchPerformed = true;
@@ -5436,15 +5466,19 @@ function searchNearby() {
         if ((event.id === "hiddenSwitch" || event.id === "hiddenBed") && event.x === x && event.y === y && event.hidden) {
           event.hidden = false;
           event.revealed = true;
+          const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
+          if (bed) bed.discovered = true;
           found++;
         }
       }
     }
+    if (searchHint) searchHint.innerHTML = "<b>SEARCHING · ĐÃ QUÉT</b><span>Click một ô: Examine</span><span>F: đóng Searching</span>";
     setMessage(found ? `Searching hoàn tất: phát hiện ${found} dấu hiệu bí mật. Click một trong sáu ô để Examine.` :
       "Searching hoàn tất: không phát hiện công tắc, phòng hoặc giường ẩn. Click một ô để Examine địa hình.");
   } else {
     searchMode = false;
     searchPerformed = false;
+    if (searchHint) searchHint.hidden = true;
     ui.canvas.style.cursor = "default";
     setMessage("Đã đóng Searching.");
   }
@@ -5485,7 +5519,16 @@ function handleKey(event) {
   }
   if (!document.querySelector("#codex-root").hidden) return;
   if (key === "Escape" && throwAim) { cancelThrow(); return; }
-  if (key === "Escape" && searchMode) { searchNearby(); return; }
+  if (key === "Escape" && searchMode) {
+    searchMode = false;
+    searchPerformed = false;
+    const searchHint = document.querySelector("#search-hint");
+    if (searchHint) searchHint.hidden = true;
+    ui.canvas.style.cursor = "default";
+    setMessage("Đã hủy Searching.");
+    render();
+    return;
+  }
   if (ui.classScreen.hidden === false && !ui.start.disabled && key === "Enter") {
     startRun();
     return;
