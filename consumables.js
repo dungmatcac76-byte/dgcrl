@@ -8,62 +8,58 @@ const CONSUMABLE_RARITIES = [
 
 const CONSUMABLE_TYPES = [
   { id: "heal", name: "Thuốc Hồi Sinh Lực", short: "Bình Máu", category: "recovery", color: ["#e84f58", "#722639", "#ffc0a0"], base: 0.22, description: "Hồi một phần máu tối đa." },
-  { id: "poison", name: "Thuốc Độc", short: "Độc Dược", category: "combat", color: ["#91d252", "#385829", "#e0ff8b"], base: 2, description: "Ném để phun khí độc; uống vào thì chính bạn trúng độc." },
+  { id: "poison", name: "Thuốc Độc", short: "Độc Dược", category: "combat", color: ["#91d252", "#385829", "#e0ff8b"], base: 2, description: "Ném để tạo đám khí độc lan dần trên mặt đất." },
   { id: "stun", name: "Thuốc Choáng", short: "Choáng", category: "combat", color: ["#f0cb52", "#85532b", "#fff3a0"], base: 2, description: "Ném để nổ làm choáng quái; uống vào thì bạn choáng 2 lượt." },
   { id: "revive", name: "Thánh Lực Hồi Sinh", short: "Thánh Lực", category: "rare-utility", color: ["#fff0a0", "#aa6e33", "#ffffff"], base: 1, description: "Ngăn một lần gục ngã trong chuyến đi." },
-  { id: "fire", name: "Thuốc Lửa", short: "Lửa", category: "combat", color: ["#ff813b", "#922e22", "#ffe185"], base: 3, description: "Ném để đốt cỏ và gây bỏng; uống vào thì bạn bốc cháy." },
+  { id: "fire", name: "Thuốc Lửa", short: "Lửa", category: "combat", color: ["#ff813b", "#922e22", "#ffe185"], base: 3, description: "Ném để tạo lửa trên sàn; đám cháy có thể lan sang các ô xung quanh." },
   { id: "smoke", name: "Thuốc Khói", short: "Khói", category: "rare-utility", color: ["#b395d8", "#49375f", "#e8d8ff"], base: 3, description: "Ném để ẩn thân trong khói; uống vào thì bạn mờ mắt, dễ đánh trượt." },
   { id: "cleanse", name: "Thuốc Thanh Tẩy", short: "Thanh Tẩy", category: "recovery", color: ["#7be0d0", "#246767", "#dffff3"], base: 1, description: "Xóa độc, bỏng, mù và hồi máu." },
   { id: "ward", name: "Thuốc Hộ Mệnh", short: "Hộ Mệnh", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." },
-  { id: "ration", name: "Khẩu Phần Lương Khô", short: "Lương Khô", category: "food", color: ["#d8a85f", "#68452a", "#ffe0a0"], base: 28, description: "Ăn để phục hồi no bụng và chống kiệt sức." }
-];
-
-const CONSUMABLE_SUFFIXES = [
-  "Bình Sứ", "Lọ Dã Chiến", "Ống Pha Lê", "Ấn Cổ", "Dược Tinh Luyện",
-  "Bình Thợ Săn", "Di Vật Thất Lạc", "Hộp Niêm Phong"
-];
-
-CONSUMABLE_TYPES.push(
-  { id: "torch", name: "Đuốc Linh Hồn", short: "Đuốc", category: "rare-utility", color: ["#ffd16a", "#885032", "#fff4b1"], base: 6, description: "Thắp sáng vùng tối trong nhiều lượt." },
-  { id: "key", name: "Chìa Khóa Hầm Ngục", short: "Chìa Khóa", category: "dungeon-special", color: ["#f0d56f", "#71572b", "#fff4ad"], base: 1, description: "Mở một rương khóa trong dungeon." },
   { id: "antidote", name: "Thuốc Giải Độc", short: "Giải Độc", category: "recovery", color: ["#a3c95c", "#405b2a", "#efffa8"], base: 1, description: "Loại bỏ độc tố khỏi cơ thể." },
   { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để mở rộng tầm nhìn trong khu vực." },
   { id: "reveal", name: "Thuốc Reveal", short: "Reveal", category: "rare-utility", color: ["#65d9ff", "#214b72", "#e0fbff"], base: 4, description: "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn." },
   { id: "purge", name: "Dược Tẩy Uế", short: "Tẩy Uế", category: "recovery", color: ["#c6b8d9", "#57476c", "#f1e7ff"], base: 1, description: "Xóa độc, bỏng, mù và làm chậm." },
+  { id: "ration", name: "Khẩu Phần Lương Khô", short: "Lương Khô", category: "food", color: ["#d8a85f", "#68452a", "#ffe0a0"], base: 24, description: "Ăn để phục hồi no bụng." },
+  { id: "rawMeat", name: "Thịt Sống", short: "Thịt Sống", category: "food-ingredient", color: ["#d66d73", "#713b45", "#f6b0a3"], base: 0, description: "Thịt sống rơi từ một số loài quái. Ném vào ô đang cháy để nướng thành Thịt Nướng." },
+  { id: "grilledMeat", name: "Thịt Nướng", short: "Thịt Nướng", category: "food", color: ["#bd7540", "#63351f", "#f5c27a"], base: 32, description: "Thịt đã nướng chín, giúp phục hồi no bụng và một ít HP." },
+  { id: "soup", name: "Súp", short: "Súp", category: "food", color: ["#d99b45", "#704225", "#ffe0a0"], base: 38, description: "Một bát súp nóng, phục hồi no bụng và HP." },
+  { id: "silverKey", name: "Chìa Khóa Bạc", short: "Chìa Bạc", category: "key", color: ["#c5d0d8", "#59636d", "#f4fbff"], base: 1, description: "Chỉ mở được Rương Bạc." },
+  { id: "goldKey", name: "Chìa Khóa Vàng", short: "Chìa Vàng", category: "key", color: ["#f0cf63", "#795522", "#fff2a8"], base: 1, description: "Chỉ mở được Rương Vàng." },
+  { id: "blackKey", name: "Chìa Khóa Đen", short: "Chìa Đen", category: "key", color: ["#77717f", "#292630", "#c8bfd5"], base: 1, usesPerKey: 3, description: "Mở được mọi loại rương. Dùng đủ 3 lần sẽ gãy và biến mất." },
   { id: "identify", name: "Cuộn Giấy Định Danh", short: "Định Danh", category: "scroll", color: ["#e4d5a5", "#765b35", "#fff2c7"], base: 1, description: "Định danh một món trang bị bí ẩn hoặc một loại thuốc chưa được nhận biết trong túi đồ." }
-);
+];
 
 const CONSUMABLE_LOOT_TABLES = Object.freeze({
   monster: {
     // Low baseline chance keeps potion drops meaningful across many combat rooms.
     chance: 0.10, quantity: [1, 1],
     rarityWeights: { common: 82, uncommon: 16, rare: 2, legend: 0, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, reveal: 1, ration: 2 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, reveal: 1, ration: 2, grilledMeat: 2, soup: 1, silverKey: 1 }
   },
   boss: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 25, uncommon: 35, rare: 25, legend: 12, mythic: 3 },
-    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, reveal: 2, purge: 1, identify: 1 }
+    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, identify: 1, grilledMeat: 2, soup: 2, silverKey: 1, goldKey: 1, blackKey: 1 }
   },
   chest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, torch: 1, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, identify: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, silverKey: 2, goldKey: 1, blackKey: 1, identify: 1 }
   },
   rareChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
-    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, torch: 2, key: 1, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, identify: 1 }
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, silverKey: 2, goldKey: 2, blackKey: 1, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, grilledMeat: 3, soup: 3, identify: 1 }
   },
   exploration: {
     chance: 0.18, quantity: [1, 1],
     rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
-    typeWeights: { heal: 3, cleanse: 2, ward: 2, torch: 3, key: 1, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3, identify: 1 }
+    typeWeights: { heal: 3, cleanse: 2, ward: 2, silverKey: 2, goldKey: 1, blackKey: 1, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
   },
   milestone: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 10, uncommon: 50, rare: 30, legend: 9, mythic: 1 },
-    typeWeights: { heal: 2, cleanse: 2, ward: 2, torch: 2, key: 1, antidote: 2, scout: 3, purge: 2, identify: 1 }
+    typeWeights: { heal: 2, cleanse: 2, ward: 2, silverKey: 2, goldKey: 1, blackKey: 1, antidote: 2, scout: 3, purge: 2, grilledMeat: 2, soup: 2, identify: 1 }
   }
 });
 
@@ -90,24 +86,20 @@ const USABLE_ITEMS = CONSUMABLE_TYPES.flatMap((type, typeIndex) => {
       modelSeed: typeIndex * 101 + sizeIndex * 17
     }));
   }
-  return CONSUMABLE_RARITIES.flatMap((rarity, rarityIndex) =>
-    CONSUMABLE_SUFFIXES.map((suffix, suffixIndex) => {
-      const potency = 1 + rarityIndex * 0.45 + (suffixIndex % 3) * 0.08;
-      return {
-        id: `use-${type.id}-${rarity.id}-${String(suffixIndex + 1).padStart(2, "0")}`,
-        type: type.id,
-        name: `${rarity.name} ${type.name} ${suffix}`,
-        short: type.short,
-        rarity: rarity.id,
-        category: type.category,
-        color: type.color,
-        potency,
-        magnitude: type.base * rarity.power * potency,
-        description: type.description,
-        modelSeed: typeIndex * 101 + rarityIndex * 17 + suffixIndex
-      };
-    })
-  );
+  return [{
+    id: `use-${type.id}`,
+    type: type.id,
+    name: type.name,
+    short: type.short,
+    rarity: "common",
+    category: type.category,
+    color: type.color,
+    potency: 1,
+    magnitude: type.base,
+    usesPerKey: type.usesPerKey || undefined,
+    description: type.description,
+    modelSeed: typeIndex * 101
+  }];
 });
 
 function rollConsumableLoot(source, random = Math.random) {
@@ -128,7 +120,7 @@ function rollConsumableLoot(source, random = Math.random) {
   const potionType = POTION_TYPE_IDS.has(type);
   const size = rarity === "common" || rarity === "uncommon" ? "mini" : "grand";
   const candidates = USABLE_ITEMS.filter(item => item.type === type &&
-    (potionType ? item.size === size : item.rarity === rarity));
+    (potionType ? item.size === size : true));
   if (!candidates.length) return null;
   const item = candidates[Math.floor(random() * candidates.length)];
   const [min, max] = table.quantity;
@@ -208,26 +200,29 @@ function createConsumableModel(item, scale = 2) {
       if (item.type === "smoke") { px(4,5,glow,3,2); px(13,5,glow,3,2); px(3,9,shadow,2,3); px(15,9,shadow,2,3); }
       break;
     case "ration":
-      px(4,10,shadow,12,5); px(6,7,shadow,9,5); px(8,5,shadow,6,3);
-      px(5,10,main,10,4); px(7,7,main,7,4); px(9,5,main,4,2);
-      px(8,8,glow,2,1); px(12,10,glow,2,1); break;
+      px(3,8,shadow,14,7); px(5,6,shadow,10,3); px(4,9,main,12,5); px(6,7,main,8,3); px(8,8,glow,3,2); break;
+    case "rawMeat":
+      px(4,8,shadow,12,7); px(6,6,shadow,8,3); px(5,8,main,10,5); px(8,6,main,5,3); px(7,9,glow,3,2); px(13,11,glow,2,1); break;
+    case "grilledMeat":
+      px(4,8,shadow,12,7); px(6,6,shadow,8,3); px(5,8,main,10,5); px(8,6,main,5,3); px(7,9,glow,3,2); px(11,11,shadow,3,1); break;
+    case "soup":
+      px(4,10,shadow,12,5); px(5,7,shadow,10,4); px(5,8,main,10,4); px(7,6,main,6,3); px(8,8,glow,4,2); px(6,4,glow,1,2); px(13,3,glow,1,3); break;
     case "stun": drawBomb(false); px(9,7,"#ffffff",2,4); break;
     case "fire": drawBomb(true); break;
     case "revive":
       px(9,2,glow,2,5); px(6,5,shadow,8,2); px(4,7,shadow,12,6); px(6,13,shadow,8,2);
       px(9,6,"#ffffff",2,8); px(6,9,"#ffffff",8,2); px(8,15,glow,4,2); break;
-    case "torch":
-      px(8,4,shadow,4,12); px(7,12,shadow,6,3); px(8,5,main,2,9);
-      px(7,4,main,6,3); px(8,1,glow,4,4); px(6,4,glow,2,3); px(12,4,glow,2,3); break;
+    case "silverKey":
+    case "goldKey":
+    case "blackKey":
+      px(4,4,shadow,8,2); px(4,6,shadow,2,6); px(6,6,main,6,2); px(6,8,shadow,2,4);
+      px(8,10,main,8,2); px(13,12,shadow,2,4); px(15,12,main,2,2); px(8,2,glow,2,2); break;
     case "scout": bottle(); px(8,7,"#d7f4ff",4,5); px(5,9,glow,2,2); px(13,9,glow,2,2); break;
     case "identify":
       px(4,3,shadow,12,14); px(6,2,glow,8,2); px(6,5,main,8,10);
       px(8,7,"#fff4d2",4,1); px(8,10,"#fff4d2",4,1); px(9,8,"#fff4d2",2,2); break;
     case "antidote": bottle(); px(8,8,"#e5ff9b",4,4); px(9,7,"#ffffff",2,6); break;
     case "purge": bottle(); px(8,8,"#f1e7ff",4,4); px(7,9,"#ffffff",6,2); break;
-    case "key":
-      px(5,4,shadow,8,2); px(4,6,shadow,2,6); px(6,6,main,6,2); px(6,8,shadow,2,4);
-      px(8,10,main,8,2); px(13,12,shadow,2,4); px(15,12,main,2,2); px(8,2,glow,2,2); break;
     default:
       bottle();
   }
@@ -324,11 +319,11 @@ function createActionModel(actionId, scale = 2) {
 }
 
 const CONSUMABLE_RECIPES = Object.freeze([
-  { id: "field-healing-draught", resultId: "use-heal-common-01", amount: 2, gold: 12, materials: { scrap: 1 } },
-  { id: "antitoxin-vial", resultId: "use-cleanse-common-01", amount: 1, gold: 18, materials: { essence: 1 } },
-  { id: "stun-charge", resultId: "use-stun-uncommon-01", amount: 1, gold: 22, materials: { scrap: 2 } },
-  { id: "dungeon-key", resultId: "use-key-rare-01", amount: 1, gold: 40, materials: { rareOre: 1, essence: 1 } },
-  { id: "antidote-craft", resultId: "use-antidote-common-01", amount: 2, gold: 14, materials: { venomSac: 1, slimeGel: 1 } },
-  { id: "scout-flask-craft", resultId: "use-scout-uncommon-01", amount: 1, gold: 26, materials: { sporeSac: 1, essence: 1 } },
-  { id: "purge-draught-craft", resultId: "use-purge-rare-01", amount: 1, gold: 34, materials: { cursedAsh: 1, essence: 2 } }
+  { id: "field-healing-draught", resultId: "use-heal-mini", amount: 2, gold: 12, materials: { scrap: 1 } },
+  { id: "antitoxin-vial", resultId: "use-cleanse-mini", amount: 1, gold: 18, materials: { essence: 1 } },
+  { id: "stun-charge", resultId: "use-stun-mini", amount: 1, gold: 22, materials: { scrap: 2 } },
+  { id: "dungeon-key", resultId: "use-silverKey", amount: 1, gold: 40, materials: { rareOre: 1, essence: 1 } },
+  { id: "antidote-craft", resultId: "use-antidote", amount: 2, gold: 14, materials: { venomSac: 1, slimeGel: 1 } },
+  { id: "scout-flask-craft", resultId: "use-scout", amount: 1, gold: 26, materials: { sporeSac: 1, essence: 1 } },
+  { id: "purge-draught-craft", resultId: "use-purge", amount: 1, gold: 34, materials: { cursedAsh: 1, essence: 2 } }
 ]);
