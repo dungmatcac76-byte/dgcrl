@@ -1654,8 +1654,7 @@ function buildFloor() {
           !currentFloor.rooms.some(room => ["challenge","teleport"].includes(room.role) &&
             tile.x > room.x && tile.x < room.x + room.width - 1 &&
             tile.y > room.y && tile.y < room.y + room.height - 1) &&
-          !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y) &&
-          distance(tile, START) > 4 && distance(tile, EXIT) > 4)
+          !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y))
           .sort(() => floorRandom() - 0.5);
         const first = outside.shift();
         if (first) takeBed(null, first.x, first.y, { cache: true, contents: cacheContents(counterType) });
