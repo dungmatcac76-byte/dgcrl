@@ -1660,7 +1660,7 @@ function buildFloor() {
         if (first) takeBed(null, first.x, first.y, { cache: true, contents: cacheContents(counterType) });
         while (currentFloor.beds.length < minimumBeds && outside.length) {
           const tile = outside.shift();
-          takeBed(null, tile.x, tile.y, { cache: true, contents: cacheContents(counterType) });
+          takeBed(null, tile.x, tile.y, { cache: true, contents: [] });
         }
       };
       if (specialType === "teleport") {
@@ -1692,8 +1692,16 @@ function buildFloor() {
           const barrier = horizontal
             ? Array.from({length:3},(_,i)=>({x:room.cx,y:room.cy-1+i}))
             : Array.from({length:3},(_,i)=>({x:room.cx-1+i,y:room.cy}));
-          for (const tile of barrier) currentFloor.fireWallTiles[`${tile.x},${tile.y}`] = { roomId, active: true };
-          const bedPoints = chooseBedTiles(chosen, 3).filter(tile => !barrier.some(wall => wall.x===tile.x&&wall.y===tile.y));
+          for (const tile of barrier) {
+            currentFloor.fireWallTiles[`${tile.x},${tile.y}`] = { roomId, active: true };
+            occupied.add(`${tile.x},${tile.y}`);
+          }
+          const sign = horizontal ? Math.sign(room.cx-entry.x) : Math.sign(room.cy-entry.y);
+          const idealBeds = horizontal
+            ? [-2,0,2].map(offset=>({x:room.cx+sign*2,y:room.cy+offset}))
+            : [-2,0,2].map(offset=>({x:room.cx+offset,y:room.cy+sign*2}));
+          const bedPoints = idealBeds.filter(tile => chosen.tiles.some(open=>open.x===tile.x&&open.y===tile.y) &&
+            !occupied.has(`${tile.x},${tile.y}`) && !currentFloor.enemies.some(enemy=>enemy.x===tile.x&&enemy.y===tile.y));
           for (const tile of bedPoints) takeBed(room,tile.x,tile.y,{challengeId:roomId});
           addSupplyCache("freeze", 2);
         } else if (specialType === "abyss") {
@@ -2767,7 +2775,7 @@ function drawCombatEffect(effect) {
     } else if (style.includes("ancient") || style.includes("infernal")) {
       for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.arc(0, 0, r * i / 3, 0, Math.PI * 2); ctx.stroke(); }
       for (let i = 0; i < 8; i++) shard(i * Math.PI / 4, r * 0.9);
-    } else if (style.includes("dune") || style.includes("sand")) {
+    } else if ((style.includes("dune") || style.includes("sand")) && !style.includes("dune-blade")) {
       ctx.beginPath(); ctx.arc(0, 0, r * 0.8, -1.2 + progress, 1.5 + progress); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.48, 1.7 + progress, 4.3 + progress); ctx.stroke();
       for (let i = 0; i < 5; i++) ctx.fillRect(-r * 0.75 + i * r * 0.35, Math.sin(i * 2 + progress * 5) * r * 0.35, 3, 3);
@@ -2777,17 +2785,17 @@ function drawCombatEffect(effect) {
     } else if (style.includes("tomb") || style.includes("wave")) {
       for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(0, 0, r * (0.4 + i * 0.22), r * (0.2 + i * 0.17), 0, 0, Math.PI * 2); ctx.stroke(); }
       ctx.fillRect(-r * 0.16, -r * 0.48, r * 0.32, r * 0.96);
-    } else if (style.includes("royal") || style.includes("rune") || style.includes("binding") || style.includes("void")) {
+    } else if ((style.includes("royal") || style.includes("rune") || style.includes("binding") || style.includes("void")) && !style.includes("rune-prism")) {
       ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * 0.72, 0); ctx.lineTo(0, r); ctx.lineTo(-r * 0.72, 0); ctx.closePath(); ctx.stroke();
       ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2); ctx.stroke();
       for (let i = 0; i < 4; i++) { ctx.fillRect(-2 + (i % 2) * 4, -r * 0.65 + i * r * 0.42, 4, 4); }
-    } else if (style.includes("ink") || style.includes("flood")) {
+    } else if ((style.includes("ink") || style.includes("flood")) && !style.includes("ink-flood")) {
       for (let i = 0; i < 7; i++) { const a = i * Math.PI * 2 / 7; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, 3 + (i % 2) * 2, 0, Math.PI * 2); ctx.fill(); }
       ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2); ctx.fill();
     } else if (style.includes("page") || style.includes("cyclone") || style.includes("quill")) {
       for (let i = 0; i < 5; i++) { ctx.save(); ctx.rotate(i * Math.PI * 0.4); ctx.fillRect(-3, -r * 0.85, 6, r * 0.42); ctx.strokeRect(-3, -r * 0.85, 6, r * 0.42); ctx.restore(); }
       ctx.beginPath(); ctx.arc(0, 0, r * 0.32, 0, Math.PI * 2); ctx.stroke();
-    } else if (style.includes("ember") || style.includes("meteor")) {
+    } else if ((style.includes("ember") || style.includes("meteor")) && !style.includes("hell-meteor")) {
       for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(-0.8 + i * 0.22); ctx.fillRect(-2, -r * (0.35 + (i % 3) * 0.15), 4, r * 0.42); ctx.restore(); }
       ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2); ctx.fill();
     } else if (style.includes("rune-prism")) {
