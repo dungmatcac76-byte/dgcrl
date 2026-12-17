@@ -1,31 +1,67 @@
 # DGCRL Godot migration
 
 ## Goal
-Rebuild the existing DGCRL game in Godot 4.4+ for both desktop and browser. The JavaScript game remains the authoritative source for existing game design and content until each system has been migrated and verified.
+Port the current JavaScript branch `dungmatcac76-byte-basic-dungeon-crawler` into Godot 4.4+ for desktop and browser. The JavaScript branch is the authoritative gameplay/content reference. The Claude prototype supplied as `dgcrl-godot-dot4.zip` is the implementation base, not an alternate design specification.
 
-## Non-negotiable design contracts
-- Roguelike persistence model A: run state is temporary and is discarded on a new run.
-- Permanent profile persists: Codex discoveries, statistics, unlocks, and settings.
-- Equipment slots remain helmet, armor, boots, accessory. Totems are a separate equipment system.
-- Random loot, set equipment, independent Rare+ items, crafting-only gear, and consumables remain distinct data categories.
-- Rare+ independent items must not receive a set_id or activate set bonuses.
-- PC and browser builds share the same gameplay code and data.
-- Keep the JavaScript implementation intact during migration; do not replace or merge it into main prematurely.
+## Source of truth
+- JavaScript source branch: `dungmatcac76-byte-basic-dungeon-crawler`.
+- Source commit imported in the current catalogs: `4957bd7da5903354eb280a5d5bb1ff784d715b8f`.
+- Current project contract: 92 random gear items, 13 sets, 40 standalone Rare+ pieces, 18 totems, 34 crafting-only armor definitions.
+- The old 512-item README is obsolete and has been replaced on the JavaScript branch and synchronized to this migration branch.
 
-## Current baseline
-- Claude ZIP contains only four files: project.godot, main.tscn, main.gd, README.md.
-- It is a small playable prototype, not a complete port.
-- The prototype uses one large main.gd and generated placeholder gear names; it does not contain the authoritative DGCRL item catalogue or full progression/content systems.
-- Godot executable is not installed in the current build environment, so editor/runtime validation must be performed in Godot 4.4+.
+## Imported authoritative content
+| Dataset | Imported count |
+|---|---:|
+| Random gear | 92 |
+| Set definitions | 13 |
+| Crafting-only armor | 34 |
+| Totems | 18 |
+| Usable item variants | 184 |
+| Consumable types | 16 |
+| Classes | 8 |
+| Monsters | 30 |
+| Biomes | 4 |
+| Floors per biome | 10 |
+| Materials | 46 |
+| Crafting recipes | 39 |
+| Curses | 24 |
+| Class combo groups | 8 |
 
-## Migration sequence
-1. Foundation and contracts: project settings, state ownership, save service, data resources.
-2. Content extraction: import authoritative item, set, totem, crafting, consumable, class, skill, monster, boss, biome, loot-table, and Codex definitions from the JS branch.
-3. Gameplay modules: turn engine, combat/status, player/class abilities, AI/passives/dodge, inventory/equipment/set bonuses, consumables, crafting.
-4. World generation: rooms, corridors, floor progression, biome rules, traps, secrets, events, stairs, fog/examine.
-5. Progression and profile: five-branch skill tree, Codex, statistics, unlocks, profile migration.
-6. Presentation: detailed pixel art assets, animation, VFX, UI, audio.
-7. Verification: automated data-contract tests, gameplay integration tests, Godot desktop export, Web export and browser QA.
+Data files:
+- `data/items/gear_catalog.json`
+- `data/items/consumables_catalog.json`
+- `data/world/game_content.json`
+- `data/progression/skill_tree_catalog.json`
+- `data/systems/progression_catalog.json`
 
-## Completion rule
-A feature is not marked complete merely because a data structure or placeholder exists. It must be connected to gameplay and covered by a relevant test or an explicitly recorded manual QA check.
+## Godot modules added
+- Content loader and invariant audit.
+- Combat resolver with dodge, crit, armor penetration, damage reduction and shield absorption.
+- Monster action selector with stationary/ranged/erratic profiles and dodge support.
+- 3×3 examine-area contract; examination itself does not consume a turn.
+- Five-branch skill-tree investment and class-combo evaluation.
+- Atomic crafting transaction checks.
+- Source-aware weighted loot selection.
+- Consumable drink/identification service.
+- Procedural room/corridor generator.
+- Explicit turn-resolution pipeline and separate profile/run state.
+
+## Claude prototype baseline
+The supplied ZIP contains `project.godot`, `main.tscn`, `main.gd` and `README.md`. Its `main.gd` is a playable early prototype with eight selectable classes, a small procedural map, three placeholder monster types, five simple potion types, four gear slots and generated placeholder gear. It is not the full JavaScript game and its gear generator is not authoritative. Continue extending this codebase; do not use its placeholder content as the final catalog.
+
+## Remaining integration work
+The imported datasets and service modules are not yet all connected to the Claude prototype's scene/controller. The following still require implementation and verification:
+1. Wire all imported content into the playable controller and replace placeholder classes/monsters/gear/potions.
+2. Port full JavaScript combat, all monster passives/skills/dodge behavior, boss phases/telegraphs and the complete turn pipeline.
+3. Port the 5-branch class-specific skill trees, combos and respec flow.
+4. Port the full biome/floor generation, floor-5 mini-boss milestone, boss-specific skills, events, hidden rooms, traps, search and 3×3 examine interaction.
+5. Port all consumable actions, quick slots, unidentified potion rules, loot tables, inventory, totems and set bonuses.
+6. Port crafting, enchanting, curses, materials, shops, events, Grand Codex and Model A profile persistence.
+7. Replace placeholder visuals with the detailed pixel-art assets, animation, VFX, HUD and sound from the current game design.
+8. Run automated data audits, Godot 4.4 desktop tests, Web export and browser QA.
+
+## Verification status
+- Content source counts were extracted from the JavaScript branch and checked before upload.
+- Static source review only for the new GDScript modules.
+- Godot executable is unavailable in the current environment; no Godot parser, editor, desktop runtime or Web export test has been run.
+- Do not mark the migration complete until the remaining integration work and runtime QA are actually finished.
