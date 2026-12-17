@@ -195,7 +195,7 @@
         label: "Nướng Thịt Sống",
         condition: "Ném Thịt Sống vào một ô sàn đang cháy để tạo Thịt Nướng."
       });
-      if (["silverKey", "goldKey", "blackKey"].includes(item.type)) sources.push({ label: "Người Đưa Thư", condition: "Có thể nhận Chìa Khóa Bạc từ người đưa thư.", related: ["event:mailman"] });
+      if (item.type === "silverKey") sources.push({ label: "Người Đưa Thư", condition: "Có thể nhận Chìa Khóa Bạc từ người đưa thư.", related: ["event:mailman"] });
       sources.push({ label: "Người Bán Hàng Rong", condition: "Có thể xuất hiện trong hàng thương nhân; giá mua thay đổi theo độ mạnh món.", related: ["event:peddler"] });
     }
     return sources;
