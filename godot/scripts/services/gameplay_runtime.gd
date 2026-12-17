@@ -95,6 +95,10 @@ func player_attack(monster_index: int, multiplier: float = 1.0) -> Dictionary:
 		return {"ok": false, "reason": "invalid_target"}
 	var hero: Dictionary = run.get("hero", {})
 	var monster: Dictionary = run["monsters"][monster_index]
+	var hero_position: Vector2i = run.get("player_position", Vector2i.ZERO)
+	var monster_position: Vector2i = monster.get("position", Vector2i.ZERO)
+	if maxi(absi(hero_position.x - monster_position.x), absi(hero_position.y - monster_position.y)) > 1:
+		return {"ok": false, "reason": "target_out_of_melee_range"}
 	var class_def := _find_by_id(content.world.get("classes", []), str(hero.get("class_id", "")))
 	var base_stats: Dictionary = class_def.get("stats", {})
 	var attack_stats := base_stats.duplicate(true)
@@ -118,6 +122,7 @@ func player_attack(monster_index: int, multiplier: float = 1.0) -> Dictionary:
 
 func _resolve_monster_phase() -> void:
 	var hero: Dictionary = run.get("hero", {})
+	hero["position"] = run.get("player_position", Vector2i.ZERO)
 	var occupied: Dictionary = {}
 	for monster in run.get("monsters", []):
 		if int(monster.get("hp", 0)) > 0:
