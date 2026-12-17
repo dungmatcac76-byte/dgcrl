@@ -7,6 +7,7 @@ const ITEM_RARITIES = [
 ];
 
 const GEAR_SLOTS = [
+  { id: "weapon", name: "Vũ khí", models: ["sword", "greatsword", "axe", "dagger", "staff", "bow", "mace", "spear"] },
   { id: "helmet", name: "Mũ", models: ["helm", "crown", "mask", "hood", "horns", "circlet", "cap", "visor"] },
   { id: "armor", name: "Giáp", models: ["chest", "robe", "plate", "coat", "scale", "mantle", "leather", "mail", "bastion", "dragonhide", "duelist", "runic", "spiked", "vanguard", "platedrobe", "corsair"] },
   { id: "boots", name: "Chân", models: ["boots", "greaves", "sandals", "shoes", "sabaton", "treads", "wraps", "steps"] },
@@ -29,6 +30,7 @@ const GEAR_THEMES = [
 ];
 
 const GEAR_BASE_NAMES = {
+  weapon: ["Kiếm", "Đại Kiếm", "Rìu", "Dao Găm", "Trượng", "Cung", "Chùy", "Thương"],
   helmet: ["Mũ", "Vương Miện", "Mặt Nạ", "Trùm Đầu", "Sừng", "Vòng Trán", "Nón", "Giáp Trán"],
   armor: ["Áo Giáp", "Áo Choàng", "Giáp Tấm", "Chiến Bào", "Vảy Giáp", "Mantle", "Giáp Da", "Xích Giáp"],
   boots: ["Ủng", "Hộ Chân", "Dép", "Giày", "Giáp Ống", "Bước Chân", "Băng Quấn", "Chiến Ngoa"],
@@ -40,7 +42,7 @@ const GEAR_MODIFIERS = [
   "Thiên Thạch", "Hoàng Hôn", "Hắc Ám", "Bình Minh", "Linh Thiêng", "Hoang Dã", "Tĩnh Lặng", "Cuồng Phong"
 ];
 
-const GEAR_COUNTS = { common: 220, uncommon: 150, rare: 90, legend: 40, mythic: 12 };
+const GEAR_COUNTS = { common: 275, uncommon: 188, rare: 112, legend: 50, mythic: 15 };
 
 function gearHash(text) {
   let hash = 2166136261;
@@ -237,6 +239,14 @@ function createItemModel(item, scale = 2) {
     brooch: [[8,3,4,3],[6,6,8,2],[5,8,10,5],[8,13,4,2]],
     crystal: [[8,2,4,3],[6,5,8,3],[5,8,10,5],[7,13,6,3]],
     seal: [[6,4,8,2],[4,6,12,8],[6,14,8,2]],
+    sword: [[9,1,2,2],[8,3,4,2],[9,5,2,7],[7,12,6,2],[9,14,2,4]],
+    greatsword: [[8,1,4,2],[7,3,6,2],[9,5,2,8],[6,13,8,2],[9,15,2,3]],
+    axe: [[5,3,4,3],[9,2,7,5],[8,7,3,7],[6,13,7,2],[9,15,2,3]],
+    dagger: [[9,2,2,2],[8,4,4,2],[9,6,2,6],[7,12,6,2],[9,14,2,3]],
+    staff: [[9,1,2,13],[7,2,6,3],[6,4,8,2],[8,14,4,2]],
+    bow: [[6,3,2,2],[4,5,2,8],[6,13,2,2],[12,3,2,2],[14,5,2,8],[12,13,2,2],[8,8,4,2]],
+    mace: [[8,2,4,4],[6,4,8,3],[9,7,2,7],[7,14,6,2]],
+    spear: [[9,1,2,3],[8,4,4,2],[9,6,2,8],[7,14,6,2]],
     totem: [[7,3,6,3],[5,6,10,2],[7,8,6,7],[5,15,10,2]]
   };
   if(item.visualEffect||["armor","helmet","boots"].includes(item.slot)||item.rarity==="mythic"||item.rarity==="legend"){const ac=item.visualEffect==="ember"?"#ff8148":item.visualEffect==="venom"?"#9ed65d":item.visualEffect==="wolf"?"#c2cbd4":item.visualEffect==="spore"?"#b5c77a":accent;const gr=ctx.createRadialGradient(10*scale,10*scale,2*scale,10*scale,10*scale,10*scale);gr.addColorStop(0,ac+"55");gr.addColorStop(1,ac+"00");ctx.fillStyle=gr;ctx.fillRect(0,0,20*scale,20*scale);}
@@ -247,7 +257,13 @@ function createItemModel(item, scale = 2) {
     if (w > 2 && h > 2) rect(x+1,y+1,w-2,h-2,main);
   }
   // Slot-specific construction details make silhouettes readable at 20px.
-  if (slot === "helmet") {
+  if (slot === "weapon") {
+    rect(8,3,4,10,main); rect(9,1,2,3,highlight);
+    rect(6,12,8,2,shadow); rect(8,14,4,3,accent);
+    if (model === "axe") { rect(4,3,4,5,highlight); rect(3,4,2,3,shadow); }
+    if (model === "bow") { rect(4,4,2,8,highlight); rect(14,4,2,8,highlight); rect(8,8,4,2,accent); }
+    if (model === "staff") { rect(8,2,4,3,accent); rect(9,5,2,10,shadow); }
+  } else if (slot === "helmet") {
     rect(7,8,6,2,shadow); rect(8,8,4,1,highlight);
     if (model === "crown" || model === "circlet") rect(9,5,2,2,accent);
     if (model === "horns") { rect(4,3,2,2,highlight); rect(14,3,2,2,highlight); }
