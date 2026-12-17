@@ -688,12 +688,12 @@ function dropConsumableLoot(source, origin, options = {}) {
 }
 
 function lootGearRarity(source) {
-  if (source === "rareChest" || source === "hiddenChest") {
+  if (source === "silverChest") {
     if (floorDepth() >= 40) return "mythic";
     if (floorDepth() >= 33) return "legend";
     return "rare";
   }
-  if (source === "boss" || source === "specialChest" || source === "lockedChest") {
+  if (source === "boss" || source === "goldChest") {
     if (floorDepth() >= 40) return "mythic";
     if (floorDepth() >= 33) return "legend";
     return floorDepth() >= 5 ? "rare" : "uncommon";
@@ -704,7 +704,7 @@ function lootGearRarity(source) {
 function dropGearLoot(source, origin, options = {}) {
   const table = GEAR_LOOT_TABLES[source];
   if (!table || Math.random() >= table.chance) return null;
-  const rarity = table.rarity === "depth" && source !== "lockedChest" ? randomRarity() : lootGearRarity(source);
+  const rarity = table.rarity === "depth" ? randomRarity() : lootGearRarity(source);
   const item = options.item || randomItem(rarity);
   if (!item) return null;
   const defaultCurseChance = source === "boss" ? 0.25 : 0.30;
@@ -716,7 +716,7 @@ function dropGearLoot(source, origin, options = {}) {
 }
 
 function dropTotemLoot(source, origin) {
-  const chance = source === "boss" ? 0.3 : source === "specialChest" ? 0.2 : source === "rareChest" ? 0.12 : 0;
+  const chance = source === "boss" ? 0.3 : source === "goldChest" ? 0.2 : source === "silverChest" ? 0.12 : 0;
   if (Math.random() >= chance) return null;
   const owned = new Set([...ownedGear().map(item => item.id), ...(currentFloor.loot || []).filter(drop => drop.kind === "gear").map(drop => drop.item.id)]);
   const pool = TOTEMS.filter(item => !owned.has(item.id));
@@ -1535,7 +1535,7 @@ function buildFloor() {
   // A secret room always hides a cache; a small chance of a guardian protects it.
   for (const room of currentFloor.secretRooms) {
     const point = room.center;
-    currentFloor.events.push({ id: "goldChest", lootSource: "hiddenChest", x: point.x, y: point.y, exhausted: false, uses: 0, secretRoomId: room.id });
+    currentFloor.events.push({ id: "goldChest", lootSource: "goldChest", x: point.x, y: point.y, exhausted: false, uses: 0, secretRoomId: room.id });
     const switchTile = room.tiles.find(tile => tile.x !== point.x &&
       !currentFloor.events.some(event => event.x === tile.x && event.y === tile.y));
     if (switchTile) currentFloor.events.push({
@@ -5684,13 +5684,13 @@ function openChest(event, preferredKey = null) {
     setMessage("Rương bật mở và để lộ hàm răng! Rương Ma xuất hiện.");
     return true;
   }
-  const source = event.lootSource || (event.id === "silverChest" ? "rareChest" : event.id === "goldChest" ? "specialChest" : "chest");
+  const source = event.lootSource || event.id;
   const goldRange = event.id === "goldChest" ? [55, 85] : event.id === "silverChest" ? [35, 60] : [18, 35];
   const gold = Math.floor(randomBetween(goldRange[0], goldRange[1]) * (1 + gearStat("goldPct")));
   grantGold(gold);
   const gearDrop = dropGearLoot(source, event);
   const totemDrop = dropTotemLoot(source, event);
-  const consumableDrop = dropConsumableLoot(event.id === "chest" ? "chest" : "rareChest", event);
+  const consumableDrop = dropConsumableLoot(event.id, event);
   if (event.id === "goldChest" && !consumableDrop) {
     const guaranteed = rollConsumableLoot("boss");
     if (guaranteed) spawnLootDrop("consumable", guaranteed.item, guaranteed.quantity, event);
