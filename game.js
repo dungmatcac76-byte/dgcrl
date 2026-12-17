@@ -40,7 +40,7 @@ const CLASS_BUILD_TITLES = {
   berserker: ["Cuồng Phong Đẫm Máu", "Nộ Hỏa Sát Thương", "Chiến Binh Bất Tử", "Cuồng Nộ Tài Lộc", "Máu Nóng Tốc Chiến", "Cơn Thịnh Nộ Cuối Cùng"],
   assassin: ["Ám Sát Tốc Hành", "Độc Ảnh Chí Tử", "Bóng Ma Trường Tồn", "Dao Găm Tài Lộc", "Kẻ Săn Trong Đêm", "Ám Ảnh Không Thể Chết"]
 };
-const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader"];
+const EVENT_KEYS = ["chest", "chest", "silverChest", "goldChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader"];
 const USABLE_INVENTORY_KEY = "adfb-consumables-v1";
 const QUICK_SLOT_COUNT = 3;
 const MERCENARIES = [
@@ -565,8 +565,9 @@ function treeStat(stat) {
 }
 
 function randomUsableItem(rarity = null) {
-  let candidates = USABLE_ITEMS.filter(item => item.type !== "key" && (!rarity || item.rarity === rarity));
-  if (!candidates.length) candidates = USABLE_ITEMS.filter(item => item.type !== "key");
+  const excluded = new Set(["rawMeat", "silverKey", "goldKey", "blackKey"]);
+  let candidates = USABLE_ITEMS.filter(item => !excluded.has(item.type) && (!rarity || item.rarity === rarity));
+  if (!candidates.length) candidates = USABLE_ITEMS.filter(item => !excluded.has(item.type));
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
 
@@ -590,7 +591,7 @@ function addUsableItem(item, amount = 1) {
   if (!item || !Number.isSafeInteger(amount) || amount <= 0) return false;
   const owned = usableInventory.find(entry => entry.id === item.id);
   if (owned) owned.count += amount;
-  else usableInventory.push({ ...item, count: amount });
+  else usableInventory.push({ ...item, count: amount, ...(item.type === "blackKey" ? { usesRemaining: 3 } : {}) });
   saveConsumableInventory();
   if (typeof RPGCodex !== "undefined") {
     if (!isMysteryPotion(item)) RPGCodex.markItem(item.id);
@@ -603,10 +604,12 @@ function loadConsumableInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(USABLE_INVENTORY_KEY) || "null");
     if (!saved || saved.version !== 1 || !Array.isArray(saved.items)) return null;
+    const legacyIds = { "use-key-common-01": "use-silverKey", "use-key-rare-01": "use-silverKey" };
     const inventory = saved.items.flatMap(entry => {
-      const definition = USABLE_ITEMS.find(item => item.id === entry.id);
+      const itemId = legacyIds[entry.id] || entry.id;
+      const definition = USABLE_ITEMS.find(item => item.id === itemId);
       return definition && Number.isSafeInteger(entry.count) && entry.count > 0
-        ? [{ ...definition, count: Math.min(entry.count, 99) }]
+        ? [{ ...definition, count: Math.min(entry.count, 99), ...(definition.type === "blackKey" ? { usesRemaining: Math.max(1, Math.min(3, entry.usesRemaining || 3)) } : {}) }]
         : [];
     });
     const potions = Number.isSafeInteger(saved.potions) && saved.potions >= 0 ? Math.min(saved.potions, 99) : 0;
@@ -625,7 +628,7 @@ function saveConsumableInventory() {
   try {
     localStorage.setItem(USABLE_INVENTORY_KEY, JSON.stringify({
       version: 1,
-      items: usableInventory.map(item => ({ id: item.id, count: item.count })),
+      items: usableInventory.map(item => ({ id: item.id, count: item.count, ...(item.type === "blackKey" ? { usesRemaining: item.usesRemaining || 3 } : {}) })),
       potions: hero.potions,
       quickSlots,
       knownPotionTypes: [...knownPotionTypes]
@@ -1438,7 +1441,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, fireTerrain: {}, poisonTiles: {}, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
   // Rare optional chambers sit behind a concealed wall tile and never block the main route.
   const secretRandom = grid.random || Math.random;
   if (!bossFloor && secretRandom() < 0.34) {
@@ -1509,7 +1512,6 @@ function buildFloor() {
   for (let index = 0; index < reservedEventRooms.length; index++) {
     const eventPool = availableEvents.filter(eventId => !currentFloor.events.some(event => event.id === eventId));
     let eventId = eventPool[Math.floor(floorRandom() * eventPool.length)];
-    if (eventId === "lockedChest" && !usableInventory.some(item => item.type === "key" && item.count > 0) && floorDepth() < 4) eventId = "chest";
     const room = reservedEventRooms[index];
     const candidates = openTiles.filter(tile => tile.x > room.x && tile.x < room.x + room.width - 1 && tile.y > room.y && tile.y < room.y + room.height - 1 && !occupied.has(`${tile.x},${tile.y}`));
     const spot = candidates.find(tile => tile.x === room.cx && tile.y === room.cy) || candidates[Math.floor(floorRandom() * candidates.length)];
@@ -1528,7 +1530,7 @@ function buildFloor() {
   // A secret room always hides a cache; a small chance of a guardian protects it.
   for (const room of currentFloor.secretRooms) {
     const point = room.center;
-    currentFloor.events.push({ id: "hiddenChest", x: point.x, y: point.y, exhausted: false, uses: 0, secretRoomId: room.id });
+    currentFloor.events.push({ id: "goldChest", lootSource: "hiddenChest", x: point.x, y: point.y, exhausted: false, uses: 0, secretRoomId: room.id });
     const switchTile = room.tiles.find(tile => tile.x !== point.x &&
       !currentFloor.events.some(event => event.x === tile.x && event.y === tile.y));
     if (switchTile) currentFloor.events.push({
@@ -1686,7 +1688,7 @@ function createMonster(id, x, y, options = {}) {
     rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
     ...Object.fromEntries(["fast", "erratic", "flying", "stationary", "ranged", "poisonDamage", "charge",
       "slow", "regen", "thorns", "burrow", "ghost", "dodge", "lifesteal", "steal", "explode",
-      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage", "howl", "deathBurst", "deathPoison", "sticky"]
+      "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage", "howl", "deathBurst", "deathPoison", "sticky", "meatDropChance"]
       .filter(key => template[key] !== undefined)
       .map(key => [key, template[key]])),
     // Bosses and mini-bosses are deliberately exempt from the dodge layer.
@@ -3079,9 +3081,9 @@ function useQuickSlot(slotIndex) {
   const itemIndex = usableInventory.findIndex(item => item.id === itemId);
   if (itemIndex >= 0) {
     const item = usableInventory[itemIndex];
-    if (isMysteryPotion(item)) openConsumableWindow(item.id);
+    if (isMysteryPotion(item) || item.type === "rawMeat") openConsumableWindow(item.id);
     else if (isPotion(item) && THROW_BY_DEFAULT.has(item.type)) startThrow(itemIndex);
-    else useConsumable(itemIndex);
+    else useConsumable(itemIndex, false, item.category === "food" ? "eat" : "use");
   }
   else setMessage("Ô phím nhanh này chưa được gán vật phẩm.");
 }
@@ -3580,6 +3582,10 @@ function killMonster(enemy) {
     if (enemy.boss || enemy.miniBoss) dropGearLoot("boss", enemy, { curseChance: 0.25 });
     else if (enemy.gearCarrier) dropGearLoot("monster", enemy, { curseChance: 0.30, item: enemy.gearItem });
     dropConsumableLoot(enemy.boss || enemy.miniBoss ? "boss" : "monster", enemy);
+  }
+  if (enemy.meatDropChance && Math.random() < enemy.meatDropChance) {
+    const rawMeat = USABLE_ITEMS.find(item => item.type === "rawMeat");
+    if (rawMeat) spawnLootDrop("consumable", rawMeat, 1, enemy);
   }
   const goldScale = enemy.boss || enemy.miniBoss ? 0.25 : 0.3;
   grantGold(Math.max(1, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
