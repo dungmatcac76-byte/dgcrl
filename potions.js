@@ -16,7 +16,7 @@ const POTION_LOOKS = [
   { name: "băng lam", color: ["#8ce8ff", "#28658b", "#efffff"] },
   { name: "tím nhạt", color: ["#d9d5ff", "#6254a0", "#ffffff"] }
 ];
-const THROW_BY_DEFAULT = new Set(["poison", "fire", "stun", "smoke"]);
+const THROW_BY_DEFAULT = new Set(["poison", "fire", "stun", "smoke", "freeze"]);
 const THROW_RANGE = 5;
 let potionAppearance = {};
 let throwAim = null;
