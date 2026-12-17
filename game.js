@@ -3969,6 +3969,11 @@ function movePlayer(dx, dy) {
         break;
       }
       if (currentFloor.enemies.some(item => item.x === nextX && item.y === nextY)) break;
+      const ancientWarrior = currentFloor.events.find(event => event.id === "ancientWarrior" && event.x === nextX && event.y === nextY);
+      if (ancientWarrior) {
+        setMessage("Chiến Binh Cổ Đại chặn lối. Nhấn E để trò chuyện hoặc quay mặt về phía ông và nhấn Space để giao chiến.");
+        break;
+      }
       hero.moveFrom = { x: hero.x, y: hero.y };
       hero.moveAt = performance.now();
       hero.x = nextX;
