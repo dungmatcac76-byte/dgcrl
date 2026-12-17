@@ -4,7 +4,7 @@ extends Resource
 @export var id: StringName
 @export var display_name: String
 @export_enum("helmet", "armor", "boots", "accessory", "totem", "consumable", "material") var category: String = "armor"
-@export_enum("common", "uncommon", "rare", "legendary", "mythic") var rarity: String = "common"
+@export_enum("common", "uncommon", "rare", "legend", "mythic") var rarity: String = "common"
 @export var description: String
 @export var stats: Dictionary = {}
 @export var passive_effects: Array[Dictionary] = []
