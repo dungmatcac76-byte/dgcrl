@@ -5432,7 +5432,13 @@ function describeDungeonTile(x, y) {
 }
 
 function searchCells() {
-  return [{x:0,y:-1},{x:1,y:-1},{x:1,y:1},{x:0,y:1},{x:-1,y:1},{x:-1,y:-1}];
+  // Examine uses the complete 3×3 ring around the player (the center tile is excluded).
+  // Keep this single source of truth for both the blue highlight and click validation.
+  return [
+    { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
+    { x: -1, y: 0 },                    { x: 1, y: 0 },
+    { x: -1, y: 1 },  { x: 0, y: 1 },  { x: 1, y: 1 }
+  ];
 }
 
 function inspectDungeonTile(x, y) {
