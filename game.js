@@ -5443,11 +5443,11 @@ function searchCells() {
 
 function inspectDungeonTile(x, y) {
   if (!hero || !currentFloor) return;
-  if (!searchMode || !searchPerformed || !searchCells().some(cell => hero.x + cell.x === x && hero.y + cell.y === y)) {
-    setMessage("Hãy nhấn F để bật Searching, nhấn F lần nữa để quét, rồi click một trong tám ô màu xanh quanh bạn.");
+  const info = describeDungeonTile(x, y);
+  if (!info) {
+    setMessage("Ô này chưa được khám phá hoặc không có thông tin để Examine.");
     return;
   }
-  const info = describeDungeonTile(x, y);
   const panel = document.querySelector("#tile-examine");
   if (panel) {
     drawTileIcon(x, y);
@@ -5455,11 +5455,6 @@ function inspectDungeonTile(x, y) {
     document.querySelector("#tile-examine-description").textContent = info.description;
     panel.hidden = false;
   }
-  searchMode = false;
-  searchPerformed = false;
-  const searchHint = document.querySelector("#search-hint");
-  if (searchHint) searchHint.hidden = true;
-  ui.canvas.style.cursor = "default";
   setMessage(`Examine: ${info.title}.`);
 }
 
@@ -5480,52 +5475,54 @@ function searchNearby() {
   const panel = document.querySelector("#tile-examine");
   if (panel) panel.hidden = true;
   const searchHint = document.querySelector("#search-hint");
+
   if (!searchMode) {
     searchMode = true;
     searchPerformed = false;
     ui.canvas.style.cursor = "crosshair";
     if (searchHint) searchHint.hidden = false;
-    setMessage("SEARCHING · Nhấn F lần nữa để quét. Sau đó click một trong tám ô màu xanh quanh bạn.");
-  } else if (!searchPerformed) {
-    searchPerformed = true;
-    let found = 0;
-    for (const cell of searchCells()) {
-      const x = hero.x + cell.x, y = hero.y + cell.y;
-      const door = currentFloor.secretDoors.find(entry => entry.x === x && entry.y === y && !entry.revealed);
-      if (door) {
-        door.revealed = true;
-        currentFloor.explored.add(`${x},${y}`);
-        currentFloor.grid[y][x] = "d";
-        const room = currentFloor.secretRooms.find(entry => entry.id === door.roomId);
-        if (room) room.discovered = true;
-        found++;
-      }
-      for (const event of currentFloor.events) {
-        if (event.id === "hiddenSwitch" && event.x === x && event.y === y && event.hidden) {
-          event.hidden = false;
-          event.revealed = true;
-          currentFloor.explored.add(`${x},${y}`);
-          found++;
-        }
-      }
-      const hiddenBed = (currentFloor.beds || []).find(entry =>
-        entry.x === x && entry.y === y && entry.hiddenCompartment && !entry.discovered);
-      if (hiddenBed) {
-        hiddenBed.discovered = true;
+    setMessage("SEARCHING · Nhấn F lần nữa để tìm bí mật trong vùng xanh 3×3.");
+    render();
+    return;
+  }
+
+  // Lần nhấn F thứ hai thực hiện Search ngay lập tức rồi tự đóng vùng.
+  let found = 0;
+  for (const cell of searchCells()) {
+    const x = hero.x + cell.x, y = hero.y + cell.y;
+    const door = currentFloor.secretDoors.find(entry => entry.x === x && entry.y === y && !entry.revealed);
+    if (door) {
+      door.revealed = true;
+      currentFloor.explored.add(`${x},${y}`);
+      currentFloor.grid[y][x] = "d";
+      const room = currentFloor.secretRooms.find(entry => entry.id === door.roomId);
+      if (room) room.discovered = true;
+      found++;
+    }
+    for (const event of currentFloor.events) {
+      if (event.id === "hiddenSwitch" && event.x === x && event.y === y && event.hidden) {
+        event.hidden = false;
+        event.revealed = true;
         currentFloor.explored.add(`${x},${y}`);
         found++;
       }
     }
-    if (searchHint) searchHint.innerHTML = "<b>SEARCHING · ĐÃ QUÉT</b><span>Click một ô: Examine</span><span>F: đóng Searching</span>";
-    setMessage(found ? `Searching hoàn tất: phát hiện ${found} dấu hiệu bí mật. Click một trong tám ô màu xanh để Examine.` :
-      "Searching hoàn tất: không phát hiện công tắc, phòng hoặc giường ẩn. Click một ô để Examine địa hình.");
-  } else {
-    searchMode = false;
-    searchPerformed = false;
-    if (searchHint) searchHint.hidden = true;
-    ui.canvas.style.cursor = "default";
-    setMessage("Đã đóng Searching.");
+    const hiddenBed = (currentFloor.beds || []).find(entry =>
+      entry.x === x && entry.y === y && entry.hiddenCompartment && !entry.discovered);
+    if (hiddenBed) {
+      hiddenBed.discovered = true;
+      currentFloor.explored.add(`${x},${y}`);
+      found++;
+    }
   }
+
+  searchMode = false;
+  searchPerformed = false;
+  if (searchHint) searchHint.hidden = true;
+  ui.canvas.style.cursor = "default";
+  setMessage(found
+    ? `Searching hoàn tất: phát hiện ${found} dấu hiệu bí mật trong vùng xung quanh.`
+    : "Searching hoàn tất: không phát hiện bí mật nào trong vùng xung quanh.");
   render();
 }
 
@@ -5559,14 +5556,12 @@ function handleCanvasExamine(event) {
     if (aim) throwAt(aim.x, aim.y);
     return;
   }
-  if (!searchMode || !searchPerformed) return;
 
+  // Examine độc lập với Searching: click trực tiếp vào ô đã nhìn thấy.
   const tile = canvasTileFromEvent(event);
   if (!tile) return;
   inspectDungeonTile(tile.x, tile.y);
 }
-
-
 
 function handleKey(event) {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
