@@ -194,7 +194,7 @@ GEAR_ITEMS.push(...globalThis.CRAFTED_ARMOR_BLUEPRINTS.map(blueprint => ({
 })));
 
 const GEAR_LOOT_TABLES = Object.freeze({
-  monster: { chance: 0.14, rarity: "depth", allowTotem: false },
+  monster: { chance: 0.45, rarity: "depth", allowTotem: false },
   boss: { chance: 1, rarity: "boss-depth", allowTotem: true },
   chest: { chance: 0.55, rarity: "depth", allowTotem: false },
   rareChest: { chance: 1, rarity: "rare-depth", allowTotem: true },
