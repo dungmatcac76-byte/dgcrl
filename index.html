@@ -16,7 +16,7 @@
         </a>
         <span class="chapter-label">A TURN-BASED PIXEL ROGUELIKE</span>
         <button data-toggle-sound class="codex-top-button" type="button" title="Bật / Tắt âm thanh">🔊 ÂM THANH</button>
-        <button data-open-codex class="codex-top-button" type="button">✦ GRAND CODEX</button>
+        <button id="guide-open-button" class="codex-top-button" type="button" aria-haspopup="dialog" aria-controls="controls-guide">☷ GUIDE</button>
       </header>
 
       <section id="menu-screen" class="menu-screen">
@@ -33,7 +33,6 @@
           <nav class="main-menu" aria-label="Menu chính">
             <div class="menu-feature-row">
               <button class="menu-button menu-button-primary" data-menu="play"><span class="menu-icon" aria-hidden="true">▣</span><span><b>VÀO DUNGEON</b><small>Chọn nhân vật và bắt đầu hành trình</small></span><i>↗</i></button>
-              <button class="menu-button menu-button-support" data-open-codex type="button"><span class="menu-icon" aria-hidden="true">✥</span><span><b>GRAND CODEX</b><small>Tri thức, quái vật và vật phẩm</small></span><i>↗</i></button>
             </div>
             <div class="menu-utility-row">
               <button class="menu-button" data-menu="settings"><span class="menu-icon" aria-hidden="true">⚙</span><span><b>CÀI ĐẶT</b></span></button>
@@ -82,19 +81,6 @@
       </section>
 
       <section id="game-screen" class="game-screen" hidden>
-        <div class="game-heading">
-          <div>
-            <p id="floor-label" class="eyebrow">BIOME 1 · DUNGEON 1-1</p>
-            <h1 id="floor-name">Bìa Rừng</h1>
-            <p id="floor-subtitle" class="floor-subtitle"></p>
-          </div>
-          <div class="run-badges">
-            <span class="turn-badge">TẦNG <b id="depth-value">1 / 16</b></span>
-            <span class="turn-badge">PIXEL TIME <b id="turn-value">0</b></span>
-            <button id="guide-open-button" class="guide-open-button" type="button" aria-haspopup="dialog" aria-controls="controls-guide">☷ GUIDE</button>
-            <button id="god-mode-indicator" class="god-mode-indicator" type="button" hidden>✦ GOD MODE: ON · TẮT</button>
-          </div>
-        </div>
 
         <div class="game-layout">
           <aside class="sidebar sidebar-left">
