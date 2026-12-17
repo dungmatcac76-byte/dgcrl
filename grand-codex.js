@@ -214,7 +214,7 @@
       const monsterSources = [];
       addEntry({
         id: entryId("item", item.id), sourceId: item.id, sourceType: type,
-        section: "items", type, title: item.name, rarity: item.rarity || "common",
+        section: "items", type, title: item.name, rarity: item.rarity,
         category: CATEGORY_NAMES[type], slot: item.slot || "", tags: [item.theme, item.tag, item.category].filter(Boolean),
         summary: equipment ? `${item.slot === "totem" ? "Totem" : GEAR_SLOTS.find(slot => slot.id === item.slot)?.name || item.slot} · ${item.description || ""}` :
           `${item.category} · ${item.description || ""}`,
