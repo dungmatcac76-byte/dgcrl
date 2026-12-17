@@ -19,7 +19,7 @@ static func choose_action(monster: Dictionary, player: Dictionary, occupied: Dic
 		return {"type": "ranged_attack", "target": to}
 	var candidates: Array[Vector2i] = []
 	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
-		var next := from + direction
+		var next: Vector2i = from + direction
 		if not walkable.has(next) or occupied.has(next) or next == to:
 			continue
 		candidates.append(next)
