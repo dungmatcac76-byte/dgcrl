@@ -1,67 +1,65 @@
 # DGCRL Godot migration
 
 ## Goal
-Port the current JavaScript branch `dungmatcac76-byte-basic-dungeon-crawler` into Godot 4.4+ for desktop and browser. The JavaScript branch is the authoritative gameplay/content reference. The Claude prototype supplied as `dgcrl-godot-dot4.zip` is the implementation base, not an alternate design specification.
-
-## Source of truth
-- JavaScript source branch: `dungmatcac76-byte-basic-dungeon-crawler`.
-- Source commit imported in the current catalogs: `4957bd7da5903354eb280a5d5bb1ff784d715b8f`.
-- Current project contract: 92 random gear items, 13 sets, 40 standalone Rare+ pieces, 18 totems, 34 crafting-only armor definitions.
-- The obsolete legacy README has been replaced on the JavaScript branch and synchronized to this migration branch.
+Port the current JavaScript game from `dungmatcac76-byte-basic-dungeon-crawler` into Godot 4.4+ for desktop and browser. The user-supplied Claude prototype is the playable implementation base. JavaScript remains the source of truth for gameplay and content until each system is ported and verified.
 
 ## Imported authoritative content
-| Dataset | Imported count |
+| Dataset | Count |
 |---|---:|
 | Random gear | 92 |
-| Set definitions | 13 |
+| Sets | 13 |
+| Standalone Rare+ gear | 40 |
 | Crafting-only armor | 34 |
 | Totems | 18 |
-| Usable item variants | 184 |
-| Consumable types | 16 |
-| Classes | 8 |
-| Monsters | 30 |
-| Biomes | 4 |
-| Floors per biome | 10 |
-| Materials | 46 |
-| Crafting recipes | 39 |
-| Curses | 24 |
+| Consumable types / usable variants | 16 / 184 |
+| Classes / monsters | 8 / 30 |
+| Biomes / floors per biome | 4 / 10 |
+| Materials / crafting recipes / curses | 46 / 39 / 24 |
 | Class combo groups | 8 |
+| Mini-boss / boss skill groups | 4 / 4 |
 
-Data files:
+## Imported data files
 - `data/items/gear_catalog.json`
 - `data/items/consumables_catalog.json`
 - `data/world/game_content.json`
+- `data/world/boss_skill_catalog.json`
 - `data/progression/skill_tree_catalog.json`
+- `data/progression/class_tree_designs.json`
 - `data/systems/progression_catalog.json`
 
-## Godot modules added
+Catalog source: JavaScript feature branch commit `6d5049c27661dd383dd28b7fc6fbfd79a2227de4`.
+
+## Godot service foundations added
 - Content loader and invariant audit.
-- Combat resolver with dodge, crit, armor penetration, damage reduction and shield absorption.
-- Monster action selector with stationary/ranged/erratic profiles and dodge support.
-- 3×3 examine-area contract; examination itself does not consume a turn.
-- Five-branch skill-tree investment and class-combo evaluation.
-- Atomic crafting transaction checks.
-- Source-aware weighted loot selection.
-- Consumable drink/identification service.
-- Procedural room/corridor generator.
-- Explicit turn-resolution pipeline and separate profile/run state.
+- Combat resolver with dodge, critical hits, armor penetration, damage reduction, shields and shared status application.
+- Monster action selection with stationary/ranged/erratic profiles and dodge support.
+- 3×3 examine area; examination itself does not consume a turn.
+- Five-branch skill-tree investment, class combos and class tree data.
+- Set-bonus counting at 2/3/4 pieces; independent Rare+ items do not activate sets.
+- Separate totem equipment service.
+- Atomic crafting transaction checks, enchantment validation and weighted loot.
+- Consumable use/identification service.
+- Procedural room/corridor generation and explicit turn pipeline.
+- Trap service separates secret search from Reveal-potion trap detection.
+- Biome progression service models ten floors per biome and the floor-five mini-boss milestone.
+- Boss phase/telegraph foundation and profile-backed Codex discovery.
+- Roguelike Model A persistence boundary: run state resets; profile data persists.
 
 ## Claude prototype baseline
-The supplied ZIP contains `project.godot`, `main.tscn`, `main.gd` and `README.md`. Its `main.gd` is a playable early prototype with eight selectable classes, a small procedural map, three placeholder monster types, five simple potion types, four gear slots and generated placeholder gear. It is not the full JavaScript game and its gear generator is not authoritative. Continue extending this codebase; do not use its placeholder content as the final catalog.
+The supplied ZIP contains `project.godot`, `main.tscn`, `main.gd` and `README.md`. It is an early playable prototype with eight selectable classes, a small procedural map, three sample monster types, five simple potion types, four gear slots and generated placeholder gear. The placeholder generator is not authoritative and must be replaced by imported catalogs.
 
 ## Remaining integration work
-The imported datasets and service modules are not yet all connected to the Claude prototype's scene/controller. The following still require implementation and verification:
-1. Wire all imported content into the playable controller and replace placeholder classes/monsters/gear/potions.
-2. Port full JavaScript combat, all monster passives/skills/dodge behavior, boss phases/telegraphs and the complete turn pipeline.
-3. Port the 5-branch class-specific skill trees, combos and respec flow.
-4. Port the full biome/floor generation, floor-5 mini-boss milestone, boss-specific skills, events, hidden rooms, traps, search and 3×3 examine interaction.
-5. Port all consumable actions, quick slots, unidentified potion rules, loot tables, inventory, totems and set bonuses.
-6. Port crafting, enchanting, curses, materials, shops, events, Grand Codex and Model A profile persistence.
-7. Replace placeholder visuals with the detailed pixel-art assets, animation, VFX, HUD and sound from the current game design.
-8. Run automated data audits, Godot 4.4 desktop tests, Web export and browser QA.
+The new catalogs and service modules are not all connected to the playable prototype yet. Still required:
+1. Wire the imported JSON catalogs into the prototype and replace placeholder class/monster/gear/potion data.
+2. Port full JavaScript combat and monster behavior, boss phase mechanics and all passives/skills.
+3. Integrate complete skill-tree progression, inventory, equipment, set bonuses, totems, loot and consumables.
+4. Port all biome/floor generation, rooms, events, traps, secrets, search and examine interactions.
+5. Integrate crafting, enchanting, curses, materials, shops, Codex and Model A profile persistence.
+6. Port detailed pixel art, animation, VFX, HUD and sound.
+7. Run data audits, Godot 4.4 desktop tests, Web export and browser QA.
 
-## Verification status
-- Content source counts were extracted from the JavaScript branch and checked before upload.
-- Static source review only for the new GDScript modules.
+## Verification
+- Authoritative source counts were checked during extraction.
+- Static review only for new GDScript services.
 - Godot executable is unavailable in the current environment; no Godot parser, editor, desktop runtime or Web export test has been run.
-- Do not mark the migration complete until the remaining integration work and runtime QA are actually finished.
+- Do not mark migration complete until integration and runtime QA pass.
