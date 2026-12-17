@@ -31,12 +31,12 @@ func load_all() -> Dictionary:
 	]
 	for result in results:
 		if not bool(result.get("ok", false)):
-			errors.append_array(result.errors)
+			errors.append_array(result.get("errors", []))
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 	var item_db_result := _build_item_database()
 	if not bool(item_db_result.get("ok", false)):
-		errors.append_array(item_db_result.errors)
+		errors.append_array(item_db_result.get("errors", []))
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 	return validate_all()
@@ -56,8 +56,8 @@ func _load_into(path: String, target: Dictionary) -> Dictionary:
 
 func _build_item_database() -> Dictionary:
 	item_database = ItemDatabase.new()
-	var result := item_database.load_authoritative_gear(gear)
-	if not result.ok:
+	var result: Dictionary = item_database.load_authoritative_gear(gear)
+	if not bool(result.get("ok", false)):
 		return result
 	var expected := 92 + 34 + 18
 	if int(result.get("count", 0)) != expected:
