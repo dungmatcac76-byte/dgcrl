@@ -5763,6 +5763,7 @@ function returnToPreviousFloor() {
   const previousDepth = run.depth - 1;
   const previousFloor = run.floorHistory?.[previousDepth];
   if (!previousFloor) return false;
+  run.floorHistory[run.depth] = currentFloor;
   if (run.floorIndex > 0) run.floorIndex--;
   else { run.biomeIndex = Math.max(0, run.biomeIndex - 1); run.floorIndex = 9; }
   run.depth = floorDepth();
