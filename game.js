@@ -141,6 +141,7 @@ let lootNotifications = [];
 let animationTime = 0;
 let animationHandle = 0;
 let combatPreview = { type: "attack", index: -1 };
+let skillAim = null;
 let searchMode = false;
 let searchPerformed = false;
 let knownPotionTypes = new Set();
@@ -3657,14 +3658,61 @@ function previewSkillTiles(index) {
   return tiles;
 }
 
+function skillAimTiles(index) {
+  if (!hero || !currentFloor) return [];
+  const id = classById(hero.classId).skills[index]?.id;
+  const enemies = currentFloor.enemies.filter(enemy => enemy.hp > 0);
+  if (id === "pierceShot") {
+    const tiles = [];
+    for (const enemy of enemies) {
+      const dx = enemy.x - hero.x, dy = enemy.y - hero.y;
+      const range = Math.max(Math.abs(dx), Math.abs(dy));
+      if (range < 1 || range > 7 + skillComboValue(id, "rangeBonus")) continue;
+      if (!(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) continue;
+      let blocked = false;
+      for (let step = 1; step <= range; step++) {
+        if (isWall(hero.x + Math.sign(dx) * step, hero.y + Math.sign(dy) * step)) { blocked = true; break; }
+      }
+      if (!blocked) tiles.push({ x: enemy.x, y: enemy.y });
+    }
+    return tiles;
+  }
+  if (id === "arrowRain") {
+    return enemies
+      .filter(enemy => distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && hasLineOfSight(hero, enemy))
+      .map(enemy => ({ x: enemy.x, y: enemy.y }));
+  }
+  if (id === "fireball") {
+    const tiles = [];
+    for (let y = Math.max(0, hero.y - 6); y <= Math.min(MAP_HEIGHT - 1, hero.y + 6); y++) {
+      for (let x = Math.max(0, hero.x - 6); x <= Math.min(MAP_WIDTH - 1, hero.x + 6); x++) {
+        if ((x !== hero.x || y !== hero.y) && Math.max(Math.abs(x - hero.x), Math.abs(y - hero.y)) <= 6 &&
+            !isWall(x, y) && hasLineOfSight(hero, { x, y })) tiles.push({ x, y });
+      }
+    }
+    return tiles;
+  }
+  return [];
+}
+
+function cancelSkillAim() {
+  if (!skillAim) return;
+  skillAim = null;
+  ui.canvas.style.cursor = "default";
+  setMessage("Đã hủy chọn mục tiêu kỹ năng.");
+  render();
+}
+
 function drawCombatTargetPreview() {
   if (!hero || !currentFloor) return;
   const ctx = ui.ctx;
   const isSkill = combatPreview?.type === "skill";
-  const tiles = isSkill ? previewSkillTiles(combatPreview.index) : (() => {
-    const target = monsterOnRay(1);
-    return target ? [{ x: target.x, y: target.y }] : [{ x: hero.x + hero.facing.x, y: hero.y + hero.facing.y }];
-  })();
+  const tiles = skillAim
+    ? skillAimTiles(skillAim.index)
+    : isSkill ? previewSkillTiles(combatPreview.index) : (() => {
+      const target = monsterOnRay(1);
+      return target ? [{ x: target.x, y: target.y }] : [{ x: hero.x + hero.facing.x, y: hero.y + hero.facing.y }];
+    })();
   if (!tiles.length) return;
   ctx.save();
   for (const tile of tiles) {
@@ -3694,8 +3742,19 @@ function skillCooldown(index) {
   return Math.max(1, skill.cd - mageBonus - hero.cdBonus[index] - equipmentCd - attackSpeedCd - Math.round(treeStat("cd")) - treeCd - comboCd);
 }
 
-function useSkill(index) {
+function useSkill(index, aimTarget = null) {
   if (!hero || gameEnded || overlayAction || (!godMode && hero.cd[index] > 0)) return;
+  const skillIdForAim = classById(hero.classId).skills[index]?.id;
+  if (!aimTarget && ["pierceShot", "arrowRain", "fireball"].includes(skillIdForAim)) {
+    skillAim = { index };
+    searchMode = false;
+    ui.canvas.style.cursor = "crosshair";
+    const searchHint = document.querySelector("#search-hint");
+    if (searchHint) searchHint.hidden = true;
+    setMessage("Hãy chọn mục tiêu để bắn.");
+    render();
+    return;
+  }
   const manaCost = effectiveManaCost(index);
   if (!godMode && (hero.mana || 0) < manaCost) {
     setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
@@ -3704,7 +3763,7 @@ function useSkill(index) {
   hero.hidden = false;
   const previousCooldowns = [...hero.cd];
   hero.activeSkillIndex = index;
-  const success = performSkill(index);
+  const success = performSkill(index, aimTarget);
   hero.activeSkillIndex = -1;
   if (!success) return;
   hero.mana = godMode ? effectiveMaxMana() : Math.max(0, hero.mana - manaCost);
@@ -3745,7 +3804,7 @@ function useSkill(index) {
   completeTurn(previousCooldowns);
 }
 
-function performSkill(index) {
+function performSkill(index, aimTarget = null) {
   const id = classById(hero.classId).skills[index].id;
   let enemy, target, center, hit = false;
   switch (id) {
@@ -3802,9 +3861,14 @@ function performSkill(index) {
         }
       }
       return noTarget();
-    case "pierceShot":
-      for (let step = 1; step <= 7 + skillComboValue("pierceShot", "rangeBonus"); step++) {
-        const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
+    case "pierceShot": {
+      if (!aimTarget) return noTarget();
+      const dx = aimTarget.x - hero.x, dy = aimTarget.y - hero.y;
+      const range = Math.max(Math.abs(dx), Math.abs(dy));
+      if (range < 1 || range > 7 + skillComboValue("pierceShot", "rangeBonus") ||
+          !(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) return noTarget();
+      for (let step = 1; step <= range; step++) {
+        const x = hero.x + Math.sign(dx) * step, y = hero.y + Math.sign(dy) * step;
         if (isWall(x, y)) break;
         enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
         if (enemy) {
@@ -3814,21 +3878,17 @@ function performSkill(index) {
       }
       if (!hit) return noTarget();
       return true;
+    }
     case "arrowRain":
-      target = currentFloor.enemies.filter(item => distance(hero, item) <= 5 + skillComboValue("arrowRain", "rangeBonus") && hasLineOfSight(hero, item));
-      if (!target.length) return noTarget();
-      target.forEach(item => attackMonster(item, 1.05, { skill: true, ranged: true }));
+      enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
+      if (!enemy || distance(hero, enemy) > 5 + skillComboValue("arrowRain", "rangeBonus") || !hasLineOfSight(hero, enemy)) return noTarget();
+      attackMonster(enemy, 1.05, { skill: true, ranged: true });
       return true;
     case "fireball":
-      target = monsterOnRay(6);
-      center = target || { x: hero.x, y: hero.y };
-      if (!target) {
-        for (let step = 1; step <= 6; step++) {
-          const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
-          if (isWall(x, y)) break;
-          center = { x, y };
-        }
-      }
+      if (!aimTarget || isWall(aimTarget.x, aimTarget.y) ||
+          Math.max(Math.abs(aimTarget.x - hero.x), Math.abs(aimTarget.y - hero.y)) > 6 ||
+          !hasLineOfSight(hero, aimTarget)) return noTarget();
+      center = { x: aimTarget.x, y: aimTarget.y };
       for (const item of [...currentFloor.enemies]) {
         if (Math.abs(item.x - center.x) <= 1 + skillComboValue("fireball", "radiusBonus") && Math.abs(item.y - center.y) <= 1 + skillComboValue("fireball", "radiusBonus")) {
           attackMonster(item, 2, { skill: true, ranged: true });
@@ -5639,6 +5699,20 @@ function canvasTileFromEvent(event) {
 
 function handleCanvasExamine(event) {
   if (event.button !== 0 || !hero || gameEnded || overlayAction) return;
+  if (skillAim) {
+    const tile = canvasTileFromEvent(event);
+    if (!tile) return;
+    const valid = skillAimTiles(skillAim.index).some(candidate => candidate.x === tile.x && candidate.y === tile.y);
+    if (!valid) {
+      setMessage("Mục tiêu nằm ngoài tầm hoặc không hợp lệ. Hãy chọn một ô đang được đánh dấu.");
+      return;
+    }
+    const index = skillAim.index;
+    skillAim = null;
+    ui.canvas.style.cursor = "default";
+    useSkill(index, tile);
+    return;
+  }
   if (throwAim) {
     const aim = canvasTileFromEvent(event);
     if (aim) throwAt(aim.x, aim.y);
@@ -5675,6 +5749,8 @@ function handleKey(event) {
     return;
   }
   if (!document.querySelector("#codex-root").hidden) return;
+  if (key === "Escape" && skillAim) { cancelSkillAim(); return; }
+  if (skillAim) return;
   if (key === "Escape" && throwAim) { cancelThrow(); return; }
   if (key === "Escape" && searchMode) {
     searchMode = false;
