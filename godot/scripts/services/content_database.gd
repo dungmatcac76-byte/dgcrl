@@ -12,6 +12,7 @@ var consumables: Dictionary = {}
 var world: Dictionary = {}
 var skills: Dictionary = {}
 var systems: Dictionary = {}
+var item_database: ItemDatabase
 
 func load_all() -> Dictionary:
 	var errors: Array[String] = []
@@ -25,6 +26,11 @@ func load_all() -> Dictionary:
 	for result in results:
 		if not result.ok:
 			errors.append_array(result.errors)
+	if not errors.is_empty():
+		return {"ok": false, "errors": errors}
+	var item_db_result := _build_item_database()
+	if not item_db_result.ok:
+		errors.append_array(item_db_result.errors)
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 	return validate_all()
@@ -41,6 +47,16 @@ func _load_into(path: String, target: Dictionary) -> Dictionary:
 	target.clear()
 	target.merge(parsed, true)
 	return {"ok": true, "errors": []}
+
+func _build_item_database() -> Dictionary:
+	item_database = ItemDatabase.new()
+	var result := item_database.load_authoritative_gear(gear)
+	if not result.ok:
+		return result
+	var expected := 92 + 34 + 18
+	if int(result.get("count", 0)) != expected:
+		return {"ok": false, "errors": ["Normalized gear database count mismatch: expected %d, got %d" % [expected, int(result.get("count", 0))]]}
+	return result
 
 func validate_all() -> Dictionary:
 	var errors: Array[String] = []
@@ -75,7 +91,8 @@ func validate_all() -> Dictionary:
 			"random_loot": 92, "sets": 13, "standalone_rare_plus": 40,
 			"crafting_only": 34, "totems": 18, "classes": 8,
 			"monsters": 30, "biomes": 4, "floors_per_biome": 10,
-			"usable_item_variants": 184
+			"usable_item_variants": 184,
+			"normalized_item_definitions": item_database.definitions.size()
 		}}
 	return {"ok": false, "errors": errors}
 
