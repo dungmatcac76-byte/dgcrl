@@ -51,17 +51,17 @@ const MERCENARIES = [
   { id: "cutpurse", name: "Vex Bóng Lẻn", sprite: "mercCutpurse", classId: "assassin", hp: 22, atk: 10, def: 0, gold: 90, gear: "Bóng Đêm" }
 ];
 const SYNERGIES = {
-  leech: { name: "Huyết Nguyệt", two: { leech: 0.06 }, three: { atk: 2, leech: 0.08 } },
-  regen: { name: "Rễ Sống", two: { regen: 1 }, three: { maxHp: 8, regen: 2 } },
-  tank: { name: "Thành Đồng", two: { def: 2 }, three: { def: 3, ward: 6 } },
-  crit: { name: "Bão Tố", two: { crit: 8 }, three: { crit: 12, atk: 2 } },
-  poison: { name: "Độc Xà", two: { poisonChance: 0.15 }, three: { poisonChance: 0.25, leech: 0.04 } },
-  burn: { name: "Tro Tàn", two: { atk: 2 }, three: { atk: 4, burnDamage: 2 } },
-  frost: { name: "Băng Kính", two: { def: 1 }, three: { freeze: 1, dodge: 8 } },
-  gold: { name: "Tầm Bảo", two: { goldPct: 0.2 }, three: { goldPct: 0.35, crit: 5 } },
-  dodge: { name: "Bóng Đêm", two: { dodge: 8 }, three: { dodge: 14, crit: 8 } },
-  echo: { name: "Hư Không", two: { cd: 1 }, three: { cd: 1, skillDamage: 0.15 } },
-  stagger: { name: "Khai Sơn", two: { stagger: 0.12 }, three: { atk: 2, stagger: 0.2 } },
+  leech: { name: "Huyết Nguyệt", two: { leech: 0.06 }, three: { atk: 2, leech: 0.08 }, four: { atk: 3, leech: 0.12, maxHp: 6 } },
+  regen: { name: "Rễ Sống", two: { regen: 1 }, three: { maxHp: 8, regen: 2 }, four: { maxHp: 14, regen: 3 } },
+  tank: { name: "Thành Đồng", two: { def: 2 }, three: { def: 3, ward: 6 }, four: { def: 4, ward: 10, damageReduction: 0.04 } },
+  crit: { name: "Bão Tố", two: { crit: 8 }, three: { crit: 12, atk: 2 }, four: { crit: 18, atk: 3 } },
+  poison: { name: "Độc Xà", two: { poisonChance: 0.15 }, three: { poisonChance: 0.25, leech: 0.04 }, four: { poisonChance: 0.32, leech: 0.06 } },
+  burn: { name: "Tro Tàn", two: { atk: 2 }, three: { atk: 4, burnDamage: 2 }, four: { atk: 5, burnDamage: 4 } },
+  frost: { name: "Băng Kính", two: { def: 1 }, three: { freeze: 1, dodge: 8 }, four: { freeze: 1, dodge: 12, ward: 5 } },
+  gold: { name: "Tầm Bảo", two: { goldPct: 0.2 }, three: { goldPct: 0.35, crit: 5 }, four: { goldPct: 0.5, crit: 8 } },
+  dodge: { name: "Bóng Đêm", two: { dodge: 8 }, three: { dodge: 14, crit: 8 }, four: { dodge: 20, crit: 12 } },
+  echo: { name: "Hư Không", two: { cd: 1 }, three: { cd: 1, skillDamage: 0.15 }, four: { cd: 1, skillDamage: 0.22, maxMana: 8 } },
+  stagger: { name: "Khai Sơn", two: { stagger: 0.12 }, three: { atk: 2, stagger: 0.2 }, four: { atk: 4, stagger: 0.28 } },
   ward: { name: "Linh Hồn", two: { ward: 4 }, three: { ward: 8, regen: 1 }, four: { ward: 12, damageReduction: 0.06 } },
   ancient: { name: "Cổ Đại", two: { maxHp: 5 }, three: { def: 2, ward: 4 }, four: { skillDamage: 0.08, maxMana: 8 } }
 };
