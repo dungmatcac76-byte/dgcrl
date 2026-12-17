@@ -1444,7 +1444,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, fireTerrain: {}, fireWallTiles: {}, chasmTiles: new Set(), poisonRoomTiles: new Set(), portals: [], specialRooms: [], upStair: run.depth > 1 ? { x: START.x + 1, y: START.y } : null, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, fireTerrain: {}, fireWallTiles: {}, chasmTiles: new Set(), poisonRoomTiles: new Set(), poisonRoomDoorTiles: new Set(), portals: [], specialRooms: [], upStair: run.depth > 1 ? { x: START.x + 1, y: START.y } : null, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
   // Rare optional chambers sit behind a concealed wall tile and never block the main route.
   const secretRandom = grid.random || Math.random;
   if (!bossFloor && secretRandom() < 0.34) {
@@ -1719,6 +1719,7 @@ function buildFloor() {
           addSupplyCache("ward", 4);
         } else if (specialType === "poison") {
           for (const tile of chosen.tiles) currentFloor.poisonRoomTiles.add(`${tile.x},${tile.y}`);
+          currentFloor.poisonRoomDoorTiles.add(`${entry.x},${entry.y}`);
           const center = chooseBedTiles(chosen,1)[0] || {x:room.cx,y:room.cy};
           takeBed(room,center.x,center.y,{challengeId:roomId});
           addSupplyCache("antidote", 2);
@@ -4467,6 +4468,10 @@ function movePlayer(dx, dy) {
   if (hero.freeze > 0) { setMessage("Cơ thể bạn đang bị đóng băng, chưa thể di chuyển!"); completeTurn([...hero.cd]); return; }
   if (dx !== 0 || dy !== 0) hero.facing = { x: dx, y: dy };
   const x = hero.x + dx, y = hero.y + dy;
+  if (currentFloor.poisonRoomDoorTiles?.has(`${x},${y}`) && hero.poisonImmuneTurns <= 0) {
+    setMessage("Khí độc dày đặc chặn lối vào. Bạn cần tìm và uống đúng thuốc giải độc trước khi bước qua.");
+    return;
+  }
   if (isWall(x, y, hero.flyTurns > 0)) {
     setMessage("Bức tường chắn lối đi.");
     return;
@@ -4482,6 +4487,10 @@ function movePlayer(dx, dy) {
     const extraSteps = hero.moveRemainder >= 1 ? 1 : 0;
     for (let step = 0; step <= extraSteps; step++) {
       const nextX = hero.x + dx, nextY = hero.y + dy;
+      if (currentFloor.poisonRoomDoorTiles?.has(`${nextX},${nextY}`) && hero.poisonImmuneTurns <= 0) {
+        setMessage("Khí độc dày đặc chặn lối vào. Bạn cần tìm và uống đúng thuốc giải độc trước khi bước qua.");
+        break;
+      }
       if (isWall(nextX, nextY, hero.flyTurns > 0)) {
         if (step === 0) setMessage("Bức tường chắn lối đi.");
         break;
