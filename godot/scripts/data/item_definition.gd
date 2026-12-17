@@ -7,7 +7,7 @@ extends Resource
 @export_enum("common", "uncommon", "rare", "legend", "mythic") var rarity: String = "common"
 @export var description: String
 @export var stats: Dictionary = {}
-@export var passive_effects: Array[Dictionary] = []
+@export var passive_effects: Array = []
 @export var set_id: StringName
 @export var random_loot: bool = false
 @export var crafting_only: bool = false
