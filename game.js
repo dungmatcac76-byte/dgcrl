@@ -3037,7 +3037,7 @@ function revealVisible() {
   if (!currentFloor || !hero) return;
   for (let y = 0; y < MAP_HEIGHT; y++) {
     for (let x = 0; x < MAP_WIDTH; x++) {
-      if (isVisible(x, y) || distance({ x, y }, hero) <= 3) currentFloor.explored.add(`${x},${y}`);
+      if (isVisible(x, y)) currentFloor.explored.add(`${x},${y}`);
     }
   }
   // Hidden traps are not exposed by ordinary line of sight; the player must search.
