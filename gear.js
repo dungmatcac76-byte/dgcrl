@@ -94,11 +94,11 @@ const GEAR_UNIQUE_GROUPS = [
 ];
 
 const GEAR_STAT_LABELS = {
-  atk: "ATK", def: "GIÁP", maxHp: "HP tối đa", crit: "% chí mạng", dodge: "% né",
-  leech: "% hút máu", regen: "hồi HP/lượt", ward: "khiên", goldPct: "% vàng",
-  poisonChance: "% gây độc", fireDamage: "% sát thương lửa", fireResistance: "% kháng lửa",
-  skillDamage: "% sát thương kỹ năng", maxMana: "MP tối đa", manaRegen: "hồi MP/lượt",
-  cd: "giảm hồi chiêu", stagger: "% choáng", damageReduction: "% giảm sát thương"
+  atk: "ATK", def: "GIÁP", maxHp: "HP tối đa", crit: "chí mạng", dodge: "né tránh",
+  leech: "hút máu", regen: "hồi HP/lượt", ward: "khiên", goldPct: "vàng",
+  poisonChance: "gây độc", fireDamage: "sát thương lửa", fireResistance: "kháng lửa",
+  skillDamage: "sát thương kỹ năng", maxMana: "MP tối đa", manaRegen: "hồi MP/lượt",
+  cd: "giảm hồi chiêu", stagger: "% choáng", damageReduction: "giảm sát thương"
 };
 
 function gearHash(text) {
