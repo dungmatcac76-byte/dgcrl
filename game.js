@@ -604,14 +604,10 @@ function loadConsumableInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(USABLE_INVENTORY_KEY) || "null");
     if (!saved || saved.version !== 1 || !Array.isArray(saved.items)) return null;
-    const legacyIds = {
-      "use-key-common-01": "use-silverKey", "use-key-rare-01": "use-silverKey",
-      "use-identify-common-01": "use-identify", "use-identify-uncommon-01": "use-identify",
-      "use-identify-rare-01": "use-identify", "use-identify-legend-01": "use-identify",
-      "use-identify-mythic-01": "use-identify"
-    };
     const inventory = saved.items.flatMap(entry => {
-      const itemId = legacyIds[entry.id] || (/^use-ration-/.test(entry.id) ? "use-ration" : entry.id);
+      const itemId = /^use-key-/.test(entry.id) ? "use-silverKey"
+        : /^use-identify-/.test(entry.id) ? "use-identify"
+          : /^use-ration-/.test(entry.id) ? "use-ration" : entry.id;
       const definition = USABLE_ITEMS.find(item => item.id === itemId);
       return definition && Number.isSafeInteger(entry.count) && entry.count > 0
         ? [{ ...definition, count: Math.min(entry.count, 99), ...(definition.type === "blackKey" ? { usesRemaining: Math.max(1, Math.min(3, entry.usesRemaining || 3)) } : {}) }]
