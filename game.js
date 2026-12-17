@@ -1640,8 +1640,8 @@ function buildFloor() {
         const room = entry.room;
         const center = { x: room.cx, y: room.cy };
         const ideal = room.width >= room.height
-          ? Array.from({ length: count }, (_, i) => ({ x: room.cx + (i - (count - 1) / 2) * 2, y: room.cy }))
-          : Array.from({ length: count }, (_, i) => ({ x: room.cx, y: room.cy + (i - (count - 1) / 2) * 2 }));
+          ? Array.from({ length: count }, (_, i) => ({ x: room.cx + (i - (count - 1) / 2), y: room.cy }))
+          : Array.from({ length: count }, (_, i) => ({ x: room.cx, y: room.cy + (i - (count - 1) / 2) }));
         const valid = ideal.filter(tile => entry.tiles.some(open => open.x === tile.x && open.y === tile.y) &&
           !occupied.has(`${tile.x},${tile.y}`) && !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y));
         if (valid.length === count) return valid;
@@ -4788,7 +4788,7 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   if (hero.blockTurns > 0) { hero.blockTurns = 0; hero.blockReduction = 0; }
   if (hero.stickyTurns > 0) hero.stickyTurns--;
   if (hero.freeze > 0) hero.freeze--;
-  if (hero.flyTurns > 0) hero.flyTurns--;
+  if (hero.flyTurns > 0 && !(hero.flyTurns === 1 && currentFloor.chasmTiles?.has(`${hero.x},${hero.y}`))) hero.flyTurns--;
   if (hero.poisonImmuneTurns > 0) hero.poisonImmuneTurns--;
   tickHeroStatuses();
   tickEnemyStatuses();
