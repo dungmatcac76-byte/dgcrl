@@ -224,6 +224,7 @@ const SPRITES = {
     "..kk.kk.kk..",
     "............"
   ]},
+  briarMatriarch: { pal: { G: "#477a35", g: "#78ad43", y: "#d8e77a", r: "#8b3c36" }, rows: [".....GGGGGG.....","...GGggggggGG...","..GggGggggGggG..",".GgggggYYgggggG.",".GgggYgkkgYgggG.","..GggggggggggG..","...ggggrggggg...","..ggGGGGGGGGgg..",".ggGggggggggGgg.",".gGgggGggGgggGg.",".GggggggggggggG.","..GGggggggggGG..","...GG......GG...","..GGG......GGG..",".GG..........GG.","GG............GG"] },
   treantKing: { pal: { y: "#ffe46a" }, rows: [
     "....gGgggGg.....",
     "..ggGggggGgggg..",
@@ -244,6 +245,7 @@ const SPRITES = {
   ]},
 
   // ───────────── DESERT BIOME ─────────────
+  scarabRegent: { pal: { Y: "#e7c16b", y: "#b8873d", B: "#59452d", b: "#8b6334", r: "#d94b32" }, rows: ["......YYYY......","....YYBBBBYY....","...YBBBBBBBBY...","..YBBYYBBYYBBY..",".YBBBBrrrrBBBBY.","YYBBBBBBBBBBBBYY",".YbBBBBBBBBBBbY.","..bbBBBBBBBBbb..","..bbBbbBBbbBbb..",".bb..bb..bb..bb.","bb...bb..bb...bb","................"] },
   scorpion: { pal: {}, rows: [
     "..oo........",
     ".o..o.......",
@@ -348,6 +350,7 @@ const SPRITES = {
   ]},
 
   // ───────────── LIBRARY BIOME ─────────────
+  inkboundCurator: { pal: { P: "#34214f", p: "#7650a8", c: "#72d9d0", w: "#d7f5e9" }, rows: [".....PPPPPP.....","....PppppppP....","...PppccccppP...","..Pppckwwkc.pp..","..PpppccccpppP..","...PPppppppPP...","..PPPPPPPPPPPP..",".PPpPPPPPPPPpPP.",".PpppPPPPPPpppP.","..PppPPPPPPppP..","...PPppppppPP...","...PP......PP...","..PP........PP..",".PP..........PP.","PP............PP","................"] },
   book: { pal: {}, rows: [
     "............",
     "............",
@@ -452,6 +455,7 @@ const SPRITES = {
   ]},
 
   // ───────────── HELL BIOME ─────────────
+  cinderJuggernaut: { pal: { d: "#392b30", D: "#21171d", r: "#b73c32", R: "#f0783d", y: "#ffd16a" }, rows: ["....RR....RR....","...RrrR..RrrR...","..RrrrRRRRrrrR..","..RrrddddddrrR..",".RrrdDddDddDdrR.",".RddDyyddyyDddR.",".RddddrrrrddddR.","RRRddddddddddRRR",".RddddRRRRddddR.","..RdddrrrrdddR..","..RddDddddDddR...","...RddddddddR...","...RRddddddRR...","..DD..D..D..DD..",".DDD..D..D..DDD.","................"] },
   imp: { pal: { r: "#e0433a", R: "#7a1a24" }, rows: [
     "............",
     "...y....y...",
