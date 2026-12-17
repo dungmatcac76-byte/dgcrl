@@ -5390,6 +5390,8 @@ function describeDungeonTile(x, y) {
         "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
   const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
   if (event) {
+    // NPCs are characters, not map objects to inspect.
+    if (["mailman", "peddler", "blacksmith", "enchanter", "mercenary", "relicTrader"].includes(event.id)) return null;
     const eventInfo = {
       chest: ["Rương báu", "Một rương chứa phần thưởng. Nhấn E khi đứng cạnh để mở."],
       rareChest: ["Rương hiếm", "Rương có cơ hội chứa trang bị và vật phẩm có giá trị cao hơn."],
@@ -5556,7 +5558,7 @@ function canvasTileFromEvent(event) {
 }
 
 function handleCanvasExamine(event) {
-  if (!hero || gameEnded || overlayAction) return;
+  if (event.button !== 0 || !hero || gameEnded || overlayAction) return;
   if (throwAim) {
     const aim = canvasTileFromEvent(event);
     if (aim) throwAt(aim.x, aim.y);
