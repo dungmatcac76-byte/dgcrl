@@ -28,19 +28,78 @@ const GEAR_THEMES = [
   { name: "Linh Hồn", tag: "ward", colors: ["#75dbc4", "#276765", "#d6fff5"] }
 ];
 
-const GEAR_BASE_NAMES = {
-  helmet: ["Mũ", "Vương Miện", "Mặt Nạ", "Trùm Đầu", "Sừng", "Vòng Trán", "Nón", "Giáp Trán"],
-  armor: ["Áo Giáp", "Áo Choàng", "Giáp Tấm", "Chiến Bào", "Vảy Giáp", "Mantle", "Giáp Da", "Xích Giáp"],
-  boots: ["Ủng", "Hộ Chân", "Dép", "Giày", "Giáp Ống", "Bước Chân", "Băng Quấn", "Chiến Ngoa"],
-  accessory: ["Nhẫn", "Bùa Cổ", "Pháp Cầu", "Bùa Hộ Mệnh", "Di Vật", "Trâm Cài", "Tinh Thạch", "Ấn Chú"]
-};
-
-const GEAR_MODIFIERS = [
-  "Vô Danh", "Cổ Đại", "Lưu Đày", "Can Trường", "Rực Cháy", "Mộng Du", "Bất Khuất", "Lạc Lối",
-  "Thiên Thạch", "Hoàng Hôn", "Hắc Ám", "Bình Minh", "Linh Thiêng", "Hoang Dã", "Tĩnh Lặng", "Cuồng Phong"
+const GEAR_SET_DEFINITIONS = [
+  { id: "leech", name: "Huyết Nguyệt", rarity: "common", colors: ["#e34d56", "#741d34", "#ffb36b"] },
+  { id: "regen", name: "Rễ Sống", rarity: "common", colors: ["#79cf64", "#28583b", "#d0f18a"] },
+  { id: "tank", name: "Thành Đồng", rarity: "common", colors: ["#a6b0bd", "#4d586b", "#f0d47a"] },
+  { id: "crit", name: "Bão Tố", rarity: "common", colors: ["#7ad7ed", "#315e9c", "#e7f8ff"] },
+  { id: "poison", name: "Độc Xà", rarity: "common", colors: ["#a8e260", "#456426", "#e9c45d"] },
+  { id: "burn", name: "Tro Tàn", rarity: "common", colors: ["#ff8745", "#8d382d", "#ffd56d"] },
+  { id: "frost", name: "Băng Kính", rarity: "common", colors: ["#92d9ff", "#416baf", "#e8fbff"] },
+  { id: "gold", name: "Tầm Bảo", rarity: "common", colors: ["#f1d466", "#96702a", "#fff1a1"] },
+  { id: "dodge", name: "Bóng Đêm", rarity: "uncommon", colors: ["#ba8bf4", "#4b326f", "#ece0ff"] },
+  { id: "echo", name: "Hư Không", rarity: "uncommon", colors: ["#ef77cb", "#753e84", "#ffe4fa"] },
+  { id: "stagger", name: "Khai Sơn", rarity: "uncommon", colors: ["#e29b61", "#774733", "#ffe0a2"] },
+  { id: "ward", name: "Linh Hồn", rarity: "uncommon", colors: ["#75dbc4", "#276765", "#d6fff5"] },
+  { id: "ancient", name: "Cổ Đại", rarity: "uncommon", colors: ["#c5a56f", "#57452f", "#f5dfa7"] }
 ];
 
-const GEAR_COUNTS = { common: 220, uncommon: 150, rare: 90, legend: 40, mythic: 12 };
+const GEAR_SET_PROFILES = {
+  leech:   [{ atk: 1 }, { def: 1, maxHp: 3 }, { dodge: 1 }, { leech: 0.03 }],
+  regen:   [{ maxHp: 4 }, { def: 1, regen: 0.25 }, { regen: 0.5 }, { regen: 0.25 }],
+  tank:    [{ def: 1 }, { def: 2, maxHp: 3 }, { def: 1 }, { ward: 2 }],
+  crit:    [{ crit: 2 }, { atk: 1 }, { crit: 2 }, { crit: 2 }],
+  poison:  [{ poisonChance: 0.04 }, { def: 1 }, { dodge: 1 }, { poisonChance: 0.05 }],
+  burn:    [{ atk: 1 }, { atk: 1, def: 1 }, { atk: 1 }, { fireDamage: 0.03 }],
+  frost:   [{ def: 1 }, { def: 1, maxHp: 3 }, { dodge: 1 }, { ward: 2 }],
+  gold:    [{ goldPct: 0.05 }, { def: 1 }, { dodge: 1 }, { goldPct: 0.08 }],
+  dodge:   [{ dodge: 2 }, { def: 1 }, { dodge: 3 }, { crit: 2 }],
+  echo:    [{ maxMana: 3 }, { skillDamage: 0.03 }, { cd: 0.1 }, { manaRegen: 0.25 }],
+  stagger: [{ atk: 1 }, { atk: 1, def: 1 }, { atk: 1 }, { stagger: 0.05 }],
+  ward:    [{ ward: 2 }, { def: 1, ward: 2 }, { ward: 2 }, { ward: 3 }],
+  ancient: [{ maxHp: 4 }, { def: 1, maxMana: 3 }, { regen: 0.25 }, { ward: 2 }]
+};
+
+const GEAR_UNIQUE_GROUPS = [
+  { rarity: "rare", colors: ["#d7a75c", "#62452b", "#fff0a8"], models: ["visor", "scale", "treads", "relic"],
+    names: ["Mặt Nạ Kẻ Dẫn Đường", "Giáp Cát Lưu", "Ủng Gió Lạc Đường", "La Bàn Mặt Trời"],
+    stats: [{ crit: 3, dodge: 2 }, { def: 3, maxHp: 8 }, { dodge: 5 }, { goldPct: 0.12, crit: 2 }] },
+  { rarity: "rare", colors: ["#83b9a1", "#315c50", "#d6ffe4"], models: ["hood", "mantle", "wraps", "crystal"],
+    names: ["Mũ Trùm Rêu Biếc", "Áo Choàng Thủy Mạch", "Băng Quấn Suối Ngầm", "Thủy Tinh Sinh Trưởng"],
+    stats: [{ regen: 0.5, maxHp: 4 }, { def: 2, regen: 1 }, { dodge: 2, regen: 0.5 }, { maxHp: 8, regen: 0.5 }] },
+  { rarity: "rare", colors: ["#9aa7c8", "#424c69", "#e0e8ff"], models: ["circlet", "plate", "greaves", "seal"],
+    names: ["Vòng Trán Thiên Văn", "Giáp Phiến Lưu Tinh", "Hộ Chân Sao Băng", "Ấn Chú Quỹ Đạo"],
+    stats: [{ crit: 4 }, { def: 2, skillDamage: 0.05 }, { dodge: 3 }, { cd: 0.2, maxMana: 5 }] },
+  { rarity: "rare", colors: ["#c47b62", "#66352f", "#ffd4a2"], models: ["horns", "coat", "sabaton", "orb"],
+    names: ["Sừng Tro Đỏ", "Chiến Bào Lưu Đày", "Chiến Ngoa Tàn Hỏa", "Hỏa Châu Câm Lặng"],
+    stats: [{ atk: 2, fireResistance: 0.08 }, { def: 3, fireDamage: 0.06 }, { dodge: 2, fireResistance: 0.08 }, { fireDamage: 0.1, maxMana: 4 }] },
+  { rarity: "rare", colors: ["#70b9c5", "#28566b", "#d4fbff"], models: ["mask", "mail", "sandals", "brooch"],
+    names: ["Mặt Nạ Hải Triều", "Giáp Vảy Biển Sâu", "Dép San Hô", "Trâm Ngọc Thủy Triều"],
+    stats: [{ ward: 3, maxHp: 4 }, { def: 3, ward: 3 }, { dodge: 3 }, { ward: 5, regen: 0.5 }] },
+  { rarity: "rare", colors: ["#a58bc8", "#493b70", "#f0e2ff"], models: ["crown", "robe", "boots", "orb"],
+    names: ["Vương Miện Mắt Bão", "Pháp Bào Tâm Lốc", "Ủng Gió Xoáy", "Di Vật Tâm Phong"],
+    stats: [{ crit: 3, maxMana: 4 }, { def: 2, skillDamage: 0.07 }, { dodge: 4 }, { crit: 4, cd: 0.1 }] },
+  { rarity: "legend", colors: ["#d8a15b", "#69452b", "#fff0b0"], models: ["crown", "bastion", "greaves", "seal"],
+    names: ["Vương Miện Nhật Thực", "Giáp Vương Triều Tàn Quang", "Hộ Chân Hoàng Hôn", "Ấn Tín Nhật Thực"],
+    stats: [{ crit: 5, maxHp: 6 }, { def: 5, damageReduction: 0.04 }, { dodge: 5, atk: 1 }, { crit: 5, ward: 4 }] },
+  { rarity: "legend", colors: ["#8fc9e8", "#365a91", "#e4f8ff"], models: ["circlet", "robe", "steps", "crystal"],
+    names: ["Miện Thiên Không", "Pháp Y Thánh Tích", "Bước Chân Tầng Mây", "Tinh Thạch Thiên Khải"],
+    stats: [{ maxMana: 10, skillDamage: 0.08 }, { def: 3, ward: 5, skillDamage: 0.08 }, { dodge: 5, cd: 0.2 }, { maxMana: 12, manaRegen: 1 }] },
+  { rarity: "legend", colors: ["#bd8c83", "#59353c", "#ffe0c9"], models: ["horns", "dragonhide", "sabaton", "amulet"],
+    names: ["Sừng Long Cốt", "Giáp Vảy Cự Long", "Ủng Long Tích", "Tâm Ngọc Cự Long"],
+    stats: [{ atk: 3, def: 2 }, { def: 6, maxHp: 12 }, { atk: 2, dodge: 3 }, { maxHp: 10, fireResistance: 0.12 }] },
+  { rarity: "mythic", colors: ["#f1c86d", "#75502d", "#fff8c7"], models: ["crown", "vanguard", "sabaton", "relic"],
+    names: ["Miện Thiên Mệnh", "Giáp Khai Nguyên", "Thần Ngoa Vạn Giới", "Tâm Ấn Sáng Thế"],
+    stats: [{ crit: 7, maxMana: 10, maxHp: 8 }, { def: 8, maxHp: 22, damageReduction: 0.08 }, { atk: 3, dodge: 7, cd: 0.2 }, { ward: 10, skillDamage: 0.12, regen: 1 }] }
+];
+
+const GEAR_STAT_LABELS = {
+  atk: "ATK", def: "GIÁP", maxHp: "HP tối đa", crit: "% chí mạng", dodge: "% né",
+  leech: "% hút máu", regen: "hồi HP/lượt", ward: "khiên", goldPct: "% vàng",
+  poisonChance: "% gây độc", fireDamage: "% sát thương lửa", fireResistance: "% kháng lửa",
+  skillDamage: "% sát thương kỹ năng", maxMana: "MP tối đa", manaRegen: "hồi MP/lượt",
+  cd: "giảm hồi chiêu", stagger: "% choáng", damageReduction: "% giảm sát thương"
+};
 
 function gearHash(text) {
   let hash = 2166136261;
@@ -59,71 +118,65 @@ function gearRandom(seed) {
   };
 }
 
-const GEAR_RARITY_BY_ID = (() => {
-  const rarityPool = ITEM_RARITIES.flatMap(rarity => Array(GEAR_COUNTS[rarity.id]).fill(rarity.id));
-  const random = gearRandom(gearHash("adfb-gear-rarity-v1"));
-  for (let index = rarityPool.length - 1; index > 0; index--) {
-    const target = Math.floor(random() * (index + 1));
-    [rarityPool[index], rarityPool[target]] = [rarityPool[target], rarityPool[index]];
-  }
-  const rarityById = {};
-  let globalIndex = 0;
-  for (const slot of GEAR_SLOTS) {
-    for (let index = 0; index < 128; index++) {
-      rarityById[`gear-${slot.id}-${String(index + 1).padStart(3, "0")}`] = rarityPool[globalIndex++];
-    }
-  }
-  return Object.freeze(rarityById);
-})();
+function describeGearStats(stats) {
+  return Object.entries(stats).map(([key, value]) => {
+    const label = GEAR_STAT_LABELS[key] || key;
+    const percentage = ["crit", "dodge", "goldPct", "poisonChance", "fireDamage", "fireResistance", "skillDamage", "damageReduction"].includes(key);
+    const shown = percentage ? Math.round(value * (key === "crit" || key === "dodge" ? 1 : 100)) : value;
+    return \`\${shown > 0 ? "+" : ""}\${shown}\${percentage ? "%" : ""} \${label}\`;
+  }).join(" · ");
+}
 
-function makeGearItem(id, slot, index) {
-  const rarityId = GEAR_RARITY_BY_ID[id];
-  const rarity = ITEM_RARITIES.find(item => item.id === rarityId);
-  if (!rarity || !GEAR_SLOTS.some(item => item.id === slot)) {
-    throw new Error(`Unknown gear definition: ${id}`);
-  }
-  const theme = GEAR_THEMES[(index * 7 + slot.length * 3) % GEAR_THEMES.length];
-  const base = GEAR_BASE_NAMES[slot][index % GEAR_BASE_NAMES[slot].length];
-  const modifier = GEAR_MODIFIERS[Math.floor(index / GEAR_BASE_NAMES[slot].length) % GEAR_MODIFIERS.length];
-  const scale = rarity.power;
-  const roll = gearRandom(gearHash(id));
-  const stats = {};
-  const candidates = [
-    ["atk", 1.2], ["def", 1], ["maxHp", 3.2], ["crit", 1.8], ["dodge", 1.4],
-    ["leech", 0.025], ["regen", 0.25], ["ward", 1.3], ["goldPct", 0.05]
-  ];
-  const statCount = rarityId === "common" ? 1 : rarityId === "uncommon" ? 2 : 2 + Math.floor(roll() * 2);
-  const available = candidates.slice();
-  for (let candidateIndex = available.length - 1; candidateIndex > 0; candidateIndex--) {
-    const target = Math.floor(roll() * (candidateIndex + 1));
-    [available[candidateIndex], available[target]] = [available[target], available[candidateIndex]];
-  }
-  for (const [stat, amount] of available.slice(0, statCount)) {
-    const raw = amount * scale * (0.8 + roll() * 0.45);
-    stats[stat] = stat === "leech" || stat === "regen" || stat === "goldPct"
-      ? Number(raw.toFixed(2))
-      : Math.max(1, Math.round(raw));
-  }
-  const slotModels = GEAR_SLOTS.find(item => item.id === slot).models;
-  const slotIcon = slotModels[index % slotModels.length];
+function createGearItem({ id, slot, rarity, name, model, colors, stats, setId = null }) {
   return {
-    id, slot, rarity: rarityId, name: `${base} ${theme.name}`, affix: modifier,
-    theme: theme.tag, colors: theme.colors, model: slotIcon, stats,
-    description: Object.entries(stats).map(([key, value]) => `${key === "atk" ? "+" + value + " ATK" : key === "def" ? "+" + value + " GIÁP" : key === "maxHp" ? "+" + value + " HP" : key === "crit" ? "+" + value + "% CHÍ MẠNG" : key === "dodge" ? "+" + value + "% NÉ" : key === "leech" ? "+" + Math.round(value * 100) + "% HÚT MÁU" : key === "regen" ? "+" + value + " HỒI MÁU/LƯỢT" : key === "ward" ? "+" + value + " KHIÊN" : "+" + Math.round(value * 100) + "% VÀNG"}`).join(" · ")
+    id, slot, rarity, name, ...(setId ? { setId, theme: setId } : {}),
+    colors, model, stats, description: describeGearStats(stats)
   };
 }
 
 const GEAR_ITEMS = (() => {
-  const inventory = [];
-  for (const slot of GEAR_SLOTS) {
-    for (let index = 0; index < 128; index++) {
-      const id = `gear-${slot.id}-${String(index + 1).padStart(3, "0")}`;
-      inventory.push(makeGearItem(id, slot.id, index));
+  const items = [];
+  const slotOrder = GEAR_SLOTS.map(slot => slot.id);
+  for (let setIndex = 0; setIndex < GEAR_SET_DEFINITIONS.length; setIndex++) {
+    const set = GEAR_SET_DEFINITIONS[setIndex];
+    for (let index = 0; index < slotOrder.length; index++) {
+      const slot = slotOrder[index];
+      const slotLabel = ["Mũ", "Giáp", "Ủng", "Ấn"][index];
+      const model = GEAR_SLOTS[index].models[(index * 3 + setIndex) % GEAR_SLOTS[index].models.length];
+      const profile = GEAR_SET_PROFILES[set.id][index];
+      const scale = set.rarity === "uncommon" ? 1.25 : 1;
+      const stats = Object.fromEntries(Object.entries(profile).map(([key, value]) =>
+        [key, Number((value * scale).toFixed(2))]));
+      items.push(createGearItem({
+        id: \`set-\${set.id}-\${slot}\`, slot, rarity: set.rarity,
+        name: \`\${slotLabel} \${set.name}\`, model, colors: set.colors, stats, setId: set.id
+      }));
     }
   }
-  return inventory;
+  let uniqueIndex = 0;
+  for (const group of GEAR_UNIQUE_GROUPS) {
+    const scale = group.rarity === "rare" ? 1 : group.rarity === "legend" ? 1.25 : 1.55;
+    for (let index = 0; index < 4; index++) {
+      const slot = slotOrder[index];
+      const stats = Object.fromEntries(Object.entries(group.stats[index]).map(([key, value]) =>
+        [key, Number((value * scale).toFixed(2))]));
+      items.push(createGearItem({
+        id: \`unique-\${group.rarity}-\${String(++uniqueIndex).padStart(2, "0")}\`,
+        slot, rarity: group.rarity, name: group.names[index],
+        model: group.models[index], colors: group.colors, stats
+      }));
+    }
+  }
+  const counts = items.reduce((result, item) => {
+    result[item.rarity] = (result[item.rarity] || 0) + 1;
+    return result;
+  }, {});
+  if (items.length !== 92 || counts.common !== 32 || counts.uncommon !== 20 ||
+      counts.rare !== 24 || counts.legend !== 12 || counts.mythic !== 4) {
+    throw new Error(\`Unexpected core gear distribution: \${JSON.stringify(counts)}\`);
+  }
+  return items;
 })();
-
 GEAR_ITEMS.push(
 {id:"crafted-wolf-warden",craftedOnly:true,slot:"armor",rarity:"legend",name:"Giáp Hộ Vệ Bầy Sói",theme:"dodge",tag:"dodge",model:"scale",colors:["#6c6254","#24252a","#d7bd8a"],stats:{def:4,maxHp:12,dodge:5},visualEffect:"wolf",description:"+4 giáp · +12 HP · +5% né tránh"},
 {id:"crafted-venom-stalker",craftedOnly:true,slot:"armor",rarity:"legend",name:"Giáp Kẻ Săn Nọc",theme:"poison",tag:"poison",model:"leather",colors:["#7d9651","#26331f","#c8df79"],stats:{def:3,poisonResistance:0.25,dodge:3,atk:-1},visualEffect:"venom",description:"+3 giáp · +25% kháng độc · +3% né tránh · −1 ATK"},
