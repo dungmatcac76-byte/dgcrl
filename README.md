@@ -34,8 +34,8 @@ Open `index.html` in a browser. From the main menu choose **Vào trận**, selec
 - The dungeon camera follows the hero closely. Torch, fire, and crystal light reveal nearby rooms; the viewport, minimap, and animated pixel sprites keep exploration focused on the current room.
 - The HUD uses a dark, brass-trimmed pixel-RPG layout: character and passive panels sit to the left of the dungeon, with objectives, inventory, and log to the right; combat cards form a compact action bar beneath the map. Mobile layouts stack these regions for readability.
 - Enemies have animated idle, movement, and attack motions.
-- Procedural floors vary room footprints and corridor widths; narrow chokepoints, small chambers, larger junctions, and winding connections are mixed per floor. Rare optional secret chambers are carved behind concealed wall doors; searching can reveal the entrance, with a hidden chest and a chance of a guardian inside. Event placement reserves combat rooms, and a floor-generation safety check fills missing regular enemy spawns so ordinary floors cannot accidentally become empty. Hidden traps are placed using corridor topology and nearby encounter context rather than scattered uniformly. Normal vision does not reveal them: use Search (**F**) to detect nearby traps before stepping onto them. Trap placement is biome-weighted; scouting effects can reveal traps before entry.
-- Examine (**X**) lets you inspect an explored tile without spending a turn, including terrain, visible enemies, loot, events, and detected traps. This is designed as a low-friction information tool rather than a free map reveal.
+- Procedural floors include concealed secret chambers, hidden switches, and sleeping-quarters rooms with 2–3 beds. The sleeping quarters contain a small number of deliberately placed hidden traps several tiles inside the entrance; traps are not scattered across ordinary rooms. Searching can expose secret doors, hidden switches, and a concealed bed compartment, but it never reveals traps. Use a **Reveal** potion for traps.
+- **Searching / Examine (F):** press F to show six nearby tiles, press F again to search them, then click one tile to inspect its description. Hovering over tiles does nothing. This action does not consume a turn.
 - Hover or keyboard-focus the basic attack and skill cards to preview the exact target tiles or affected area on the dungeon map. The preview updates with the hero's facing and the selected skill.
 
 - The main menu includes seven persisted settings and credits the game to `dungmatcac76-byte`.
@@ -48,12 +48,12 @@ Codex discovery history is stored separately in `localStorage` under `adfb-grand
 
 This is a static site and can be deployed from the repository root on Netlify without a build command.
 
-- **X:** emit a brief cyan 3×3 scan pulse centered on the hero; it is a visual range marker, not a reveal effect.
+
 - Invisible traps are revealed only by the dedicated **Reveal** potion, not by scan/search. The Scout flask expands vision but does not expose traps.
 
 
 ## Examine địa hình
-Nhấn **F** để bật chế độ Examine, sau đó nhấp một ô trong vùng 3×3 quanh nhân vật. Bảng mô tả sẽ cho biết đó là tường, nền đá, cỏ, nước, lửa, vật phẩm, rương, bẫy đã lộ diện hay sinh vật. Examine không tiêu hao lượt; rê chuột lên bản đồ cũng hiện mô tả nhanh.
+Nhấn **F** để bật Searching, nhấn **F** lần nữa để quét sáu ô xung quanh, sau đó click một ô để xem mô tả. Rê chuột không kích hoạt mô tả; thao tác này không tiêu hao lượt.
 
 ## Thuốc chưa nhận diện
-Mỗi lượt chơi, màu của 12 loại thuốc được xáo lại. Thuốc lạ chỉ hiện màu dung dịch. Mọi loại đều **uống** hoặc **ném** (tầm 5 ô) được; hiệu ứng nhìn thấy được, chế tạo hoặc Cuộn Giấy Định Danh sẽ nhận diện loại thuốc đó.
+Mỗi lượt chơi, màu của 12 loại thuốc được xáo lại. Grand Codex chỉ hiển thị hai cỡ cho mỗi loại: **Mini** và **Grand**; mỗi cỡ có mô tả và hiệu lực riêng. Thuốc lạ chỉ hiện màu dung dịch cho đến khi được nhận diện.
