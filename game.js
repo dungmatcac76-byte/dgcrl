@@ -5444,7 +5444,7 @@ function searchCells() {
 function inspectDungeonTile(x, y) {
   if (!hero || !currentFloor) return;
   if (!searchMode || !searchPerformed || !searchCells().some(cell => hero.x + cell.x === x && hero.y + cell.y === y)) {
-    setMessage("Hãy nhấn F để bật Searching, nhấn F lần nữa để quét, rồi click một trong sáu ô.");
+    setMessage("Hãy nhấn F để bật Searching, nhấn F lần nữa để quét, rồi click một trong tám ô màu xanh quanh bạn.");
     return;
   }
   const info = describeDungeonTile(x, y);
