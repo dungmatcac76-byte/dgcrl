@@ -667,6 +667,12 @@ body.in-run .tree-core { border-color: #d7ad6d; }
   body.in-run .sidebar-left .passive-list span { font-size: 7px; }
 }
 @media (max-width: 760px) {
+  body.in-run .dungeon-frame > .log-panel {
+    top: auto;
+    right: 9px;
+    bottom: 9px;
+    width: 145px;
+  }
   body.in-run .game-layout { display: flex; flex-direction: column; }
   body.in-run .game-column { display: flex; flex-direction: column; }
   body.in-run .sidebar-left, body.in-run .sidebar-right { display: grid; }
@@ -1374,13 +1380,35 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
     height: 23px;
   }
 
-  body.in-run .log-panel {
+  /* The live log sits directly under the minimap and shares its footprint. */
+  body.in-run .dungeon-frame > .log-panel {
+    position: absolute;
+    z-index: 3;
+    top: 172px;
+    right: 9px;
+    width: 145px;
     min-height: 0;
+    box-sizing: border-box;
+    padding: 6px;
+    border: 2px ridge #92724a;
+    border-radius: 1px;
+    background: rgba(9, 8, 7, .94);
+    box-shadow: 0 4px 14px #000b;
   }
 
-  body.in-run #game-message {
-    margin-top: 5px;
+  body.in-run .dungeon-frame > .log-panel .panel-heading {
+    gap: 4px;
+    font-size: 7px;
+    white-space: nowrap;
+  }
+
+  body.in-run .dungeon-frame > .log-panel #game-message {
+    max-height: 76px;
+    margin: 5px 0 0;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
     font-size: 8px;
+    line-height: 1.35;
   }
 
   /* The legend becomes a small map key, not another content row. */
