@@ -67,8 +67,30 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
   }
 });
 
-const USABLE_ITEMS = CONSUMABLE_TYPES.flatMap((type, typeIndex) =>
-  CONSUMABLE_RARITIES.flatMap((rarity, rarityIndex) =>
+const POTION_TYPE_IDS = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "scout", "reveal", "purge"]);
+const POTION_SIZES = [
+  { id: "mini", name: "Mini", potency: 1, rarity: "common", description: "Dung tích nhỏ, hiệu lực cơ bản." },
+  { id: "grand", name: "Grand", potency: 1.9, rarity: "rare", description: "Dung tích lớn, hiệu lực mạnh hơn rõ rệt." }
+];
+
+const USABLE_ITEMS = CONSUMABLE_TYPES.flatMap((type, typeIndex) => {
+  if (POTION_TYPE_IDS.has(type.id)) {
+    return POTION_SIZES.map((size, sizeIndex) => ({
+      id: `use-${type.id}-${size.id}`,
+      type: type.id,
+      size: size.id,
+      name: `${size.name} ${type.name}`,
+      short: `${size.name} ${type.short}`,
+      rarity: size.rarity,
+      category: type.category,
+      color: type.color,
+      potency: size.potency,
+      magnitude: type.base * size.potency,
+      description: `${type.description} ${size.description}`,
+      modelSeed: typeIndex * 101 + sizeIndex * 17
+    }));
+  }
+  return CONSUMABLE_RARITIES.flatMap((rarity, rarityIndex) =>
     CONSUMABLE_SUFFIXES.map((suffix, suffixIndex) => {
       const potency = 1 + rarityIndex * 0.45 + (suffixIndex % 3) * 0.08;
       return {
@@ -85,8 +107,8 @@ const USABLE_ITEMS = CONSUMABLE_TYPES.flatMap((type, typeIndex) =>
         modelSeed: typeIndex * 101 + rarityIndex * 17 + suffixIndex
       };
     })
-  )
-);
+  );
+});
 
 function rollConsumableLoot(source, random = Math.random) {
   const table = CONSUMABLE_LOOT_TABLES[source];
