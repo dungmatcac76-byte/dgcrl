@@ -100,20 +100,20 @@
 
   function consumableChanceFor(source, item) {
     const table = CONSUMABLE_LOOT_TABLES[source];
-    if (!table || !table.typeWeights[item.type] || !table.rarityWeights[item.rarity]) return null;
+    if (!table || !table.typeWeights[item.type]) return null;
     const typeTotal = Object.values(table.typeWeights).reduce((sum, weight) => sum + weight, 0);
-    const rarityTotal = Object.values(table.rarityWeights).reduce((sum, weight) => sum + weight, 0);
     const potionType = item.size === "mini" || item.size === "grand";
+    const rarityTotal = Object.values(table.rarityWeights).reduce((sum, weight) => sum + weight, 0);
     const rarityWeight = potionType
       ? item.size === "grand"
         ? (table.rarityWeights.rare || 0) + (table.rarityWeights.legend || 0) + (table.rarityWeights.mythic || 0)
         : (table.rarityWeights.common || 0) + (table.rarityWeights.uncommon || 0)
-      : (table.rarityWeights[item.rarity] || 0);
+      : 1;
     const poolSize = USABLE_ITEMS.filter(candidate => candidate.type === item.type &&
-      (potionType ? candidate.size === item.size : candidate.rarity === item.rarity)).length;
-    if (!typeTotal || !rarityTotal || !poolSize || !rarityWeight) return null;
-    return table.chance * table.typeWeights[item.type] / typeTotal *
-      rarityWeight / rarityTotal / poolSize;
+      (potionType ? candidate.size === item.size : true)).length;
+    if (!typeTotal || !poolSize || (potionType && (!rarityTotal || !rarityWeight))) return null;
+    const sizeFactor = potionType ? rarityWeight / rarityTotal : 1;
+    return table.chance * table.typeWeights[item.type] / typeTotal * sizeFactor / poolSize;
   }
 
   function gearSourceInfo(source) {
@@ -179,7 +179,9 @@
           label: source === "chest" ? "Rương Thường" : source === "silverChest" ? "Rương Bạc" : "Rương Vàng",
           chance,
           quantity: `${table.quantity[0]}–${table.quantity[1]}`,
-          condition: `Một lượt chọn độc lập. Tỉ lệ tính từ trọng số loại (${item.type}), trọng số độ hiếm (${item.rarity}) và ${USABLE_ITEMS.filter(candidate => candidate.type === item.type && candidate.rarity === item.rarity).length} món cùng nhóm.`
+          condition: potionType
+            ? "Một lượt chọn độc lập. Tỉ lệ phụ thuộc trọng số loại thuốc, dung tích và số biến thể cùng dung tích."
+            : "Một lượt chọn độc lập. Vật phẩm này không có độ hiếm hoặc hậu tố; tỉ lệ phụ thuộc trọng số loại vật phẩm."
         });
       }
       for (const recipe of CONSUMABLE_RECIPES.filter(recipe => recipe.resultId === item.id)) {
