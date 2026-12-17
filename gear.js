@@ -106,6 +106,7 @@ function makeGearItem(id, slot, index) {
       ? Number(raw.toFixed(2))
       : Math.max(1, Math.round(raw));
   }
+  if (slot === "weapon") stats.atk = Math.max(stats.atk || 0, Math.round(3 * scale));
   const slotModels = GEAR_SLOTS.find(item => item.id === slot).models;
   const slotIcon = slotModels[index % slotModels.length];
   return {
