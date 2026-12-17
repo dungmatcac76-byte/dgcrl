@@ -62,7 +62,8 @@ const SYNERGIES = {
   dodge: { name: "Bóng Đêm", two: { dodge: 8 }, three: { dodge: 14, crit: 8 } },
   echo: { name: "Hư Không", two: { cd: 1 }, three: { cd: 1, skillDamage: 0.15 } },
   stagger: { name: "Khai Sơn", two: { stagger: 0.12 }, three: { atk: 2, stagger: 0.2 } },
-  ward: { name: "Linh Hồn", two: { ward: 4 }, three: { ward: 8, regen: 1 }, four: { ward: 12, damageReduction: 0.06 } }
+  ward: { name: "Linh Hồn", two: { ward: 4 }, three: { ward: 8, regen: 1 }, four: { ward: 12, damageReduction: 0.06 } },
+  ancient: { name: "Cổ Đại", two: { maxHp: 5 }, three: { def: 2, ward: 4 }, four: { skillDamage: 0.08, maxMana: 8 } }
 };
 
 const ui = {
@@ -2999,7 +3000,7 @@ function renderEquipment() {
     }
   }
   const active = Object.entries(synergyCounts()).filter(([, count]) => count >= 2)
-    .map(([tag, count]) => `${SYNERGIES[tag]?.name || tag} ${count >= 3 ? "III" : "II"}`);
+    .map(([tag, count]) => `${SYNERGIES[tag]?.name || tag} ${count >= 4 ? "IV" : count >= 3 ? "III" : "II"}`);
   ui.synergyText.textContent = active.length ? `CỘNG HƯỞNG: ${active.join(" · ")}` : `${itemInventory.length} vật phẩm trong túi · 92 trang bị trong loot pool`;
 }
 
