@@ -4973,6 +4973,7 @@ function grantAncientWarriorWeapon(event) {
   const blade = GEAR_ITEMS.find(item => item.id === "gear-ancient-cursed-blade");
   if (!blade) return false;
   if (!itemInventory.some(item => item.id === blade.id)) addItem(blade);
+  RPGCombatAnimation.emit("shadow", event.x, event.y, "#d8bd83", 7, { duration: 1000 });
   event.exhausted = true;
   event.dead = true;
   currentFloor.events = currentFloor.events.filter(entry => entry !== event);
