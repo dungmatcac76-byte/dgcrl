@@ -3724,12 +3724,31 @@ function cancelSkillAim() {
   render();
 }
 
+function skillAimFallbackTiles(index) {
+  if (!hero || !currentFloor) return [];
+  const id = classById(hero.classId).skills[index]?.id;
+  const range = id === "pierceShot" ? 7 + skillComboValue(id, "rangeBonus") : 5;
+  const tiles = [];
+  for (let y = Math.max(0, hero.y - range); y <= Math.min(MAP_HEIGHT - 1, hero.y + range); y++) {
+    for (let x = Math.max(0, hero.x - range); x <= Math.min(MAP_WIDTH - 1, hero.x + range); x++) {
+      const dx = x - hero.x, dy = y - hero.y;
+      const distanceInTiles = Math.max(Math.abs(dx), Math.abs(dy));
+      if (!distanceInTiles || distanceInTiles > range || isWall(x, y) || (!revealMap && !isVisible(x, y))) continue;
+      if (id === "pierceShot" && !(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) continue;
+      if (!skillAimHasLineOfSight(hero, { x, y })) continue;
+      tiles.push({ x, y });
+    }
+  }
+  return tiles;
+}
+
 function drawCombatTargetPreview() {
   if (!hero || !currentFloor) return;
   const ctx = ui.ctx;
   const isSkill = combatPreview?.type === "skill";
+  const aimedTiles = skillAim ? skillAimTiles(skillAim.index) : [];
   const tiles = skillAim
-    ? skillAimTiles(skillAim.index)
+    ? (aimedTiles.length ? aimedTiles : skillAimFallbackTiles(skillAim.index))
     : isSkill ? previewSkillTiles(combatPreview.index) : (() => {
       const target = monsterOnRay(1);
       return target ? [{ x: target.x, y: target.y }] : [{ x: hero.x + hero.facing.x, y: hero.y + hero.facing.y }];
@@ -5788,7 +5807,8 @@ function handleKey(event) {
   }
   if (!document.querySelector("#codex-root").hidden) return;
   if (key === "Escape" && skillAim) { cancelSkillAim(); return; }
-  if (skillAim) return;
+  const aimMovementKeys = ["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft", "w", "a", "s", "d"];
+  if (skillAim && !aimMovementKeys.includes(key)) return;
   if (key === "Escape" && throwAim) { cancelThrow(); return; }
   if (key === "Escape" && searchMode) {
     searchMode = false;
@@ -5822,6 +5842,8 @@ function handleKey(event) {
     event.preventDefault();
     // A held key generates repeated keydown events in browsers; one press must equal one turn.
     if (event.repeat) return;
+    // Moving while aiming cancels target selection instead of locking the player in place.
+    if (skillAim) cancelSkillAim();
     movePlayer(...directions[key]);
   } else if (key === "f") {
     searchNearby();
