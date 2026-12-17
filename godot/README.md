@@ -1,6 +1,6 @@
 # DGCRL Godot 4
 
-This folder contains the Godot migration workspace. The authoritative design and content source is the JavaScript development branch `dungmatcac76-byte-basic-dungeon-crawler`; this migration must preserve its gameplay and data instead of reviving the obsolete 512-item README.
+This folder contains the Godot migration workspace. The authoritative design and content source is the JavaScript development branch `dungmatcac76-byte-basic-dungeon-crawler`; this migration must preserve its gameplay and data instead of reviving the obsolete legacy item-count README.
 
 ## Authoritative data imported
 - `data/items/gear_catalog.json`: 92 random-loot gear items, 13 sets, 34 crafting-only armor definitions, 18 totems, loot tables and set effects.
