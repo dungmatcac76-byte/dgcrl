@@ -1513,7 +1513,8 @@ function buildFloor() {
     });
     occupied.add(`${point.x},${point.y}`);
     if (floorRandom() < 0.28) {
-      const guardTile = room.tiles.find(tile => tile.x !== point.x || tile.y !== point.y);
+      const guardTile = room.tiles.find(tile => (tile.x !== point.x || tile.y !== point.y) &&
+        (!switchTile || tile.x !== switchTile.x || tile.y !== switchTile.y));
       if (guardTile) {
         currentFloor.enemies.push(createMonster(monsterIds[Math.floor(floorRandom() * monsterIds.length)], guardTile.x, guardTile.y));
         occupied.add(`${guardTile.x},${guardTile.y}`);
@@ -4969,18 +4970,8 @@ function openEvent(event) {
 
 function grantAncientWarriorWeapon(event) {
   if (!event || event.exhausted) return false;
-  const blade = {
-    id: "gear-ancient-cursed-blade", slot: "weapon", rarity: "mythic",
-    name: "Cổ Kiếm Huyết Nguyền", model: "greatsword",
-    theme: "dodge", tag: "dodge",
-    colors: ["#8c344b", "#301b2a", "#f3c47b"],
-    stats: { atk: 9, crit: 7, critDamage: 0.28, physicalDamage: 0.12 },
-    description: "+9 ATK · +7% chí mạng · +28% sát thương chí mạng · +12% sát thương vật lý. Lời nguyền: giảm 18% giảm sát thương, đổi lại +55% sát thương chí mạng.",
-    affix: "Cổ Đại",
-    enchantments: [],
-    curses: [{ id: "glass-soul", acquiredAt: Date.now() }],
-    enhancementLevel: 0
-  };
+  const blade = GEAR_ITEMS.find(item => item.id === "gear-ancient-cursed-blade");
+  if (!blade) return false;
   if (!itemInventory.some(item => item.id === blade.id)) addItem(blade);
   event.exhausted = true;
   event.dead = true;
@@ -5009,7 +5000,10 @@ function renderEvent(event) {
   let actions = [];
   switch (event.id) {
     case "ancientWarrior": {
-      if (!event.quest) {
+      if (event.engaged) {
+        description = `Chiến binh đã bị khiêu chiến và không còn muốn trò chuyện. Sinh lực còn lại: ${event.hp ?? 48}/48. Hãy tiếp tục giao chiến bằng Space.`;
+        actions = [{ label: "TIẾP TỤC GIAO CHIẾN", detail: "Đóng lời thoại và quay lại trận đấu", run: closeOverlay }];
+      } else if (!event.quest) {
         description = "Một chiến binh cổ đại đứng lặng giữa căn phòng. Ông không chủ động tấn công. Nếu trò chuyện, ông sẽ giao một nhiệm vụ bí mật; nếu ra đòn trước, ông sẽ lập tức phản kháng.";
         actions = [{ label: "TRÒ CHUYỆN", detail: "Nhận một nhiệm vụ bí mật ngẫu nhiên", run: () => {
           const availableTargets = Object.entries(currentFloor.enemies
