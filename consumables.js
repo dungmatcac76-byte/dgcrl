@@ -7,7 +7,9 @@ const CONSUMABLE_TYPES = [
   { id: "smoke", name: "Thuốc Khói", short: "Khói", category: "rare-utility", color: ["#b395d8", "#49375f", "#e8d8ff"], base: 3, description: "Ném để ẩn thân trong khói; uống vào thì bạn mờ mắt, dễ đánh trượt." },
   { id: "cleanse", name: "Thuốc Thanh Tẩy", short: "Thanh Tẩy", category: "recovery", color: ["#7be0d0", "#246767", "#dffff3"], base: 1, description: "Xóa độc, bỏng, mù và hồi máu." },
   { id: "ward", name: "Thuốc Hộ Mệnh", short: "Hộ Mệnh", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." },
-  { id: "antidote", name: "Thuốc Giải Độc", short: "Giải Độc", category: "recovery", color: ["#a3c95c", "#405b2a", "#efffa8"], base: 1, description: "Loại bỏ độc tố khỏi cơ thể." },
+  { id: "antidote", name: "Thuốc Giải Độc", short: "Giải Độc", category: "recovery", color: ["#a3c95c", "#405b2a", "#efffa8"], base: 1, description: "Loại bỏ độc tố khỏi cơ thể và tạo miễn nhiễm độc trong thời gian ngắn." },
+  { id: "freeze", name: "Thuốc Đóng Băng", short: "Đóng Băng", category: "elemental", color: ["#8ce8ff", "#28658b", "#efffff"], base: 3, description: "Uống vào khiến bản thân bị đóng băng ngắn hạn. Ném ra tạo vụ nổ băng làm lạnh khu vực và dập tắt tường lửa." },
+  { id: "flight", name: "Thuốc Bay", short: "Bay", category: "rare-utility", color: ["#d9d5ff", "#6254a0", "#ffffff"], base: 8, description: "Uống vào cho phép bay qua vực sâu trong một khoảng thời gian. Ném gần bản thân cũng kích hoạt hiệu ứng bay." },
   { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để mở rộng tầm nhìn trong khu vực." },
   { id: "reveal", name: "Thuốc Reveal", short: "Reveal", category: "rare-utility", color: ["#65d9ff", "#214b72", "#e0fbff"], base: 4, description: "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn." },
   { id: "purge", name: "Dược Tẩy Uế", short: "Tẩy Uế", category: "recovery", color: ["#c6b8d9", "#57476c", "#f1e7ff"], base: 1, description: "Xóa độc, bỏng, mù và làm chậm." },
@@ -26,41 +28,41 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
     // Low baseline chance keeps potion drops meaningful across many combat rooms.
     chance: 0.10, quantity: [1, 1],
     rarityWeights: { common: 82, uncommon: 16, rare: 2, legend: 0, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, reveal: 1, ration: 2 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, freeze: 1, flight: 1, scout: 1, reveal: 1, ration: 2 }
   },
   boss: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 25, uncommon: 35, rare: 25, legend: 12, mythic: 3 },
-    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, identify: 1 }
+    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, identify: 1, freeze: 1, flight: 1 }
   },
   chest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1, freeze: 1, flight: 1 }
   },
   silverChest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 45, uncommon: 35, rare: 16, legend: 4, mythic: 0 },
-    typeWeights: { heal: 3, poison: 1, stun: 1, revive: 0.5, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 3, poison: 1, stun: 1, revive: 0.5, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1, freeze: 1, flight: 1 }
   },
   goldChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
-    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, grilledMeat: 3, soup: 3, identify: 1 }
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, grilledMeat: 3, soup: 3, identify: 1, freeze: 1, flight: 1 }
   },
   exploration: {
     chance: 0.18, quantity: [1, 1],
     rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
-    typeWeights: { heal: 3, cleanse: 2, ward: 2, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 3, cleanse: 2, ward: 2, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1, freeze: 1, flight: 1 }
   },
   milestone: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 10, uncommon: 50, rare: 30, legend: 9, mythic: 1 },
-    typeWeights: { heal: 2, cleanse: 2, ward: 2, antidote: 2, scout: 3, purge: 2, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 2, cleanse: 2, ward: 2, antidote: 2, scout: 3, purge: 2, grilledMeat: 2, soup: 2, identify: 1, freeze: 1, flight: 1 }
   }
 });
 
-const POTION_TYPE_IDS = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "scout", "reveal", "purge"]);
+const POTION_TYPE_IDS = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "freeze", "flight", "scout", "reveal", "purge"]);
 const POTION_SIZES = [
   { id: "mini", name: "Mini", potency: 1, rarity: "common", description: "Dung tích nhỏ, hiệu lực cơ bản." },
   { id: "grand", name: "Grand", potency: 1.9, rarity: "rare", description: "Dung tích lớn, hiệu lực mạnh hơn rõ rệt." }
