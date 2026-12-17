@@ -135,13 +135,14 @@ function shatterPotion(item, target) {
       finish(targets);
       if (distance(hero, target) <= 1) hero.burn = Math.max(hero.burn || 0, 2);
       igniteGrass(target);
-      return { identified: true, message: "Bình vỡ và bùng thành biển lửa!" };
+      return { identified: true, message: "Bình vỡ, lửa bùng lên trên sàn và bắt đầu lan rộng!" };
     }
     case "poison": {
       const targets = around(1);
       for (const enemy of targets) enemy.poison = Math.max(enemy.poison || 0, Math.min(9, Math.ceil(item.magnitude)));
       if (distance(hero, target) <= 1) hero.poison = Math.max(hero.poison || 0, 3);
-      return { identified: true, message: "Một đám khí xanh độc bốc lên!" };
+      createPoisonCloud(target, 1, 5);
+      return { identified: true, message: "Khí độc xanh tràn ra mặt sàn và bắt đầu lan rộng!" };
     }
     case "stun": {
       const targets = around(2);
@@ -174,7 +175,7 @@ function shatterPotion(item, target) {
 
 function startThrow(index, fromInventory = false) {
   const item = usableInventory[index];
-  if (!item || !isPotion(item) || gameEnded) return;
+  if (!item || (!isPotion(item) && item.type !== "rawMeat") || gameEnded) return;
   if (fromInventory) closeOverlay();
   searchMode = false;
   searchPerformed = false;
@@ -182,7 +183,9 @@ function startThrow(index, fromInventory = false) {
   if (searchHint) searchHint.hidden = true;
   throwAim = item.id;
   ui.canvas.style.cursor = "crosshair";
-  setMessage(`Ném ${consumableDisplayName(item)}: chọn một ô trong tầm ${THROW_RANGE} (Esc để hủy).`);
+  setMessage(item.type === "rawMeat"
+    ? `Ném ${consumableDisplayName(item)} vào ô đang cháy trong tầm ${THROW_RANGE} để nướng (Esc để hủy).`
+    : `Ném ${consumableDisplayName(item)}: chọn một ô trong tầm ${THROW_RANGE} (Esc để hủy).`);
 }
 
 function cancelThrow() {
