@@ -1,0 +1,1664 @@
+{
+  "schema_version": 1,
+  "source_branch": "dungmatcac76-byte-basic-dungeon-crawler",
+  "source_commit": "4957bd7da5903354eb280a5d5bb1ff784d715b8f",
+  "rarities": [
+    "common",
+    "uncommon",
+    "rare",
+    "legend",
+    "mythic"
+  ],
+  "slots": [
+    "helmet",
+    "armor",
+    "boots",
+    "accessory",
+    "totem"
+  ],
+  "stat_rules": {
+    "maxHp": {
+      "min": 1,
+      "max": 9999,
+      "round": "floor"
+    },
+    "atk": {
+      "min": 0,
+      "max": 999,
+      "round": "round"
+    },
+    "def": {
+      "min": 0,
+      "max": 999,
+      "round": "round"
+    },
+    "crit": {
+      "min": 0,
+      "max": 75,
+      "round": "round"
+    },
+    "critDamage": {
+      "min": 1,
+      "max": 4,
+      "round": "fraction"
+    },
+    "dodge": {
+      "min": 0,
+      "max": 75,
+      "round": "round"
+    },
+    "attackSpeed": {
+      "min": 0,
+      "max": 2,
+      "round": "fraction"
+    },
+    "moveSpeed": {
+      "min": 0.5,
+      "max": 2,
+      "round": "fraction"
+    },
+    "regen": {
+      "min": 0,
+      "max": 20,
+      "round": "fraction"
+    },
+    "maxMana": {
+      "min": 0,
+      "max": 999,
+      "round": "round"
+    },
+    "manaRegen": {
+      "min": 0,
+      "max": 20,
+      "round": "fraction"
+    },
+    "cooldownReduction": {
+      "min": 0,
+      "max": 0.4,
+      "round": "fraction"
+    },
+    "manaCost": {
+      "min": -0.75,
+      "max": 2,
+      "round": "fraction"
+    },
+    "physicalDamage": {
+      "min": -0.5,
+      "max": 2,
+      "round": "fraction"
+    },
+    "shadowDamage": {
+      "min": -0.5,
+      "max": 2,
+      "round": "fraction"
+    },
+    "fireDamage": {
+      "min": -0.5,
+      "max": 2,
+      "round": "fraction"
+    },
+    "iceDamage": {
+      "min": -0.5,
+      "max": 2,
+      "round": "fraction"
+    },
+    "lightningDamage": {
+      "min": -0.5,
+      "max": 2,
+      "round": "fraction"
+    },
+    "armorPenetration": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "elementalPenetration": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "damageReduction": {
+      "min": 0,
+      "max": 0.65,
+      "round": "fraction"
+    },
+    "physicalResistance": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "fireResistance": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "iceResistance": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "lightningResistance": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "shadowResistance": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "lifeSteal": {
+      "min": 0,
+      "max": 0.35,
+      "round": "fraction"
+    },
+    "lifeOnHit": {
+      "min": 0,
+      "max": 20,
+      "round": "fraction"
+    },
+    "healingBonus": {
+      "min": -0.5,
+      "max": 1,
+      "round": "fraction"
+    },
+    "statusChance": {
+      "min": 0,
+      "max": 0.75,
+      "round": "fraction"
+    },
+    "statusDuration": {
+      "min": 0,
+      "max": 5,
+      "round": "round"
+    }
+  },
+  "percent_stats": [
+    "attackSpeed",
+    "moveSpeed",
+    "cooldownReduction",
+    "physicalDamage",
+    "shadowDamage",
+    "fireDamage",
+    "iceDamage",
+    "lightningDamage",
+    "armorPenetration",
+    "elementalPenetration",
+    "damageReduction",
+    "physicalResistance",
+    "fireResistance",
+    "iceResistance",
+    "lightningResistance",
+    "shadowResistance",
+    "lifeSteal",
+    "healingBonus",
+    "statusChance",
+    "skillDamage",
+    "gold",
+    "goldPct",
+    "maxHpPct",
+    "manaCost"
+  ],
+  "archetypes": [
+    {
+      "id": "blood-reaper",
+      "name": "Huyết Nguyệt",
+      "stats": [
+        "leech",
+        "regen",
+        "lifeSteal",
+        "healingBonus"
+      ],
+      "tags": [
+        "leech",
+        "regen"
+      ]
+    },
+    {
+      "id": "shadow-assassin",
+      "name": "Bóng Đêm",
+      "stats": [
+        "crit",
+        "critDamage",
+        "dodge",
+        "shadowDamage"
+      ],
+      "tags": [
+        "dodge",
+        "crit"
+      ]
+    },
+    {
+      "id": "elemental-master",
+      "name": "Nguyên Tố",
+      "stats": [
+        "fireDamage",
+        "iceDamage",
+        "lightningDamage",
+        "elementalPenetration"
+      ],
+      "tags": [
+        "burn",
+        "frost",
+        "echo"
+      ]
+    },
+    {
+      "id": "iron-guardian",
+      "name": "Thành Đồng",
+      "stats": [
+        "def",
+        "maxHp",
+        "damageReduction",
+        "ward"
+      ],
+      "tags": [
+        "tank",
+        "ward"
+      ]
+    },
+    {
+      "id": "berserker",
+      "name": "Cuồng Chiến",
+      "stats": [
+        "atk",
+        "attackSpeed",
+        "crit"
+      ],
+      "tags": [
+        "burn",
+        "stagger"
+      ]
+    },
+    {
+      "id": "soul-summoner",
+      "name": "Triệu Hồn",
+      "stats": [
+        "maxMana",
+        "manaRegen",
+        "cooldownReduction",
+        "skillDamage"
+      ],
+      "tags": [
+        "echo",
+        "ward"
+      ]
+    }
+  ],
+  "cross_synergies": [
+    {
+      "id": "blood-tempo",
+      "name": "Huyết Tốc",
+      "requires": [
+        "lifeSteal",
+        "attackSpeed"
+      ],
+      "threshold": [
+        0.05,
+        0.1
+      ],
+      "bonus": {
+        "lifeOnHit": 1
+      }
+    },
+    {
+      "id": "fatal-precision",
+      "name": "Đòn Kết Liễu",
+      "requires": [
+        "crit",
+        "critDamage"
+      ],
+      "threshold": [
+        10,
+        0.25
+      ],
+      "bonus": {
+        "physicalDamage": 0.08
+      }
+    },
+    {
+      "id": "void-piercer",
+      "name": "Xuyên Bóng",
+      "requires": [
+        "shadowDamage",
+        "armorPenetration"
+      ],
+      "threshold": [
+        0.1,
+        0.1
+      ],
+      "bonus": {
+        "shadowDamage": 0.06
+      }
+    },
+    {
+      "id": "living-bulwark",
+      "name": "Pháo Đài Sinh Mệnh",
+      "requires": [
+        "maxHp",
+        "damageReduction"
+      ],
+      "threshold": [
+        8,
+        0.1
+      ],
+      "bonus": {
+        "healingBonus": 0.08
+      }
+    },
+    {
+      "id": "arcane-cycle",
+      "name": "Vòng Tuần Hoàn",
+      "requires": [
+        "maxMana",
+        "cooldownReduction"
+      ],
+      "threshold": [
+        8,
+        0.1
+      ],
+      "bonus": {
+        "manaRegen": 1
+      }
+    },
+    {
+      "id": "elemental-affliction",
+      "name": "Dị Thường Nguyên Tố",
+      "requires": [
+        "fireDamage",
+        "statusChance"
+      ],
+      "threshold": [
+        0.1,
+        0.15
+      ],
+      "bonus": {
+        "statusDuration": 1
+      }
+    }
+  ],
+  "enchantable_stats": {
+    "helmet": [
+      "maxHp",
+      "def",
+      "crit",
+      "cooldownReduction",
+      "maxMana",
+      "manaRegen"
+    ],
+    "armor": [
+      "maxHp",
+      "def",
+      "damageReduction",
+      "physicalResistance",
+      "fireResistance",
+      "iceResistance"
+    ],
+    "boots": [
+      "moveSpeed",
+      "dodge",
+      "attackSpeed",
+      "statusChance"
+    ],
+    "accessory": [
+      "atk",
+      "crit",
+      "critDamage",
+      "lifeSteal",
+      "shadowDamage",
+      "fireDamage",
+      "iceDamage",
+      "lightningDamage",
+      "armorPenetration",
+      "elementalPenetration",
+      "cooldownReduction"
+    ],
+    "totem": [
+      "atk",
+      "def",
+      "maxHp",
+      "lifeSteal",
+      "regen",
+      "goldPct"
+    ]
+  },
+  "enchant_tiers": [
+    {
+      "id": "common",
+      "weight": 52,
+      "min": 0.65,
+      "max": 1
+    },
+    {
+      "id": "uncommon",
+      "weight": 27,
+      "min": 0.9,
+      "max": 1.35
+    },
+    {
+      "id": "rare",
+      "weight": 15,
+      "min": 1.15,
+      "max": 1.75
+    },
+    {
+      "id": "epic",
+      "weight": 5,
+      "min": 1.5,
+      "max": 2.2
+    },
+    {
+      "id": "legendary",
+      "weight": 1,
+      "min": 1.9,
+      "max": 2.7
+    }
+  ],
+  "enchant_ranges": {
+    "atk": [
+      1,
+      4
+    ],
+    "def": [
+      1,
+      3
+    ],
+    "maxHp": [
+      3,
+      12
+    ],
+    "crit": [
+      2,
+      8
+    ],
+    "critDamage": [
+      0.08,
+      0.3
+    ],
+    "dodge": [
+      2,
+      7
+    ],
+    "attackSpeed": [
+      0.03,
+      0.12
+    ],
+    "moveSpeed": [
+      0.03,
+      0.12
+    ],
+    "regen": [
+      0.3,
+      1.5
+    ],
+    "goldPct": [
+      0.03,
+      0.12
+    ],
+    "maxMana": [
+      3,
+      12
+    ],
+    "manaRegen": [
+      0.3,
+      1.5
+    ],
+    "cooldownReduction": [
+      0.02,
+      0.1
+    ],
+    "damageReduction": [
+      0.02,
+      0.09
+    ],
+    "physicalResistance": [
+      0.04,
+      0.12
+    ],
+    "fireResistance": [
+      0.04,
+      0.12
+    ],
+    "iceResistance": [
+      0.04,
+      0.12
+    ],
+    "physicalDamage": [
+      0.04,
+      0.16
+    ],
+    "shadowDamage": [
+      0.04,
+      0.16
+    ],
+    "fireDamage": [
+      0.04,
+      0.16
+    ],
+    "iceDamage": [
+      0.04,
+      0.16
+    ],
+    "lightningDamage": [
+      0.04,
+      0.16
+    ],
+    "armorPenetration": [
+      0.03,
+      0.12
+    ],
+    "elementalPenetration": [
+      0.03,
+      0.12
+    ],
+    "lifeSteal": [
+      0.015,
+      0.07
+    ],
+    "lifeOnHit": [
+      0.5,
+      2
+    ],
+    "healingBonus": [
+      0.04,
+      0.16
+    ],
+    "statusChance": [
+      0.04,
+      0.15
+    ],
+    "statusDuration": [
+      1,
+      2
+    ]
+  },
+  "materials": [
+    {
+      "id": "scrap",
+      "name": "Mảnh Kim Loại",
+      "sprite": "gear",
+      "description": "Vật liệu cơ bản để rèn và cường hóa."
+    },
+    {
+      "id": "essence",
+      "name": "Tinh Chất Ma Thuật",
+      "sprite": "crystal",
+      "description": "Tinh chất dùng để phù phép trang bị."
+    },
+    {
+      "id": "rareOre",
+      "name": "Quặng Hiếm",
+      "sprite": "ore",
+      "description": "Quặng quý dùng cho trang bị cấp cao."
+    },
+    {
+      "id": "cursedAsh",
+      "name": "Tro Nguyền",
+      "sprite": "fire",
+      "description": "Tro tàn để tẩy lời nguyền."
+    },
+    {
+      "id": "slimeGel",
+      "name": "Gel Slime",
+      "sprite": "slime",
+      "description": "Chất kết dính lấy từ slime."
+    },
+    {
+      "id": "beastHide",
+      "name": "Da Thú",
+      "sprite": "hide",
+      "description": "Da thô từ goblin và thú nhỏ."
+    },
+    {
+      "id": "venomSac",
+      "name": "Túi Nọc",
+      "sprite": "poison",
+      "description": "Túi độc của rắn và bọ cạp."
+    },
+    {
+      "id": "chitin",
+      "name": "Giáp Xác Côn Trùng",
+      "sprite": "chitin",
+      "description": "Mảnh vỏ cứng từ côn trùng."
+    },
+    {
+      "id": "wolfPelt",
+      "name": "Da Sói",
+      "sprite": "hide",
+      "description": "Da sói dày, giữ nhiệt tốt."
+    },
+    {
+      "id": "sporeSac",
+      "name": "Túi Bào Tử",
+      "sprite": "spore",
+      "description": "Bào tử nấm có đặc tính ma thuật."
+    },
+    {
+      "id": "boarTusk",
+      "name": "Nanh Lợn Rừng",
+      "sprite": "fang",
+      "description": "Nanh chắc khỏe dùng gia cố giáp."
+    },
+    {
+      "id": "feather",
+      "name": "Lông Cánh",
+      "sprite": "feather",
+      "description": "Lông của quái vật bay."
+    },
+    {
+      "id": "bone",
+      "name": "Xương Cổ",
+      "sprite": "bone",
+      "description": "Xương từ xác sống."
+    },
+    {
+      "id": "ancientCloth",
+      "name": "Vải Liệm Cổ",
+      "sprite": "cloth",
+      "description": "Vải bọc của xác ướp."
+    },
+    {
+      "id": "thornFiber",
+      "name": "Sợi Gai",
+      "sprite": "thorn",
+      "description": "Sợi thực vật sắc bén."
+    },
+    {
+      "id": "burrowScale",
+      "name": "Vảy Độn Thổ",
+      "sprite": "scale",
+      "description": "Vảy cứng từ sâu cát."
+    },
+    {
+      "id": "arcanePage",
+      "name": "Trang Sách Ma",
+      "sprite": "page",
+      "description": "Mảnh giấy phép thuật."
+    },
+    {
+      "id": "wraithDust",
+      "name": "Bụi U Linh",
+      "sprite": "dust",
+      "description": "Tàn dư của linh hồn."
+    },
+    {
+      "id": "demonHorn",
+      "name": "Sừng Ác Quỷ",
+      "sprite": "horn",
+      "description": "Sừng quỷ chứa năng lượng hắc ám."
+    },
+    {
+      "id": "bossCore",
+      "name": "Lõi Trùm",
+      "sprite": "core",
+      "description": "Lõi năng lượng của boss."
+    },
+    {
+      "id": "goblinToken",
+      "name": "Nguyên Liệu Áo Da Kẻ Trộm Cỏ",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ goblin; dùng để rèn Áo Da Kẻ Trộm Cỏ."
+    },
+    {
+      "id": "snakeScale",
+      "name": "Nguyên Liệu Giáp Vảy Xà Độc",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ snake; dùng để rèn Giáp Vảy Xà Độc."
+    },
+    {
+      "id": "waspCarapace",
+      "name": "Nguyên Liệu Giáp Phiến Ong Bắp Cày",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ bee; dùng để rèn Giáp Phiến Ong Bắp Cày."
+    },
+    {
+      "id": "toxicCap",
+      "name": "Nguyên Liệu Áo Choàng Mũ Nấm Độc",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ mushroom; dùng để rèn Áo Choàng Mũ Nấm Độc."
+    },
+    {
+      "id": "boarPlate",
+      "name": "Nguyên Liệu Giáp Nanh Lợn Rừng",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ boar; dùng để rèn Giáp Nanh Lợn Rừng."
+    },
+    {
+      "id": "treantHeartwood",
+      "name": "Nguyên Liệu Giáp Tâm Mộc Cổ Thụ",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ treantKing; dùng để rèn Giáp Tâm Mộc Cổ Thụ."
+    },
+    {
+      "id": "scorpionShell",
+      "name": "Nguyên Liệu Giáp Mai Bọ Cạp",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ scorpion; dùng để rèn Giáp Mai Bọ Cạp."
+    },
+    {
+      "id": "vultureFeather",
+      "name": "Nguyên Liệu Áo Choàng Cánh Kền Kền",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ vulture; dùng để rèn Áo Choàng Cánh Kền Kền."
+    },
+    {
+      "id": "sunBone",
+      "name": "Nguyên Liệu Giáp Xương Cướp Cát",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ skeleton; dùng để rèn Giáp Xương Cướp Cát."
+    },
+    {
+      "id": "mummyLinen",
+      "name": "Nguyên Liệu Giáp Vải Liệm Sa Mạc",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ mummy; dùng để rèn Giáp Vải Liệm Sa Mạc."
+    },
+    {
+      "id": "cactusThorn",
+      "name": "Nguyên Liệu Giáp Gai Xương Rồng",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ cactus; dùng để rèn Giáp Gai Xương Rồng."
+    },
+    {
+      "id": "sandScale",
+      "name": "Nguyên Liệu Giáp Vảy Sâu Cát",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ sandworm; dùng để rèn Giáp Vảy Sâu Cát."
+    },
+    {
+      "id": "pharaohSigil",
+      "name": "Nguyên Liệu Giáp Hoàng Kim Bất Tử",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ pharaoh; dùng để rèn Giáp Hoàng Kim Bất Tử."
+    },
+    {
+      "id": "razorPage",
+      "name": "Nguyên Liệu Áo Giáp Trang Sách Sắc",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ book; dùng để rèn Áo Giáp Trang Sách Sắc."
+    },
+    {
+      "id": "livingInk",
+      "name": "Nguyên Liệu Áo Choàng Mực Sống",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ inkblob; dùng để rèn Áo Choàng Mực Sống."
+    },
+    {
+      "id": "candleWick",
+      "name": "Nguyên Liệu Giáp Tàn Lửa Nến",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ wisp; dùng để rèn Giáp Tàn Lửa Nến."
+    },
+    {
+      "id": "gargoyleShard",
+      "name": "Nguyên Liệu Giáp Đá Cánh Gác",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ gargoyle; dùng để rèn Giáp Đá Cánh Gác."
+    },
+    {
+      "id": "hauntedPlate",
+      "name": "Nguyên Liệu Giáp Rỗng Ám Ảnh",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ armor; dùng để rèn Giáp Rỗng Ám Ảnh."
+    },
+    {
+      "id": "archivistSeal",
+      "name": "Nguyên Liệu Giáp Ấn Thủ Thư Vô Diện",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ archivist; dùng để rèn Giáp Ấn Thủ Thư Vô Diện."
+    },
+    {
+      "id": "impEmber",
+      "name": "Nguyên Liệu Giáp Vảy Tiểu Quỷ",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ imp; dùng để rèn Giáp Vảy Tiểu Quỷ."
+    },
+    {
+      "id": "hellhoundFang",
+      "name": "Nguyên Liệu Giáp Nan Chó Địa Ngục",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ hellhound; dùng để rèn Giáp Nan Chó Địa Ngục."
+    },
+    {
+      "id": "emberCore",
+      "name": "Nguyên Liệu Giáp Lõi Tinh Linh Lửa",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ fireElemental; dùng để rèn Giáp Lõi Tinh Linh Lửa."
+    },
+    {
+      "id": "knightBone",
+      "name": "Nguyên Liệu Giáp Cốt Kỵ Sĩ",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ boneKnight; dùng để rèn Giáp Cốt Kỵ Sĩ."
+    },
+    {
+      "id": "lavaCore",
+      "name": "Nguyên Liệu Giáp Thạch Nham Dung Nham",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ lavaGolem; dùng để rèn Giáp Thạch Nham Dung Nham."
+    },
+    {
+      "id": "malgrathHeart",
+      "name": "Nguyên Liệu Giáp Tâm Hỏa Malgrath",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ demonLord; dùng để rèn Giáp Tâm Hỏa Malgrath."
+    },
+    {
+      "id": "mimicFang",
+      "name": "Nguyên Liệu Giáp Hàm Rương Ma",
+      "sprite": "material",
+      "description": "Nguyên liệu độc quyền rơi từ mimic; dùng để rèn Giáp Hàm Rương Ma."
+    }
+  ],
+  "craft_recipes": [
+    {
+      "id": "craft-iron-helm",
+      "name": "Mũ Thành Đồng",
+      "resultItemId": "gear-helmet-001",
+      "materials": {
+        "scrap": 4
+      },
+      "gold": 20,
+      "requiredDepth": 1
+    },
+    {
+      "id": "craft-vital-armor",
+      "name": "Giáp Rễ Sống",
+      "resultItemId": "gear-armor-001",
+      "materials": {
+        "scrap": 5,
+        "essence": 1
+      },
+      "gold": 35,
+      "requiredDepth": 2
+    },
+    {
+      "id": "craft-wind-boots",
+      "name": "Ủng Bước Gió",
+      "resultItemId": "gear-boots-001",
+      "materials": {
+        "scrap": 4,
+        "essence": 2
+      },
+      "gold": 40,
+      "requiredDepth": 3
+    },
+    {
+      "id": "craft-lucky-charm",
+      "name": "Bùa Tầm Bảo",
+      "resultItemId": "gear-accessory-001",
+      "materials": {
+        "essence": 3
+      },
+      "gold": 45,
+      "requiredDepth": 4
+    },
+    {
+      "id": "craft-boss-relic",
+      "name": "Di Vật Kẻ Chinh Phục",
+      "resultItemId": "gear-accessory-128",
+      "materials": {
+        "rareOre": 2,
+        "essence": 4
+      },
+      "gold": 100,
+      "requiredDepth": 8
+    },
+    {
+      "id": "craft-wolf-warden",
+      "name": "Giáp Hộ Vệ Bầy Sói",
+      "resultItemId": "crafted-wolf-warden",
+      "materials": {
+        "wolfPelt": 5,
+        "beastHide": 3,
+        "boarTusk": 1
+      },
+      "gold": 65,
+      "requiredDepth": 2
+    },
+    {
+      "id": "craft-venom-stalker",
+      "name": "Giáp Kẻ Săn Nọc",
+      "resultItemId": "crafted-venom-stalker",
+      "materials": {
+        "venomSac": 4,
+        "chitin": 3,
+        "slimeGel": 2
+      },
+      "gold": 85,
+      "requiredDepth": 4
+    },
+    {
+      "id": "craft-ashen-plate",
+      "name": "Giáp Tro Tàn",
+      "resultItemId": "crafted-ashen-plate",
+      "materials": {
+        "cursedAsh": 3,
+        "bossCore": 1,
+        "rareOre": 3
+      },
+      "gold": 140,
+      "requiredDepth": 8
+    },
+    {
+      "id": "craft-spore-mantle",
+      "name": "Áo Choàng Bào Tử",
+      "resultItemId": "crafted-spore-mantle",
+      "materials": {
+        "sporeSac": 4,
+        "arcanePage": 2,
+        "essence": 2
+      },
+      "gold": 105,
+      "requiredDepth": 6
+    },
+    {
+      "id": "recipe-crafted-slime-armor",
+      "name": "Áo Giáp Gel Ngưng Tụ",
+      "resultItemId": "crafted-slime-armor",
+      "materials": {
+        "slimeGel": 4
+      },
+      "gold": 54,
+      "requiredDepth": 1
+    },
+    {
+      "id": "recipe-crafted-goblin-armor",
+      "name": "Áo Da Kẻ Trộm Cỏ",
+      "resultItemId": "crafted-goblin-armor",
+      "materials": {
+        "goblinToken": 4
+      },
+      "gold": 54,
+      "requiredDepth": 1
+    },
+    {
+      "id": "recipe-crafted-snake-armor",
+      "name": "Giáp Vảy Xà Độc",
+      "resultItemId": "crafted-snake-armor",
+      "materials": {
+        "snakeScale": 4
+      },
+      "gold": 63,
+      "requiredDepth": 2
+    },
+    {
+      "id": "recipe-crafted-bee-armor",
+      "name": "Giáp Phiến Ong Bắp Cày",
+      "resultItemId": "crafted-bee-armor",
+      "materials": {
+        "waspCarapace": 4
+      },
+      "gold": 63,
+      "requiredDepth": 2
+    },
+    {
+      "id": "recipe-crafted-wolf-armor",
+      "name": "Giáp Da Sói Xám",
+      "resultItemId": "crafted-wolf-armor",
+      "materials": {
+        "wolfPelt": 4
+      },
+      "gold": 63,
+      "requiredDepth": 2
+    },
+    {
+      "id": "recipe-crafted-mushroom-armor",
+      "name": "Áo Choàng Mũ Nấm Độc",
+      "resultItemId": "crafted-mushroom-armor",
+      "materials": {
+        "toxicCap": 4
+      },
+      "gold": 72,
+      "requiredDepth": 3
+    },
+    {
+      "id": "recipe-crafted-boar-armor",
+      "name": "Giáp Nanh Lợn Rừng",
+      "resultItemId": "crafted-boar-armor",
+      "materials": {
+        "boarPlate": 4
+      },
+      "gold": 72,
+      "requiredDepth": 3
+    },
+    {
+      "id": "recipe-crafted-treantKing-armor",
+      "name": "Giáp Tâm Mộc Cổ Thụ",
+      "resultItemId": "crafted-treantKing-armor",
+      "materials": {
+        "treantHeartwood": 1,
+        "essence": 1
+      },
+      "gold": 81,
+      "requiredDepth": 4
+    },
+    {
+      "id": "recipe-crafted-scorpion-armor",
+      "name": "Giáp Mai Bọ Cạp",
+      "resultItemId": "crafted-scorpion-armor",
+      "materials": {
+        "scorpionShell": 4,
+        "essence": 1
+      },
+      "gold": 90,
+      "requiredDepth": 5
+    },
+    {
+      "id": "recipe-crafted-vulture-armor",
+      "name": "Áo Choàng Cánh Kền Kền",
+      "resultItemId": "crafted-vulture-armor",
+      "materials": {
+        "vultureFeather": 4,
+        "essence": 1
+      },
+      "gold": 90,
+      "requiredDepth": 5
+    },
+    {
+      "id": "recipe-crafted-skeleton-armor",
+      "name": "Giáp Xương Cướp Cát",
+      "resultItemId": "crafted-skeleton-armor",
+      "materials": {
+        "sunBone": 4,
+        "essence": 1
+      },
+      "gold": 99,
+      "requiredDepth": 6
+    },
+    {
+      "id": "recipe-crafted-mummy-armor",
+      "name": "Giáp Vải Liệm Sa Mạc",
+      "resultItemId": "crafted-mummy-armor",
+      "materials": {
+        "mummyLinen": 4,
+        "essence": 1
+      },
+      "gold": 99,
+      "requiredDepth": 6
+    },
+    {
+      "id": "recipe-crafted-cactus-armor",
+      "name": "Giáp Gai Xương Rồng",
+      "resultItemId": "crafted-cactus-armor",
+      "materials": {
+        "cactusThorn": 4,
+        "essence": 1
+      },
+      "gold": 108,
+      "requiredDepth": 7
+    },
+    {
+      "id": "recipe-crafted-sandworm-armor",
+      "name": "Giáp Vảy Sâu Cát",
+      "resultItemId": "crafted-sandworm-armor",
+      "materials": {
+        "sandScale": 4,
+        "essence": 1
+      },
+      "gold": 108,
+      "requiredDepth": 7
+    },
+    {
+      "id": "recipe-crafted-pharaoh-armor",
+      "name": "Giáp Hoàng Kim Bất Tử",
+      "resultItemId": "crafted-pharaoh-armor",
+      "materials": {
+        "pharaohSigil": 1,
+        "essence": 1
+      },
+      "gold": 117,
+      "requiredDepth": 8
+    },
+    {
+      "id": "recipe-crafted-book-armor",
+      "name": "Áo Giáp Trang Sách Sắc",
+      "resultItemId": "crafted-book-armor",
+      "materials": {
+        "razorPage": 4,
+        "essence": 1
+      },
+      "gold": 126,
+      "requiredDepth": 9
+    },
+    {
+      "id": "recipe-crafted-inkblob-armor",
+      "name": "Áo Choàng Mực Sống",
+      "resultItemId": "crafted-inkblob-armor",
+      "materials": {
+        "livingInk": 4,
+        "essence": 1
+      },
+      "gold": 126,
+      "requiredDepth": 9
+    },
+    {
+      "id": "recipe-crafted-wisp-armor",
+      "name": "Giáp Tàn Lửa Nến",
+      "resultItemId": "crafted-wisp-armor",
+      "materials": {
+        "candleWick": 4,
+        "essence": 1
+      },
+      "gold": 135,
+      "requiredDepth": 10
+    },
+    {
+      "id": "recipe-crafted-ghost-armor",
+      "name": "Giáp U Linh Thủ Thư",
+      "resultItemId": "crafted-ghost-armor",
+      "materials": {
+        "wraithDust": 4,
+        "essence": 1
+      },
+      "gold": 135,
+      "requiredDepth": 10
+    },
+    {
+      "id": "recipe-crafted-gargoyle-armor",
+      "name": "Giáp Đá Cánh Gác",
+      "resultItemId": "crafted-gargoyle-armor",
+      "materials": {
+        "gargoyleShard": 4,
+        "essence": 1
+      },
+      "gold": 144,
+      "requiredDepth": 11
+    },
+    {
+      "id": "recipe-crafted-armor-armor",
+      "name": "Giáp Rỗng Ám Ảnh",
+      "resultItemId": "crafted-armor-armor",
+      "materials": {
+        "hauntedPlate": 4,
+        "essence": 1
+      },
+      "gold": 144,
+      "requiredDepth": 11
+    },
+    {
+      "id": "recipe-crafted-archivist-armor",
+      "name": "Giáp Ấn Thủ Thư Vô Diện",
+      "resultItemId": "crafted-archivist-armor",
+      "materials": {
+        "archivistSeal": 1,
+        "essence": 1
+      },
+      "gold": 153,
+      "requiredDepth": 12
+    },
+    {
+      "id": "recipe-crafted-imp-armor",
+      "name": "Giáp Vảy Tiểu Quỷ",
+      "resultItemId": "crafted-imp-armor",
+      "materials": {
+        "impEmber": 4,
+        "essence": 1
+      },
+      "gold": 162,
+      "requiredDepth": 13
+    },
+    {
+      "id": "recipe-crafted-hellhound-armor",
+      "name": "Giáp Nan Chó Địa Ngục",
+      "resultItemId": "crafted-hellhound-armor",
+      "materials": {
+        "hellhoundFang": 4,
+        "essence": 1
+      },
+      "gold": 162,
+      "requiredDepth": 13
+    },
+    {
+      "id": "recipe-crafted-fireElemental-armor",
+      "name": "Giáp Lõi Tinh Linh Lửa",
+      "resultItemId": "crafted-fireElemental-armor",
+      "materials": {
+        "emberCore": 4,
+        "essence": 1
+      },
+      "gold": 171,
+      "requiredDepth": 14
+    },
+    {
+      "id": "recipe-crafted-boneKnight-armor",
+      "name": "Giáp Cốt Kỵ Sĩ",
+      "resultItemId": "crafted-boneKnight-armor",
+      "materials": {
+        "knightBone": 4,
+        "essence": 1
+      },
+      "gold": 171,
+      "requiredDepth": 14
+    },
+    {
+      "id": "recipe-crafted-demon-armor",
+      "name": "Giáp Sừng Ác Quỷ",
+      "resultItemId": "crafted-demon-armor",
+      "materials": {
+        "demonHorn": 4,
+        "essence": 1
+      },
+      "gold": 180,
+      "requiredDepth": 15
+    },
+    {
+      "id": "recipe-crafted-lavaGolem-armor",
+      "name": "Giáp Thạch Nham Dung Nham",
+      "resultItemId": "crafted-lavaGolem-armor",
+      "materials": {
+        "lavaCore": 4,
+        "essence": 1
+      },
+      "gold": 180,
+      "requiredDepth": 15
+    },
+    {
+      "id": "recipe-crafted-demonLord-armor",
+      "name": "Giáp Tâm Hỏa Malgrath",
+      "resultItemId": "crafted-demonLord-armor",
+      "materials": {
+        "malgrathHeart": 1,
+        "essence": 1
+      },
+      "gold": 189,
+      "requiredDepth": 16
+    },
+    {
+      "id": "recipe-crafted-mimic-armor",
+      "name": "Giáp Hàm Rương Ma",
+      "resultItemId": "crafted-mimic-armor",
+      "materials": {
+        "mimicFang": 4
+      },
+      "gold": 54,
+      "requiredDepth": 1
+    }
+  ],
+  "curses": [
+    {
+      "id": "frail-soul",
+      "name": "Linh Hồn Mong Manh",
+      "severity": "severe",
+      "negativeEffects": {
+        "maxHpPct": -0.18
+      },
+      "positiveEffects": {
+        "maxMana": 8
+      },
+      "cleanseCost": 110,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "weakened-body",
+      "name": "Thân Thể Suy Yếu",
+      "severity": "moderate",
+      "negativeEffects": {
+        "def": -2
+      },
+      "positiveEffects": {
+        "atk": 2
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "blood-debt",
+      "name": "Nợ Máu",
+      "severity": "moderate",
+      "negativeEffects": {
+        "regen": -1
+      },
+      "positiveEffects": {
+        "leech": 0.06
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "heavy-burden",
+      "name": "Gánh Nặng",
+      "severity": "moderate",
+      "negativeEffects": {
+        "moveSpeed": -0.12
+      },
+      "positiveEffects": {
+        "def": 2
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "fragile-mind",
+      "name": "Tâm Trí Rạn Vỡ",
+      "severity": "moderate",
+      "negativeEffects": {
+        "maxMana": -6
+      },
+      "positiveEffects": {
+        "crit": 5
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "hollow-vitality",
+      "name": "Sinh Lực Rỗng",
+      "severity": "major",
+      "negativeEffects": {
+        "maxHpPct": -0.12
+      },
+      "positiveEffects": {
+        "healingBonus": 0.2
+      },
+      "cleanseCost": 75,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "diminished-edge",
+      "name": "Lưỡi Cùn",
+      "severity": "minor",
+      "negativeEffects": {
+        "atk": -2
+      },
+      "positiveEffects": {
+        "def": 1
+      },
+      "cleanseCost": 25,
+      "cleanseMaterials": {
+        "cursedAsh": 1
+      }
+    },
+    {
+      "id": "broken-fortune",
+      "name": "Vận Mệnh Vỡ",
+      "severity": "moderate",
+      "negativeEffects": {
+        "crit": -6
+      },
+      "positiveEffects": {
+        "critDamage": 0.3
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "fading-shadow",
+      "name": "Bóng Mờ",
+      "severity": "moderate",
+      "negativeEffects": {
+        "shadowDamage": -0.15
+      },
+      "positiveEffects": {
+        "physicalDamage": 0.15
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "sealed-power",
+      "name": "Phong Ấn Sức Mạnh",
+      "severity": "major",
+      "negativeEffects": {
+        "skillDamage": -0.2
+      },
+      "positiveEffects": {
+        "maxHp": 10
+      },
+      "cleanseCost": 75,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "unstable-enchantment",
+      "name": "Phù Phép Bất Ổn",
+      "severity": "moderate",
+      "negativeEffects": {
+        "crit": -4
+      },
+      "positiveEffects": {
+        "atk": 2
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "corrupted-defense",
+      "name": "Phòng Ngự Tha Hóa",
+      "severity": "moderate",
+      "negativeEffects": {
+        "physicalResistance": -0.15
+      },
+      "positiveEffects": {
+        "fireResistance": 0.12
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "blood-hunger",
+      "name": "Cơn Đói Máu",
+      "severity": "moderate",
+      "negativeEffects": {
+        "regen": -1
+      },
+      "positiveEffects": {
+        "lifeSteal": 0.08
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "berserkers-debt",
+      "name": "Món Nợ Cuồng Chiến",
+      "severity": "major",
+      "negativeEffects": {
+        "damageReduction": -0.12
+      },
+      "positiveEffects": {
+        "atk": 3
+      },
+      "cleanseCost": 75,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "soul-drain",
+      "name": "Linh Hồn Cạn Kiệt",
+      "severity": "moderate",
+      "negativeEffects": {
+        "maxMana": -8
+      },
+      "positiveEffects": {
+        "manaRegen": 1.5
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "shadow-pursuit",
+      "name": "Săn Đuổi Bóng Tối",
+      "severity": "moderate",
+      "negativeEffects": {
+        "physicalDamage": -0.08
+      },
+      "positiveEffects": {
+        "shadowDamage": 0.18
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "last-stand",
+      "name": "Trận Cuối",
+      "severity": "moderate",
+      "negativeEffects": {
+        "atk": -1
+      },
+      "positiveEffects": {
+        "damageReduction": 0.1
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "echoing-pain",
+      "name": "Dư Âm Đau Đớn",
+      "severity": "major",
+      "negativeEffects": {
+        "damageReduction": -0.1
+      },
+      "positiveEffects": {
+        "skillDamage": 0.18
+      },
+      "cleanseCost": 75,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "crimson-pact",
+      "name": "Khế Ước Đỏ",
+      "severity": "severe",
+      "negativeEffects": {
+        "maxHpPct": -0.22
+      },
+      "positiveEffects": {
+        "lifeSteal": 0.14
+      },
+      "cleanseCost": 110,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "glass-soul",
+      "name": "Linh Hồn Thủy Tinh",
+      "severity": "severe",
+      "negativeEffects": {
+        "damageReduction": -0.18
+      },
+      "positiveEffects": {
+        "critDamage": 0.55
+      },
+      "cleanseCost": 110,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "greedy-fortune",
+      "name": "Tài Lộc Tham Lam",
+      "severity": "moderate",
+      "negativeEffects": {
+        "salvageYield": -0.25
+      },
+      "positiveEffects": {
+        "goldPct": 0.25
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "unstable-soul",
+      "name": "Linh Hồn Bất Ổn",
+      "severity": "major",
+      "negativeEffects": {
+        "manaCost": 0.25
+      },
+      "positiveEffects": {
+        "skillDamage": 0.22
+      },
+      "cleanseCost": 75,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "cursed-momentum",
+      "name": "Đà Nguyền",
+      "severity": "moderate",
+      "negativeEffects": {
+        "dodge": -5
+      },
+      "positiveEffects": {
+        "attackSpeed": 0.1
+      },
+      "cleanseCost": 45,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    },
+    {
+      "id": "eternal-burden",
+      "name": "Gánh Nặng Vĩnh Cửu",
+      "severity": "severe",
+      "negativeEffects": {
+        "atk": -3
+      },
+      "positiveEffects": {
+        "def": 5
+      },
+      "cleanseCost": 110,
+      "cleanseMaterials": {
+        "cursedAsh": 2,
+        "essence": 1
+      }
+    }
+  ],
+  "enchant_rng": {}
+}
