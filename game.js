@@ -119,9 +119,6 @@ const ui = {
   passiveName: document.querySelector("#passive-name"),
   passivePros: document.querySelector("#passive-pros"),
   passiveCon: document.querySelector("#passive-con"),
-  objective: document.querySelector("#objective-text"),
-  threats: document.querySelector("#threat-priorities"),
-  progress: document.querySelector("#floor-progress"),
   message: document.querySelector("#game-message"),
   abandon: document.querySelector("#abandon-button"),
   potionButton: document.querySelector("#potion-button"),
@@ -1638,11 +1635,6 @@ function buildFloor() {
   ui.floorSubtitle.textContent = biome.subtitle;
   ui.biomeName.textContent = biome.name.toLocaleUpperCase("vi");
   ui.depth.textContent = `${floorDepth()} / 40`;
-  ui.objective.textContent = bossFloor
-    ? `Đánh bại ${MONSTERS[biome.boss].name}, sau đó tìm cửa thoát.`
-    : miniBossFloor ? `Đánh bại thủ lĩnh ${MONSTERS[biome.boss].name} hoặc rút lui qua cửa thoát.`
-      : "Đánh bại quái vật, khám phá sự kiện và tìm cửa thoát.";
-  ui.progress.textContent = `DUNGEON ${run.biomeIndex + 1}-${run.floorIndex + 1}`;
   setMessage(bossFloor ? `TRÙM TẦNG 10 · ${MONSTERS[biome.boss].name} đang chờ phía trước.` : miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[biome.boss].name} đang canh giữ một căn phòng.` : `${biome.name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`);
   revealVisible();
 }
@@ -1697,12 +1689,12 @@ function enemyIntent(enemy) {
 }
 
 function renderThreatPriorities() {
-  if (!ui.threats) return;
   const visibleEnemies = currentFloor.enemies
     .filter(enemy => distance(enemy, hero) <= 8 && isVisible(enemy.x, enemy.y));
   if (typeof RPGCodex !== "undefined") {
     for (const enemy of visibleEnemies) RPGCodex.encounterMonster(enemy.id, enemy.animationSeed);
   }
+  if (!ui.threats) return;
   const threats = visibleEnemies
     .map(enemy => ({ enemy, threat: enemyThreat(enemy), dist: distance(enemy, hero) }))
     .sort((a, b) => b.threat.score - a.threat.score || a.dist - b.dist)
@@ -2930,7 +2922,6 @@ function openCharacterStats() {
 function render() {
   if (!hero || !run || !currentFloor) return;
   drawMap();
-  renderEquipment();
   const heroClass = classById(hero.classId);
   SpriteCache.portrait(ui.portrait, heroClass.sprite, 4);
   SpriteCache.portrait(ui.potionIcon, "potion", 1);
@@ -3016,11 +3007,6 @@ function render() {
     ui.touchPotion.title = qPotion ? consumableDisplayDescription(qPotion) : "Gán một bình thuốc vào ô số 3 trong túi đồ.";
   }
   renderUsableCards();
-  if (hero.mercenary) {
-    ui.objective.dataset.mercenary = `Đồng hành: ${hero.mercenary.name} · ${classById(hero.mercenary.classId).name} · ${hero.mercenary.gear.name}`;
-  } else {
-    delete ui.objective.dataset.mercenary;
-  }
 }
 
 function renderUsableCards() {
