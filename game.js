@@ -725,7 +725,7 @@ function collectLootDrop(drop) {
   currentFloor.loot = currentFloor.loot.filter(item => item !== drop);
   const itemName = drop.kind === "consumable" ? consumableDisplayName(drop.item) : gearDisplayName(drop.item, drop.mystery);
   const quantity = drop.kind === "consumable" ? ` ×${drop.amount}` : "";
-  const rarity = drop.item.rarity || "common";
+  const rarity = drop.mystery ? "common" : drop.item.rarity || "common";
   setMessage(`Nhặt được ${itemName}${quantity}.`);
   addLootNotification(`${itemName}${quantity}`, rarity);
   RPGCombatAnimation.play(hero, "special", {
