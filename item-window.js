@@ -32,8 +32,12 @@ function openConsumableWindow(itemId, fromInventory = false) {
     actions.push({ label: "NÉM", run: () => startThrow(indexNow(), fromInventory) });
     const scroll = usableInventory.find(entry => entry.type === "identify");
     if (scroll && isMysteryPotion(item)) actions.push({ label: "ĐỊNH DANH", run: () => useConsumable(usableInventory.indexOf(scroll), fromInventory, "use", null, item.type) });
+  } else if (item.type === "rawMeat") {
+    actions.push({ label: "NÉM VÀO LỬA ĐỂ NƯỚNG", run: () => startThrow(indexNow(), fromInventory) });
+  } else if (item.category === "food") {
+    actions.push({ label: "ĂN", run: () => useConsumable(indexNow(), fromInventory, "eat") });
   } else {
-    actions.push({ label: "DÙNG", run: () => useConsumable(indexNow(), fromInventory) });
+    actions.push({ label: "DÙNG", run: () => useConsumable(indexNow(), fromInventory, "use") });
   }
   if (fromInventory) actions.push({ label: "GÁN PHÍM", run: () => {
     const empty = quickSlots.findIndex(id => !id);
