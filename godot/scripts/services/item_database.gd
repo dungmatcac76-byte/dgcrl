@@ -12,18 +12,29 @@ func load_json_catalog(path: String) -> Dictionary:
 		return load_entries(parsed)
 	if typeof(parsed) == TYPE_DICTIONARY:
 		var entries: Array = []
-		entries.append_array(parsed.get("random_loot", []))
-		entries.append_array(parsed.get("crafting_only", []))
-		entries.append_array(parsed.get("totems", []))
+		_append_catalog_entries(entries, parsed.get("random_loot", []))
+		_append_catalog_entries(entries, parsed.get("crafting_only", []))
+		_append_catalog_entries(entries, parsed.get("totems", []), "totem")
 		return load_entries(entries)
 	return {"ok": false, "errors": ["Unsupported item catalog root: " + path]}
 
 func load_authoritative_gear(catalog: Dictionary) -> Dictionary:
 	var entries: Array = []
-	entries.append_array(catalog.get("random_loot", []))
-	entries.append_array(catalog.get("crafting_only", []))
-	entries.append_array(catalog.get("totems", []))
+	_append_catalog_entries(entries, catalog.get("random_loot", []))
+	_append_catalog_entries(entries, catalog.get("crafting_only", []))
+	_append_catalog_entries(entries, catalog.get("totems", []), "totem")
 	return load_entries(entries)
+
+func _append_catalog_entries(target: Array, source: Variant, fallback_slot: String = "") -> void:
+	if not source is Array:
+		return
+	for raw in source:
+		if fallback_slot != "" and raw is Dictionary and not raw.has("slot") and not raw.has("category"):
+			var normalized: Dictionary = raw.duplicate(true)
+			normalized["slot"] = fallback_slot
+			target.append(normalized)
+		else:
+			target.append(raw)
 
 func load_entries(entries: Array) -> Dictionary:
 	var next: Dictionary = {}
@@ -82,3 +93,4 @@ func all_definitions() -> Array[ItemDefinition]:
 	for value in definitions.values():
 		result.append(value as ItemDefinition)
 	return result
+

@@ -854,7 +854,7 @@
     {
       "id": "craft-iron-helm",
       "name": "Mũ Thành Đồng",
-      "resultItemId": "gear-helmet-001",
+      "resultItemId": "set-tank-helmet",
       "materials": {
         "scrap": 4
       },
@@ -864,7 +864,7 @@
     {
       "id": "craft-vital-armor",
       "name": "Giáp Rễ Sống",
-      "resultItemId": "gear-armor-001",
+      "resultItemId": "set-regen-armor",
       "materials": {
         "scrap": 5,
         "essence": 1
@@ -875,7 +875,7 @@
     {
       "id": "craft-wind-boots",
       "name": "Ủng Bước Gió",
-      "resultItemId": "gear-boots-001",
+      "resultItemId": "unique-rare-23",
       "materials": {
         "scrap": 4,
         "essence": 2
@@ -886,7 +886,7 @@
     {
       "id": "craft-lucky-charm",
       "name": "Bùa Tầm Bảo",
-      "resultItemId": "gear-accessory-001",
+      "resultItemId": "set-gold-accessory",
       "materials": {
         "essence": 3
       },
@@ -895,8 +895,8 @@
     },
     {
       "id": "craft-boss-relic",
-      "name": "Di Vật Kẻ Chinh Phục",
-      "resultItemId": "gear-accessory-128",
+      "name": "La Bàn Mặt Trời",
+      "resultItemId": "unique-rare-04",
       "materials": {
         "rareOre": 2,
         "essence": 4
@@ -1662,3 +1662,4 @@
   ],
   "enchant_rng": {}
 }
+

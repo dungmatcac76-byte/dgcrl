@@ -22,12 +22,14 @@ func initialize(database: GameContentDatabase) -> Dictionary:
 	boss_service.load_catalog(content.boss_skills)
 	equipment = EquipmentService.new(content.item_database)
 	var set_bonuses: Dictionary = {}
+	var synergy_catalog: Dictionary = content.class_trees.get("equipment_synergies", {})
 	for set_def in content.gear.get("sets", []):
-		var bonuses: Array = set_def.get("bonuses", [])
-		set_bonuses[str(set_def.get("id", ""))] = {
-			"2": bonuses[1] if bonuses.size() > 1 else {},
-			"3": bonuses[2] if bonuses.size() > 2 else {},
-			"4": bonuses[3] if bonuses.size() > 3 else {}
+		var set_id := str(set_def.get("id", ""))
+		var synergy: Dictionary = synergy_catalog.get(set_id, {})
+		set_bonuses[set_id] = {
+			"2": synergy.get("two", {}),
+			"3": synergy.get("three", {}),
+			"4": synergy.get("four", {})
 		}
 	equipment.set_set_bonus_catalog(set_bonuses)
 	initialized = true
@@ -330,3 +332,5 @@ func _find_by_id(entries: Array, target_id: String) -> Dictionary:
 		if str(entry.get("id", "")) == target_id:
 			return entry.duplicate(true)
 	return {}
+
+
