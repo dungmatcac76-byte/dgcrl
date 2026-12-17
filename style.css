@@ -671,7 +671,7 @@ body.in-run .tree-core { border-color: #d7ad6d; }
     top: auto;
     right: 9px;
     bottom: 9px;
-    width: 145px;
+    width: 143px;
   }
   body.in-run .game-layout { display: flex; flex-direction: column; }
   body.in-run .game-column { display: flex; flex-direction: column; }
@@ -1386,7 +1386,7 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
     z-index: 3;
     top: 172px;
     right: 9px;
-    width: 145px;
+    width: 143px;
     min-height: 0;
     box-sizing: border-box;
     padding: 6px;
