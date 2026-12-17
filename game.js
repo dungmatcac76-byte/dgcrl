@@ -3771,13 +3771,30 @@ function useSkill(index, aimTarget = null) {
     return;
   }
   const skillIdForAim = classById(hero.classId).skills[index]?.id;
-  if (!aimTarget && ["pierceShot", "arrowRain", "fireball", "curse", "drain"].includes(skillIdForAim)) {
+  const targetableSkills = ["pierceShot", "arrowRain", "fireball", "curse", "drain"];
+  if (!aimTarget && skillAim && skillAim.index === index && targetableSkills.includes(skillIdForAim)) {
+    const validTiles = skillAimTiles(index);
+    const validEnemies = currentFloor.enemies
+      .filter(enemy => enemy.hp > 0 && validTiles.some(tile => tile.x === enemy.x && tile.y === enemy.y))
+      .sort((a, b) => distance(hero, a) - distance(hero, b));
+    const autoTarget = validEnemies[0];
+    if (!autoTarget) {
+      setMessage("Không có quái hợp lệ trong tầm để tự động khóa mục tiêu.");
+      return;
+    }
+    skillAim = null;
+    ui.canvas.style.cursor = "default";
+    setMessage(`Đã khóa mục tiêu: ${autoTarget.name}.`);
+    useSkill(index, { x: autoTarget.x, y: autoTarget.y });
+    return;
+  }
+  if (!aimTarget && targetableSkills.includes(skillIdForAim)) {
     skillAim = { index };
     searchMode = false;
     ui.canvas.style.cursor = "crosshair";
     const searchHint = document.querySelector("#search-hint");
     if (searchHint) searchHint.hidden = true;
-    setMessage("Hãy chọn mục tiêu để bắn.");
+    setMessage("Hãy chọn mục tiêu để bắn. Nhấn lại kỹ năng để tự động khóa quái gần nhất.");
     render();
     return;
   }
