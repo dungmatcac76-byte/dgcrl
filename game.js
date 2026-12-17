@@ -3683,7 +3683,7 @@ function skillAimTiles(index) {
     for (const enemy of enemies) {
       const dx = enemy.x - hero.x, dy = enemy.y - hero.y;
       const range = Math.max(Math.abs(dx), Math.abs(dy));
-      if (range < 1 || range > 7 + skillComboValue(id, "rangeBonus")) continue;
+      if (range < 1 || range > 7 + skillComboValue(id, "rangeBonus") || (!revealMap && !isVisible(enemy.x, enemy.y))) continue;
       if (!(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) continue;
       let blocked = false;
       for (let step = 1; step <= range; step++) {
@@ -3695,7 +3695,7 @@ function skillAimTiles(index) {
   }
   if (id === "arrowRain") {
     return enemies
-      .filter(enemy => distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && skillAimHasLineOfSight(hero, enemy))
+      .filter(enemy => (revealMap || isVisible(enemy.x, enemy.y)) && distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && skillAimHasLineOfSight(hero, enemy))
       .map(enemy => ({ x: enemy.x, y: enemy.y }));
   }
   if (id === "fireball") {
@@ -3703,7 +3703,7 @@ function skillAimTiles(index) {
     for (let y = Math.max(0, hero.y - 6); y <= Math.min(MAP_HEIGHT - 1, hero.y + 6); y++) {
       for (let x = Math.max(0, hero.x - 6); x <= Math.min(MAP_WIDTH - 1, hero.x + 6); x++) {
         if ((x !== hero.x || y !== hero.y) && Math.max(Math.abs(x - hero.x), Math.abs(y - hero.y)) <= 6 &&
-            !isWall(x, y) && hasLineOfSight(hero, { x, y })) tiles.push({ x, y });
+            !isWall(x, y) && (revealMap || isVisible(x, y)) && skillAimHasLineOfSight(hero, { x, y })) tiles.push({ x, y });
       }
     }
     return tiles;
