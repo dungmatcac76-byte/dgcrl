@@ -121,10 +121,8 @@
     if (!table || !table.chance) return null;
     const labels = {
       chest: "Rương báu (lượt trang bị độc lập)",
-      rareChest: "Rương hiếm",
-      lockedChest: "Rương khóa",
-      specialChest: "Rương dungeon",
-      hiddenChest: "Rương bí mật"
+      silverChest: "Rương Bạc",
+      goldChest: "Rương Vàng"
     };
     return {
       label: labels[source] || source,
@@ -139,7 +137,7 @@
   function sourcesForItem(item) {
     const sources = [];
     if (item.codexType === "gear") {
-      for (const source of ["chest", "rareChest", "lockedChest", "specialChest"]) {
+      for (const source of ["chest", "silverChest", "goldChest"]) {
         const info = gearSourceInfo(source);
         if (info) sources.push(info);
       }
@@ -148,37 +146,37 @@
         sources.push({ label: `Rèn: ${recipe.name}`, related: [`recipe:${recipe.id}`] });
       }
       if (item.rarity === "rare" || item.rarity === "legend" || item.rarity === "mythic") {
-        for (const source of ["rareChest", "specialChest"]) {
-          const chance = source === "rareChest" ? GEAR_LOOT_TABLES.rareChest.chance : GEAR_LOOT_TABLES.specialChest.chance;
+        for (const source of ["silverChest", "goldChest"]) {
+          const chance = GEAR_LOOT_TABLES[source].chance;
           sources.push({
-            label: source === "rareChest" ? "Rương hiếm (lượt Totem độc lập)" : "Rương dungeon (lượt Totem độc lập)",
-            chance: source === "rareChest" ? 0.12 : 0.2,
+            label: source === "silverChest" ? "Rương Bạc (lượt Totem độc lập)" : "Rương Vàng (lượt Totem độc lập)",
+            chance: source === "silverChest" ? 0.12 : 0.2,
             condition: "Chỉ áp dụng nếu món này là Totem; tỉ lệ chọn món cụ thể phụ thuộc số Totem chưa sở hữu."
           });
         }
       }
     } else if (item.codexType === "totem") {
-      for (const source of ["rareChest", "specialChest"]) {
-        const chance = source === "rareChest" ? 0.12 : 0.2;
+      for (const source of ["silverChest", "goldChest"]) {
+        const chance = source === "silverChest" ? 0.12 : 0.2;
         const ownedCount = typeof ownedGear === "function" ? ownedGear().filter(owned => owned.id === item.id).length : 0;
         const poolSize = TOTEMS.filter(totem =>
           !(typeof ownedGear === "function" && ownedGear().some(owned => owned.id === totem.id)) &&
           !(typeof currentFloor !== "undefined" && currentFloor?.loot?.some(drop => drop.kind === "gear" && drop.item.id === totem.id))
         ).length;
         sources.push({
-          label: source === "rareChest" ? "Rương hiếm" : "Rương dungeon",
+          label: source === "silverChest" ? "Rương Bạc" : "Rương Vàng",
           chance: ownedCount ? 0 : chance,
           exactItemChance: !ownedCount && poolSize > 0 ? chance / poolSize : 0,
           condition: poolSize ? `Lượt Totem độc lập; chọn ngẫu nhiên trong ${poolSize} Totem chưa sở hữu.` : "Không thể rơi khi đã sở hữu đủ Totem."
         });
       }
     } else if (item.codexType === "consumable") {
-      for (const source of ["chest", "rareChest"]) {
+      for (const source of ["chest", "silverChest", "goldChest"]) {
         const chance = consumableChanceFor(source, item);
         if (chance === null) continue;
         const table = CONSUMABLE_LOOT_TABLES[source];
         sources.push({
-          label: source === "chest" ? "Rương báu" : "Rương hiếm, khóa hoặc dungeon",
+          label: source === "chest" ? "Rương Thường" : source === "silverChest" ? "Rương Bạc" : "Rương Vàng",
           chance,
           quantity: `${table.quantity[0]}–${table.quantity[1]}`,
           condition: `Một lượt chọn độc lập. Tỉ lệ tính từ trọng số loại (${item.type}), trọng số độ hiếm (${item.rarity}) và ${USABLE_ITEMS.filter(candidate => candidate.type === item.type && candidate.rarity === item.rarity).length} món cùng nhóm.`
@@ -187,7 +185,7 @@
       for (const recipe of CONSUMABLE_RECIPES.filter(recipe => recipe.resultId === item.id)) {
         sources.push({ label: `Chế tạo ×${recipe.amount}`, related: [`recipe:${recipe.id}`] });
       }
-      if (item.type === "key") sources.push({ label: "Người Đưa Thư", condition: "Nhận tối đa một chìa khóa trong mỗi lần nhận thư.", related: ["event:mailman"] });
+      if (["silverKey", "goldKey", "blackKey"].includes(item.type)) sources.push({ label: "Người Đưa Thư", condition: "Có thể nhận Chìa Khóa Bạc từ người đưa thư.", related: ["event:mailman"] });
       sources.push({ label: "Người Bán Hàng Rong", condition: "Có thể xuất hiện trong hàng thương nhân; giá mua thay đổi theo độ mạnh món.", related: ["event:peddler"] });
     }
     return sources;
