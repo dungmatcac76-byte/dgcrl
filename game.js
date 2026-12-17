@@ -1444,6 +1444,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
+  if (run.depth > 1 && grid[START.y]?.[START.x + 1] === "#") grid[START.y][START.x + 1] = ".";
   currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, fireTerrain: {}, fireWallTiles: {}, chasmTiles: new Set(), poisonRoomTiles: new Set(), poisonRoomDoorTiles: new Set(), portals: [], specialRooms: [], upStair: run.depth > 1 ? { x: START.x + 1, y: START.y } : null, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
   // Rare optional chambers sit behind a concealed wall tile and never block the main route.
   const secretRandom = grid.random || Math.random;
@@ -4561,6 +4562,17 @@ function movePlayer(dx, dy) {
       hero.x = nextX;
       hero.y = nextY;
       if (step > 0) hero.moveRemainder -= 1;
+      // Stairs transition immediately on entering their tile; do not wait for the turn cycle.
+      if (currentFloor.upStair && nextX === currentFloor.upStair.x && nextY === currentFloor.upStair.y &&
+          run.floorHistory?.[run.depth - 1]) {
+        returnToPreviousFloor();
+        return;
+      }
+      if (nextX === EXIT.x && nextY === EXIT.y) {
+        const floorBeforeTransition = currentFloor;
+        advanceFloor();
+        if (currentFloor !== floorBeforeTransition) return;
+      }
       updateStealth();
       triggerTrapAt(nextX, nextY);
       if (gameEnded) break;
@@ -4574,7 +4586,7 @@ function movePlayer(dx, dy) {
         break;
       }
       if (currentFloor.upStair && nextX === currentFloor.upStair.x && nextY === currentFloor.upStair.y) {
-        setMessage("Cầu thang đi lên. Bước lên để quay lại tầng trước.");
+        setMessage("Cầu thang đi lên. Đang trở về tầng trước...");
         break;
       }
       if (nextX === EXIT.x && nextY === EXIT.y) {
