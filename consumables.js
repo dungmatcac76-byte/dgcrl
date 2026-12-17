@@ -30,7 +30,7 @@ CONSUMABLE_TYPES.push(
   { id: "scout", name: "Bình Sương Trinh Sát", short: "Trinh Sát", category: "rare-utility", color: ["#93b7c7", "#354a5b", "#d7f4ff"], base: 5, description: "Ném bình để mở rộng tầm nhìn trong khu vực." },
   { id: "reveal", name: "Thuốc Reveal", short: "Reveal", category: "rare-utility", color: ["#65d9ff", "#214b72", "#e0fbff"], base: 4, description: "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn." },
   { id: "purge", name: "Dược Tẩy Uế", short: "Tẩy Uế", category: "recovery", color: ["#c6b8d9", "#57476c", "#f1e7ff"], base: 1, description: "Xóa độc, bỏng, mù và làm chậm." },
-  { id: "identify", name: "Cuộn Giấy Định Danh", short: "Định Danh", category: "scroll", color: ["#e4d5a5", "#765b35", "#fff2c7"], base: 1, description: "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ." }
+  { id: "identify", name: "Cuộn Giấy Định Danh", short: "Định Danh", category: "scroll", color: ["#e4d5a5", "#765b35", "#fff2c7"], base: 1, description: "Định danh một món trang bị bí ẩn hoặc một loại thuốc chưa được nhận biết trong túi đồ." }
 );
 
 const CONSUMABLE_LOOT_TABLES = Object.freeze({
