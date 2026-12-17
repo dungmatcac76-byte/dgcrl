@@ -3733,7 +3733,10 @@ function skillAimFallbackTiles(index) {
     for (let x = Math.max(0, hero.x - range); x <= Math.min(MAP_WIDTH - 1, hero.x + range); x++) {
       const dx = x - hero.x, dy = y - hero.y;
       const distanceInTiles = Math.max(Math.abs(dx), Math.abs(dy));
-      if (!distanceInTiles || distanceInTiles > range || isWall(x, y) || (!revealMap && !isVisible(x, y))) continue;
+      if (!distanceInTiles || distanceInTiles > range || isWall(x, y)) continue;
+      // Execute must still display its target area when no enemies are nearby.
+      // Do not let fog-of-war erase the selection overlay around the Assassin.
+      if (id !== "execute" && !revealMap && !isVisible(x, y)) continue;
       if (id === "pierceShot" && !(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) continue;
       if (!skillAimHasLineOfSight(hero, { x, y })) continue;
       tiles.push({ x, y });
