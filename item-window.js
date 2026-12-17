@@ -50,6 +50,7 @@ function openConsumableWindow(itemId, fromInventory = false) {
 }
 
 function gearDescription(item) {
+  if (item?.identified === false) return "Một món trang bị chưa được định danh. Các thuộc tính, đặc tính và lời nguyền vẫn còn bị che giấu. Dùng Cuộn Giấy Định Danh để hé lộ.";
   return [item.description || item.pros?.join(" · ") || "Trang bị dungeon.", item.affix && `Đặc tính: ${item.affix}`, item.con && `Điểm yếu: ${item.con}`].filter(Boolean).join("\n");
 }
 
