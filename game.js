@@ -604,9 +604,14 @@ function loadConsumableInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(USABLE_INVENTORY_KEY) || "null");
     if (!saved || saved.version !== 1 || !Array.isArray(saved.items)) return null;
-    const legacyIds = { "use-key-common-01": "use-silverKey", "use-key-rare-01": "use-silverKey" };
+    const legacyIds = {
+      "use-key-common-01": "use-silverKey", "use-key-rare-01": "use-silverKey",
+      "use-identify-common-01": "use-identify", "use-identify-uncommon-01": "use-identify",
+      "use-identify-rare-01": "use-identify", "use-identify-legend-01": "use-identify",
+      "use-identify-mythic-01": "use-identify"
+    };
     const inventory = saved.items.flatMap(entry => {
-      const itemId = legacyIds[entry.id] || entry.id;
+      const itemId = legacyIds[entry.id] || (/^use-ration-/.test(entry.id) ? "use-ration" : entry.id);
       const definition = USABLE_ITEMS.find(item => item.id === itemId);
       return definition && Number.isSafeInteger(entry.count) && entry.count > 0
         ? [{ ...definition, count: Math.min(entry.count, 99), ...(definition.type === "blackKey" ? { usesRemaining: Math.max(1, Math.min(3, entry.usesRemaining || 3)) } : {}) }]
@@ -1027,7 +1032,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       equipmentGrid.append(button);
     }
   } else if (tab === "consumables") {
-    instructions.textContent = "Chạm vào ô để xem mô tả, uống hoặc ném. Kéo vào ô số để gán phím 3–5.";
+    instructions.textContent = "Chạm vào ô để xem mô tả, ăn, uống hoặc ném vật phẩm. Kéo vào ô số để gán phím 3–5.";
     filters.classList.add("inventory-filters-hidden");
     if (!usableInventory.length) {
       const empty = document.createElement("p");
@@ -2443,6 +2448,17 @@ function drawMap() {
         drawSprite(sprite, event.x * TILE - TILE / 2 + 2, event.y * TILE - TILE / 2 + 1, TILE * 2 - 4);
       } else drawSprite(event.opened ? "chestOpen" : sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
       ctx.restore();
+      if (!event.exhausted && event.id === "silverChest") {
+        ctx.fillStyle = "#d9e4eb";
+        ctx.fillRect(event.x * TILE + 5, event.y * TILE + 4, 14, 3);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(event.x * TILE + 7, event.y * TILE + 5, 4, 1);
+      } else if (!event.exhausted && event.id === "goldChest") {
+        ctx.fillStyle = "#f3c85e";
+        ctx.fillRect(event.x * TILE + 5, event.y * TILE + 4, 14, 3);
+        ctx.fillStyle = "#fff0a0";
+        ctx.fillRect(event.x * TILE + 7, event.y * TILE + 5, 4, 1);
+      }
       if (event.exhausted) {
         ctx.fillStyle = "#d4d4d4";
         ctx.fillRect(event.x * TILE + TILE - 7, event.y * TILE + 2, 5, 5);
@@ -5478,7 +5494,7 @@ function renderEvent(event) {
             : isMysteryPotion(item) ? 30 : Math.ceil(12 + item.magnitude * 6);
         return {
           label: isWare ? item.name : stock.kind === "gear" ? `Trang bị: ${item.name}` : `Vật phẩm: ${consumableDisplayName(item)}`,
-          detail: `${isWare ? item.desc : item.rarity.toUpperCase()} · ${price} vàng`,
+          detail: `${isWare ? item.desc : stock.kind === "gear" ? item.rarity.toUpperCase() : consumableDisplayDescription(item)} · ${price} vàng`,
           disabled: hero.gold < price,
           run: () => {
             const purchased = purchaseWithGold(price, () => {
@@ -5806,12 +5822,9 @@ function describeDungeonTile(x, y) {
     // NPCs are characters, not map objects to inspect.
     if (["mailman", "peddler", "blacksmith", "enchanter", "mercenary", "relicTrader"].includes(event.id)) return null;
     const eventInfo = {
-      chest: ["Rương báu", "Một rương chứa phần thưởng. Nhấn E khi đứng cạnh để mở."],
-      hiddenChest: ["Rương bí mật", "Một chiếc rương được giấu kín. Chỉ có thể nhìn thấy sau khi phát hiện ra."],
-      rareChest: ["Rương hiếm", "Rương có cơ hội chứa trang bị và vật phẩm có giá trị cao hơn."],
-      lockedChest: ["Rương khóa", "Rương cần chìa khóa dungeon mới có thể mở."],
-      specialChest: ["Rương đặc biệt", "Rương thưởng đặc biệt, có thể chứa nhiều loại chiến lợi phẩm."],
-      hiddenChest: ["Rương bí mật", "Một rương được giấu kín. Nó chỉ xuất hiện sau khi bí mật được phát hiện."],
+      chest: ["Rương Thường", "Rương không khóa. Đứng cạnh và nhấn E để mở."],
+      silverChest: ["Rương Bạc", "Chỉ mở bằng Chìa Khóa Bạc hoặc Chìa Khóa Đen."],
+      goldChest: ["Rương Vàng", "Chỉ mở bằng Chìa Khóa Vàng hoặc Chìa Khóa Đen."],
       spring: ["Suối hồi phục", "Nguồn nước ma thuật có thể mang lại lợi ích khi tương tác."],
       statue: ["Tượng thần", "Tượng thờ một vị thần. Có thể dâng hiến để nhận một lời ban phước."],
       sacrifice: ["Bàn tế giao hoán", "Bệ nghi lễ cổ đại. Tương tác có thể yêu cầu đánh đổi tài nguyên hoặc sinh lực."],
@@ -6228,7 +6241,7 @@ function installAudioHooks() {
     const result = original.call(this, event, ...args);
     if (result) {
       if ((currentFloor?.enemies.length || 0) > before) RPGSound.SFX.mimic();
-      else RPGSound.SFX.chestOpen(["rareChest", "specialChest", "lockedChest"].includes(event?.id));
+      else RPGSound.SFX.chestOpen(["silverChest", "goldChest"].includes(event?.id));
     }
     return result;
   });
