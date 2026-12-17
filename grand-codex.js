@@ -103,10 +103,17 @@
     if (!table || !table.typeWeights[item.type] || !table.rarityWeights[item.rarity]) return null;
     const typeTotal = Object.values(table.typeWeights).reduce((sum, weight) => sum + weight, 0);
     const rarityTotal = Object.values(table.rarityWeights).reduce((sum, weight) => sum + weight, 0);
-    const poolSize = USABLE_ITEMS.filter(candidate => candidate.type === item.type && candidate.rarity === item.rarity).length;
-    if (!typeTotal || !rarityTotal || !poolSize) return null;
+    const potionType = typeof POTION_TYPE_IDS !== "undefined" && POTION_TYPE_IDS.has(item.type);
+    const rarityWeight = potionType
+      ? item.size === "grand"
+        ? (table.rarityWeights.rare || 0) + (table.rarityWeights.legend || 0) + (table.rarityWeights.mythic || 0)
+        : (table.rarityWeights.common || 0) + (table.rarityWeights.uncommon || 0)
+      : (table.rarityWeights[item.rarity] || 0);
+    const poolSize = USABLE_ITEMS.filter(candidate => candidate.type === item.type &&
+      (potionType ? candidate.size === item.size : candidate.rarity === item.rarity)).length;
+    if (!typeTotal || !rarityTotal || !poolSize || !rarityWeight) return null;
     return table.chance * table.typeWeights[item.type] / typeTotal *
-      table.rarityWeights[item.rarity] / rarityTotal / poolSize;
+      rarityWeight / rarityTotal / poolSize;
   }
 
   function gearSourceInfo(source) {
