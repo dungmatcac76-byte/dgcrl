@@ -1889,7 +1889,7 @@ function drawEnemy(enemy, x, y, size) {
     wisp: "pulse", ghost: "phase", gargoyle: "pounce", armor: "heavy",
     archivist: "spell", imp: "dart", hellhound: "bite", fireElemental: "flare",
     boneKnight: "cleave", demon: "claw", lavaGolem: "slam", demonLord: "inferno",
-    mimic: "snap"
+    mimic: "snap", briarMatriarch: "slam", scarabRegent: "charge", inkboundCurator: "spell", cinderJuggernaut: "inferno"
   };
   const attackProfile = attackProfiles[enemy.id] || (enemy.ranged ? "spell" : "slash");
   const attackMotion = state === "attack" ? Math.sin(progress * Math.PI) : 0;
@@ -1952,7 +1952,7 @@ function drawEnemy(enemy, x, y, size) {
       sandworm:"#e5c48b", pharaoh:"#f1d88b", book:"#c7e4f2", inkblob:"#c49be8",
       wisp:"#ffd18a", ghost:"#c7b7ef", gargoyle:"#bdc9d0", armor:"#d9d0bd",
       archivist:"#c4b3ff", imp:"#ff966d", hellhound:"#ff9b75", fireElemental:"#ffb15c",
-      boneKnight:"#eee0c9", demon:"#ff8b75", lavaGolem:"#ffad67", demonLord:"#ff795c", mimic:"#e6bd83"
+      boneKnight:"#eee0c9", demon:"#ff8b75", lavaGolem:"#ffad67", demonLord:"#ff795c", mimic:"#e6bd83", briarMatriarch:"#9bd477", scarabRegent:"#e8c46b", inkboundCurator:"#bda5ff", cinderJuggernaut:"#ff7542"
     };
     ctx.save();
     ctx.translate(x + size / 2, y + size / 2);
@@ -5008,6 +5008,7 @@ function runBossTurn(enemy) {
     enemy.bossCooldowns[skill.id] = Math.max(enemy.miniBoss ? 4 : 3, skill.cooldown + (enemy.miniBoss ? 1 : 0) - (enemy.bossPhase > 1 ? 1 : 0));
     enemy.bossSkillCursor = (index + 1) % skills.length;
     const color = skill.color || (skill.effect.includes("root") || skill.effect.includes("thorn") || skill.effect.includes("vine") || skill.effect.includes("seed") || skill.effect.includes("ancient") ? "#9bd45b" : skill.effect.includes("dune") || skill.effect.includes("scarab") || skill.effect.includes("sun") || skill.effect.includes("tomb") || skill.effect.includes("royal") ? "#e8c46b" : skill.effect.includes("hell") || skill.effect.includes("meteor") || skill.effect.includes("ember") || skill.effect.includes("lava") || skill.effect.includes("infernal") ? "#ff7542" : "#b49aff");
+    RPGCombatAnimation.play(enemy, "attack");
     enemy.bossPending = {
       id: skill.id, name: skill.name, tiles,
       damage: skill.damage * (enemy.miniBoss ? 0.62 : 1), status: skill.status, statusTurns: enemy.miniBoss ? Math.min(1, skill.statusTurns || 1) : skill.statusTurns,
