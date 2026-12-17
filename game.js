@@ -1081,7 +1081,7 @@ function renderClassCards() {
         <div><h2>${heroClass.name}</h2><small>${heroClass.role}</small></div>
       </div>
       <p>${heroClass.lore}</p>
-      <div class="class-card-stats"><span>HP <b>${heroClass.stats.hp}</b></span><span>ATK <b>${heroClass.stats.atk}</b></span><span>GIÁP <b>${heroClass.stats.def}</b></span></div>`;
+      <div class="class-card-stats"><span>HP <b>${heroClass.stats.hp}</b></span><span>ATK <b>${heroClass.stats.atk}</b></span><span>GIÁP <b>${heroClass.stats.def}</b></span><span>NÉ <b>${heroClass.stats.dodge}%</b></span></div>`;
     SpriteCache.portrait(card.querySelector("canvas"), heroClass.sprite, 3);
     card.addEventListener("click", () => selectClass(heroClass.id));
     ui.classGrid.append(card);
