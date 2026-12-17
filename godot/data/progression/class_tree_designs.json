@@ -1,0 +1,469 @@
+{
+  "schema_version": 1,
+  "source_branch": "dungmatcac76-byte-basic-dungeon-crawler",
+  "source_commit": "6d5049c27661dd383dd28b7fc6fbfd79a2227de4",
+  "class_tree_designs": {
+    "mace": [
+      [
+        "Búa Chấn Sơn",
+        "Nắm Đấm Đồng",
+        "Kình Lực Cổ",
+        "Thép Rèn Lửa",
+        "Xúc Xắc Chiến Trường"
+      ],
+      [
+        "Nện Xuyên Giáp",
+        "Xoay Chùy",
+        "Chấn Địa Tâm",
+        "Thế Thủ Chùy",
+        "Vận May Khai Khoáng"
+      ]
+    ],
+    "swordsman": [
+      [
+        "Kiếm Phá Trận",
+        "Bước Chân Lướt",
+        "Kiếm Ý Tĩnh Tâm",
+        "Thế Kiếm Hộ Thân",
+        "Lưỡi Kiếm May Mắn"
+      ],
+      [
+        "Đường Kiếm Xuyên Tâm",
+        "Liên Hoàn Trảm",
+        "Kiếm Khí Hồi Phong",
+        "Phản Đòn Thép",
+        "Kiếm Sĩ Đỏ Đen"
+      ]
+    ],
+    "archer": [
+      [
+        "Cung Kéo Cường Lực",
+        "Bước Chân Rừng",
+        "Mắt Ưng Tĩnh Lặng",
+        "Áo Da Thợ Săn",
+        "Mũi Tên Tầm Bảo"
+      ],
+      [
+        "Tên Xuyên Tâm",
+        "Bắn Bồi Nhanh",
+        "Mưa Tên Chính Xác",
+        "Tư Thế Bắn Thủ",
+        "Hồng Tâm May Mắn"
+      ]
+    ],
+    "mage": [
+      [
+        "Gậy Pháp Lực",
+        "Dịch Chuyển Hồ Quang",
+        "Cổ Ngữ Thâm Uyên",
+        "Kết Giới Nguyên Tố",
+        "Tinh Tú Chỉ Lối"
+      ],
+      [
+        "Cầu Lửa Nén",
+        "Niệm Chú Tức Thì",
+        "Băng Phong Vĩnh Cửu",
+        "Hộ Thuẫn Pháp Sư",
+        "Chí Mạng Ma Thuật"
+      ]
+    ],
+    "witch": [
+      [
+        "Giao Ước Máu",
+        "Bước Chân Mù Sương",
+        "Độc Kinh Cổ",
+        "Da Thú Hắc Ám",
+        "Lời Nguyền May Rủi"
+      ],
+      [
+        "Độc Huyết Lan Tràn",
+        "Lướt Qua Bóng Tối",
+        "Linh Hồn Cường Hóa",
+        "Màn Đêm Che Chở",
+        "Vận Độc Khó Lường"
+      ]
+    ],
+    "crusader": [
+      [
+        "Búa Thánh Phán Quyết",
+        "Bước Chân Thập Giá",
+        "Kinh Văn Sáng Thế",
+        "Thành Lũy Đức Tin",
+        "Phúc Lành Thiên Đàng"
+      ],
+      [
+        "Phán Xét Thiêu Đốt",
+        "Xung Phong Chính Nghĩa",
+        "Thánh Quang Kéo Dài",
+        "Khiên Vĩnh Cửu",
+        "Bàn Tay Quan Phòng"
+      ]
+    ],
+    "berserker": [
+      [
+        "Cơn Thịnh Nộ Bắc Cực",
+        "Bước Chân Cuồng Phong",
+        "Bản Năng Sát Thủ",
+        "Da Thép Chiến Binh",
+        "Cuộc Đời Đỏ Đen"
+      ],
+      [
+        "Cuồng Nộ Bùng Nổ",
+        "Nhảy Bổ Tàn Khốc",
+        "Máu Nóng Bất Tận",
+        "Chịu Đòn Điên Cuồng",
+        "Cú Chém Định Mệnh"
+      ]
+    ],
+    "assassin": [
+      [
+        "Dao Găm Tàn Nhẫn",
+        "Bước Chân Vô Ảnh",
+        "Ám Ảnh Tính Toán",
+        "Giáp Da Bóng Đêm",
+        "Kẻ Săn Vận May"
+      ],
+      [
+        "Ám Sát Tuyệt Mệnh",
+        "Liên Kích Vô Hình",
+        "Ảnh Đao Tĩnh Mịch",
+        "Bóng Ma Phản Đòn",
+        "Nhát Dao Định Mệnh"
+      ]
+    ]
+  },
+  "branch_descriptions": {
+    "str": "Mỗi điểm: +1 ATK; từ mốc 2, kỹ năng gây thêm sát thương.",
+    "agi": "Mỗi điểm: +3% né; mỗi 2 điểm giảm hồi chiêu 1 lượt.",
+    "int": "Mỗi điểm: +8% sát thương kỹ năng; mốc 2 kéo dài hiệu ứng khống chế.",
+    "def": "Mỗi điểm: +1 giáp và +2 HP tối đa; lá phòng thủ mạnh hơn.",
+    "luck": "Mỗi điểm: +4% chí mạng và +8% vàng; tăng cơ hội tìm vật phẩm."
+  },
+  "class_build_titles": {
+    "mace": [
+      "Bão Chùy",
+      "Địa Chấn Pháp",
+      "Thành Đồng",
+      "Đập Trúng Mạch Vàng",
+      "Bước Chân Kình Lực",
+      "Pháo Đài May Mắn"
+    ],
+    "swordsman": [
+      "Kiếm Vũ",
+      "Kiếm Tâm",
+      "Thế Kiếm Bất Hoại",
+      "Kiếm Sắc Hoàng Kim",
+      "Bước Chém Thần Tốc",
+      "Lưỡi Kiếm Kiên Định"
+    ],
+    "archer": [
+      "Tên Gió Xuyên Mây",
+      "Mắt Ưng Xạ Thuật",
+      "Thợ Săn Bất Khuất",
+      "Tên Vàng Chí Mạng",
+      "Bắn Nhanh Tinh Thông",
+      "Kẻ Săn Đêm"
+    ],
+    "mage": [
+      "Bão Tố Ma Pháp",
+      "Hỏa Tâm Huyền Bí",
+      "Pháp Sư Hộ Thể",
+      "Tinh Tú Tài Lộc",
+      "Niệm Chú Bão Táp",
+      "Kết Giới Thiên Thạch"
+    ],
+    "witch": [
+      "Độc Ảnh",
+      "Huyết Chú",
+      "Màn Sương Bất Diệt",
+      "Độc Vàng",
+      "Bóng Đêm Hút Máu",
+      "Phù Thủy Định Mệnh"
+    ],
+    "crusader": [
+      "Thánh Kỵ Xung Phong",
+      "Thánh Quang Phán Xét",
+      "Thành Lũy Thần Thánh",
+      "Phúc Lành Tài Lộc",
+      "Thánh Binh Nhanh Nhẹn",
+      "Khiên Thiên Mệnh"
+    ],
+    "berserker": [
+      "Cuồng Phong Đẫm Máu",
+      "Nộ Hỏa Sát Thương",
+      "Chiến Binh Bất Tử",
+      "Cuồng Nộ Tài Lộc",
+      "Máu Nóng Tốc Chiến",
+      "Cơn Thịnh Nộ Cuối Cùng"
+    ],
+    "assassin": [
+      "Ám Sát Tốc Hành",
+      "Độc Ảnh Chí Tử",
+      "Bóng Ma Trường Tồn",
+      "Dao Găm Tài Lộc",
+      "Kẻ Săn Trong Đêm",
+      "Ám Ảnh Không Thể Chết"
+    ]
+  },
+  "event_keys": [
+    "chest",
+    "chest",
+    "rareChest",
+    "lockedChest",
+    "specialChest",
+    "mailman",
+    "peddler",
+    "blacksmith",
+    "enchanter",
+    "spring",
+    "statue",
+    "sacrifice",
+    "mercenary",
+    "relicTrader"
+  ],
+  "mercenaries": [
+    {
+      "id": "captain",
+      "name": "Rook Thiết Vệ",
+      "sprite": "mercCaptain",
+      "classId": "crusader",
+      "hp": 34,
+      "atk": 6,
+      "def": 3,
+      "gold": 70,
+      "gear": "Thành Đồng"
+    },
+    {
+      "id": "arcanist",
+      "name": "Nyx Phù Văn",
+      "sprite": "mercArcanist",
+      "classId": "mage",
+      "hp": 20,
+      "atk": 9,
+      "def": 0,
+      "gold": 85,
+      "gear": "Bão Tố"
+    },
+    {
+      "id": "ranger",
+      "name": "Fern Mắt Ưng",
+      "sprite": "mercRanger",
+      "classId": "archer",
+      "hp": 25,
+      "atk": 7,
+      "def": 1,
+      "gold": 75,
+      "gear": "Băng Kính"
+    },
+    {
+      "id": "templar",
+      "name": "Aurelia Thánh Kỵ",
+      "sprite": "mercTemplar",
+      "classId": "crusader",
+      "hp": 36,
+      "atk": 6,
+      "def": 4,
+      "gold": 100,
+      "gear": "Linh Hồn"
+    },
+    {
+      "id": "cutpurse",
+      "name": "Vex Bóng Lẻn",
+      "sprite": "mercCutpurse",
+      "classId": "assassin",
+      "hp": 22,
+      "atk": 10,
+      "def": 0,
+      "gold": 90,
+      "gear": "Bóng Đêm"
+    }
+  ],
+  "equipment_synergies": {
+    "leech": {
+      "name": "Huyết Nguyệt",
+      "two": {
+        "leech": 0.06
+      },
+      "three": {
+        "atk": 2,
+        "leech": 0.08
+      },
+      "four": {
+        "atk": 3,
+        "leech": 0.12,
+        "maxHp": 6
+      }
+    },
+    "regen": {
+      "name": "Rễ Sống",
+      "two": {
+        "regen": 1
+      },
+      "three": {
+        "maxHp": 8,
+        "regen": 2
+      },
+      "four": {
+        "maxHp": 14,
+        "regen": 3
+      }
+    },
+    "tank": {
+      "name": "Thành Đồng",
+      "two": {
+        "def": 2
+      },
+      "three": {
+        "def": 3,
+        "ward": 6
+      },
+      "four": {
+        "def": 4,
+        "ward": 10,
+        "damageReduction": 0.04
+      }
+    },
+    "crit": {
+      "name": "Bão Tố",
+      "two": {
+        "crit": 8
+      },
+      "three": {
+        "crit": 12,
+        "atk": 2
+      },
+      "four": {
+        "crit": 18,
+        "atk": 3
+      }
+    },
+    "poison": {
+      "name": "Độc Xà",
+      "two": {
+        "poisonChance": 0.15
+      },
+      "three": {
+        "poisonChance": 0.25,
+        "leech": 0.04
+      },
+      "four": {
+        "poisonChance": 0.32,
+        "leech": 0.06
+      }
+    },
+    "burn": {
+      "name": "Tro Tàn",
+      "two": {
+        "atk": 2
+      },
+      "three": {
+        "atk": 4,
+        "burnDamage": 2
+      },
+      "four": {
+        "atk": 5,
+        "burnDamage": 4
+      }
+    },
+    "frost": {
+      "name": "Băng Kính",
+      "two": {
+        "def": 1
+      },
+      "three": {
+        "freeze": 1,
+        "dodge": 8
+      },
+      "four": {
+        "freeze": 1,
+        "dodge": 12,
+        "ward": 5
+      }
+    },
+    "gold": {
+      "name": "Tầm Bảo",
+      "two": {
+        "goldPct": 0.2
+      },
+      "three": {
+        "goldPct": 0.35,
+        "crit": 5
+      },
+      "four": {
+        "goldPct": 0.5,
+        "crit": 8
+      }
+    },
+    "dodge": {
+      "name": "Bóng Đêm",
+      "two": {
+        "dodge": 8
+      },
+      "three": {
+        "dodge": 14,
+        "crit": 8
+      },
+      "four": {
+        "dodge": 20,
+        "crit": 12
+      }
+    },
+    "echo": {
+      "name": "Hư Không",
+      "two": {
+        "cd": 1
+      },
+      "three": {
+        "cd": 1,
+        "skillDamage": 0.15
+      },
+      "four": {
+        "cd": 1,
+        "skillDamage": 0.22,
+        "maxMana": 8
+      }
+    },
+    "stagger": {
+      "name": "Khai Sơn",
+      "two": {
+        "stagger": 0.12
+      },
+      "three": {
+        "atk": 2,
+        "stagger": 0.2
+      },
+      "four": {
+        "atk": 4,
+        "stagger": 0.28
+      }
+    },
+    "ward": {
+      "name": "Linh Hồn",
+      "two": {
+        "ward": 4
+      },
+      "three": {
+        "ward": 8,
+        "regen": 1
+      },
+      "four": {
+        "ward": 12,
+        "damageReduction": 0.06
+      }
+    },
+    "ancient": {
+      "name": "Cổ Đại",
+      "two": {
+        "maxHp": 5
+      },
+      "three": {
+        "def": 2,
+        "ward": 4
+      },
+      "four": {
+        "skillDamage": 0.08,
+        "maxMana": 8
+      }
+    }
+  }
+}

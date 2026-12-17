@@ -1,0 +1,656 @@
+extends Node2D
+
+const TILE := 32.0
+const MAP_W := 31
+const MAP_H := 23
+const MAP_ORIGIN := Vector2(420, 360)
+const BIOME_ORDER := ["grass", "desert", "library", "hell"]
+const BIOME_COLORS := {"grass": Color("#42613c"), "desert": Color("#887044"), "library": Color("#4e466e"), "hell": Color("#794444")}
+
+var content_db: GameContentDatabase
+var sprite_catalog: Dictionary = {}
+var gameplay: GameplayRuntime
+var classes: Array = []
+var class_index := 0
+var selected_class: Dictionary = {}
+var run: Dictionary = {}
+var tiles: Dictionary = {}
+var explored: Dictionary = {}
+var visible_tiles: Dictionary = {}
+var rooms: Array = []
+var player := Vector2i.ZERO
+var stairs := Vector2i.ZERO
+var monsters: Array[Dictionary] = []
+var inventory_items: Array[String] = []
+var craft_recipes: Array = []
+var selected_recipe := 0
+var log_lines: Array[String] = []
+var mode := "title"
+var examine_flash := false
+var selected_item := 0
+var skill_cooldowns := [0, 0]
+var facing := Vector2i.DOWN
+var trap_search_flash := false
+
+func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color("#10131a"))
+	var visual_file := FileAccess.open("res://data/visuals/sprites.json", FileAccess.READ)
+	if visual_file != null:
+		var visual_data: Variant = JSON.parse_string(visual_file.get_as_text())
+		if visual_data is Dictionary:
+			sprite_catalog = visual_data.get("sprites", {})
+	content_db = GameContentDatabase.new()
+	var result := content_db.load_all()
+	if not result.get("ok", false):
+		push_error("DGCRL content load failed: " + str(result.get("errors", [])))
+		return
+	gameplay = GameplayRuntime.new()
+	var init := gameplay.initialize(content_db)
+	if not init.get("ok", false):
+		push_error("DGCRL runtime init failed: " + str(init))
+		return
+	classes = content_db.world.get("classes", [])
+	_add_log("Chọn class bằng ←/→, Enter để bắt đầu.")
+	queue_redraw()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var key: int = event.keycode
+	if mode == "title":
+		if key == KEY_LEFT or key == KEY_A:
+			class_index = posmod(class_index - 1, classes.size())
+		elif key == KEY_RIGHT or key == KEY_D:
+			class_index = posmod(class_index + 1, classes.size())
+		elif key == KEY_ENTER or key == KEY_SPACE:
+			_start_run()
+		elif key == KEY_ESCAPE:
+			get_tree().quit()
+		queue_redraw()
+		return
+	if mode == "dead" or mode == "won":
+		if key == KEY_ENTER or key == KEY_SPACE:
+			mode = "title"
+			queue_redraw()
+		return
+	if mode == "crafting":
+		_handle_crafting_key(key)
+		return
+	if mode == "inventory":
+		_handle_inventory_key(key)
+		return
+	if mode != "play":
+		return
+	if key == KEY_UP or key == KEY_W:
+		_player_action(Vector2i.UP)
+	elif key == KEY_DOWN or key == KEY_S:
+		_player_action(Vector2i.DOWN)
+	elif key == KEY_LEFT or key == KEY_A:
+		_player_action(Vector2i.LEFT)
+	elif key == KEY_RIGHT or key == KEY_D:
+		_player_action(Vector2i.RIGHT)
+	elif key == KEY_SPACE:
+		_attack_in_facing()
+	elif key == KEY_1 or key == KEY_2:
+		_use_skill(int(key - KEY_1))
+	elif key == KEY_Q:
+		_use_first_potion()
+	elif key == KEY_E:
+		_use_stairs()
+	elif key == KEY_X:
+		examine_flash = true
+		var entities: Dictionary = {}
+		for mob in monsters:
+			entities[mob.get("position", Vector2i.ZERO)] = mob
+		var description := gameplay.examine_cell(player + facing, explored, tiles, entities)
+		if description.get("ok", false):
+			_add_log("XMI: " + str(description.get("description", "")))
+		_add_log("XMI: vùng 3×3 quanh bạn được đánh dấu; không mất lượt.")
+	elif key == KEY_F:
+		_search_traps()
+	elif key == KEY_I:
+		mode = "inventory"
+	elif key == KEY_C:
+		_open_crafting()
+	elif key == KEY_ESCAPE:
+		mode = "title"
+	queue_redraw()
+
+func _start_run() -> void:
+	selected_class = classes[class_index]
+	var begun := gameplay.begin_run(str(selected_class.id))
+	if not begun.get("ok", false):
+		_add_log("Không thể bắt đầu run: " + str(begun.get("reason", "unknown")))
+		return
+	run = gameplay.run
+	var base_stats: Dictionary = selected_class.get("stats", {})
+	run["hero"].merge({"atk": base_stats.get("atk", 4), "def": base_stats.get("def", 0), "crit": base_stats.get("crit", 0), "dodge": base_stats.get("dodge", 0), "crit_damage": base_stats.get("critMult", 1.6)}, true)
+	run["depth"] = 1
+	run["biome_index"] = 0
+	run["local_floor"] = 1
+	run["hero"]["xp"] = 0
+	run["hero"]["level"] = 1
+	run["hero"]["gold"] = 0
+	run["gold"] = 0
+	run["materials"] = {}
+	run["hero"]["next_xp"] = 10
+	run["hero"]["statuses"] = {}
+	inventory_items.clear()
+	skill_cooldowns = [0, 0]
+	log_lines.clear()
+	mode = "play"
+	_generate_floor()
+	_add_log("Run bắt đầu · " + str(selected_class.get("name", "")))
+	_add_log("WASD/←↑↓→ di chuyển · Space đánh · 1/2 kỹ năng · Q bình máu · X examine · E qua cửa")
+
+func _generate_floor() -> void:
+	var generated: Dictionary = {}
+	for attempt in 8:
+		generated = DungeonGenerationService.generate(MAP_W, MAP_H, 8, Vector2i(4, 4), Vector2i(8, 6))
+		if generated.get("ok", false):
+			break
+	if not generated.get("ok", false):
+		generated = DungeonGenerationService.generate(MAP_W, MAP_H, 5, Vector2i(4, 4), Vector2i(7, 5))
+	tiles = generated.get("tiles", {})
+	rooms = generated.get("rooms", [])
+	player = generated.get("start", Vector2i(2, 2))
+	stairs = generated.get("exit", player)
+	for trap_index in randi_range(2, 4):
+		var trap_position: Vector2i = _find_open_tile(stairs)
+		if trap_position != player and trap_position != stairs:
+			tiles[trap_position] = {"type": "floor", "trap_hidden": true, "trap": {"type": ["damage", "poison", "slow"].pick_random(), "value": 3 + int(run.get("depth", 1)) / 3, "duration": 3, "potency": 1}}
+	run["player_position"] = player
+	run["walkable"] = tiles
+	run["monsters"] = []
+	monsters.clear()
+	explored.clear()
+	visible_tiles.clear()
+	examine_flash = false
+	_refresh_fog()
+	var biome_id: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
+	var biome: Dictionary = {}
+	for entry in content_db.world.get("biomes", []):
+		if entry.get("id", "") == biome_id:
+			biome = entry
+	var floor_no := int(run.get("local_floor", 1))
+	var boss_id := str(biome.get("boss", ""))
+	if floor_no == 10:
+		_spawn_monster(boss_id, _find_open_tile(stairs), 2.8)
+	elif floor_no == 5:
+		_spawn_monster(boss_id, _find_open_tile(stairs), 1.7)
+	else:
+		var options: Array = biome.get("monsters", [])
+		var count := randi_range(4, 6)
+		for i in count:
+			if options.size() > 0:
+				_spawn_monster(str(options.pick_random()), _find_open_tile(stairs), 1.0 + float(run.get("depth", 1)) * 0.045)
+	_add_log("Tầng %d · %s · %d quái" % [run.get("depth", 1), biome.get("floors", ["Dungeon"])[floor_no - 1], monsters.size()])
+
+func _spawn_monster(monster_id: String, at: Vector2i, scale: float) -> void:
+	var raw: Dictionary = content_db.world.get("monsters", {}).get(monster_id, {})
+	if raw.is_empty():
+		return
+	var mob := raw.duplicate(true)
+	mob["id"] = monster_id
+	mob["hp"] = maxi(1, roundi(float(raw.get("hp", 1)) * scale))
+	mob["max_hp"] = mob.hp
+	mob["atk"] = maxi(1, roundi(float(raw.get("atk", 1)) * (1.0 + float(run.get("depth", 1)) * 0.025)))
+	mob["position"] = at
+	mob["alive"] = true
+	mob["statuses"] = {}
+	monsters.append(mob)
+
+func _find_open_tile(avoid: Vector2i) -> Vector2i:
+	var candidates: Array[Vector2i] = []
+	for pos in tiles:
+		if pos is Vector2i and pos != player and pos != avoid and pos not in monsters.map(func(m): return m.get("position", Vector2i.ZERO)):
+			if pos.distance_to(player) > 5:
+				candidates.append(pos)
+	return candidates.pick_random() if not candidates.is_empty() else player + Vector2i.RIGHT
+
+func _player_action(direction: Vector2i) -> void:
+	var target := player + direction
+	for i in monsters.size():
+		if monsters[i].get("position", Vector2i.ZERO) == target and int(monsters[i].get("hp", 0)) > 0:
+			_attack_monster(i, 1.0)
+			return
+	if not tiles.has(target):
+		return
+	var trap_tile: Dictionary = tiles[target] if tiles[target] is Dictionary else {"type": tiles[target]}
+	var trap_result := TrapService.trigger(trap_tile, run.get("hero", {}))
+	if trap_result.get("triggered", false):
+		tiles[target] = trap_tile
+		_add_log("Bẫy đã kích hoạt!")
+	facing = direction
+	player = target
+	run["player_position"] = player
+	run["turn"] = int(run.get("turn", 0)) + 1
+	_tick_player_needs()
+	examine_flash = false
+	_refresh_fog()
+	_tick_skill_cooldowns()
+	_sync_runtime_world()
+	_resolve_enemies()
+	queue_redraw()
+
+func _attack_in_facing() -> void:
+	var target := player + facing
+	for i in monsters.size():
+		var mob_position: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+		if int(monsters[i].get("hp", 0)) > 0 and mob_position == target:
+			_attack_monster(i, 1.0)
+			return
+	_add_log("Không có mục tiêu phía trước.")
+func _attack_monster(index: int, multiplier: float) -> void:
+	var hero: Dictionary = run.get("hero", {})
+	var class_stats: Dictionary = selected_class.get("stats", {})
+	var gear_stats: Dictionary = gameplay.get_total_equipment_stats()
+	var attacker := {"atk": float(class_stats.get("atk", 4)) + float(gear_stats.get("atk", 0)), "crit": float(class_stats.get("crit", 0)) + float(gear_stats.get("crit", 0)), "crit_damage": float(class_stats.get("critMult", 1.6)), "accuracy": float(gear_stats.get("accuracy", 0))}
+	var mob: Dictionary = monsters[index]
+	var result := CombatService.calculate_damage(attacker, mob, {"multiplier": multiplier})
+	if result.get("hit", false):
+		CombatService.apply_damage(mob, int(result.get("damage", 1)))
+		_add_log("%s nhận %d sát thương%s." % [mob.get("name", mob.id), result.damage, " chí mạng" if result.critical else ""])
+	else:
+		_add_log(str(mob.get("name", "Quái")) + " né được đòn đánh.")
+	if int(mob.get("hp", 0)) <= 0:
+		_add_log("Đã hạ " + str(mob.get("name", "quái")) + "!")
+		var hero_data: Dictionary = run.hero
+		hero_data["xp"] = int(hero_data.get("xp", 0)) + int(mob.get("xp", 1))
+		hero_data["gold"] = int(hero_data.get("gold", 0)) + randi_range(1, 3)
+		run["gold"] = int(run.get("gold", 0)) + 1
+		var run_materials: Dictionary = run.get("materials", {})
+		run_materials["scrap"] = int(run_materials.get("scrap", 0)) + 1
+		if randf() < 0.25:
+			run_materials["essence"] = int(run_materials.get("essence", 0)) + 1
+		for blueprint in content_db.gear.get("blueprints", []):
+			if str(blueprint.get("monsterId", "")) == str(mob.get("id", "")):
+				var material_id := str(blueprint.get("materialId", ""))
+				run_materials[material_id] = int(run_materials.get(material_id, 0)) + 1
+				break
+		run["materials"] = run_materials
+		_gain_levels()
+		SaveService.register_codex_entry("monsters", str(mob.id))
+		var source := "boss" if int(run.get("local_floor", 1)) in [5, 10] else "monster"
+		var loot := gameplay.roll_loot(source, int(run.get("depth", 1)))
+		if loot.get("ok", false) and loot.get("dropped", false):
+			var gear_id := str(loot.item.get("id", ""))
+			inventory_items.append(gear_id)
+			_add_log("Nhặt được " + str(loot.item.get("name", "vật phẩm")))
+		var consumable := gameplay.roll_consumable("monster")
+		if consumable.get("ok", false) and consumable.get("dropped", false):
+			var consumable_id := str(consumable.item.get("id", ""))
+			inventory_items.append(consumable_id)
+			_add_log("Nhặt được " + str(consumable.item.get("name", "vật phẩm")))
+		monsters[index]["hp"] = 0
+		monsters[index]["alive"] = false
+		if monsters.all(func(m): return int(m.get("hp", 0)) <= 0):
+			_add_log("Khu vực đã sạch. Đi tới cửa cầu thang và nhấn E.")
+	run["turn"] = int(run.get("turn", 0)) + 1
+	_tick_player_needs()
+	_tick_skill_cooldowns()
+	_sync_runtime_world()
+	_resolve_enemies()
+	queue_redraw()
+
+func _gain_levels() -> void:
+	var hero: Dictionary = run.hero
+	while int(hero.get("xp", 0)) >= int(hero.get("next_xp", 10)):
+		hero["xp"] = int(hero.xp) - int(hero.next_xp)
+		hero["level"] = int(hero.get("level", 1)) + 1
+		hero["next_xp"] = int(hero.get("next_xp", 10)) + int(hero.get("level", 1)) * 8
+		hero["max_hp"] = int(hero.get("max_hp", 20)) + 3
+		hero["hp"] = mini(int(hero.max_hp), int(hero.get("hp", 1)) + 3)
+		_add_log("Lên cấp %d · +3 HP tối đa" % hero.level)
+
+func _resolve_enemies() -> void:
+	if mode != "play":
+		return
+	_sync_runtime_world()
+	var hero: Dictionary = run.get("hero", {})
+	var occupied: Dictionary = {}
+	for mob in monsters:
+		if int(mob.get("hp", 0)) > 0:
+			occupied[mob.get("position", Vector2i.ZERO)] = true
+	for index in monsters.size():
+		var mob: Dictionary = monsters[index]
+		if int(mob.get("hp", 0)) <= 0:
+			continue
+		var action := MonsterAIService.choose_action(mob, {"position": player}, occupied, tiles)
+		match str(action.get("type", "none")):
+			"melee_attack", "ranged_attack":
+				var multiplier := 0.8 if str(action.get("type", "")) == "ranged_attack" else 1.0
+				var attack := CombatService.calculate_damage(mob, hero, {"multiplier": multiplier})
+				if attack.get("hit", false):
+					CombatService.apply_damage(hero, int(attack.damage))
+					_add_log("%s đánh bạn %d sát thương." % [mob.get("name", "Quái"), attack.damage])
+				else:
+					_add_log("Bạn né được đòn của %s." % mob.get("name", "quái"))
+			"move":
+				occupied.erase(mob.get("position", Vector2i.ZERO))
+				mob["position"] = action.get("position", mob.get("position", Vector2i.ZERO))
+				occupied[mob["position"]] = true
+		monsters[index] = mob
+	run["hero"] = hero
+	_sync_runtime_world()
+	if int(hero.get("hp", 0)) <= 0:
+		mode = "dead"
+		GameState.finish_run(false)
+		_add_log("Bạn đã gục ngã. Enter để bắt đầu run mới.")
+	queue_redraw()
+
+func _sync_runtime_world() -> void:
+	if gameplay == null:
+		return
+	run["player_position"] = player
+	run["walkable"] = tiles
+	run["monsters"] = monsters.duplicate(true)
+	gameplay.run = run
+
+func _search_traps() -> void:
+	trap_search_flash = true
+	var found := TrapService.reveal_with_potion(tiles, player, 4)
+	_add_log("Dò bẫy: phát hiện %d bẫy trong vùng." % found.size())
+	queue_redraw()
+func _next_step(from: Vector2i, to: Vector2i) -> Vector2i:
+	var options := [from + Vector2i.UP, from + Vector2i.DOWN, from + Vector2i.LEFT, from + Vector2i.RIGHT]
+	options.sort_custom(func(a, b): return a.distance_to(to) < b.distance_to(to))
+	for option in options:
+		if tiles.has(option):
+			return option
+	return from
+
+func _use_skill(skill_index: int) -> void:
+	if skill_index < 0 or skill_index >= selected_class.get("skills", []).size():
+		return
+	var skill: Dictionary = selected_class.skills[skill_index]
+	if skill_cooldowns[skill_index] > 0:
+		_add_log("Kỹ năng đang hồi chiêu: %d lượt." % skill_cooldowns[skill_index])
+		return
+	var mana_cost := int(skill.get("mana", 0))
+	if int(run.hero.get("mana", 0)) < mana_cost:
+		_add_log("Không đủ mana.")
+		return
+	var target_index := -1
+	for i in monsters.size():
+		var p: Vector2i = monsters[i].get("position", Vector2i.ZERO)
+		if int(monsters[i].get("hp", 0)) > 0 and maxi(absi(p.x - player.x), absi(p.y - player.y)) <= 3:
+			target_index = i
+			break
+	if target_index < 0:
+		_add_log("Không có mục tiêu trong tầm kỹ năng.")
+		return
+	run.hero["mana"] = int(run.hero.mana) - mana_cost
+	skill_cooldowns[skill_index] = int(skill.get("cd", 1))
+	_attack_monster(target_index, 1.5 if skill_index == 0 else 2.0)
+
+func _use_first_potion() -> void:
+	var all_items: Array = content_db.consumables.get("usable_items", [])
+	for item_id in inventory_items.duplicate():
+		for item in all_items:
+			if item.get("id", "") != item_id or item.get("type", "") != "heal":
+				continue
+			var result := gameplay.use_consumable(item_id)
+			if result.get("ok", false):
+				inventory_items.erase(item_id)
+				_add_log("Uống " + str(item.get("name", "bình máu")))
+				_tick_skill_cooldowns()
+				_resolve_enemies()
+			return
+	_add_log("Không có bình hồi máu trong túi.")
+
+func _tick_player_needs() -> void:
+	var hero: Dictionary = run.get("hero", {})
+	hero["hunger"] = maxi(0, int(hero.get("hunger", 100)) - 1)
+	if int(hero.get("hunger", 0)) == 0:
+		CombatService.apply_damage(hero, 1)
+	var statuses: Dictionary = hero.get("statuses", {})
+	for status_id in statuses.keys():
+		var status: Dictionary = statuses[status_id]
+		if status_id == "poison" or status_id == "burn":
+			CombatService.apply_damage(hero, maxi(1, ceili(float(status.get("potency", 1)))))
+		status["duration"] = int(status.get("duration", 1)) - 1
+		if int(status.duration) <= 0:
+			statuses.erase(status_id)
+		else:
+			statuses[status_id] = status
+	hero["statuses"] = statuses
+	run["hero"] = hero
+
+func _tick_skill_cooldowns() -> void:
+	for i in 2:
+		skill_cooldowns[i] = maxi(0, skill_cooldowns[i] - 1)
+
+func _use_stairs() -> void:
+	if player != stairs:
+		_add_log("Bạn cần đứng trên ô cầu thang.")
+		return
+	if monsters.any(func(m): return int(m.get("hp", 0)) > 0):
+		_add_log("Còn quái trong tầng này.")
+		return
+	if int(run.get("local_floor", 1)) == 10 and int(run.get("biome_index", 0)) == 3:
+		mode = "won"
+		GameState.finish_run(true)
+		_add_log("Bạn đã hoàn thành 40 tầng. Run kết thúc!")
+		return
+	var next := BiomeProgressionService.next_floor(int(run.get("biome_index", 0)), int(run.get("local_floor", 1)))
+	run["biome_index"] = int(next.biome_index)
+	run["local_floor"] = int(next.local_floor)
+	run["depth"] = int(run.get("depth", 1)) + 1
+	_generate_floor()
+	queue_redraw()
+
+func _refresh_fog() -> void:
+	visible_tiles.clear()
+	for y in range(-5, 6):
+		for x in range(-5, 6):
+			var p := player + Vector2i(x, y)
+			if p.distance_to(player) <= 5.5 and tiles.has(p):
+				visible_tiles[p] = true
+				explored[p] = true
+
+func _handle_inventory_key(key: int) -> void:
+	if key == KEY_ESCAPE or key == KEY_I:
+		mode = "play"
+	elif key == KEY_UP or key == KEY_W:
+		selected_item = posmod(selected_item - 1, maxi(1, inventory_items.size()))
+	elif key == KEY_DOWN or key == KEY_S:
+		selected_item = posmod(selected_item + 1, maxi(1, inventory_items.size()))
+	elif key == KEY_ENTER and not inventory_items.is_empty():
+		var item_id := inventory_items[mini(selected_item, inventory_items.size() - 1)]
+		var result := gameplay.equip_item(item_id)
+		if result.get("ok", false):
+			inventory_items.erase(item_id)
+			_add_log("Đã trang bị " + item_id)
+		else:
+			_add_log("Chưa thể trang bị vật phẩm này.")
+	queue_redraw()
+
+func _open_crafting() -> void:
+	craft_recipes.clear()
+	for recipe in content_db.systems.get("craft_recipes", []):
+		var result_id := str(recipe.get("resultItemId", ""))
+		if content_db.item_database.get_definition(StringName(result_id)) != null:
+			craft_recipes.append(recipe)
+	selected_recipe = 0
+	mode = "crafting"
+
+func _handle_crafting_key(key: int) -> void:
+	if key == KEY_C or key == KEY_ESCAPE:
+		mode = "play"
+	elif key == KEY_UP or key == KEY_W:
+		selected_recipe = posmod(selected_recipe - 1, maxi(1, craft_recipes.size()))
+	elif key == KEY_DOWN or key == KEY_S:
+		selected_recipe = posmod(selected_recipe + 1, maxi(1, craft_recipes.size()))
+	elif key == KEY_ENTER and not craft_recipes.is_empty():
+		var recipe: Dictionary = craft_recipes[selected_recipe]
+		var result := CraftingService.craft(recipe, run)
+		if result.get("ok", false):
+			var item_id := str(result.get("item_id", ""))
+			var added := gameplay.add_item(item_id)
+			if added.get("ok", false):
+				inventory_items.append(item_id)
+				run.hero["gold"] = int(run.get("gold", 0))
+				_add_log("Đã chế tạo " + str(recipe.get("name", item_id)))
+				mode = "play"
+		else:
+			_add_log("Không thể chế tạo: " + str(result.get("reason", "thiếu điều kiện")))
+	queue_redraw()
+
+func _add_log(message: String) -> void:
+	log_lines.push_front(message)
+	while log_lines.size() > 6:
+		log_lines.pop_back()
+
+func _draw() -> void:
+	if mode == "title":
+		_draw_title()
+		return
+	_draw_game()
+	if mode == "inventory":
+		_draw_inventory()
+	elif mode == "crafting":
+		_draw_crafting()
+	elif mode == "dead" or mode == "won":
+		draw_rect(Rect2(330, 250, 620, 190), Color("#131722"), true)
+		draw_string(ThemeDB.fallback_font, Vector2(390, 315), "RUN HOÀN THÀNH" if mode == "won" else "BẠN ĐÃ GỤC NGÃ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#f4e6b5"))
+		draw_string(ThemeDB.fallback_font, Vector2(390, 370), "Nhấn Enter để trở về chọn class", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+
+func _draw_title() -> void:
+	draw_string(ThemeDB.fallback_font, Vector2(430, 105), "DUNGEON CRAWLER", HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(462, 145), "40 tầng · 4 biome · roguelike theo lượt", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#b9c0d4"))
+	if classes.is_empty():
+		return
+	var c: Dictionary = classes[class_index]
+	draw_rect(Rect2(350, 205, 580, 300), Color("#202532"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(395, 270), str(c.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(395, 310), str(c.get("role", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#9ec6ff"))
+	_draw_pixel_sprite(str(c.get("sprite", c.get("id", "mace"))), Rect2(735, 260, 150, 150))
+	draw_string(ThemeDB.fallback_font, Vector2(395, 350), "HP %d   ATK %d   DEF %d" % [c.stats.get("hp", 20), c.stats.get("atk", 4), c.stats.get("def", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(395, 395), str(c.get("passive", {}).get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3c76b"))
+	for i in mini(c.get("skills", []).size(), 2):
+		draw_string(ThemeDB.fallback_font, Vector2(395, 430 + i * 27), "%d · %s" % [i + 1, c.skills[i].get("name", "")], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#d7d8e0"))
+	draw_string(ThemeDB.fallback_font, Vector2(405, 555), "← / → chọn class      Enter bắt đầu", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#a8ddb1"))
+
+func _draw_game() -> void:
+	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
+	var base_color: Color = BIOME_COLORS.get(biome, Color.DARK_GREEN)
+	for pos in tiles:
+		if not explored.has(pos):
+			continue
+		var px := MAP_ORIGIN + Vector2(pos - player) * TILE
+		var pattern: int = pos.x * 13 + pos.y * 7 + int(run.get("depth", 1)) * 3
+		var shade: float = 1.12 if visible_tiles.has(pos) else 0.48
+		var tile_color: Color = base_color.lightened(float(posmod(pattern, 4)) * 0.035) * shade
+		draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), tile_color, true)
+		var speck_pos := px + Vector2(4 + posmod(pattern * 3, 23), 4 + posmod(pattern * 5, 23))
+		draw_rect(Rect2(speck_pos, Vector2(3, 3)), tile_color.lightened(0.2), true)
+		var edge_color: Color = base_color.darkened(0.42) * shade
+		if not tiles.has(pos + Vector2i.UP):
+			draw_rect(Rect2(px, Vector2(TILE - 1, 2)), edge_color, true)
+		if not tiles.has(pos + Vector2i.DOWN):
+			draw_rect(Rect2(px + Vector2(0, TILE - 3), Vector2(TILE - 1, 2)), edge_color, true)
+		if not tiles.has(pos + Vector2i.LEFT):
+			draw_rect(Rect2(px, Vector2(2, TILE - 1)), edge_color, true)
+		if not tiles.has(pos + Vector2i.RIGHT):
+			draw_rect(Rect2(px + Vector2(TILE - 3, 0), Vector2(2, TILE - 1)), edge_color, true)
+		if tiles[pos] is Dictionary and bool(tiles[pos].get("trap_revealed", false)):
+			draw_rect(Rect2(px + Vector2(11, 11), Vector2(10, 10)), Color("#e55d61"), true)
+		if pos == stairs:
+			draw_string(ThemeDB.fallback_font, px + Vector2(5, 18), "⇩", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#ffe78a"))
+		if examine_flash and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 1:
+			draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), Color(0.2, 0.65, 1.0, 0.34), true)
+	for mob in monsters:
+		var p: Vector2i = mob.get("position", Vector2i.ZERO)
+		if int(mob.get("hp", 0)) > 0 and visible_tiles.has(p):
+			var center := MAP_ORIGIN + Vector2(p - player) * TILE + Vector2(TILE * 0.5, TILE * 0.5)
+			_draw_pixel_sprite(str(mob.get("sprite", mob.get("id", "slime"))), Rect2(center - Vector2(16, 18), Vector2(32, 36)))
+	var player_px := MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)
+	_draw_pixel_sprite(str(selected_class.get("sprite", selected_class.get("id", "mace"))), Rect2(player_px - Vector2(16, 19), Vector2(32, 38)))
+	draw_rect(Rect2(840, 72, 400, 584), Color("#191e29"), true)
+	var hero: Dictionary = run.get("hero", {})
+	var biome_title: String = biome.capitalize()
+	draw_string(ThemeDB.fallback_font, Vector2(865, 105), "%s · Floor %d/40" % [biome_title, run.get("depth", 1)], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 140), "%s · Lv.%d · Turn %d" % [selected_class.get("name", ""), hero.get("level", 1), run.get("turn", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, Vector2(865, 176), "HP %d/%d    Mana %d/%d" % [hero.get("hp", 0), hero.get("max_hp", 0), hero.get("mana", 0), hero.get("max_mana", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaa5"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 207), "XP %d/%d     Gold %d" % [hero.get("xp", 0), hero.get("next_xp", 10), hero.get("gold", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f3d57a"))
+	for i in 2:
+		var skill: Dictionary = selected_class.skills[i]
+		draw_string(ThemeDB.fallback_font, Vector2(865, 252 + i * 30), "%d: %s  (%d mana)" % [i + 1, skill.get("name", "Skill"), skill.get("mana", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#a9c9ff"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 330), "Quái còn lại: %d" % monsters.filter(func(m): return int(m.get("hp", 0)) > 0).size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaaa"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 370), "I túi đồ · Q bình máu · C chế tạo", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 408), "E cầu thang · X XMI 3×3 · F dò bẫy", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
+	for i in mini(log_lines.size(), 6):
+		draw_string(ThemeDB.fallback_font, Vector2(865, 465 + i * 27), log_lines[i].left(45), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c7ccd8"))
+
+func _draw_inventory() -> void:
+	draw_rect(Rect2(220, 90, 840, 540), Color("#10131a"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(270, 145), "TÚI ĐỒ · ↑↓ chọn · Enter trang bị · I đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	if inventory_items.is_empty():
+		draw_string(ThemeDB.fallback_font, Vector2(280, 210), "Túi đồ đang trống. Quái có cơ hội rơi gear.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+	for i in mini(inventory_items.size(), 14):
+		var item_id := inventory_items[i]
+		var def: ItemDefinition = content_db.item_database.get_definition(StringName(item_id))
+		var label := item_id if def == null else def.display_name
+		draw_string(ThemeDB.fallback_font, Vector2(280, 195 + i * 28), ("› " if i == selected_item else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9ec6ff") if i == selected_item else Color.WHITE)
+
+func _draw_crafting() -> void:
+	draw_rect(Rect2(180, 70, 920, 580), Color("#10131a"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(230, 120), "CRAFTING · ↑↓ chọn · Enter chế tạo · C đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(230, 154), "Vàng: %d   Vật liệu: %d loại" % [run.get("gold", 0), run.get("materials", {}).size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3d57a"))
+	for i in mini(craft_recipes.size(), 14):
+		var recipe: Dictionary = craft_recipes[i]
+		var color := Color("#a8ddb1") if i == selected_recipe else Color.WHITE
+		var line := ("› " if i == selected_recipe else "  ") + str(recipe.get("name", recipe.get("id", "recipe"))) + " · %dg · floor %d" % [recipe.get("gold", 0), recipe.get("requiredDepth", 1)]
+		draw_string(ThemeDB.fallback_font, Vector2(230, 205 + i * 27), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
+	if craft_recipes.is_empty():
+		draw_string(ThemeDB.fallback_font, Vector2(240, 210), "Chưa có recipe hợp lệ trong catalog.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+
+func _draw_pixel_sprite(sprite_name: String, area: Rect2) -> void:
+	var sprite: Dictionary = sprite_catalog.get(sprite_name, {})
+	if sprite.is_empty():
+		draw_rect(area, Color("#d84e62"), true)
+		return
+	var rows: Array = sprite.get("rows", [])
+	if rows.is_empty():
+		return
+	var width := 0
+	for row in rows:
+		width = maxi(width, str(row).length())
+	var height := rows.size()
+	var cell_size := Vector2(area.size.x / float(width + 2), area.size.y / float(height + 2))
+	var palette: Dictionary = sprite.get("palette", {})
+	var outline := Color("#140e1a")
+	for y in range(-1, height + 1):
+		for x in range(-1, width + 1):
+			if _sprite_pixel_filled(rows, x, y):
+				continue
+			if _sprite_pixel_filled(rows, x - 1, y) or _sprite_pixel_filled(rows, x + 1, y) or _sprite_pixel_filled(rows, x, y - 1) or _sprite_pixel_filled(rows, x, y + 1):
+				var outline_pos := area.position + Vector2((x + 1) * cell_size.x, (y + 1) * cell_size.y)
+				draw_rect(Rect2(outline_pos, cell_size), outline, true)
+	for y in height:
+		var row := str(rows[y])
+		for x in row.length():
+			var pixel := row.substr(x, 1)
+			if pixel == ".":
+				continue
+			var pixel_pos := area.position + Vector2((x + 1) * cell_size.x, (y + 1) * cell_size.y)
+			draw_rect(Rect2(pixel_pos, cell_size), Color(str(palette.get(pixel, "#ff00ff"))), true)
+
+func _sprite_pixel_filled(rows: Array, x: int, y: int) -> bool:
+	if y < 0 or y >= rows.size():
+		return false
+	var row := str(rows[y])
+	return x >= 0 and x < row.length() and row.substr(x, 1) != "."
+
+
+
+
+
+
+
+
+
+
+
+

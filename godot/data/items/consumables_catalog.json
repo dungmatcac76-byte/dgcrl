@@ -1,0 +1,3599 @@
+{
+  "schema_version": 1,
+  "source_branch": "dungmatcac76-byte-basic-dungeon-crawler",
+  "source_commit": "4957bd7da5903354eb280a5d5bb1ff784d715b8f",
+  "rarities": [
+    {
+      "id": "common",
+      "name": "Thô",
+      "power": 1,
+      "color": "#b9b6aa"
+    },
+    {
+      "id": "uncommon",
+      "name": "Gia Cường",
+      "power": 1.25,
+      "color": "#76d39a"
+    },
+    {
+      "id": "rare",
+      "name": "Hiếm",
+      "power": 1.6,
+      "color": "#73b5ff"
+    },
+    {
+      "id": "legend",
+      "name": "Huyền Thoại",
+      "power": 2,
+      "color": "#d792ff"
+    },
+    {
+      "id": "mythic",
+      "name": "Thần Thoại",
+      "power": 2.5,
+      "color": "#ffb951"
+    }
+  ],
+  "types": [
+    {
+      "id": "heal",
+      "name": "Thuốc Hồi Sinh Lực",
+      "short": "Bình Máu",
+      "category": "recovery",
+      "color": [
+        "#e84f58",
+        "#722639",
+        "#ffc0a0"
+      ],
+      "base": 0.22,
+      "description": "Hồi một phần máu tối đa."
+    },
+    {
+      "id": "poison",
+      "name": "Thuốc Độc",
+      "short": "Độc Dược",
+      "category": "combat",
+      "color": [
+        "#91d252",
+        "#385829",
+        "#e0ff8b"
+      ],
+      "base": 2,
+      "description": "Ném để phun khí độc; uống vào thì chính bạn trúng độc."
+    },
+    {
+      "id": "stun",
+      "name": "Thuốc Choáng",
+      "short": "Choáng",
+      "category": "combat",
+      "color": [
+        "#f0cb52",
+        "#85532b",
+        "#fff3a0"
+      ],
+      "base": 2,
+      "description": "Ném để nổ làm choáng quái; uống vào thì bạn choáng 2 lượt."
+    },
+    {
+      "id": "revive",
+      "name": "Thánh Lực Hồi Sinh",
+      "short": "Thánh Lực",
+      "category": "rare-utility",
+      "color": [
+        "#fff0a0",
+        "#aa6e33",
+        "#ffffff"
+      ],
+      "base": 1,
+      "description": "Ngăn một lần gục ngã trong chuyến đi."
+    },
+    {
+      "id": "fire",
+      "name": "Thuốc Lửa",
+      "short": "Lửa",
+      "category": "combat",
+      "color": [
+        "#ff813b",
+        "#922e22",
+        "#ffe185"
+      ],
+      "base": 3,
+      "description": "Ném để đốt cỏ và gây bỏng; uống vào thì bạn bốc cháy."
+    },
+    {
+      "id": "smoke",
+      "name": "Thuốc Khói",
+      "short": "Khói",
+      "category": "rare-utility",
+      "color": [
+        "#b395d8",
+        "#49375f",
+        "#e8d8ff"
+      ],
+      "base": 3,
+      "description": "Ném để ẩn thân trong khói; uống vào thì bạn mờ mắt, dễ đánh trượt."
+    },
+    {
+      "id": "cleanse",
+      "name": "Thuốc Thanh Tẩy",
+      "short": "Thanh Tẩy",
+      "category": "recovery",
+      "color": [
+        "#7be0d0",
+        "#246767",
+        "#dffff3"
+      ],
+      "base": 1,
+      "description": "Xóa độc, bỏng, mù và hồi máu."
+    },
+    {
+      "id": "ward",
+      "name": "Thuốc Hộ Mệnh",
+      "short": "Hộ Mệnh",
+      "category": "buff",
+      "color": [
+        "#75b9ed",
+        "#315280",
+        "#e8fbff"
+      ],
+      "base": 4,
+      "description": "Tạo khiên hấp thụ sát thương."
+    },
+    {
+      "id": "ration",
+      "name": "Khẩu Phần Lương Khô",
+      "short": "Lương Khô",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "base": 28,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức."
+    },
+    {
+      "id": "torch",
+      "name": "Đuốc Linh Hồn",
+      "short": "Đuốc",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "base": 6,
+      "description": "Thắp sáng vùng tối trong nhiều lượt."
+    },
+    {
+      "id": "key",
+      "name": "Chìa Khóa Hầm Ngục",
+      "short": "Chìa Khóa",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "base": 1,
+      "description": "Mở một rương khóa trong dungeon."
+    },
+    {
+      "id": "antidote",
+      "name": "Thuốc Giải Độc",
+      "short": "Giải Độc",
+      "category": "recovery",
+      "color": [
+        "#a3c95c",
+        "#405b2a",
+        "#efffa8"
+      ],
+      "base": 1,
+      "description": "Loại bỏ độc tố khỏi cơ thể."
+    },
+    {
+      "id": "scout",
+      "name": "Bình Sương Trinh Sát",
+      "short": "Trinh Sát",
+      "category": "rare-utility",
+      "color": [
+        "#93b7c7",
+        "#354a5b",
+        "#d7f4ff"
+      ],
+      "base": 5,
+      "description": "Ném bình để mở rộng tầm nhìn trong khu vực."
+    },
+    {
+      "id": "reveal",
+      "name": "Thuốc Reveal",
+      "short": "Reveal",
+      "category": "rare-utility",
+      "color": [
+        "#65d9ff",
+        "#214b72",
+        "#e0fbff"
+      ],
+      "base": 4,
+      "description": "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn."
+    },
+    {
+      "id": "purge",
+      "name": "Dược Tẩy Uế",
+      "short": "Tẩy Uế",
+      "category": "recovery",
+      "color": [
+        "#c6b8d9",
+        "#57476c",
+        "#f1e7ff"
+      ],
+      "base": 1,
+      "description": "Xóa độc, bỏng, mù và làm chậm."
+    },
+    {
+      "id": "identify",
+      "name": "Cuộn Giấy Định Danh",
+      "short": "Định Danh",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "base": 1,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ."
+    }
+  ],
+  "suffixes": [
+    "Bình Sứ",
+    "Lọ Dã Chiến",
+    "Ống Pha Lê",
+    "Ấn Cổ",
+    "Dược Tinh Luyện",
+    "Bình Thợ Săn",
+    "Di Vật Thất Lạc",
+    "Hộp Niêm Phong"
+  ],
+  "loot_tables": {
+    "monster": {
+      "chance": 0.1,
+      "quantity": [
+        1,
+        1
+      ],
+      "rarityWeights": {
+        "common": 82,
+        "uncommon": 16,
+        "rare": 2,
+        "legend": 0,
+        "mythic": 0
+      },
+      "typeWeights": {
+        "heal": 4,
+        "poison": 2,
+        "stun": 2,
+        "fire": 1,
+        "cleanse": 1,
+        "ward": 1,
+        "antidote": 2,
+        "scout": 1,
+        "reveal": 1,
+        "ration": 2
+      }
+    },
+    "boss": {
+      "chance": 1,
+      "quantity": [
+        1,
+        2
+      ],
+      "rarityWeights": {
+        "common": 25,
+        "uncommon": 35,
+        "rare": 25,
+        "legend": 12,
+        "mythic": 3
+      },
+      "typeWeights": {
+        "heal": 3,
+        "poison": 2,
+        "stun": 2,
+        "revive": 1,
+        "fire": 2,
+        "smoke": 1,
+        "cleanse": 2,
+        "ward": 2,
+        "torch": 1,
+        "antidote": 2,
+        "scout": 2,
+        "reveal": 2,
+        "purge": 1,
+        "identify": 1
+      }
+    },
+    "chest": {
+      "chance": 1,
+      "quantity": [
+        1,
+        1
+      ],
+      "rarityWeights": {
+        "common": 65,
+        "uncommon": 27,
+        "rare": 7,
+        "legend": 1,
+        "mythic": 0
+      },
+      "typeWeights": {
+        "heal": 4,
+        "poison": 2,
+        "stun": 2,
+        "fire": 1,
+        "smoke": 1,
+        "cleanse": 2,
+        "ward": 2,
+        "torch": 1,
+        "antidote": 2,
+        "scout": 2,
+        "reveal": 2,
+        "purge": 1,
+        "ration": 3,
+        "identify": 1
+      }
+    },
+    "rareChest": {
+      "chance": 1,
+      "quantity": [
+        1,
+        2
+      ],
+      "rarityWeights": {
+        "common": 18,
+        "uncommon": 32,
+        "rare": 30,
+        "legend": 16,
+        "mythic": 4
+      },
+      "typeWeights": {
+        "heal": 2,
+        "poison": 2,
+        "stun": 2,
+        "revive": 1,
+        "fire": 2,
+        "smoke": 2,
+        "cleanse": 2,
+        "ward": 3,
+        "torch": 2,
+        "key": 1,
+        "antidote": 2,
+        "scout": 3,
+        "reveal": 3,
+        "purge": 2,
+        "ration": 4,
+        "identify": 1
+      }
+    },
+    "exploration": {
+      "chance": 0.18,
+      "quantity": [
+        1,
+        1
+      ],
+      "rarityWeights": {
+        "common": 55,
+        "uncommon": 32,
+        "rare": 11,
+        "legend": 2,
+        "mythic": 0
+      },
+      "typeWeights": {
+        "heal": 3,
+        "cleanse": 2,
+        "ward": 2,
+        "torch": 3,
+        "key": 1,
+        "antidote": 2,
+        "scout": 4,
+        "reveal": 3,
+        "purge": 1,
+        "ration": 3,
+        "identify": 1
+      }
+    },
+    "milestone": {
+      "chance": 1,
+      "quantity": [
+        1,
+        1
+      ],
+      "rarityWeights": {
+        "common": 10,
+        "uncommon": 50,
+        "rare": 30,
+        "legend": 9,
+        "mythic": 1
+      },
+      "typeWeights": {
+        "heal": 2,
+        "cleanse": 2,
+        "ward": 2,
+        "torch": 2,
+        "key": 1,
+        "antidote": 2,
+        "scout": 3,
+        "purge": 2,
+        "identify": 1
+      }
+    }
+  },
+  "potion_sizes": [
+    {
+      "id": "mini",
+      "name": "Mini",
+      "potency": 1,
+      "rarity": "common",
+      "description": "Dung tích nhỏ, hiệu lực cơ bản."
+    },
+    {
+      "id": "grand",
+      "name": "Grand",
+      "potency": 1.9,
+      "rarity": "rare",
+      "description": "Dung tích lớn, hiệu lực mạnh hơn rõ rệt."
+    }
+  ],
+  "usable_items": [
+    {
+      "id": "use-heal-mini",
+      "type": "heal",
+      "size": "mini",
+      "name": "Mini Thuốc Hồi Sinh Lực",
+      "short": "Mini Bình Máu",
+      "rarity": "common",
+      "category": "recovery",
+      "color": [
+        "#e84f58",
+        "#722639",
+        "#ffc0a0"
+      ],
+      "potency": 1,
+      "magnitude": 0.22,
+      "description": "Hồi một phần máu tối đa. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 0
+    },
+    {
+      "id": "use-heal-grand",
+      "type": "heal",
+      "size": "grand",
+      "name": "Grand Thuốc Hồi Sinh Lực",
+      "short": "Grand Bình Máu",
+      "rarity": "rare",
+      "category": "recovery",
+      "color": [
+        "#e84f58",
+        "#722639",
+        "#ffc0a0"
+      ],
+      "potency": 1.9,
+      "magnitude": 0.418,
+      "description": "Hồi một phần máu tối đa. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 17
+    },
+    {
+      "id": "use-poison-mini",
+      "type": "poison",
+      "size": "mini",
+      "name": "Mini Thuốc Độc",
+      "short": "Mini Độc Dược",
+      "rarity": "common",
+      "category": "combat",
+      "color": [
+        "#91d252",
+        "#385829",
+        "#e0ff8b"
+      ],
+      "potency": 1,
+      "magnitude": 2,
+      "description": "Ném để phun khí độc; uống vào thì chính bạn trúng độc. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 101
+    },
+    {
+      "id": "use-poison-grand",
+      "type": "poison",
+      "size": "grand",
+      "name": "Grand Thuốc Độc",
+      "short": "Grand Độc Dược",
+      "rarity": "rare",
+      "category": "combat",
+      "color": [
+        "#91d252",
+        "#385829",
+        "#e0ff8b"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.8,
+      "description": "Ném để phun khí độc; uống vào thì chính bạn trúng độc. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 118
+    },
+    {
+      "id": "use-stun-mini",
+      "type": "stun",
+      "size": "mini",
+      "name": "Mini Thuốc Choáng",
+      "short": "Mini Choáng",
+      "rarity": "common",
+      "category": "combat",
+      "color": [
+        "#f0cb52",
+        "#85532b",
+        "#fff3a0"
+      ],
+      "potency": 1,
+      "magnitude": 2,
+      "description": "Ném để nổ làm choáng quái; uống vào thì bạn choáng 2 lượt. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 202
+    },
+    {
+      "id": "use-stun-grand",
+      "type": "stun",
+      "size": "grand",
+      "name": "Grand Thuốc Choáng",
+      "short": "Grand Choáng",
+      "rarity": "rare",
+      "category": "combat",
+      "color": [
+        "#f0cb52",
+        "#85532b",
+        "#fff3a0"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.8,
+      "description": "Ném để nổ làm choáng quái; uống vào thì bạn choáng 2 lượt. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 219
+    },
+    {
+      "id": "use-revive-mini",
+      "type": "revive",
+      "size": "mini",
+      "name": "Mini Thánh Lực Hồi Sinh",
+      "short": "Mini Thánh Lực",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#fff0a0",
+        "#aa6e33",
+        "#ffffff"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Ngăn một lần gục ngã trong chuyến đi. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 303
+    },
+    {
+      "id": "use-revive-grand",
+      "type": "revive",
+      "size": "grand",
+      "name": "Grand Thánh Lực Hồi Sinh",
+      "short": "Grand Thánh Lực",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#fff0a0",
+        "#aa6e33",
+        "#ffffff"
+      ],
+      "potency": 1.9,
+      "magnitude": 1.9,
+      "description": "Ngăn một lần gục ngã trong chuyến đi. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 320
+    },
+    {
+      "id": "use-fire-mini",
+      "type": "fire",
+      "size": "mini",
+      "name": "Mini Thuốc Lửa",
+      "short": "Mini Lửa",
+      "rarity": "common",
+      "category": "combat",
+      "color": [
+        "#ff813b",
+        "#922e22",
+        "#ffe185"
+      ],
+      "potency": 1,
+      "magnitude": 3,
+      "description": "Ném để đốt cỏ và gây bỏng; uống vào thì bạn bốc cháy. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 404
+    },
+    {
+      "id": "use-fire-grand",
+      "type": "fire",
+      "size": "grand",
+      "name": "Grand Thuốc Lửa",
+      "short": "Grand Lửa",
+      "rarity": "rare",
+      "category": "combat",
+      "color": [
+        "#ff813b",
+        "#922e22",
+        "#ffe185"
+      ],
+      "potency": 1.9,
+      "magnitude": 5.699999999999999,
+      "description": "Ném để đốt cỏ và gây bỏng; uống vào thì bạn bốc cháy. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 421
+    },
+    {
+      "id": "use-smoke-mini",
+      "type": "smoke",
+      "size": "mini",
+      "name": "Mini Thuốc Khói",
+      "short": "Mini Khói",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#b395d8",
+        "#49375f",
+        "#e8d8ff"
+      ],
+      "potency": 1,
+      "magnitude": 3,
+      "description": "Ném để ẩn thân trong khói; uống vào thì bạn mờ mắt, dễ đánh trượt. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 505
+    },
+    {
+      "id": "use-smoke-grand",
+      "type": "smoke",
+      "size": "grand",
+      "name": "Grand Thuốc Khói",
+      "short": "Grand Khói",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#b395d8",
+        "#49375f",
+        "#e8d8ff"
+      ],
+      "potency": 1.9,
+      "magnitude": 5.699999999999999,
+      "description": "Ném để ẩn thân trong khói; uống vào thì bạn mờ mắt, dễ đánh trượt. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 522
+    },
+    {
+      "id": "use-cleanse-mini",
+      "type": "cleanse",
+      "size": "mini",
+      "name": "Mini Thuốc Thanh Tẩy",
+      "short": "Mini Thanh Tẩy",
+      "rarity": "common",
+      "category": "recovery",
+      "color": [
+        "#7be0d0",
+        "#246767",
+        "#dffff3"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Xóa độc, bỏng, mù và hồi máu. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 606
+    },
+    {
+      "id": "use-cleanse-grand",
+      "type": "cleanse",
+      "size": "grand",
+      "name": "Grand Thuốc Thanh Tẩy",
+      "short": "Grand Thanh Tẩy",
+      "rarity": "rare",
+      "category": "recovery",
+      "color": [
+        "#7be0d0",
+        "#246767",
+        "#dffff3"
+      ],
+      "potency": 1.9,
+      "magnitude": 1.9,
+      "description": "Xóa độc, bỏng, mù và hồi máu. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 623
+    },
+    {
+      "id": "use-ward-mini",
+      "type": "ward",
+      "size": "mini",
+      "name": "Mini Thuốc Hộ Mệnh",
+      "short": "Mini Hộ Mệnh",
+      "rarity": "common",
+      "category": "buff",
+      "color": [
+        "#75b9ed",
+        "#315280",
+        "#e8fbff"
+      ],
+      "potency": 1,
+      "magnitude": 4,
+      "description": "Tạo khiên hấp thụ sát thương. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 707
+    },
+    {
+      "id": "use-ward-grand",
+      "type": "ward",
+      "size": "grand",
+      "name": "Grand Thuốc Hộ Mệnh",
+      "short": "Grand Hộ Mệnh",
+      "rarity": "rare",
+      "category": "buff",
+      "color": [
+        "#75b9ed",
+        "#315280",
+        "#e8fbff"
+      ],
+      "potency": 1.9,
+      "magnitude": 7.6,
+      "description": "Tạo khiên hấp thụ sát thương. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 724
+    },
+    {
+      "id": "use-ration-common-01",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Bình Sứ",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1,
+      "magnitude": 28,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 808
+    },
+    {
+      "id": "use-ration-common-02",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Lọ Dã Chiến",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.08,
+      "magnitude": 30.240000000000002,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 809
+    },
+    {
+      "id": "use-ration-common-03",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Ống Pha Lê",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.16,
+      "magnitude": 32.48,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 810
+    },
+    {
+      "id": "use-ration-common-04",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Ấn Cổ",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1,
+      "magnitude": 28,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 811
+    },
+    {
+      "id": "use-ration-common-05",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Dược Tinh Luyện",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.08,
+      "magnitude": 30.240000000000002,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 812
+    },
+    {
+      "id": "use-ration-common-06",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Bình Thợ Săn",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.16,
+      "magnitude": 32.48,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 813
+    },
+    {
+      "id": "use-ration-common-07",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Di Vật Thất Lạc",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1,
+      "magnitude": 28,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 814
+    },
+    {
+      "id": "use-ration-common-08",
+      "type": "ration",
+      "name": "Thô Khẩu Phần Lương Khô Hộp Niêm Phong",
+      "short": "Lương Khô",
+      "rarity": "common",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.08,
+      "magnitude": 30.240000000000002,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 815
+    },
+    {
+      "id": "use-ration-uncommon-01",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Bình Sứ",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.45,
+      "magnitude": 50.75,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 825
+    },
+    {
+      "id": "use-ration-uncommon-02",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Lọ Dã Chiến",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.53,
+      "magnitude": 53.550000000000004,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 826
+    },
+    {
+      "id": "use-ration-uncommon-03",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Ống Pha Lê",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 56.349999999999994,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 827
+    },
+    {
+      "id": "use-ration-uncommon-04",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Ấn Cổ",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.45,
+      "magnitude": 50.75,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 828
+    },
+    {
+      "id": "use-ration-uncommon-05",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Dược Tinh Luyện",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.53,
+      "magnitude": 53.550000000000004,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 829
+    },
+    {
+      "id": "use-ration-uncommon-06",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Bình Thợ Săn",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 56.349999999999994,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 830
+    },
+    {
+      "id": "use-ration-uncommon-07",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Di Vật Thất Lạc",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.45,
+      "magnitude": 50.75,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 831
+    },
+    {
+      "id": "use-ration-uncommon-08",
+      "type": "ration",
+      "name": "Gia Cường Khẩu Phần Lương Khô Hộp Niêm Phong",
+      "short": "Lương Khô",
+      "rarity": "uncommon",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.53,
+      "magnitude": 53.550000000000004,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 832
+    },
+    {
+      "id": "use-ration-rare-01",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Bình Sứ",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.9,
+      "magnitude": 85.12,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 842
+    },
+    {
+      "id": "use-ration-rare-02",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Lọ Dã Chiến",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.98,
+      "magnitude": 88.70400000000001,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 843
+    },
+    {
+      "id": "use-ration-rare-03",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Ống Pha Lê",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.06,
+      "magnitude": 92.28800000000001,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 844
+    },
+    {
+      "id": "use-ration-rare-04",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Ấn Cổ",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.9,
+      "magnitude": 85.12,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 845
+    },
+    {
+      "id": "use-ration-rare-05",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Dược Tinh Luyện",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.98,
+      "magnitude": 88.70400000000001,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 846
+    },
+    {
+      "id": "use-ration-rare-06",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Bình Thợ Săn",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.06,
+      "magnitude": 92.28800000000001,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 847
+    },
+    {
+      "id": "use-ration-rare-07",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Di Vật Thất Lạc",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.9,
+      "magnitude": 85.12,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 848
+    },
+    {
+      "id": "use-ration-rare-08",
+      "type": "ration",
+      "name": "Hiếm Khẩu Phần Lương Khô Hộp Niêm Phong",
+      "short": "Lương Khô",
+      "rarity": "rare",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 1.98,
+      "magnitude": 88.70400000000001,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 849
+    },
+    {
+      "id": "use-ration-legend-01",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Bình Sứ",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.35,
+      "magnitude": 131.6,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 859
+    },
+    {
+      "id": "use-ration-legend-02",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Lọ Dã Chiến",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.43,
+      "magnitude": 136.08,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 860
+    },
+    {
+      "id": "use-ration-legend-03",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Ống Pha Lê",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 140.56,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 861
+    },
+    {
+      "id": "use-ration-legend-04",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Ấn Cổ",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.35,
+      "magnitude": 131.6,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 862
+    },
+    {
+      "id": "use-ration-legend-05",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Dược Tinh Luyện",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.43,
+      "magnitude": 136.08,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 863
+    },
+    {
+      "id": "use-ration-legend-06",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Bình Thợ Săn",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 140.56,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 864
+    },
+    {
+      "id": "use-ration-legend-07",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Di Vật Thất Lạc",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.35,
+      "magnitude": 131.6,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 865
+    },
+    {
+      "id": "use-ration-legend-08",
+      "type": "ration",
+      "name": "Huyền Thoại Khẩu Phần Lương Khô Hộp Niêm Phong",
+      "short": "Lương Khô",
+      "rarity": "legend",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.43,
+      "magnitude": 136.08,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 866
+    },
+    {
+      "id": "use-ration-mythic-01",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Bình Sứ",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.8,
+      "magnitude": 196,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 876
+    },
+    {
+      "id": "use-ration-mythic-02",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Lọ Dã Chiến",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.88,
+      "magnitude": 201.6,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 877
+    },
+    {
+      "id": "use-ration-mythic-03",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Ống Pha Lê",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.96,
+      "magnitude": 207.2,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 878
+    },
+    {
+      "id": "use-ration-mythic-04",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Ấn Cổ",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.8,
+      "magnitude": 196,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 879
+    },
+    {
+      "id": "use-ration-mythic-05",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Dược Tinh Luyện",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.88,
+      "magnitude": 201.6,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 880
+    },
+    {
+      "id": "use-ration-mythic-06",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Bình Thợ Săn",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.96,
+      "magnitude": 207.2,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 881
+    },
+    {
+      "id": "use-ration-mythic-07",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Di Vật Thất Lạc",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.8,
+      "magnitude": 196,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 882
+    },
+    {
+      "id": "use-ration-mythic-08",
+      "type": "ration",
+      "name": "Thần Thoại Khẩu Phần Lương Khô Hộp Niêm Phong",
+      "short": "Lương Khô",
+      "rarity": "mythic",
+      "category": "food",
+      "color": [
+        "#d8a85f",
+        "#68452a",
+        "#ffe0a0"
+      ],
+      "potency": 2.88,
+      "magnitude": 201.6,
+      "description": "Ăn để phục hồi no bụng và chống kiệt sức.",
+      "modelSeed": 883
+    },
+    {
+      "id": "use-torch-common-01",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Bình Sứ",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1,
+      "magnitude": 6,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 909
+    },
+    {
+      "id": "use-torch-common-02",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Lọ Dã Chiến",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.08,
+      "magnitude": 6.48,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 910
+    },
+    {
+      "id": "use-torch-common-03",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Ống Pha Lê",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.16,
+      "magnitude": 6.959999999999999,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 911
+    },
+    {
+      "id": "use-torch-common-04",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Ấn Cổ",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1,
+      "magnitude": 6,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 912
+    },
+    {
+      "id": "use-torch-common-05",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Dược Tinh Luyện",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.08,
+      "magnitude": 6.48,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 913
+    },
+    {
+      "id": "use-torch-common-06",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Bình Thợ Săn",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.16,
+      "magnitude": 6.959999999999999,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 914
+    },
+    {
+      "id": "use-torch-common-07",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Di Vật Thất Lạc",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1,
+      "magnitude": 6,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 915
+    },
+    {
+      "id": "use-torch-common-08",
+      "type": "torch",
+      "name": "Thô Đuốc Linh Hồn Hộp Niêm Phong",
+      "short": "Đuốc",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.08,
+      "magnitude": 6.48,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 916
+    },
+    {
+      "id": "use-torch-uncommon-01",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Bình Sứ",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.45,
+      "magnitude": 10.875,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 926
+    },
+    {
+      "id": "use-torch-uncommon-02",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Lọ Dã Chiến",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.53,
+      "magnitude": 11.475,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 927
+    },
+    {
+      "id": "use-torch-uncommon-03",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Ống Pha Lê",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 12.075,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 928
+    },
+    {
+      "id": "use-torch-uncommon-04",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Ấn Cổ",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.45,
+      "magnitude": 10.875,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 929
+    },
+    {
+      "id": "use-torch-uncommon-05",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Dược Tinh Luyện",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.53,
+      "magnitude": 11.475,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 930
+    },
+    {
+      "id": "use-torch-uncommon-06",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Bình Thợ Săn",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 12.075,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 931
+    },
+    {
+      "id": "use-torch-uncommon-07",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Di Vật Thất Lạc",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.45,
+      "magnitude": 10.875,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 932
+    },
+    {
+      "id": "use-torch-uncommon-08",
+      "type": "torch",
+      "name": "Gia Cường Đuốc Linh Hồn Hộp Niêm Phong",
+      "short": "Đuốc",
+      "rarity": "uncommon",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.53,
+      "magnitude": 11.475,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 933
+    },
+    {
+      "id": "use-torch-rare-01",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Bình Sứ",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.9,
+      "magnitude": 18.240000000000002,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 943
+    },
+    {
+      "id": "use-torch-rare-02",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Lọ Dã Chiến",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.98,
+      "magnitude": 19.008000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 944
+    },
+    {
+      "id": "use-torch-rare-03",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Ống Pha Lê",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.06,
+      "magnitude": 19.776000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 945
+    },
+    {
+      "id": "use-torch-rare-04",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Ấn Cổ",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.9,
+      "magnitude": 18.240000000000002,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 946
+    },
+    {
+      "id": "use-torch-rare-05",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Dược Tinh Luyện",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.98,
+      "magnitude": 19.008000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 947
+    },
+    {
+      "id": "use-torch-rare-06",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Bình Thợ Săn",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.06,
+      "magnitude": 19.776000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 948
+    },
+    {
+      "id": "use-torch-rare-07",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Di Vật Thất Lạc",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.9,
+      "magnitude": 18.240000000000002,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 949
+    },
+    {
+      "id": "use-torch-rare-08",
+      "type": "torch",
+      "name": "Hiếm Đuốc Linh Hồn Hộp Niêm Phong",
+      "short": "Đuốc",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 1.98,
+      "magnitude": 19.008000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 950
+    },
+    {
+      "id": "use-torch-legend-01",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Bình Sứ",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.35,
+      "magnitude": 28.200000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 960
+    },
+    {
+      "id": "use-torch-legend-02",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Lọ Dã Chiến",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.43,
+      "magnitude": 29.160000000000004,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 961
+    },
+    {
+      "id": "use-torch-legend-03",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Ống Pha Lê",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 30.120000000000005,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 962
+    },
+    {
+      "id": "use-torch-legend-04",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Ấn Cổ",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.35,
+      "magnitude": 28.200000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 963
+    },
+    {
+      "id": "use-torch-legend-05",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Dược Tinh Luyện",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.43,
+      "magnitude": 29.160000000000004,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 964
+    },
+    {
+      "id": "use-torch-legend-06",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Bình Thợ Săn",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 30.120000000000005,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 965
+    },
+    {
+      "id": "use-torch-legend-07",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Di Vật Thất Lạc",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.35,
+      "magnitude": 28.200000000000003,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 966
+    },
+    {
+      "id": "use-torch-legend-08",
+      "type": "torch",
+      "name": "Huyền Thoại Đuốc Linh Hồn Hộp Niêm Phong",
+      "short": "Đuốc",
+      "rarity": "legend",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.43,
+      "magnitude": 29.160000000000004,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 967
+    },
+    {
+      "id": "use-torch-mythic-01",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Bình Sứ",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.8,
+      "magnitude": 42,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 977
+    },
+    {
+      "id": "use-torch-mythic-02",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Lọ Dã Chiến",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.88,
+      "magnitude": 43.199999999999996,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 978
+    },
+    {
+      "id": "use-torch-mythic-03",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Ống Pha Lê",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.96,
+      "magnitude": 44.4,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 979
+    },
+    {
+      "id": "use-torch-mythic-04",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Ấn Cổ",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.8,
+      "magnitude": 42,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 980
+    },
+    {
+      "id": "use-torch-mythic-05",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Dược Tinh Luyện",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.88,
+      "magnitude": 43.199999999999996,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 981
+    },
+    {
+      "id": "use-torch-mythic-06",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Bình Thợ Săn",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.96,
+      "magnitude": 44.4,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 982
+    },
+    {
+      "id": "use-torch-mythic-07",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Di Vật Thất Lạc",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.8,
+      "magnitude": 42,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 983
+    },
+    {
+      "id": "use-torch-mythic-08",
+      "type": "torch",
+      "name": "Thần Thoại Đuốc Linh Hồn Hộp Niêm Phong",
+      "short": "Đuốc",
+      "rarity": "mythic",
+      "category": "rare-utility",
+      "color": [
+        "#ffd16a",
+        "#885032",
+        "#fff4b1"
+      ],
+      "potency": 2.88,
+      "magnitude": 43.199999999999996,
+      "description": "Thắp sáng vùng tối trong nhiều lượt.",
+      "modelSeed": 984
+    },
+    {
+      "id": "use-key-common-01",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Bình Sứ",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1010
+    },
+    {
+      "id": "use-key-common-02",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Lọ Dã Chiến",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.08,
+      "magnitude": 1.08,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1011
+    },
+    {
+      "id": "use-key-common-03",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Ống Pha Lê",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.16,
+      "magnitude": 1.16,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1012
+    },
+    {
+      "id": "use-key-common-04",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Ấn Cổ",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1013
+    },
+    {
+      "id": "use-key-common-05",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Dược Tinh Luyện",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.08,
+      "magnitude": 1.08,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1014
+    },
+    {
+      "id": "use-key-common-06",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Bình Thợ Săn",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.16,
+      "magnitude": 1.16,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1015
+    },
+    {
+      "id": "use-key-common-07",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Di Vật Thất Lạc",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1016
+    },
+    {
+      "id": "use-key-common-08",
+      "type": "key",
+      "name": "Thô Chìa Khóa Hầm Ngục Hộp Niêm Phong",
+      "short": "Chìa Khóa",
+      "rarity": "common",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.08,
+      "magnitude": 1.08,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1017
+    },
+    {
+      "id": "use-key-uncommon-01",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Bình Sứ",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.45,
+      "magnitude": 1.8125,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1027
+    },
+    {
+      "id": "use-key-uncommon-02",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Lọ Dã Chiến",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.53,
+      "magnitude": 1.9125,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1028
+    },
+    {
+      "id": "use-key-uncommon-03",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Ống Pha Lê",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 2.0124999999999997,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1029
+    },
+    {
+      "id": "use-key-uncommon-04",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Ấn Cổ",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.45,
+      "magnitude": 1.8125,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1030
+    },
+    {
+      "id": "use-key-uncommon-05",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Dược Tinh Luyện",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.53,
+      "magnitude": 1.9125,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1031
+    },
+    {
+      "id": "use-key-uncommon-06",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Bình Thợ Săn",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 2.0124999999999997,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1032
+    },
+    {
+      "id": "use-key-uncommon-07",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Di Vật Thất Lạc",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.45,
+      "magnitude": 1.8125,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1033
+    },
+    {
+      "id": "use-key-uncommon-08",
+      "type": "key",
+      "name": "Gia Cường Chìa Khóa Hầm Ngục Hộp Niêm Phong",
+      "short": "Chìa Khóa",
+      "rarity": "uncommon",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.53,
+      "magnitude": 1.9125,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1034
+    },
+    {
+      "id": "use-key-rare-01",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Bình Sứ",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.04,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1044
+    },
+    {
+      "id": "use-key-rare-02",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Lọ Dã Chiến",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.98,
+      "magnitude": 3.168,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1045
+    },
+    {
+      "id": "use-key-rare-03",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Ống Pha Lê",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.06,
+      "magnitude": 3.2960000000000003,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1046
+    },
+    {
+      "id": "use-key-rare-04",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Ấn Cổ",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.04,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1047
+    },
+    {
+      "id": "use-key-rare-05",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Dược Tinh Luyện",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.98,
+      "magnitude": 3.168,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1048
+    },
+    {
+      "id": "use-key-rare-06",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Bình Thợ Săn",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.06,
+      "magnitude": 3.2960000000000003,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1049
+    },
+    {
+      "id": "use-key-rare-07",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Di Vật Thất Lạc",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.04,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1050
+    },
+    {
+      "id": "use-key-rare-08",
+      "type": "key",
+      "name": "Hiếm Chìa Khóa Hầm Ngục Hộp Niêm Phong",
+      "short": "Chìa Khóa",
+      "rarity": "rare",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 1.98,
+      "magnitude": 3.168,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1051
+    },
+    {
+      "id": "use-key-legend-01",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Bình Sứ",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.35,
+      "magnitude": 4.7,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1061
+    },
+    {
+      "id": "use-key-legend-02",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Lọ Dã Chiến",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.43,
+      "magnitude": 4.86,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1062
+    },
+    {
+      "id": "use-key-legend-03",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Ống Pha Lê",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 5.0200000000000005,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1063
+    },
+    {
+      "id": "use-key-legend-04",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Ấn Cổ",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.35,
+      "magnitude": 4.7,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1064
+    },
+    {
+      "id": "use-key-legend-05",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Dược Tinh Luyện",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.43,
+      "magnitude": 4.86,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1065
+    },
+    {
+      "id": "use-key-legend-06",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Bình Thợ Săn",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 5.0200000000000005,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1066
+    },
+    {
+      "id": "use-key-legend-07",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Di Vật Thất Lạc",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.35,
+      "magnitude": 4.7,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1067
+    },
+    {
+      "id": "use-key-legend-08",
+      "type": "key",
+      "name": "Huyền Thoại Chìa Khóa Hầm Ngục Hộp Niêm Phong",
+      "short": "Chìa Khóa",
+      "rarity": "legend",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.43,
+      "magnitude": 4.86,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1068
+    },
+    {
+      "id": "use-key-mythic-01",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Bình Sứ",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.8,
+      "magnitude": 7,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1078
+    },
+    {
+      "id": "use-key-mythic-02",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Lọ Dã Chiến",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.88,
+      "magnitude": 7.199999999999999,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1079
+    },
+    {
+      "id": "use-key-mythic-03",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Ống Pha Lê",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.96,
+      "magnitude": 7.4,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1080
+    },
+    {
+      "id": "use-key-mythic-04",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Ấn Cổ",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.8,
+      "magnitude": 7,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1081
+    },
+    {
+      "id": "use-key-mythic-05",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Dược Tinh Luyện",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.88,
+      "magnitude": 7.199999999999999,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1082
+    },
+    {
+      "id": "use-key-mythic-06",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Bình Thợ Săn",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.96,
+      "magnitude": 7.4,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1083
+    },
+    {
+      "id": "use-key-mythic-07",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Di Vật Thất Lạc",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.8,
+      "magnitude": 7,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1084
+    },
+    {
+      "id": "use-key-mythic-08",
+      "type": "key",
+      "name": "Thần Thoại Chìa Khóa Hầm Ngục Hộp Niêm Phong",
+      "short": "Chìa Khóa",
+      "rarity": "mythic",
+      "category": "dungeon-special",
+      "color": [
+        "#f0d56f",
+        "#71572b",
+        "#fff4ad"
+      ],
+      "potency": 2.88,
+      "magnitude": 7.199999999999999,
+      "description": "Mở một rương khóa trong dungeon.",
+      "modelSeed": 1085
+    },
+    {
+      "id": "use-antidote-mini",
+      "type": "antidote",
+      "size": "mini",
+      "name": "Mini Thuốc Giải Độc",
+      "short": "Mini Giải Độc",
+      "rarity": "common",
+      "category": "recovery",
+      "color": [
+        "#a3c95c",
+        "#405b2a",
+        "#efffa8"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Loại bỏ độc tố khỏi cơ thể. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 1111
+    },
+    {
+      "id": "use-antidote-grand",
+      "type": "antidote",
+      "size": "grand",
+      "name": "Grand Thuốc Giải Độc",
+      "short": "Grand Giải Độc",
+      "rarity": "rare",
+      "category": "recovery",
+      "color": [
+        "#a3c95c",
+        "#405b2a",
+        "#efffa8"
+      ],
+      "potency": 1.9,
+      "magnitude": 1.9,
+      "description": "Loại bỏ độc tố khỏi cơ thể. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 1128
+    },
+    {
+      "id": "use-scout-mini",
+      "type": "scout",
+      "size": "mini",
+      "name": "Mini Bình Sương Trinh Sát",
+      "short": "Mini Trinh Sát",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#93b7c7",
+        "#354a5b",
+        "#d7f4ff"
+      ],
+      "potency": 1,
+      "magnitude": 5,
+      "description": "Ném bình để mở rộng tầm nhìn trong khu vực. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 1212
+    },
+    {
+      "id": "use-scout-grand",
+      "type": "scout",
+      "size": "grand",
+      "name": "Grand Bình Sương Trinh Sát",
+      "short": "Grand Trinh Sát",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#93b7c7",
+        "#354a5b",
+        "#d7f4ff"
+      ],
+      "potency": 1.9,
+      "magnitude": 9.5,
+      "description": "Ném bình để mở rộng tầm nhìn trong khu vực. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 1229
+    },
+    {
+      "id": "use-reveal-mini",
+      "type": "reveal",
+      "size": "mini",
+      "name": "Mini Thuốc Reveal",
+      "short": "Mini Reveal",
+      "rarity": "common",
+      "category": "rare-utility",
+      "color": [
+        "#65d9ff",
+        "#214b72",
+        "#e0fbff"
+      ],
+      "potency": 1,
+      "magnitude": 4,
+      "description": "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 1313
+    },
+    {
+      "id": "use-reveal-grand",
+      "type": "reveal",
+      "size": "grand",
+      "name": "Grand Thuốc Reveal",
+      "short": "Grand Reveal",
+      "rarity": "rare",
+      "category": "rare-utility",
+      "color": [
+        "#65d9ff",
+        "#214b72",
+        "#e0fbff"
+      ],
+      "potency": 1.9,
+      "magnitude": 7.6,
+      "description": "Làm lộ diện các bẫy vô hình trong phạm vi quanh bạn. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 1330
+    },
+    {
+      "id": "use-purge-mini",
+      "type": "purge",
+      "size": "mini",
+      "name": "Mini Dược Tẩy Uế",
+      "short": "Mini Tẩy Uế",
+      "rarity": "common",
+      "category": "recovery",
+      "color": [
+        "#c6b8d9",
+        "#57476c",
+        "#f1e7ff"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Xóa độc, bỏng, mù và làm chậm. Dung tích nhỏ, hiệu lực cơ bản.",
+      "modelSeed": 1414
+    },
+    {
+      "id": "use-purge-grand",
+      "type": "purge",
+      "size": "grand",
+      "name": "Grand Dược Tẩy Uế",
+      "short": "Grand Tẩy Uế",
+      "rarity": "rare",
+      "category": "recovery",
+      "color": [
+        "#c6b8d9",
+        "#57476c",
+        "#f1e7ff"
+      ],
+      "potency": 1.9,
+      "magnitude": 1.9,
+      "description": "Xóa độc, bỏng, mù và làm chậm. Dung tích lớn, hiệu lực mạnh hơn rõ rệt.",
+      "modelSeed": 1431
+    },
+    {
+      "id": "use-identify-common-01",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Bình Sứ",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1515
+    },
+    {
+      "id": "use-identify-common-02",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Lọ Dã Chiến",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.08,
+      "magnitude": 1.08,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1516
+    },
+    {
+      "id": "use-identify-common-03",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Ống Pha Lê",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.16,
+      "magnitude": 1.16,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1517
+    },
+    {
+      "id": "use-identify-common-04",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Ấn Cổ",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1518
+    },
+    {
+      "id": "use-identify-common-05",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Dược Tinh Luyện",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.08,
+      "magnitude": 1.08,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1519
+    },
+    {
+      "id": "use-identify-common-06",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Bình Thợ Săn",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.16,
+      "magnitude": 1.16,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1520
+    },
+    {
+      "id": "use-identify-common-07",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Di Vật Thất Lạc",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1,
+      "magnitude": 1,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1521
+    },
+    {
+      "id": "use-identify-common-08",
+      "type": "identify",
+      "name": "Thô Cuộn Giấy Định Danh Hộp Niêm Phong",
+      "short": "Định Danh",
+      "rarity": "common",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.08,
+      "magnitude": 1.08,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1522
+    },
+    {
+      "id": "use-identify-uncommon-01",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Bình Sứ",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.45,
+      "magnitude": 1.8125,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1532
+    },
+    {
+      "id": "use-identify-uncommon-02",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Lọ Dã Chiến",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.53,
+      "magnitude": 1.9125,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1533
+    },
+    {
+      "id": "use-identify-uncommon-03",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Ống Pha Lê",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 2.0124999999999997,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1534
+    },
+    {
+      "id": "use-identify-uncommon-04",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Ấn Cổ",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.45,
+      "magnitude": 1.8125,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1535
+    },
+    {
+      "id": "use-identify-uncommon-05",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Dược Tinh Luyện",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.53,
+      "magnitude": 1.9125,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1536
+    },
+    {
+      "id": "use-identify-uncommon-06",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Bình Thợ Săn",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.6099999999999999,
+      "magnitude": 2.0124999999999997,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1537
+    },
+    {
+      "id": "use-identify-uncommon-07",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Di Vật Thất Lạc",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.45,
+      "magnitude": 1.8125,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1538
+    },
+    {
+      "id": "use-identify-uncommon-08",
+      "type": "identify",
+      "name": "Gia Cường Cuộn Giấy Định Danh Hộp Niêm Phong",
+      "short": "Định Danh",
+      "rarity": "uncommon",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.53,
+      "magnitude": 1.9125,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1539
+    },
+    {
+      "id": "use-identify-rare-01",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Bình Sứ",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.04,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1549
+    },
+    {
+      "id": "use-identify-rare-02",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Lọ Dã Chiến",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.98,
+      "magnitude": 3.168,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1550
+    },
+    {
+      "id": "use-identify-rare-03",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Ống Pha Lê",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.06,
+      "magnitude": 3.2960000000000003,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1551
+    },
+    {
+      "id": "use-identify-rare-04",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Ấn Cổ",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.04,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1552
+    },
+    {
+      "id": "use-identify-rare-05",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Dược Tinh Luyện",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.98,
+      "magnitude": 3.168,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1553
+    },
+    {
+      "id": "use-identify-rare-06",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Bình Thợ Săn",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.06,
+      "magnitude": 3.2960000000000003,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1554
+    },
+    {
+      "id": "use-identify-rare-07",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Di Vật Thất Lạc",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.9,
+      "magnitude": 3.04,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1555
+    },
+    {
+      "id": "use-identify-rare-08",
+      "type": "identify",
+      "name": "Hiếm Cuộn Giấy Định Danh Hộp Niêm Phong",
+      "short": "Định Danh",
+      "rarity": "rare",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 1.98,
+      "magnitude": 3.168,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1556
+    },
+    {
+      "id": "use-identify-legend-01",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Bình Sứ",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.35,
+      "magnitude": 4.7,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1566
+    },
+    {
+      "id": "use-identify-legend-02",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Lọ Dã Chiến",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.43,
+      "magnitude": 4.86,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1567
+    },
+    {
+      "id": "use-identify-legend-03",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Ống Pha Lê",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 5.0200000000000005,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1568
+    },
+    {
+      "id": "use-identify-legend-04",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Ấn Cổ",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.35,
+      "magnitude": 4.7,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1569
+    },
+    {
+      "id": "use-identify-legend-05",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Dược Tinh Luyện",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.43,
+      "magnitude": 4.86,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1570
+    },
+    {
+      "id": "use-identify-legend-06",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Bình Thợ Săn",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.5100000000000002,
+      "magnitude": 5.0200000000000005,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1571
+    },
+    {
+      "id": "use-identify-legend-07",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Di Vật Thất Lạc",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.35,
+      "magnitude": 4.7,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1572
+    },
+    {
+      "id": "use-identify-legend-08",
+      "type": "identify",
+      "name": "Huyền Thoại Cuộn Giấy Định Danh Hộp Niêm Phong",
+      "short": "Định Danh",
+      "rarity": "legend",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.43,
+      "magnitude": 4.86,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1573
+    },
+    {
+      "id": "use-identify-mythic-01",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Bình Sứ",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.8,
+      "magnitude": 7,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1583
+    },
+    {
+      "id": "use-identify-mythic-02",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Lọ Dã Chiến",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.88,
+      "magnitude": 7.199999999999999,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1584
+    },
+    {
+      "id": "use-identify-mythic-03",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Ống Pha Lê",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.96,
+      "magnitude": 7.4,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1585
+    },
+    {
+      "id": "use-identify-mythic-04",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Ấn Cổ",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.8,
+      "magnitude": 7,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1586
+    },
+    {
+      "id": "use-identify-mythic-05",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Dược Tinh Luyện",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.88,
+      "magnitude": 7.199999999999999,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1587
+    },
+    {
+      "id": "use-identify-mythic-06",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Bình Thợ Săn",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.96,
+      "magnitude": 7.4,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1588
+    },
+    {
+      "id": "use-identify-mythic-07",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Di Vật Thất Lạc",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.8,
+      "magnitude": 7,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1589
+    },
+    {
+      "id": "use-identify-mythic-08",
+      "type": "identify",
+      "name": "Thần Thoại Cuộn Giấy Định Danh Hộp Niêm Phong",
+      "short": "Định Danh",
+      "rarity": "mythic",
+      "category": "scroll",
+      "color": [
+        "#e4d5a5",
+        "#765b35",
+        "#fff2c7"
+      ],
+      "potency": 2.88,
+      "magnitude": 7.199999999999999,
+      "description": "Tiết lộ danh tính của một loại thuốc chưa được nhận biết trong túi đồ.",
+      "modelSeed": 1590
+    }
+  ]
+}
