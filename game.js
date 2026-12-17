@@ -1651,8 +1651,9 @@ function buildFloor() {
       };
       const addSupplyCache = (counterType, minimumBeds = 2) => {
         const outside = openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) &&
-          !roomCandidates.some(candidate => tile.x > candidate.room.x && tile.x < candidate.room.x + candidate.room.width - 1 &&
-            tile.y > candidate.room.y && tile.y < candidate.room.y + candidate.room.height - 1) &&
+          !currentFloor.rooms.some(room => ["challenge","teleport"].includes(room.role) &&
+            tile.x > room.x && tile.x < room.x + room.width - 1 &&
+            tile.y > room.y && tile.y < room.y + room.height - 1) &&
           !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y) &&
           distance(tile, START) > 4 && distance(tile, EXIT) > 4)
           .sort(() => floorRandom() - 0.5);
