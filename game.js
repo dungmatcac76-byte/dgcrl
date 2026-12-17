@@ -5301,7 +5301,7 @@ function renderWorkshop(event, service, tab) {
   const actions = workshopActions(event, currentTab);
   const materialStatus = resourceSummary();
   ui.overlayContent.className = "overlay-card workshop-overlay";
-  ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · DỊCH VỤ</p><h2>${info.name}</h2><p>${service === "blacksmith" ? "Chọn một dịch vụ rèn. Tài nguyên chỉ bị trừ khi giao dịch thành công." : "Phù phép chỉ định đảm bảo nhóm chỉ số, không đảm bảo bậc hoặc giá trị cao."}</p><div class="service-tabs"></div><p class="service-materials">${materialStatus}</p><div class="overlay-actions service-actions"></div><button class="overlay-close">RỜI ĐI</button>`;
+  ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · DỊCH VỤ</p><h2>${info.name}</h2><p>${service === "blacksmith" ? "Thợ rèn chỉ chế tạo mũ, giáp và ủng. Cường hóa, tháo dỡ và rèn lại vẫn áp dụng cho trang bị phù hợp." : "Phù phép chỉ định đảm bảo nhóm chỉ số, không đảm bảo bậc hoặc giá trị cao."}</p><div class="service-tabs"></div><p class="service-materials">${materialStatus}</p><div class="overlay-actions service-actions"></div><button class="overlay-close">RỜI ĐI</button>`;
   SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), info.sprite, 3);
   const tabList = ui.overlayContent.querySelector(".service-tabs");
   for (const [id, label] of tabs) {
