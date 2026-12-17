@@ -121,7 +121,7 @@ function gearRandom(seed) {
 function describeGearStats(stats) {
   return Object.entries(stats).map(([key, value]) => {
     const label = GEAR_STAT_LABELS[key] || key;
-    const percentage = ["crit", "dodge", "goldPct", "poisonChance", "fireDamage", "fireResistance", "skillDamage", "damageReduction"].includes(key);
+    const percentage = ["crit", "dodge", "leech", "goldPct", "poisonChance", "fireDamage", "fireResistance", "skillDamage", "damageReduction"].includes(key);
     const shown = percentage ? Math.round(value * (key === "crit" || key === "dodge" ? 1 : 100)) : value;
     return \`\${shown > 0 ? "+" : ""}\${shown}\${percentage ? "%" : ""} \${label}\`;
   }).join(" · ");
