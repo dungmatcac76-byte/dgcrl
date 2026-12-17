@@ -10,6 +10,7 @@ var totems := TotemService.new()
 var turn_engine := TurnEngine.new()
 var examine := ExamineService.new()
 var consumable_service := ConsumableService.new()
+var boss_service := BossEncounterService.new()
 var equipment: EquipmentService
 var run: Dictionary = {}
 var initialized := false
@@ -18,6 +19,7 @@ func initialize(database: GameContentDatabase) -> Dictionary:
 	if database == null or database.item_database == null:
 		return {"ok": false, "reason": "content_database_not_ready"}
 	content = database
+	boss_service.load_catalog(content.boss_skills)
 	equipment = EquipmentService.new(content.item_database)
 	var set_bonuses: Dictionary = {}
 	for set_def in content.gear.get("sets", []):
@@ -71,6 +73,81 @@ func begin_run(class_id: String, hero_stats: Dictionary = {}) -> Dictionary:
 	GameState.start_new_run()
 	GameState.current_run.player_data = run.hero.duplicate(true)
 	return {"ok": true, "class": class_def, "run": run.duplicate(true)}
+
+func spawn_monster(monster_id: String, position: Vector2i) -> Dictionary:
+	if not initialized:
+		return {"ok": false, "reason": "runtime_not_initialized"}
+	var raw: Dictionary = content.world.get("monsters", {}).get(monster_id, {})
+	if raw.is_empty():
+		return {"ok": false, "reason": "unknown_monster"}
+	var monster := raw.duplicate(true)
+	monster["id"] = monster_id
+	monster["max_hp"] = int(monster.get("hp", 1))
+	monster["position"] = position
+	monster["statuses"] = {}
+	monster["alive"] = true
+	run["monsters"].append(monster)
+	SaveService.register_codex_entry("monsters", monster_id)
+	return {"ok": true, "monster": monster}
+
+func player_attack(monster_index: int, multiplier: float = 1.0) -> Dictionary:
+	if not initialized or monster_index < 0 or monster_index >= run.get("monsters", []).size():
+		return {"ok": false, "reason": "invalid_target"}
+	var hero: Dictionary = run.get("hero", {})
+	var monster: Dictionary = run["monsters"][monster_index]
+	var class_def := _find_by_id(content.world.get("classes", []), str(hero.get("class_id", "")))
+	var base_stats: Dictionary = class_def.get("stats", {})
+	var attack_stats := base_stats.duplicate(true)
+	attack_stats["atk"] = float(base_stats.get("atk", 1)) + float(get_total_equipment_stats().get("atk", 0))
+	attack_stats["crit"] = float(base_stats.get("crit", 0)) + float(get_total_equipment_stats().get("crit", 0))
+	attack_stats["dodge"] = float(base_stats.get("dodge", 0)) + float(get_total_equipment_stats().get("dodge", 0))
+	var outcome: Dictionary = {}
+	var action_result := turn_engine.resolve_player_action(run, func() -> Dictionary:
+		outcome = CombatService.calculate_damage(attack_stats, monster, {"multiplier": multiplier})
+		if bool(outcome.get("hit", false)):
+			outcome["application"] = CombatService.apply_damage(monster, int(outcome.get("damage", 0)))
+			if bool(outcome.application.get("defeated", false)):
+				monster["alive"] = false
+		return {"ok": true, "consumes_turn": true}
+	)
+	if action_result.ok:
+		_resolve_monster_phase()
+		action_result["combat"] = outcome
+		action_completed.emit(action_result)
+	return action_result
+
+func _resolve_monster_phase() -> void:
+	var hero: Dictionary = run.get("hero", {})
+	var occupied: Dictionary = {}
+	for monster in run.get("monsters", []):
+		if int(monster.get("hp", 0)) > 0:
+			occupied[monster.get("position", Vector2i.ZERO)] = true
+	var walkable: Dictionary = run.get("walkable", {})
+	var actions: Array[Dictionary] = []
+	for index in range(run.get("monsters", []).size()):
+		var monster: Dictionary = run["monsters"][index]
+		var action := MonsterAIService.choose_action(monster, hero, occupied, walkable)
+		match str(action.get("type", "none")):
+			"melee_attack", "ranged_attack":
+				var multiplier := 0.8 if str(action.type) == "ranged_attack" else 1.0
+				var attack := CombatService.calculate_damage(monster, hero, {"multiplier": multiplier})
+				if bool(attack.get("hit", false)):
+					attack["application"] = CombatService.apply_damage(hero, int(attack.get("damage", 0)))
+				actions.append({"monster_id": monster.get("id", ""), "action": action, "combat": attack})
+			"move":
+				occupied.erase(monster.get("position", Vector2i.ZERO))
+				monster["position"] = action.get("position", monster.get("position", Vector2i.ZERO))
+				occupied[monster["position"]] = true
+				actions.append({"monster_id": monster.get("id", ""), "action": action})
+			_:
+				actions.append({"monster_id": monster.get("id", ""), "action": action})
+		run["monsters"][index] = monster
+	run["hero"] = hero
+	run["last_monster_actions"] = actions
+	run["monster_phase_pending"] = false
+	if int(hero.get("hp", 0)) <= 0:
+		run["is_finished"] = true
+		GameState.finish_run(false)
 
 func add_item(item_id: String, quantity: int = 1) -> Dictionary:
 	if not initialized:
@@ -159,6 +236,7 @@ func throw_consumable(item_id: String, target: Vector2i, enemies: Array, tiles: 
 	if result.ok:
 		inventory.remove_stack(StringName(item_id), 1)
 		run["inventory"] = inventory.to_dict()
+		_resolve_monster_phase()
 	action_completed.emit(result)
 	return result
 
