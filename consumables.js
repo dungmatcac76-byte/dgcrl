@@ -88,7 +88,6 @@ const USABLE_ITEMS = CONSUMABLE_TYPES.flatMap((type, typeIndex) => {
     type: type.id,
     name: type.name,
     short: type.short,
-    rarity: "common",
     category: type.category,
     color: type.color,
     potency: 1,
