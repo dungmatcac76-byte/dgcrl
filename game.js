@@ -3698,6 +3698,11 @@ function skillAimTiles(index) {
       .filter(enemy => (revealMap || isVisible(enemy.x, enemy.y)) && distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && skillAimHasLineOfSight(hero, enemy))
       .map(enemy => ({ x: enemy.x, y: enemy.y }));
   }
+  if (id === "curse" || id === "drain") {
+    return enemies
+      .filter(enemy => (revealMap || isVisible(enemy.x, enemy.y)) && distance(hero, enemy) <= 5 && skillAimHasLineOfSight(hero, enemy))
+      .map(enemy => ({ x: enemy.x, y: enemy.y }));
+  }
   if (id === "fireball") {
     const tiles = [];
     for (let y = Math.max(0, hero.y - 6); y <= Math.min(MAP_HEIGHT - 1, hero.y + 6); y++) {
@@ -3766,7 +3771,7 @@ function useSkill(index, aimTarget = null) {
     return;
   }
   const skillIdForAim = classById(hero.classId).skills[index]?.id;
-  if (!aimTarget && ["pierceShot", "arrowRain", "fireball"].includes(skillIdForAim)) {
+  if (!aimTarget && ["pierceShot", "arrowRain", "fireball", "curse", "drain"].includes(skillIdForAim)) {
     skillAim = { index };
     searchMode = false;
     ui.canvas.style.cursor = "crosshair";
@@ -3923,8 +3928,8 @@ function performSkill(index, aimTarget = null) {
       });
       return true;
     case "curse":
-      enemy = nearestMonster(5);
-      if (!enemy) return noTarget();
+      enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
+      if (!enemy || distance(hero, enemy) > 5 || !skillAimHasLineOfSight(hero, enemy)) return noTarget();
       attackMonster(enemy, 1.1, { skill: true, ranged: true });
       if (currentFloor.enemies.includes(enemy)) {
         enemy.poison = Math.max(enemy.poison, 5 + skillComboValue("curse", "durationBonus"));
@@ -3937,8 +3942,8 @@ function performSkill(index, aimTarget = null) {
       }
       return true;
     case "drain":
-      enemy = nearestMonster(5);
-      if (!enemy) return noTarget();
+      enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
+      if (!enemy || distance(hero, enemy) > 5 || !skillAimHasLineOfSight(hero, enemy)) return noTarget();
       {
         const before = enemy.hp;
         attackMonster(enemy, 1.85, { skill: true, ranged: true });
