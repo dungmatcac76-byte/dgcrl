@@ -39,13 +39,3 @@ static func apply_damage(target: Dictionary, damage: int) -> Dictionary:
 	var hp_damage := maxi(0, damage - absorbed)
 	target["hp"] = maxi(0, int(target.get("hp", 0)) - hp_damage)
 	return {"absorbed": absorbed, "hp_damage": hp_damage, "defeated": int(target.get("hp", 0)) <= 0}
-
-static func apply_status(target: Dictionary, status_id: String, duration: int, potency: float = 1.0) -> void:
-	if duration <= 0:
-		return
-	var statuses: Dictionary = target.get("statuses", {})
-	var current: Dictionary = statuses.get(status_id, {"duration": 0, "potency": 0.0})
-	current["duration"] = maxi(int(current.get("duration", 0)), duration)
-	current["potency"] = maxf(float(current.get("potency", 0.0)), potency)
-	statuses[status_id] = current
-	target["statuses"] = statuses
