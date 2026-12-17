@@ -218,6 +218,7 @@ const EVENT_INFO = {
   lockedChest: { name: "Rương Khóa", sprite: "chest" },
   specialChest: { name: "Rương Hầm Ngục", sprite: "chest" },
   hiddenChest: { name: "Rương Bí Mật", sprite: "chest" },
+  hiddenSwitch: { name: "Công Tắc Ẩn", sprite: "statue" },
   mailman: { name: "Người Đưa Thư", sprite: "mailman" },
   peddler: { name: "Người Bán Hàng Rong", sprite: "peddler" },
   blacksmith: { name: "Thợ Rèn", sprite: "blacksmith" },
