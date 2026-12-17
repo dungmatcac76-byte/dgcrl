@@ -1690,8 +1690,8 @@ function buildFloor() {
         if (specialType === "firewall") {
           const horizontal = Math.abs(entry.x - room.cx) > Math.abs(entry.y - room.cy);
           const barrier = horizontal
-            ? Array.from({length:3},(_,i)=>({x:room.cx,y:room.cy-1+i}))
-            : Array.from({length:3},(_,i)=>({x:room.cx-1+i,y:room.cy}));
+            ? Array.from({length:room.height-2},(_,i)=>({x:room.cx,y:room.y+1+i}))
+            : Array.from({length:room.width-2},(_,i)=>({x:room.x+1+i,y:room.cy}));
           for (const tile of barrier) {
             currentFloor.fireWallTiles[`${tile.x},${tile.y}`] = { roomId, active: true };
             occupied.add(`${tile.x},${tile.y}`);
@@ -3554,11 +3554,11 @@ function inBounds(x, y) {
   return x >= 0 && y >= 0 && x < MAP_WIDTH && y < MAP_HEIGHT;
 }
 
-function isWall(x, y) {
+function isWall(x, y, canFly = false) {
   if (!inBounds(x,y) || currentFloor.grid[y][x] === "#") return true;
   const key = `${x},${y}`;
   if (currentFloor.fireWallTiles?.[key]?.active) return true;
-  if (currentFloor.chasmTiles?.has(key) && !(hero?.flyTurns > 0)) return true;
+  if (currentFloor.chasmTiles?.has(key) && !canFly) return true;
   return false;
 }
 
@@ -4467,7 +4467,7 @@ function movePlayer(dx, dy) {
   if (hero.freeze > 0) { setMessage("Cơ thể bạn đang bị đóng băng, chưa thể di chuyển!"); completeTurn([...hero.cd]); return; }
   if (dx !== 0 || dy !== 0) hero.facing = { x: dx, y: dy };
   const x = hero.x + dx, y = hero.y + dy;
-  if (isWall(x, y)) {
+  if (isWall(x, y, hero.flyTurns > 0)) {
     setMessage("Bức tường chắn lối đi.");
     return;
   }
@@ -4482,7 +4482,7 @@ function movePlayer(dx, dy) {
     const extraSteps = hero.moveRemainder >= 1 ? 1 : 0;
     for (let step = 0; step <= extraSteps; step++) {
       const nextX = hero.x + dx, nextY = hero.y + dy;
-      if (isWall(nextX, nextY)) {
+      if (isWall(nextX, nextY, hero.flyTurns > 0)) {
         if (step === 0) setMessage("Bức tường chắn lối đi.");
         break;
       }
