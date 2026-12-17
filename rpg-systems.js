@@ -1,6 +1,6 @@
 (function (root) {
   const RARITIES = ["common", "uncommon", "rare", "legend", "mythic"];
-  const SLOTS = ["weapon", "helmet", "armor", "boots", "accessory", "totem"];
+  const SLOTS = ["helmet", "armor", "boots", "accessory", "totem"];
   const STAT_RULES = {
     maxHp: { min: 1, max: 9999, round: "floor" },
     atk: { min: 0, max: 999, round: "round" },
@@ -57,7 +57,6 @@
     { id: "elemental-affliction", name: "Dị Thường Nguyên Tố", requires: ["fireDamage", "statusChance"], threshold: [0.1, 0.15], bonus: { statusDuration: 1 } }
   ];
   const ENCHANTABLE_STATS = {
-    weapon: ["atk", "crit", "critDamage", "attackSpeed", "lifeSteal", "physicalDamage", "shadowDamage", "fireDamage", "iceDamage", "lightningDamage", "armorPenetration"],
     helmet: ["maxHp", "def", "crit", "cooldownReduction", "maxMana", "manaRegen"],
     armor: ["maxHp", "def", "damageReduction", "physicalResistance", "fireResistance", "iceResistance"],
     boots: ["moveSpeed", "dodge", "attackSpeed", "statusChance"],
