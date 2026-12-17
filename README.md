@@ -2,7 +2,7 @@
 
 DGCRL là game dungeon crawler roguelike góc nhìn pixel-art, chiến đấu theo lượt, phát triển nhân vật theo class/skill tree và thu thập trang bị. Nhánh này là **nhánh phát triển chính của phiên bản JavaScript**; mọi thay đổi gameplay đã thống nhất được triển khai tại đây trước khi đối chiếu và chuyển sang Godot.
 
-> **Phạm vi dữ liệu chuẩn:** phiên bản thiết kế hiện tại dùng **92 món random loot**, không phải 512. Con số 512 thuộc README/tài liệu cũ và không còn là chuẩn của dự án.
+> **Phạm vi dữ liệu chuẩn:** phiên bản thiết kế hiện tại dùng **92 món random loot**, không phải số liệu trong tài liệu cũ. Con số trong tài liệu cũ đã lỗi thời và không còn là chuẩn của dự án.
 
 ## Trạng thái dự án
 
