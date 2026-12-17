@@ -288,7 +288,8 @@ function randomItem(rarity = null, slot = null) {
   const owned = new Set([
     ...itemInventory.map(item => item.id),
     ...equippedItems().map(item => item.id),
-    ...(currentFloor?.loot || []).filter(drop => drop.kind === "gear").map(drop => drop.item.id)
+    ...(currentFloor?.loot || []).filter(drop => drop.kind === "gear").map(drop => drop.item.id),
+    ...(currentFloor?.enemies || []).map(enemy => enemy.gearItem?.id).filter(Boolean)
   ]);
   let candidates = GEAR_ITEMS.filter(item => !item.craftedOnly && !owned.has(item.id) && (!rarity || item.rarity === rarity) && (!slot || item.slot === slot));
   if (!candidates.length && rarity) candidates = GEAR_ITEMS.filter(item => !item.craftedOnly && !owned.has(item.id) && (!slot || item.slot === slot));
@@ -696,7 +697,7 @@ function dropGearLoot(source, origin, options = {}) {
   const table = GEAR_LOOT_TABLES[source];
   if (!table || Math.random() >= table.chance) return null;
   const rarity = table.rarity === "depth" && source !== "lockedChest" ? randomRarity() : lootGearRarity(source);
-  const item = randomItem(rarity);
+  const item = options.item || randomItem(rarity);
   if (!item) return null;
   const defaultCurseChance = source === "boss" ? 0.25 : 0.30;
   return spawnLootDrop("gear", item, 1, origin, {
@@ -1666,14 +1667,16 @@ function createMonster(id, x, y, options = {}) {
   const miniBoss = Boolean(options.miniBoss);
   const boss = Boolean(template.boss) && !miniBoss;
   const humanoid = Boolean(template.humanoid);
-  const gearCarrier = humanoid && !boss && !miniBoss && Math.random() < 0.18;
+  const gearCandidate = humanoid && !boss && !miniBoss && Math.random() < 0.18;
+  const gearItem = gearCandidate ? randomItem() : null;
+  const gearCarrier = Boolean(gearItem);
   const difficulty = settings.difficulty === "story" ? 0.78 : settings.difficulty === "hard" ? 1.28 : 1;
   const hpScale = boss ? 0.26 : miniBoss ? 0.18 : 1;
   const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.3 : miniBoss ? depth * 0.8 : Math.floor((depth - 1) / 10) * 2)) * difficulty * (gearCarrier ? 1.2 : 1));
   return {
     id, x, y, sprite: template.sprite, name: miniBoss ? `Thủ lĩnh ${template.name}` : template.name, type: template.type,
-    humanoid, gearCarrier,
-    gearColor: gearCarrier ? ["#d8bd79", "#a8b6c8", "#9d83c9", "#b96e55"][Math.floor(Math.random() * 4)] : null,
+    humanoid, gearCarrier, gearItem,
+    gearColor: gearCarrier ? (gearItem.colors?.[0] || "#c8b58a") : null,
     damageType: template.damageType || ({ demon: "fire", spirit: "shadow", undead: "shadow" }[template.type] || "physical"),
     moveFrom: { x, y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0,
     hp: maxHp, maxHp, atk: Math.min(depth === 1 && !boss && !miniBoss ? 3 : Infinity, Math.ceil((template.atk * (boss ? 0.65 : miniBoss ? 0.5 : 1) + Math.floor((depth - 1) / 10) + gearStat("enemyAtk")) * difficulty) + (gearCarrier ? 1 : 0)),
@@ -3575,7 +3578,7 @@ function killMonster(enemy) {
   // humanoid bosses have a guaranteed gear roll and a 25% curse chance.
   if (enemy.humanoid) {
     if (enemy.boss || enemy.miniBoss) dropGearLoot("boss", enemy, { curseChance: 0.25 });
-    else if (enemy.gearCarrier) dropGearLoot("monster", enemy, { curseChance: 0.30 });
+    else if (enemy.gearCarrier) dropGearLoot("monster", enemy, { curseChance: 0.30, item: enemy.gearItem });
     dropConsumableLoot(enemy.boss || enemy.miniBoss ? "boss" : "monster", enemy);
   }
   const goldScale = enemy.boss || enemy.miniBoss ? 0.25 : 0.3;
