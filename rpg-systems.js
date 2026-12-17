@@ -1,6 +1,6 @@
 (function (root) {
   const RARITIES = ["common", "uncommon", "rare", "legend", "mythic"];
-  const SLOTS = ["helmet", "armor", "boots", "accessory", "totem"];
+  const SLOTS = ["weapon", "helmet", "armor", "boots", "accessory", "totem"];
   const STAT_RULES = {
     maxHp: { min: 1, max: 9999, round: "floor" },
     atk: { min: 0, max: 999, round: "round" },
