@@ -1195,7 +1195,7 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
 
   body.in-run .dungeon-frame {
     width: 100%;
-    height: min(580px, calc(100vh - 245px));
+    height: min(580px, calc(100vh - 340px), calc(43.3vw - 161px));
     min-height: 300px;
     overflow: hidden;
   }
