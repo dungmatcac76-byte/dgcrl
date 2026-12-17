@@ -1,11 +1,3 @@
-const CONSUMABLE_RARITIES = [
-  { id: "common", name: "Thô", power: 1, color: "#b9b6aa" },
-  { id: "uncommon", name: "Gia Cường", power: 1.25, color: "#76d39a" },
-  { id: "rare", name: "Hiếm", power: 1.6, color: "#73b5ff" },
-  { id: "legend", name: "Huyền Thoại", power: 2, color: "#d792ff" },
-  { id: "mythic", name: "Thần Thoại", power: 2.5, color: "#ffb951" }
-];
-
 const CONSUMABLE_TYPES = [
   { id: "heal", name: "Thuốc Hồi Sinh Lực", short: "Bình Máu", category: "recovery", color: ["#e84f58", "#722639", "#ffc0a0"], base: 0.22, description: "Hồi một phần máu tối đa." },
   { id: "poison", name: "Thuốc Độc", short: "Độc Dược", category: "combat", color: ["#91d252", "#385829", "#e0ff8b"], base: 2, description: "Ném để tạo đám khí độc lan dần trên mặt đất." },
