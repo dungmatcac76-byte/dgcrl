@@ -84,6 +84,8 @@ func add_item(item_id: String, quantity: int = 1) -> Dictionary:
 func equip_item(item_id: String) -> Dictionary:
 	if not initialized:
 		return {"ok": false, "reason": "runtime_not_initialized"}
+	if inventory.count(StringName(item_id)) <= 0:
+		return {"ok": false, "reason": "item_not_owned"}
 	var definition := content.item_database.get_definition(StringName(item_id))
 	if definition == null:
 		return {"ok": false, "reason": "unknown_item"}
@@ -190,6 +192,33 @@ func examine_cell(cell: Vector2i, explored: Dictionary, tile_data: Dictionary, e
 		"highlight_color": ExamineService.HIGHLIGHT_COLOR
 	}
 
+func unequip_slot(slot: String) -> Dictionary:
+	if not initialized:
+		return {"ok": false, "reason": "runtime_not_initialized"}
+	if slot == "totem":
+		var previous_totem := totems.unequip()
+		return {"ok": not previous_totem.is_empty(), "item": previous_totem}
+	var previous := equipment.unequip(StringName(slot))
+	if previous == null:
+		return {"ok": false, "reason": "slot_empty"}
+	inventory.add_stack(previous.definition_id)
+	run["equipment"] = _equipment_to_dict()
+	run["inventory"] = inventory.to_dict()
+	return {"ok": true, "item": previous.to_dict()}
+
+func get_total_equipment_stats() -> Dictionary:
+	if not initialized:
+		return {}
+	var totals := equipment.get_total_stats()
+	_merge_stats(totals, totems.get_stat_modifiers())
+	for bonus in equipment.get_active_set_bonuses():
+		_merge_stats(totals, bonus.get("effects", {}))
+	return totals
+
+func _merge_stats(target: Dictionary, source: Dictionary) -> void:
+	for key in source:
+		target[key] = float(target.get(key, 0.0)) + float(source[key])
+
 func get_equipment_summary() -> Dictionary:
 	if not initialized:
 		return {}
@@ -198,7 +227,8 @@ func get_equipment_summary() -> Dictionary:
 		"set_counts": equipment.get_active_set_counts(),
 		"set_bonuses": equipment.get_active_set_bonuses(),
 		"totem": totems.to_dict(),
-		"totem_stats": totems.get_stat_modifiers()
+		"totem_stats": totems.get_stat_modifiers(),
+		"total_stats": get_total_equipment_stats()
 	}
 	return result
 
