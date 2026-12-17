@@ -5485,7 +5485,7 @@ function searchNearby() {
     searchPerformed = false;
     ui.canvas.style.cursor = "crosshair";
     if (searchHint) searchHint.hidden = false;
-    setMessage("SEARCHING · Nhấn F lần nữa để quét sáu ô xung quanh. Sau đó click một ô để Examine.");
+    setMessage("SEARCHING · Nhấn F lần nữa để quét. Sau đó click một trong tám ô màu xanh quanh bạn.");
   } else if (!searchPerformed) {
     searchPerformed = true;
     let found = 0;
@@ -5517,7 +5517,7 @@ function searchNearby() {
       }
     }
     if (searchHint) searchHint.innerHTML = "<b>SEARCHING · ĐÃ QUÉT</b><span>Click một ô: Examine</span><span>F: đóng Searching</span>";
-    setMessage(found ? `Searching hoàn tất: phát hiện ${found} dấu hiệu bí mật. Click một trong sáu ô để Examine.` :
+    setMessage(found ? `Searching hoàn tất: phát hiện ${found} dấu hiệu bí mật. Click một trong tám ô màu xanh để Examine.` :
       "Searching hoàn tất: không phát hiện công tắc, phòng hoặc giường ẩn. Click một ô để Examine địa hình.");
   } else {
     searchMode = false;
@@ -5539,17 +5539,30 @@ function cameraTransform() {
 
 function canvasTileFromEvent(event) {
   const rect = ui.canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+
+  // Convert viewport coordinates into the canvas's intrinsic pixel coordinates.
+  // This remains correct when the responsive canvas is scaled by CSS.
   const sx = (event.clientX - rect.left) * (ui.canvas.width / rect.width);
   const sy = (event.clientY - rect.top) * (ui.canvas.height / rect.height);
   const { zoom, ox, oy } = cameraTransform();
-  return { x: Math.floor((sx - ox) / (TILE * zoom)), y: Math.floor((sy - oy) / (TILE * zoom)) };
+  return {
+    x: Math.floor((sx - ox) / (TILE * zoom)),
+    y: Math.floor((sy - oy) / (TILE * zoom))
+  };
 }
 
 function handleCanvasExamine(event) {
   if (!hero || gameEnded || overlayAction) return;
-  if (throwAim) { const aim = canvasTileFromEvent(event); throwAt(aim.x, aim.y); return; }
-  if (!searchMode) return;
+  if (throwAim) {
+    const aim = canvasTileFromEvent(event);
+    if (aim) throwAt(aim.x, aim.y);
+    return;
+  }
+  if (!searchMode || !searchPerformed) return;
+
   const tile = canvasTileFromEvent(event);
+  if (!tile) return;
   inspectDungeonTile(tile.x, tile.y);
 }
 
@@ -5849,7 +5862,7 @@ ui.treeButton.addEventListener("click", openSkillTree);
 ui.inventoryButton.addEventListener("click", () => openInventory());
 ui.equipmentSlots.forEach(button => button.addEventListener("click", () => openInventory(button.dataset.slot)));
 document.addEventListener("keydown", handleKey);
-ui.canvas.addEventListener("click", handleCanvasExamine);
+ui.canvas.addEventListener("pointerdown", handleCanvasExamine);
 document.querySelector("#tile-examine-close")?.addEventListener("click", () => {
   const panel = document.querySelector("#tile-examine");
   if (panel) panel.hidden = true;
