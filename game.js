@@ -3698,7 +3698,7 @@ function skillAimTiles(index) {
       .filter(enemy => (revealMap || isVisible(enemy.x, enemy.y)) && distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && skillAimHasLineOfSight(hero, enemy))
       .map(enemy => ({ x: enemy.x, y: enemy.y }));
   }
-  if (id === "curse" || id === "drain") {
+  if (id === "curse" || id === "drain" || id === "execute") {
     return enemies
       .filter(enemy => (revealMap || isVisible(enemy.x, enemy.y)) && distance(hero, enemy) <= 5 && skillAimHasLineOfSight(hero, enemy))
       .map(enemy => ({ x: enemy.x, y: enemy.y }));
