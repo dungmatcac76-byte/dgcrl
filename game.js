@@ -1324,7 +1324,7 @@ function makeGrid(bossArena = false) {
     const ry = 1 + Math.floor(random() * 3);
     const left = Math.max(1, cx - rx - 1), top = Math.max(1, cy - ry - 1);
     const right = Math.min(MAP_WIDTH - 2, cx + rx + 1), bottom = Math.min(MAP_HEIGHT - 2, cy + ry + 1);
-    const room = { x: left, y: top, width: right - left + 1, height: bottom - top + 1, cx, cy, role: "unassigned" };
+    const room = { id: `room-${rooms.length}`, x: left, y: top, width: right - left + 1, height: bottom - top + 1, cx, cy, role: "unassigned" };
     rooms.push(room);
     const irregularity = biomeId === "library" ? 0.10 : biomeId === "desert" ? 0.24 : 0.34;
     for (let y = top; y <= bottom; y++) {
