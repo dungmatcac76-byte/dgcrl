@@ -1177,13 +1177,54 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
 }
 
 
-/* Layered dungeon HUD: the dungeon is the full gameplay canvas; HUD sits above it. */
+/* Shattered Pixel Dungeon-inspired gameplay composition:
+   full dungeon viewport, compact corner status panels, bottom action toolbar. */
 @media (min-width: 761px) {
+  body.in-run {
+    overflow: hidden;
+  }
+
+  body.in-run .app-shell {
+    width: calc(100% - 24px);
+    max-width: 1780px;
+  }
+
   body.in-run .game-screen {
     position: relative;
     display: flex;
     flex-direction: column;
+    height: calc(100vh - 66px);
     min-height: 0;
+    overflow: hidden;
+    padding: 7px 0 8px;
+  }
+
+  body.in-run .game-heading {
+    flex: 0 0 56px;
+    height: 56px;
+    min-height: 56px;
+    align-items: center;
+    margin: 0 0 7px;
+    padding: 0 4px;
+  }
+
+  body.in-run .game-heading h1 {
+    font-size: 24px;
+  }
+
+  body.in-run .game-heading .eyebrow,
+  body.in-run .game-heading .floor-subtitle {
+    margin-bottom: 2px;
+    font-size: 8px;
+  }
+
+  body.in-run .run-badges {
+    align-items: center;
+  }
+
+  body.in-run .turn-badge {
+    padding: 6px 8px;
+    font-size: 8px;
   }
 
   body.in-run .game-layout {
@@ -1198,7 +1239,7 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
     isolation: isolate;
   }
 
-  /* The game column becomes a full-size layer, not a layout column. */
+  /* The dungeon is the playfield, not the middle column of a dashboard. */
   body.in-run .game-column {
     position: absolute;
     inset: 0;
@@ -1207,10 +1248,8 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
     height: 100%;
     min-width: 0;
     min-height: 0;
-    z-index: 1;
   }
 
-  /* Dungeon canvas fills the entire gameplay layer. */
   body.in-run .dungeon-frame {
     position: absolute;
     inset: 0;
@@ -1231,36 +1270,39 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
 
   body.in-run .dungeon-topline {
     position: relative;
-    z-index: 1;
-    height: 36px;
+    z-index: 2;
+    min-height: 36px;
+    padding: 0 12px;
   }
 
-  /* Side panels float above the world and do not reserve map space. */
+  /* Compact, anchored HUD groups: they float over the map instead of
+     creating permanent left/right columns. */
   body.in-run .sidebar {
     position: absolute;
-    z-index: 6;
-    top: 12px;
-    bottom: 12px;
+    z-index: 8;
+    top: auto;
+    bottom: 164px;
     display: flex;
-    width: clamp(190px, 17vw, 250px);
+    width: clamp(205px, 19vw, 270px);
+    max-height: min(38%, 310px);
     min-height: 0;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 0 3px 4px 0;
+    padding: 3px;
     pointer-events: none;
     scrollbar-width: thin;
-    scrollbar-color: #665044 #171211;
+    scrollbar-color: #74644a #171713;
   }
 
   body.in-run .sidebar-left {
-    left: 12px;
+    left: 10px;
     right: auto;
   }
 
   body.in-run .sidebar-right {
-    right: 12px;
+    right: 10px;
     left: auto;
   }
 
@@ -1270,50 +1312,203 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
   }
 
   body.in-run .sidebar .panel {
-    border-color: #765345dd;
-    background: rgba(20, 16, 15, .9);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .42);
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
+    padding: 9px;
+    border: 3px ridge #898675;
+    border-radius: 1px;
+    background: rgba(35, 36, 31, .94);
+    box-shadow: 0 4px 0 #090a08, 0 8px 22px #0009, inset 0 0 0 1px #171813;
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
   }
 
-  /* Legend and combat cards are independent overlays at the bottom. */
+  body.in-run .hero-card {
+    gap: 8px;
+    margin: 7px 0;
+  }
+
+  body.in-run .hero-card canvas {
+    width: 36px;
+    height: 36px;
+  }
+
+  body.in-run .resources-row {
+    gap: 9px;
+    margin-top: 7px;
+    padding-top: 6px;
+  }
+
+  body.in-run .passive-list {
+    gap: 3px;
+    margin: 6px 0;
+  }
+
+  body.in-run .passive-list span,
+  body.in-run .drawback,
+  body.in-run .objective-text {
+    font-size: 8px;
+  }
+
+  body.in-run .threat-priorities {
+    gap: 3px;
+    margin-top: 6px;
+    padding: 5px;
+  }
+
+  body.in-run .threat-row {
+    padding: 3px;
+  }
+
+  body.in-run .equipment-grid {
+    gap: 3px;
+    margin-top: 5px;
+  }
+
+  body.in-run .equip-slot {
+    min-height: 48px;
+    padding: 3px 1px;
+  }
+
+  body.in-run .equip-slot canvas,
+  body.in-run .totem-slot canvas {
+    width: 23px;
+    height: 23px;
+  }
+
+  body.in-run .log-panel {
+    min-height: 0;
+  }
+
+  body.in-run #game-message {
+    margin-top: 5px;
+    font-size: 8px;
+  }
+
+  /* The legend becomes a small map key, not another content row. */
   body.in-run .map-legend {
     position: absolute;
     z-index: 4;
-    right: clamp(205px, 18vw, 270px);
-    bottom: 118px;
-    left: clamp(205px, 18vw, 270px);
+    top: 43px;
+    left: 50%;
+    display: flex;
+    width: max-content;
+    max-width: calc(100% - 570px);
+    min-height: 0;
     justify-content: center;
-    min-height: 28px;
-    padding: 4px 8px;
-    border: 1px solid #765345aa;
-    background: rgba(15, 12, 10, .84);
-    backdrop-filter: blur(6px);
+    gap: 9px;
+    padding: 5px 8px;
+    border: 2px ridge #777565;
+    background: rgba(26, 27, 23, .9);
+    font-size: 7px;
+    transform: translateX(-50%);
+    pointer-events: none;
   }
 
+  body.in-run .map-legend #map-hint {
+    display: none;
+  }
+
+  /* Combat actions form a compact bottom toolbar, similar to the
+     quick-action strip in Shattered Pixel Dungeon. */
   body.in-run .skills-panel {
     position: absolute;
-    z-index: 7;
+    z-index: 10;
     right: 50%;
-    bottom: 10px;
-    width: min(900px, calc(100% - 520px));
-    min-width: 340px;
+    bottom: 8px;
+    width: min(880px, calc(100% - 570px));
+    min-width: 390px;
     margin: 0;
+    padding: 7px;
     transform: translateX(50%);
-    border-color: #927044;
-    background: rgba(25, 18, 13, .94);
-    box-shadow: 0 8px 28px #0009;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    border: 3px ridge #999684;
+    border-radius: 1px;
+    background: rgba(43, 43, 36, .97);
+    box-shadow: 0 5px 0 #080907, 0 10px 26px #000b, inset 0 0 0 1px #171813;
+  }
+
+  body.in-run .skills-panel .panel-heading {
+    margin: 0 2px 5px;
+    font-size: 8px;
+  }
+
+  body.in-run .skill-buttons {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0;
+  }
+
+  body.in-run .skill-button {
+    min-width: 0;
+    min-height: 54px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 3px 2px 5px;
+    border: 2px ridge #777667;
+    border-radius: 0;
+    background: linear-gradient(#45463e, #292b26);
+    text-align: center;
+  }
+
+  body.in-run .card-art,
+  body.in-run .card-art canvas {
+    width: 27px;
+    height: 27px;
+  }
+
+  body.in-run .card-art {
+    flex: 0 0 27px;
+  }
+
+  body.in-run .skill-button b {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 7px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  body.in-run .skill-button small,
+  body.in-run .skill-hint {
+    display: none;
+  }
+
+  body.in-run .skill-button em {
+    right: 2px;
+    bottom: 2px;
+    font-size: 6px;
   }
 
   body.in-run .touch-controls {
     display: none;
   }
+
+  /* Detail windows must sit above the map and every HUD group. */
+  body.in-run .game-overlay {
+    position: fixed;
+    z-index: 60;
+    inset: 66px 12px 8px;
+    background: rgba(8, 9, 7, .91);
+  }
 }
 
-/* Keep the compact stacked layout on touch-sized screens. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  body.in-run .sidebar {
+    width: 205px;
+    bottom: 154px;
+  }
+
+  body.in-run .skills-panel {
+    width: calc(100% - 450px);
+    min-width: 360px;
+  }
+
+  body.in-run .map-legend {
+    max-width: calc(100% - 440px);
+  }
+}
+
+/* Touch layouts remain stacked and scrollable. */
 @media (max-width: 760px) {
   body.in-run .game-layout {
     position: relative;
