@@ -1592,7 +1592,7 @@ function buildFloor() {
         const kind = index === 0 ? "snare" : "poison";
         currentFloor.traps.push({
           x: tile.x, y: tile.y, kind, damage: index === 0 ? Math.max(4, Math.ceil(effectiveMaxHp() * 0.09)) : 1,
-          armed: true, revealed: false, sprung: false, placement: "sleeping-quarters",
+          armed: true, revealed: false, sprung: false, placement: "sleeping-quarters", specialId: index === 0 ? "bedwire" : "sleepingGas",
           specialName: index === 0 ? "Bẫy dây thép dưới thảm giường" : "Bẫy khí mê từ khe giường",
           specialDescription: index === 0
             ? "Dây thép bật ngang lối đi, ghim chân người xâm nhập."
@@ -1602,7 +1602,7 @@ function buildFloor() {
         occupied.add(`${tile.x},${tile.y}`);
       });
       const farBeds = chosen.tiles.filter(tile => distance(tile, entry) >= 3 &&
-        !trapTiles.some(trap => trap.x === tile.x && trap.y === tile.y))
+        !occupied.has(`${tile.x},${tile.y}`) && !trapTiles.some(trap => trap.x === tile.x && trap.y === tile.y))
         .sort((a,b) => distance(b, entry)-distance(a, entry));
       const bedCount = Math.min(3, Math.max(2, 1 + Math.floor(floorRandom() * 3)));
       for (const tile of farBeds.slice(0, bedCount)) {
@@ -3928,6 +3928,7 @@ function triggerTrapAt(x, y) {
   if(trap.kind==="flame"&&!gameEnded)hero.burn=Math.max(hero.burn,2);
   if(trap.kind==="poison"&&!gameEnded)hero.poison=Math.max(hero.poison,3);
   if(trap.kind==="snare"&&!gameEnded)hero.stickyTurns=Math.max(hero.stickyTurns||0,3);
+  if(trap.specialId==="sleepingGas"&&!gameEnded)hero.blind=Math.max(hero.blind||0,2);
   if(trap.kind==="alarm"&&!gameEnded)for(const enemy of currentFloor.enemies){enemy.alerted=true;enemy.packHunt=true;enemy.packHuntTurns=5;}
   if(!gameEnded)setMessage(trap.specialDescription || ({spikes:`Chông bật khỏi hố! Bạn nhận ${trap.damage} sát thương.`,flame:`Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`,poison:"Khí độc phun lên từ khe đá! Bạn bị nhiễm độc.",snare:"Dây siết bật khỏi nền đá, làm chậm bước chân.",alarm:"Chuông báo động vang khắp dungeon; quái vật gần đó kéo đến!"})[trap.kind]||"Bẫy đã kích hoạt.");
   return true;
@@ -4008,7 +4009,7 @@ function movePlayer(dx, dy) {
     }
   }
   completeTurn(previousCooldowns);
-  const event = currentFloor.events.find(item => item.x === hero.x && item.y === hero.y);
+  const event = currentFloor.events.find(item => !item.hidden && item.x === hero.x && item.y === hero.y);
   if (event && !gameEnded && event.id !== "ancientWarrior") openEvent(event);
 }
 
@@ -5502,7 +5503,7 @@ function describeDungeonTile(x, y) {
 }
 
 function searchCells() {
-  return [{x:0,y:-1},{x:1,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:1},{x:-1,y:0}];
+  return [{x:0,y:-1},{x:1,y:-1},{x:1,y:1},{x:0,y:1},{x:-1,y:1},{x:-1,y:-1}];
 }
 
 function inspectDungeonTile(x, y) {
