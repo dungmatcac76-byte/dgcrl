@@ -1112,3 +1112,66 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
 .item-window-actions button { flex:1 1 90px; padding:10px; }
 .item-window-close { position:absolute; top:8px; right:8px; width:28px; height:28px; font-size:18px; }
 .pixel-tip { position:fixed; z-index:11000; max-width:280px; padding:8px 10px; border:3px ridge #a8a58f; background:#2b2d28; color:#f4f0dd; font:12px/1.45 var(--display); white-space:pre-line; pointer-events:none; box-shadow:0 6px 18px #000b; }
+
+
+/* High-rarity gear: name-specific pixel sigils with restrained animated auras. */
+.gear-art {
+  image-rendering: pixelated;
+  transform-origin: 50% 50%;
+  will-change: filter, transform;
+}
+.gear-art--rare { --gear-aura: gearAuraRare; }
+.gear-art--legend { --gear-aura: gearAuraLegend; }
+.gear-art--mythic { --gear-aura: gearAuraMythic; }
+.gear-art--compass, .gear-art--orbit, .gear-art--celestial, .gear-art--halo,
+.gear-art--solar, .gear-art--star, .gear-art--creation {
+  --gear-motion: gearOrbitMotion;
+}
+.gear-art--wind, .gear-art--water, .gear-art--wave, .gear-art--vortex,
+.gear-art--storm, .gear-art--dune {
+  --gear-motion: gearFlowMotion;
+}
+.gear-art--ember, .gear-art--ash, .gear-art--flame, .gear-art--meteor {
+  --gear-motion: gearEmberMotion;
+}
+.gear-art--dragon, .gear-art--coral, .gear-art--moss, .gear-art--crystal,
+.gear-art--pearl, .gear-art--eclipse, .gear-art--seal, .gear-art--arcane {
+  --gear-motion: gearPulseMotion;
+}
+.gear-art--rare, .gear-art--legend, .gear-art--mythic {
+  animation:
+    var(--gear-aura, gearAuraRare) 3.2s ease-in-out infinite,
+    var(--gear-motion, gearPulseMotion) 3.8s ease-in-out infinite;
+}
+@keyframes gearAuraRare {
+  0%, 100% { filter: drop-shadow(0 0 1px #73b5ff55); }
+  50% { filter: drop-shadow(0 0 4px #73b5ffbb); }
+}
+@keyframes gearAuraLegend {
+  0%, 100% { filter: drop-shadow(0 0 2px #d792ff66); }
+  50% { filter: drop-shadow(0 0 7px #d792ffee); }
+}
+@keyframes gearAuraMythic {
+  0%, 100% { filter: drop-shadow(0 0 3px #ffb95188); }
+  50% { filter: drop-shadow(0 0 9px #ffe7aaff); }
+}
+@keyframes gearOrbitMotion {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-1px) rotate(2deg); }
+}
+@keyframes gearFlowMotion {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  25% { transform: translateX(1px) translateY(-1px); }
+  75% { transform: translateX(-1px) translateY(1px); }
+}
+@keyframes gearEmberMotion {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1px) scale(1.035); }
+}
+@keyframes gearPulseMotion {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gear-art--rare, .gear-art--legend, .gear-art--mythic { animation: none; }
+}
