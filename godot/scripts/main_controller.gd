@@ -31,6 +31,9 @@ var selected_item := 0
 var skill_cooldowns := [0, 0]
 var facing := Vector2i.DOWN
 var trap_search_flash := false
+var skill_tree := SkillTreeService.new()
+var selected_branch := 0
+var current_skill_id := ""
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("#10131a"))
@@ -76,6 +79,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if mode == "crafting":
 		_handle_crafting_key(key)
 		return
+	if mode == "skills":
+		_handle_skill_tree_key(key)
+		return
 	if mode == "inventory":
 		_handle_inventory_key(key)
 		return
@@ -112,6 +118,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		mode = "inventory"
 	elif key == KEY_C:
 		_open_crafting()
+	elif key == KEY_T:
+		mode = "skills"
 	elif key == KEY_ESCAPE:
 		mode = "title"
 	queue_redraw()
@@ -137,6 +145,9 @@ func _start_run() -> void:
 	run["hero"]["statuses"] = {}
 	inventory_items.clear()
 	skill_cooldowns = [0, 0]
+	skill_tree.configure(content_db.skills, StringName(str(selected_class.get("id", ""))))
+	skill_tree.ranks = {"str": 0, "agi": 0, "int": 0, "def": 0, "luck": 0}
+	skill_tree.points = 0
 	log_lines.clear()
 	mode = "play"
 	_generate_floor()
@@ -245,11 +256,36 @@ func _attack_monster(index: int, multiplier: float) -> void:
 	var hero: Dictionary = run.get("hero", {})
 	var class_stats: Dictionary = selected_class.get("stats", {})
 	var gear_stats: Dictionary = gameplay.get_total_equipment_stats()
-	var attacker := {"atk": float(class_stats.get("atk", 4)) + float(gear_stats.get("atk", 0)), "crit": float(class_stats.get("crit", 0)) + float(gear_stats.get("crit", 0)), "crit_damage": float(class_stats.get("critMult", 1.6)), "accuracy": float(gear_stats.get("accuracy", 0))}
+	var class_id := str(selected_class.get("id", ""))
+	var missing_health := 1.0 - float(hero.get("hp", 1)) / maxf(1.0, float(hero.get("max_hp", 1)))
+	var rage_atk := floori(missing_health / 0.2) if class_id == "berserker" else 0
+	var attacker := {"atk": float(class_stats.get("atk", 4)) + float(gear_stats.get("atk", 0)) + int(skill_tree.ranks.get("str", 0)) + rage_atk, "crit": float(class_stats.get("crit", 0)) + float(gear_stats.get("crit", 0)) + int(skill_tree.ranks.get("luck", 0)) * 4, "crit_damage": float(class_stats.get("critMult", 1.6)), "accuracy": float(gear_stats.get("accuracy", 0))}
+	if class_id == "mace":
+		attacker.crit = 0
+	if bool(hero.get("guaranteed_crit", false)):
+		attacker.crit = 100
 	var mob: Dictionary = monsters[index]
-	var result := CombatService.calculate_damage(attacker, mob, {"multiplier": multiplier})
+	var actual_multiplier := multiplier
+	if class_id == "swordsman" and float(hero.get("hp", 0)) / maxf(1.0, float(hero.get("max_hp", 1))) >= 0.8:
+		actual_multiplier *= 1.2
+	elif class_id == "archer":
+		actual_multiplier *= 0.75
+		if int(mob.get("hp", 0)) == int(mob.get("max_hp", 0)):
+			actual_multiplier *= 1.5
+	elif class_id == "crusader" and str(mob.get("type", "")) in ["undead", "demon"]:
+		actual_multiplier *= 1.5
+	var result := CombatService.calculate_damage(attacker, mob, {"multiplier": actual_multiplier})
 	if result.get("hit", false):
 		CombatService.apply_damage(mob, int(result.get("damage", 1)))
+		if bool(hero.get("guaranteed_crit", false)):
+			hero["guaranteed_crit"] = false
+		if class_id == "mace" and randf() < 0.2:
+			CombatService.apply_status(mob, "stun", 1)
+			hero.hp = mini(int(hero.get("max_hp", 1)), int(hero.get("hp", 1)) + 2)
+		if class_id == "witch" and randf() < 0.35:
+			CombatService.apply_status(mob, "poison", 3, 1.0)
+		if class_id == "berserker":
+			hero.hp = mini(int(hero.get("max_hp", 1)), int(hero.get("hp", 1)) + roundi(float(result.damage) * 0.1))
 		_add_log("%s nhận %d sát thương%s." % [mob.get("name", mob.id), result.damage, " chí mạng" if result.critical else ""])
 	else:
 		_add_log(str(mob.get("name", "Quái")) + " né được đòn đánh.")
@@ -298,6 +334,7 @@ func _gain_levels() -> void:
 	while int(hero.get("xp", 0)) >= int(hero.get("next_xp", 10)):
 		hero["xp"] = int(hero.xp) - int(hero.next_xp)
 		hero["level"] = int(hero.get("level", 1)) + 1
+		skill_tree.points += 1
 		hero["next_xp"] = int(hero.get("next_xp", 10)) + int(hero.get("level", 1)) * 8
 		hero["max_hp"] = int(hero.get("max_hp", 20)) + 3
 		hero["hp"] = mini(int(hero.max_hp), int(hero.get("hp", 1)) + 3)
@@ -408,6 +445,7 @@ func _use_skill(skill_index: int) -> void:
 		_add_log("Không đủ mana.")
 		return
 	var skill_id := str(skill.get("id", ""))
+	current_skill_id = skill_id
 	var targets: Array[int] = []
 	var target_index := _nearest_living_monster(5)
 	var consumed := false
@@ -502,7 +540,8 @@ func _use_skill(skill_index: int) -> void:
 		_add_log("Kỹ năng chưa có mục tiêu hợp lệ.")
 		return
 	run.hero.mana = int(run.hero.mana) - mana_cost
-	skill_cooldowns[skill_index] = int(skill.get("cd", 1))
+	var cooldown_reduction := int(skill_tree.active_combos().any(func(combo): return combo.get("skillId", "") == skill_id and int(combo.get("effects", {}).get("cooldownReduction", 0)) > 0))
+	skill_cooldowns[skill_index] = maxi(1, int(skill.get("cd", 1)) - cooldown_reduction - (1 if str(selected_class.get("id", "")) == "mage" else 0))
 	_add_log("Dùng kỹ năng: " + str(skill.get("name", skill_id)))
 	_complete_skill_turn()
 
@@ -530,10 +569,15 @@ func _apply_skill_hit(index: int, multiplier: float, status_id: String = "", dur
 		return 0
 	var hero_stats: Dictionary = selected_class.get("stats", {})
 	var mob: Dictionary = monsters[index]
-	var attacker := {"atk": float(hero_stats.get("atk", 4)), "crit": float(hero_stats.get("crit", 0)), "crit_damage": float(hero_stats.get("critMult", 1.6))}
+	var rank_str := int(skill_tree.ranks.get("str", 0))
+	var rank_luck := int(skill_tree.ranks.get("luck", 0))
+	var attacker := {"atk": float(hero_stats.get("atk", 4)) + rank_str + float(run.hero.get("atk_bonus", 0)), "crit": float(hero_stats.get("crit", 0)) + rank_luck * 4, "crit_damage": float(hero_stats.get("critMult", 1.6))}
 	if bool(run.hero.get("guaranteed_crit", false)):
 		attacker.crit = 100.0
-	var result := CombatService.calculate_damage(attacker, mob, {"multiplier": multiplier})
+	var skill_bonus := 1.0 + float(skill_tree.ranks.get("int", 0)) * 0.08 + skill_tree.combo_damage_bonus(current_skill_id)
+	if str(selected_class.get("id", "")) == "mage":
+		skill_bonus += 0.25
+	var result := CombatService.calculate_damage(attacker, mob, {"multiplier": multiplier * skill_bonus})
 	if not result.get("hit", false):
 		return 0
 	CombatService.apply_damage(mob, int(result.damage))
@@ -647,6 +691,40 @@ func _handle_inventory_key(key: int) -> void:
 			_add_log("Chưa thể trang bị vật phẩm này.")
 	queue_redraw()
 
+func _handle_skill_tree_key(key: int) -> void:
+	if key == KEY_T or key == KEY_ESCAPE:
+		mode = "play"
+	elif key == KEY_UP or key == KEY_W:
+		selected_branch = posmod(selected_branch - 1, SkillTreeService.BRANCHES.size())
+	elif key == KEY_DOWN or key == KEY_S:
+		selected_branch = posmod(selected_branch + 1, SkillTreeService.BRANCHES.size())
+	elif key == KEY_ENTER:
+		var branch: StringName = SkillTreeService.BRANCHES[selected_branch]
+		var result := skill_tree.invest(branch)
+		if result.get("ok", false):
+			if branch == &"def":
+				run.hero.max_hp = int(run.hero.get("max_hp", 1)) + 2
+				run.hero.hp = int(run.hero.get("hp", 1)) + 2
+			_add_log("Tăng nhánh %s lên bậc %d." % [String(branch).to_upper(), result.rank])
+		else:
+			_add_log("Chưa thể đầu tư: " + str(result.get("reason", "")))
+	queue_redraw()
+
+func _draw_skill_tree() -> void:
+	draw_rect(Rect2(0, 0, 1280, 720), Color("#10131a"), true)
+	draw_rect(Rect2(180, 70, 920, 580), Color("#191e29"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(265, 130), "SKILL TREE · ↑↓ chọn · Enter đầu tư · T đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(265, 166), "Điểm kỹ năng: %d" % skill_tree.points, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3d57a"))
+	var labels := ["STR · Sức mạnh", "AGI · Nhanh nhẹn", "INT · Trí tuệ", "DEF · Phòng ngự", "LUCK · Vận may"]
+	for i in SkillTreeService.BRANCHES.size():
+		var branch: StringName = SkillTreeService.BRANCHES[i]
+		var color := Color("#a8ddb1") if i == selected_branch else Color.WHITE
+		draw_string(ThemeDB.fallback_font, Vector2(285, 220 + i * 48), ("› " if i == selected_branch else "  ") + labels[i] + "  ·  Rank %d/10" % int(skill_tree.ranks.get(String(branch), 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+	var combos := skill_tree.active_combos()
+	if not combos.is_empty():
+		draw_string(ThemeDB.fallback_font, Vector2(650, 220), "COMBO ĐANG KÍCH HOẠT", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3c76b"))
+		for i in mini(combos.size(), 7):
+			draw_string(ThemeDB.fallback_font, Vector2(650, 250 + i * 34), str(combos[i].get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
 func _open_crafting() -> void:
 	craft_recipes.clear()
 	for recipe in content_db.systems.get("craft_recipes", []):
@@ -692,6 +770,8 @@ func _draw() -> void:
 		_draw_inventory()
 	elif mode == "crafting":
 		_draw_crafting()
+	elif mode == "skills":
+		_draw_skill_tree()
 	elif mode == "dead" or mode == "won":
 		draw_rect(Rect2(330, 250, 620, 190), Color("#131722"), true)
 		draw_string(ThemeDB.fallback_font, Vector2(390, 315), "RUN HOÀN THÀNH" if mode == "won" else "BẠN ĐÃ GỤC NGÃ", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#f4e6b5"))
@@ -759,7 +839,7 @@ func _draw_game() -> void:
 		var skill: Dictionary = selected_class.skills[i]
 		draw_string(ThemeDB.fallback_font, Vector2(865, 252 + i * 30), "%d: %s  (%d mana)" % [i + 1, skill.get("name", "Skill"), skill.get("mana", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#a9c9ff"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 330), "Quái còn lại: %d" % monsters.filter(func(m): return int(m.get("hp", 0)) > 0).size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaaa"))
-	draw_string(ThemeDB.fallback_font, Vector2(865, 370), "I túi đồ · Q bình máu · C chế tạo", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 370), "I túi đồ · Q bình máu · C chế tạo · T skill tree", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 408), "E cầu thang · X XMI 3×3 · F dò bẫy", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
 	for i in mini(log_lines.size(), 6):
 		draw_string(ThemeDB.fallback_font, Vector2(865, 465 + i * 27), log_lines[i].left(45), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c7ccd8"))
@@ -823,6 +903,19 @@ func _sprite_pixel_filled(rows: Array, x: int, y: int) -> bool:
 		return false
 	var row := str(rows[y])
 	return x >= 0 and x < row.length() and row.substr(x, 1) != "."
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
