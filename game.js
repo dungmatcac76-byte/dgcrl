@@ -1513,7 +1513,9 @@ function buildFloor() {
   }
   const reservedEventRooms = eventRooms.slice(0, Math.min(eventCount, eventRooms.length));
   for (let index = 0; index < reservedEventRooms.length; index++) {
-    const eventPool = availableEvents.filter(eventId => !currentFloor.events.some(event => event.id === eventId));
+    const eventPool = availableEvents.filter(eventId =>
+      ["chest", "silverChest", "goldChest"].includes(eventId) ||
+      !currentFloor.events.some(event => event.id === eventId));
     let eventId = eventPool[Math.floor(floorRandom() * eventPool.length)];
     const room = reservedEventRooms[index];
     const candidates = openTiles.filter(tile => tile.x > room.x && tile.x < room.x + room.width - 1 && tile.y > room.y && tile.y < room.y + room.height - 1 && !occupied.has(`${tile.x},${tile.y}`));
@@ -1643,6 +1645,24 @@ function buildFloor() {
       }
     }
   }
+  // Every locked chest is paired with an exact key carried by a randomly selected
+  // monster on this floor. Carriers are not restricted by humanoid type.
+  const requiredKeys = [
+    ...currentFloor.events.filter(event => event.id === "silverChest").map(() => "silverKey"),
+    ...currentFloor.events.filter(event => event.id === "goldChest").map(() => "goldKey")
+  ];
+  const keyCandidates = [...currentFloor.enemies];
+  for (let index = keyCandidates.length - 1; index > 0; index--) {
+    const swapIndex = Math.floor(floorRandom() * (index + 1));
+    [keyCandidates[index], keyCandidates[swapIndex]] = [keyCandidates[swapIndex], keyCandidates[index]];
+  }
+  requiredKeys.forEach((keyType, index) => {
+    const carrier = keyCandidates[index % Math.max(1, keyCandidates.length)];
+    if (!carrier) return;
+    carrier.dungeonKeys ||= [];
+    carrier.dungeonKeys.push(keyType);
+  });
+
   if (hero.mercenary) {
     const followerSpots = [];
     for (let y = 1; y < MAP_HEIGHT - 1; y++) for (let x = 1; x < MAP_WIDTH - 1; x++) {
@@ -2448,24 +2468,13 @@ function drawMap() {
   }
   for (const event of events) {
     if (!event.hidden && (revealMap || isVisible(event.x, event.y))) {
-      const sprite = event.sprite || EVENT_INFO[event.id].sprite;
+      const sprite = isChestEvent(event) ? chestSpriteFor(event, event.opened) : (event.sprite || EVENT_INFO[event.id].sprite);
       ctx.save();
       if (event.exhausted) ctx.globalAlpha = 0.5;
       if (event.id === "spring" || event.id === "statue" || event.id === "sacrifice") {
         drawSprite(sprite, event.x * TILE - TILE / 2 + 2, event.y * TILE - TILE / 2 + 1, TILE * 2 - 4);
-      } else drawSprite(event.opened ? "chestOpen" : sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
+      } else drawSprite(sprite, event.x * TILE + 2, event.y * TILE + 1, TILE - 4);
       ctx.restore();
-      if (!event.exhausted && event.id === "silverChest") {
-        ctx.fillStyle = "#d9e4eb";
-        ctx.fillRect(event.x * TILE + 5, event.y * TILE + 4, 14, 3);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(event.x * TILE + 7, event.y * TILE + 5, 4, 1);
-      } else if (!event.exhausted && event.id === "goldChest") {
-        ctx.fillStyle = "#f3c85e";
-        ctx.fillRect(event.x * TILE + 5, event.y * TILE + 4, 14, 3);
-        ctx.fillStyle = "#fff0a0";
-        ctx.fillRect(event.x * TILE + 7, event.y * TILE + 5, 4, 1);
-      }
       if (event.exhausted) {
         ctx.fillStyle = "#d4d4d4";
         ctx.fillRect(event.x * TILE + TILE - 7, event.y * TILE + 2, 5, 5);
@@ -3698,8 +3707,14 @@ function killMonster(enemy) {
   }
   hero.kills++;
   awardMonsterMaterials(enemy);
-  // Only humanoid enemies carry usable loot. Rare geared variants may drop equipment;
-  // humanoid bosses have a guaranteed gear roll and a 25% curse chance.
+  // Dungeon keys are guaranteed drops from their assigned carriers, regardless of
+  // monster body type. One key is assigned for each locked chest on this floor.
+  for (const keyType of enemy.dungeonKeys || []) {
+    const keyItem = USABLE_ITEMS.find(item => item.type === keyType);
+    if (keyItem) spawnLootDrop("consumable", keyItem, 1, enemy, { source: "dungeon-key", dungeonDepth: run.depth });
+  }
+  // Ordinary usable loot remains restricted to humanoid enemies; key carriers above
+  // are a separate dungeon mechanic and can be any monster.
   if (enemy.humanoid) {
     if (enemy.boss || enemy.miniBoss) dropGearLoot("boss", enemy, { curseChance: 0.25 });
     else if (enemy.gearCarrier) dropGearLoot("monster", enemy, { curseChance: 0.30, item: enemy.gearItem });
@@ -4378,6 +4393,11 @@ function usePotion() {
 
 const CHEST_KEY_TYPES = new Set(["silverKey", "goldKey", "blackKey"]);
 function isChestEvent(event) { return Boolean(event && ["chest", "silverChest", "goldChest"].includes(event.id)); }
+function chestSpriteFor(event, opened = false) {
+  if (event?.id === "silverChest") return opened ? "silverChestOpen" : "silverChest";
+  if (event?.id === "goldChest") return opened ? "goldChestOpen" : "goldChest";
+  return opened ? "chestOpen" : "chest";
+}
 function matchingChestKey(event, preferred = null) {
   if (!event || event.id === "chest") return null;
   const required = event.id === "silverChest" ? "silverKey" : "goldKey";
@@ -5407,11 +5427,11 @@ function openEvent(event) {
 
 function renderEvent(event) {
   const deity = event.id === "statue" ? GODS.find(god => god.id === event.godId) : null;
-  const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: event.sprite || EVENT_INFO[event.id].sprite };
+  const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: isChestEvent(event) ? chestSpriteFor(event, event.opened) : (event.sprite || EVENT_INFO[event.id].sprite) };
   if (event.exhausted) {
     ui.overlayContent.className = "overlay-card event-exhausted";
     ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · SỰ KIỆN</p><h2>${info.name}</h2><p>Nơi này vẫn còn ở đây, nhưng phần thưởng hoặc cơ hội tương tác đã được sử dụng hết trong tầng này.</p><button class="overlay-close">RỜI ĐI</button>`;
-    SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), event.opened ? "chestOpen" : info.sprite, 3);
+    SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), isChestEvent(event) ? chestSpriteFor(event, event.opened) : info.sprite, 3);
     ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
     return;
   }
