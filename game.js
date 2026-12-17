@@ -1597,7 +1597,7 @@ function buildFloor() {
       currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
     }
   }
-  // Special challenge chambers replace the old random sleeping-quarters/trap system.
+  // Special challenge chambers replace the old generic bed-and-trap encounter.
   // A run may contain one linked pair of teleport chambers; other room types are single chambers.
   if (!bossFloor && !miniBossFloor && currentFloor.rooms.length) {
     const roomCandidates = currentFloor.rooms
@@ -4498,7 +4498,6 @@ function triggerTrapAt(x, y) {
   if(trap.kind==="flame"&&!gameEnded)hero.burn=Math.max(hero.burn,2);
   if(trap.kind==="poison"&&!gameEnded)hero.poison=Math.max(hero.poison,3);
   if(trap.kind==="snare"&&!gameEnded)hero.stickyTurns=Math.max(hero.stickyTurns||0,3);
-  if(trap.specialId==="sleepingGas"&&!gameEnded)hero.blind=Math.max(hero.blind||0,2);
   if(trap.kind==="alarm"&&!gameEnded)for(const enemy of currentFloor.enemies){enemy.alerted=true;enemy.packHunt=true;enemy.packHuntTurns=5;}
   if(!gameEnded)setMessage(trap.specialDescription || ({spikes:`Chông bật khỏi hố! Bạn nhận ${trap.damage} sát thương.`,flame:`Bẫy lửa phụt cháy! Bạn nhận ${trap.damage} sát thương và bị bỏng.`,poison:"Khí độc phun lên từ khe đá! Bạn bị nhiễm độc.",snare:"Dây siết bật khỏi nền đá, làm chậm bước chân.",alarm:"Chuông báo động vang khắp dungeon; quái vật gần đó kéo đến!"})[trap.kind]||"Bẫy đã kích hoạt.");
   return true;
