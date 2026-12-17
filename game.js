@@ -3771,7 +3771,7 @@ function useSkill(index, aimTarget = null) {
     return;
   }
   const skillIdForAim = classById(hero.classId).skills[index]?.id;
-  const targetableSkills = ["pierceShot", "arrowRain", "fireball"];
+  const targetableSkills = ["pierceShot", "arrowRain", "fireball", "curse", "drain"];
   if (!aimTarget && skillAim && skillAim.index === index && targetableSkills.includes(skillIdForAim)) {
     const validTiles = skillAimTiles(index);
     const validEnemies = currentFloor.enemies
@@ -3945,8 +3945,8 @@ function performSkill(index, aimTarget = null) {
       });
       return true;
     case "curse":
-      enemy = nearestMonster(5);
-      if (!enemy) return noTarget();
+      enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
+      if (!enemy || enemy.hp <= 0 || distance(hero, enemy) > 5 || !skillAimHasLineOfSight(hero, enemy)) return noTarget();
       attackMonster(enemy, 1.1, { skill: true, ranged: true });
       if (currentFloor.enemies.includes(enemy)) {
         enemy.poison = Math.max(enemy.poison, 5 + skillComboValue("curse", "durationBonus"));
@@ -3959,8 +3959,8 @@ function performSkill(index, aimTarget = null) {
       }
       return true;
     case "drain":
-      enemy = nearestMonster(5);
-      if (!enemy) return noTarget();
+      enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
+      if (!enemy || enemy.hp <= 0 || distance(hero, enemy) > 5 || !skillAimHasLineOfSight(hero, enemy)) return noTarget();
       {
         const before = enemy.hp;
         attackMonster(enemy, 1.85, { skill: true, ranged: true });
