@@ -3160,7 +3160,8 @@ function render() {
     button.style.setProperty("--skill-accent", skillAccents[skill.id] || "#d9b77a");
     button.title = skill.desc;
     button.querySelector("em").textContent = cooldown ? `HỒI ${cooldown}` : "SẴN SÀNG";
-    button.disabled = Boolean(cooldown) || gameEnded || Boolean(overlayAction);
+    // Keep the selected targeting skill clickable so a second click can auto-lock a target.
+    button.disabled = (Boolean(cooldown) && skillAim?.index !== index) || gameEnded || Boolean(overlayAction);
     button.classList.toggle("ready", !cooldown);
   });
   if (ui.touchPotion) {
@@ -3968,15 +3969,15 @@ function skillCooldown(index) {
 }
 
 function useSkill(index, aimTarget = null) {
-  if (!hero || gameEnded || overlayAction || (!godMode && hero.cd[index] > 0)) return;
-  const manaCost = effectiveManaCost(index);
-  if (!godMode && (hero.mana || 0) < manaCost) {
-    setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
-    return;
-  }
+  if (!hero || gameEnded || overlayAction) return;
   const skillIdForAim = classById(hero.classId).skills[index]?.id;
+  // These are the skills that resolve against a chosen enemy/tile, including every
+  // skill whose hit is processed as a ranged attack in performSkill().
   const targetableSkills = ["pierceShot", "arrowRain", "fireball", "curse", "drain", "execute"];
-  if (!aimTarget && skillAim && skillAim.index === index && targetableSkills.includes(skillIdForAim)) {
+
+  // Handle a second click before cooldown/mana guards. The actual cast is called
+  // again with a concrete target and still passes through the normal guards below.
+  if (!aimTarget && skillAim?.index === index && targetableSkills.includes(skillIdForAim)) {
     const validTiles = skillAimTiles(index);
     const validEnemies = currentFloor.enemies
       .filter(enemy => enemy.hp > 0 && validTiles.some(tile => tile.x === enemy.x && tile.y === enemy.y))
@@ -3990,6 +3991,16 @@ function useSkill(index, aimTarget = null) {
     ui.canvas.style.cursor = "default";
     setMessage(`Đã khóa mục tiêu: ${autoTarget.name}.`);
     useSkill(index, { x: autoTarget.x, y: autoTarget.y });
+    return;
+  }
+
+  if (!godMode && hero.cd[index] > 0) {
+    setMessage(`Kỹ năng đang hồi chiêu: còn ${hero.cd[index]} lượt.`);
+    return;
+  }
+  const manaCost = effectiveManaCost(index);
+  if (!godMode && (hero.mana || 0) < manaCost) {
+    setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
     return;
   }
   if (!aimTarget && targetableSkills.includes(skillIdForAim)) {
