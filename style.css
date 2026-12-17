@@ -1517,3 +1517,11 @@ body .codex-entry-card[data-state="unknown"] .codex-entry-icon > * { filter:brig
     height: auto;
   }
 }
+
+
+.guide-map-swatch { display:inline-block; width:9px; height:9px; margin-right:5px; border:1px solid #1118; border-radius:1px; vertical-align:middle; }
+.guide-map-swatch.player-dot { background:#e8bb78; }
+.guide-map-swatch.enemy-dot { background:#f04444; }
+.guide-map-swatch.boss-dot { background:#ffd15c; }
+.guide-map-swatch.event-dot { background:#8fcaff; }
+.guide-map-swatch.exit-dot { background:#f5d875; }
