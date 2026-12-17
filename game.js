@@ -604,10 +604,11 @@ function loadConsumableInventory() {
   try {
     const saved = JSON.parse(localStorage.getItem(USABLE_INVENTORY_KEY) || "null");
     if (!saved || saved.version !== 1 || !Array.isArray(saved.items)) return null;
+    const normalizeItemId = itemId => /^use-key-/.test(itemId) ? "use-silverKey"
+      : /^use-identify-/.test(itemId) ? "use-identify"
+        : /^use-ration-/.test(itemId) ? "use-ration" : itemId;
     const inventory = saved.items.flatMap(entry => {
-      const itemId = /^use-key-/.test(entry.id) ? "use-silverKey"
-        : /^use-identify-/.test(entry.id) ? "use-identify"
-          : /^use-ration-/.test(entry.id) ? "use-ration" : entry.id;
+      const itemId = normalizeItemId(entry.id);
       const definition = USABLE_ITEMS.find(item => item.id === itemId);
       return definition && Number.isSafeInteger(entry.count) && entry.count > 0
         ? [{ ...definition, count: Math.min(entry.count, 99), ...(definition.type === "blackKey" ? { usesRemaining: Math.max(1, Math.min(3, entry.usesRemaining || 3)) } : {}) }]
@@ -615,7 +616,8 @@ function loadConsumableInventory() {
     });
     const potions = Number.isSafeInteger(saved.potions) && saved.potions >= 0 ? Math.min(saved.potions, 99) : 0;
     const quickSlots = Array.from({ length: QUICK_SLOT_COUNT }, (_, index) => {
-      const itemId = Array.isArray(saved.quickSlots) ? saved.quickSlots[index] : null;
+      const savedId = Array.isArray(saved.quickSlots) ? saved.quickSlots[index] : null;
+      const itemId = savedId ? normalizeItemId(savedId) : null;
       return inventory.some(item => item.id === itemId) ? itemId : null;
     });
     return { inventory, potions, quickSlots, knownPotionTypes: Array.isArray(saved.knownPotionTypes) ? saved.knownPotionTypes.filter(type => MYSTERY_POTION_TYPES.has(type)) : [] };
