@@ -123,7 +123,7 @@ function describeGearStats(stats) {
     const label = GEAR_STAT_LABELS[key] || key;
     const percentage = ["crit", "dodge", "leech", "goldPct", "poisonChance", "fireDamage", "fireResistance", "skillDamage", "damageReduction"].includes(key);
     const shown = percentage ? Math.round(value * (key === "crit" || key === "dodge" ? 1 : 100)) : value;
-    return \`\${shown > 0 ? "+" : ""}\${shown}\${percentage ? "%" : ""} \${label}\`;
+    return `${shown > 0 ? "+" : ""}${shown}${percentage ? "%" : ""} ${label}`;
   }).join(" · ");
 }
 
@@ -148,8 +148,8 @@ const GEAR_ITEMS = (() => {
       const stats = Object.fromEntries(Object.entries(profile).map(([key, value]) =>
         [key, Number((value * scale).toFixed(2))]));
       items.push(createGearItem({
-        id: \`set-\${set.id}-\${slot}\`, slot, rarity: set.rarity,
-        name: \`\${slotLabel} \${set.name}\`, model, colors: set.colors, stats, setId: set.id
+        id: `set-${set.id}-${slot}`, slot, rarity: set.rarity,
+        name: `${slotLabel} ${set.name}`, model, colors: set.colors, stats, setId: set.id
       }));
     }
   }
@@ -161,7 +161,7 @@ const GEAR_ITEMS = (() => {
       const stats = Object.fromEntries(Object.entries(group.stats[index]).map(([key, value]) =>
         [key, Number((value * scale).toFixed(2))]));
       items.push(createGearItem({
-        id: \`unique-\${group.rarity}-\${String(++uniqueIndex).padStart(2, "0")}\`,
+        id: `unique-${group.rarity}-${String(++uniqueIndex).padStart(2, "0")}`,
         slot, rarity: group.rarity, name: group.names[index],
         model: group.models[index], colors: group.colors, stats
       }));
@@ -173,7 +173,7 @@ const GEAR_ITEMS = (() => {
   }, {});
   if (items.length !== 92 || counts.common !== 32 || counts.uncommon !== 20 ||
       counts.rare !== 24 || counts.legend !== 12 || counts.mythic !== 4) {
-    throw new Error(\`Unexpected core gear distribution: \${JSON.stringify(counts)}\`);
+    throw new Error(`Unexpected core gear distribution: ${JSON.stringify(counts)}`);
   }
   return items;
 })();
