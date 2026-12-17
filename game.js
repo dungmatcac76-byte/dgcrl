@@ -3658,6 +3658,22 @@ function previewSkillTiles(index) {
   return tiles;
 }
 
+function skillAimHasLineOfSight(from, to) {
+  let x0 = from.x, y0 = from.y;
+  const x1 = to.x, y1 = to.y;
+  const dx = Math.abs(x1 - x0), sx = x0 < x1 ? 1 : -1;
+  const dy = -Math.abs(y1 - y0), sy = y0 < y1 ? 1 : -1;
+  let error = dx + dy;
+  while (x0 !== x1 || y0 !== y1) {
+    const twice = 2 * error;
+    if (twice >= dy) { error += dy; x0 += sx; }
+    if (twice <= dx) { error += dx; y0 += sy; }
+    if (x0 === x1 && y0 === y1) return true;
+    if (isWall(x0, y0)) return false;
+  }
+  return true;
+}
+
 function skillAimTiles(index) {
   if (!hero || !currentFloor) return [];
   const id = classById(hero.classId).skills[index]?.id;
@@ -3679,7 +3695,7 @@ function skillAimTiles(index) {
   }
   if (id === "arrowRain") {
     return enemies
-      .filter(enemy => distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && hasLineOfSight(hero, enemy))
+      .filter(enemy => distance(hero, enemy) <= 5 + skillComboValue(id, "rangeBonus") && skillAimHasLineOfSight(hero, enemy))
       .map(enemy => ({ x: enemy.x, y: enemy.y }));
   }
   if (id === "fireball") {
@@ -3744,6 +3760,11 @@ function skillCooldown(index) {
 
 function useSkill(index, aimTarget = null) {
   if (!hero || gameEnded || overlayAction || (!godMode && hero.cd[index] > 0)) return;
+  const manaCost = effectiveManaCost(index);
+  if (!godMode && (hero.mana || 0) < manaCost) {
+    setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
+    return;
+  }
   const skillIdForAim = classById(hero.classId).skills[index]?.id;
   if (!aimTarget && ["pierceShot", "arrowRain", "fireball"].includes(skillIdForAim)) {
     skillAim = { index };
@@ -3753,11 +3774,6 @@ function useSkill(index, aimTarget = null) {
     if (searchHint) searchHint.hidden = true;
     setMessage("Hãy chọn mục tiêu để bắn.");
     render();
-    return;
-  }
-  const manaCost = effectiveManaCost(index);
-  if (!godMode && (hero.mana || 0) < manaCost) {
-    setMessage(`Không đủ năng lượng. Kỹ năng cần ${manaCost} MP.`);
     return;
   }
   hero.hidden = false;
@@ -3881,13 +3897,13 @@ function performSkill(index, aimTarget = null) {
     }
     case "arrowRain":
       enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
-      if (!enemy || distance(hero, enemy) > 5 + skillComboValue("arrowRain", "rangeBonus") || !hasLineOfSight(hero, enemy)) return noTarget();
+      if (!enemy || distance(hero, enemy) > 5 + skillComboValue("arrowRain", "rangeBonus") || !skillAimHasLineOfSight(hero, enemy)) return noTarget();
       attackMonster(enemy, 1.05, { skill: true, ranged: true });
       return true;
     case "fireball":
       if (!aimTarget || isWall(aimTarget.x, aimTarget.y) ||
           Math.max(Math.abs(aimTarget.x - hero.x), Math.abs(aimTarget.y - hero.y)) > 6 ||
-          !hasLineOfSight(hero, aimTarget)) return noTarget();
+          !skillAimHasLineOfSight(hero, aimTarget)) return noTarget();
       center = { x: aimTarget.x, y: aimTarget.y };
       for (const item of [...currentFloor.enemies]) {
         if (Math.abs(item.x - center.x) <= 1 + skillComboValue("fireball", "radiusBonus") && Math.abs(item.y - center.y) <= 1 + skillComboValue("fireball", "radiusBonus")) {
