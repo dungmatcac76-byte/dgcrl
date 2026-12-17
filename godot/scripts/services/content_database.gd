@@ -103,7 +103,7 @@ func validate_all() -> Dictionary:
 	return {"ok": false, "errors": errors}
 
 func _expect_count(errors: Array[String], label: String, value: Variant, expected: int) -> void:
-	var actual := value.size() if value is Array or value is Dictionary else -1
+	var actual: int = value.size() if value is Array or value is Dictionary else -1
 	if actual != expected:
 		errors.append("%s count mismatch: expected %d, got %d" % [label, expected, actual])
 
