@@ -1693,8 +1693,21 @@ function buildFloor() {
             ? Array.from({length:room.height-2},(_,i)=>({x:room.cx,y:room.y+1+i}))
             : Array.from({length:room.width-2},(_,i)=>({x:room.x+1+i,y:room.cy}));
           for (const tile of barrier) {
-            currentFloor.fireWallTiles[`${tile.x},${tile.y}`] = { roomId, active: true };
-            occupied.add(`${tile.x},${tile.y}`);
+            const key = `${tile.x},${tile.y}`;
+            const blocker = currentFloor.enemies.find(enemy => enemy.x === tile.x && enemy.y === tile.y);
+            if (blocker) {
+              const relocation = chosen.tiles.filter(point => !barrier.some(wall => wall.x===point.x&&wall.y===point.y) &&
+                !occupied.has(`${point.x},${point.y}`) &&
+                !currentFloor.enemies.some(enemy=>enemy!==blocker&&enemy.x===point.x&&enemy.y===point.y))
+                .sort((a,b)=>distance(a,{x:blocker.x,y:blocker.y})-distance(b,{x:blocker.x,y:blocker.y}))[0];
+              if (relocation) {
+                occupied.delete(`${blocker.x},${blocker.y}`);
+                blocker.x=relocation.x; blocker.y=relocation.y;
+                occupied.add(`${blocker.x},${blocker.y}`);
+              }
+            }
+            currentFloor.fireWallTiles[key] = { roomId, active: true };
+            occupied.add(key);
           }
           const sign = horizontal ? Math.sign(room.cx-entry.x) : Math.sign(room.cy-entry.y);
           const idealBeds = horizontal
@@ -1706,9 +1719,22 @@ function buildFloor() {
           addSupplyCache("freeze", 2);
         } else if (specialType === "abyss") {
           const center = chooseBedTiles(chosen,1)[0] || {x:room.cx,y:room.cy};
+          const abyssRing = [];
           for (let y=center.y-1;y<=center.y+1;y++) for (let x=center.x-1;x<=center.x+1;x++) {
             if (x===center.x&&y===center.y) continue;
-            if (chosen.tiles.some(tile=>tile.x===x&&tile.y===y)) currentFloor.chasmTiles.add(`${x},${y}`);
+            if (chosen.tiles.some(tile=>tile.x===x&&tile.y===y)) abyssRing.push({x,y});
+          }
+          for (const tile of abyssRing) {
+            const blocker=currentFloor.enemies.find(enemy=>enemy.x===tile.x&&enemy.y===tile.y);
+            if(blocker){
+              const relocation=chosen.tiles.filter(point=>!(point.x===center.x&&point.y===center.y)&&
+                !abyssRing.some(ring=>ring.x===point.x&&ring.y===point.y)&&
+                !occupied.has(`${point.x},${point.y}`)&&
+                !currentFloor.enemies.some(enemy=>enemy!==blocker&&enemy.x===point.x&&enemy.y===point.y))
+                .sort((a,b)=>distance(a,{x:blocker.x,y:blocker.y})-distance(b,{x:blocker.x,y:blocker.y}))[0];
+              if(relocation){occupied.delete(`${blocker.x},${blocker.y}`);blocker.x=relocation.x;blocker.y=relocation.y;occupied.add(`${blocker.x},${blocker.y}`);}
+            }
+            currentFloor.chasmTiles.add(`${tile.x},${tile.y}`);
           }
           takeBed(room,center.x,center.y,{challengeId:roomId});
           addSupplyCache("flight", 2);
