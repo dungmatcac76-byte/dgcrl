@@ -1606,7 +1606,7 @@ function buildFloor() {
         tile.x > room.x && tile.x < room.x + room.width - 1 &&
         tile.y > room.y && tile.y < room.y + room.height - 1) }))
       .filter(entry => entry.tiles.length >= 12);
-    if (roomCandidates.length) {
+    if (roomCandidates.length && floorRandom() < 0.58) {
       const wantsTeleport = !run.teleportPairGenerated && roomCandidates.length >= 2 && floorRandom() < 0.12;
       const specialType = wantsTeleport ? "teleport" : ["firewall", "abyss", "tripleBeds", "poison"][Math.floor(floorRandom() * 4)];
       const takeBed = (room, x, y, options = {}) => {
@@ -2936,6 +2936,32 @@ function drawCombatEffect(effect) {
     ctx.arc(centerX, centerY, radius, Math.PI * .15, Math.PI * 1.8);
     ctx.stroke();
     ctx.fillRect(centerX - 3, centerY - 2, 6, 4);
+  } else if (effect.type === "frost-burst") {
+    ctx.translate(centerX,centerY);ctx.rotate(progress*0.5);
+    for(let i=0;i<8;i++){
+      ctx.save();ctx.rotate(i*Math.PI/4);
+      ctx.beginPath();ctx.moveTo(0,-radius*0.25);ctx.lineTo(-3,-radius);ctx.lineTo(0,-radius*0.78);ctx.lineTo(3,-radius);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+    ctx.strokeStyle="#f1ffff";ctx.beginPath();ctx.arc(0,0,radius*0.58,0,Math.PI*2);ctx.stroke();
+  } else if (effect.type === "flight") {
+    ctx.translate(centerX,centerY);ctx.rotate(progress*0.8);
+    for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/2);ctx.beginPath();ctx.ellipse(0,-radius*0.55,radius*0.22,radius*0.48,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+    ctx.beginPath();ctx.arc(0,0,radius*0.25,0,Math.PI*2);ctx.stroke();
+  } else if (effect.type === "portal") {
+    ctx.translate(centerX,centerY);ctx.rotate(progress*Math.PI*2);
+    ctx.strokeStyle="#d9c7ff";
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.ellipse(0,0,radius*(0.35+i*0.22),radius*(0.7-i*0.1),0,0,Math.PI*2);ctx.stroke();}
+    for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillRect(Math.cos(a)*radius*0.75-2,Math.sin(a)*radius*0.75-2,4,4);}
+  } else if (effect.type === "ambush") {
+    ctx.translate(centerX,centerY);
+    for(let i=0;i<8;i++){const a=i*Math.PI/4+progress*0.4;ctx.save();ctx.rotate(a);ctx.fillRect(-2,-radius*0.9,4,radius*0.42);ctx.restore();}
+    ctx.beginPath();ctx.arc(0,0,radius*0.42,0,Math.PI*2);ctx.stroke();
+  } else if (effect.type === "bed-open") {
+    ctx.translate(centerX,centerY);
+    ctx.strokeStyle="#ffe3a5";
+    ctx.beginPath();ctx.moveTo(-radius,0);ctx.lineTo(0,-radius*0.8);ctx.lineTo(radius,0);ctx.stroke();
+    for(let i=0;i<5;i++){const x=(i-2)*radius*0.35;ctx.fillRect(x,-radius*(0.45+((i%2)*0.2)),3,3);}
   } else if (effect.type === "impact") {
     ctx.beginPath();
     ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
