@@ -126,6 +126,15 @@ const GEAR_ITEMS = (() => {
   return inventory;
 })();
 
+GEAR_ITEMS.push({
+  id: "gear-ancient-cursed-blade", craftedOnly: true, slot: "weapon", rarity: "mythic",
+  name: "Cổ Kiếm Huyết Nguyền", model: "greatsword", theme: "dodge", tag: "dodge",
+  colors: ["#8c344b", "#301b2a", "#f3c47b"],
+  stats: { atk: 9, crit: 7, critDamage: 0.28, physicalDamage: 0.12 },
+  description: "+9 ATK · +7% chí mạng · +28% sát thương chí mạng · +12% sát thương vật lý. Lời nguyền: giảm 18% giảm sát thương, đổi lại +55% sát thương chí mạng.",
+  affix: "Cổ Đại", enchantments: [], curses: [{ id: "glass-soul" }], enhancementLevel: 0
+});
+
 GEAR_ITEMS.push(
 {id:"crafted-wolf-warden",craftedOnly:true,slot:"armor",rarity:"legend",name:"Giáp Hộ Vệ Bầy Sói",theme:"dodge",tag:"dodge",model:"scale",colors:["#6c6254","#24252a","#d7bd8a"],stats:{def:4,maxHp:12,dodge:5},visualEffect:"wolf",description:"+4 giáp · +12 HP · +5% né tránh"},
 {id:"crafted-venom-stalker",craftedOnly:true,slot:"armor",rarity:"legend",name:"Giáp Kẻ Săn Nọc",theme:"poison",tag:"poison",model:"leather",colors:["#7d9651","#26331f","#c8df79"],stats:{def:3,poisonResistance:0.25,dodge:3,atk:-1},visualEffect:"venom",description:"+3 giáp · +25% kháng độc · +3% né tránh · −1 ATK"},
