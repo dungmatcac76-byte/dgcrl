@@ -6,6 +6,8 @@ This folder contains the Godot migration workspace. The authoritative design and
 - `data/items/gear_catalog.json`: 92 random-loot gear items, 13 sets, 34 crafting-only armor definitions, 18 totems, loot tables and set effects.
 - `data/items/consumables_catalog.json`: 16 consumable types, 184 usable variants and six loot-source tables.
 - `data/world/game_content.json`: 8 classes, 30 monsters, four biome definitions and ten floors per biome.
+- `data/world/boss_skill_catalog.json`: mini-boss and boss skill definitions.
+- `data/progression/class_tree_designs.json`: class-specific tree names, build titles, mercenaries and synergies.
 - `data/progression/skill_tree_catalog.json`: five-branch skill-tree effects and class-specific combo definitions.
 - `data/systems/progression_catalog.json`: materials, crafting recipes, enchantment rules, stat rules and curses.
 
@@ -18,6 +20,9 @@ The Claude-provided early prototype `dgcrl-godot-dot4.zip` is the gameplay imple
 
 ## Migration modules
 - `scripts/services/content_database.gd`: catalog loading and count/invariant audit.
+- `scripts/services/set_bonus_service.gd`, `totem_service.gd`: set tiers and separate Totem slot.
+- `scripts/services/trap_service.gd`, `boss_encounter_service.gd`, `biome_progression_service.gd`: traps, boss phases and ten-floor progression.
+- `scripts/services/enchantment_service.gd`, `codex_service.gd`, `event_service.gd`: enchantment, Codex discovery and event turn-cost contracts.
 - `combat_service.gd`, `monster_ai_service.gd`: combat, dodge and monster action selection.
 - `examine_service.gd`: 3×3 examine area and no-turn inspection contract.
 - `skill_tree_service.gd`: five branches and class combos.
