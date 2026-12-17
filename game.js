@@ -295,6 +295,30 @@ function randomItem(rarity = null, slot = null) {
   return candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
 }
 
+function isMysteryGear(item) {
+  return Boolean(item && item.identified === false);
+}
+function gearDisplayName(item, mystery = false) {
+  return mystery || isMysteryGear(item) ? "Trang bị bí ẩn" : item?.name || "Trang bị";
+}
+function mysteryGearModel(scale = 2) {
+  return createItemModel({
+    id: "mystery-gear", slot: "armor", model: "chest",
+    colors: ["#747b83", "#343a42", "#c2c9cf"], rarity: "common"
+  }, scale);
+}
+function gearDisplayModel(item, scale = 2) {
+  return isMysteryGear(item) ? mysteryGearModel(scale) : createItemModel(item, scale);
+}
+function gearIdentifyActions(item) {
+  if (!isMysteryGear(item)) return [];
+  const scroll = usableInventory.find(entry => entry.type === "identify" && entry.count > 0);
+  if (!scroll) return [];
+  return [{
+    label: "DÙNG CUỘN ĐỊNH DANH",
+    run: () => useConsumable(usableInventory.findIndex(entry => entry.id === scroll.id), true, "use", null, null, item.id)
+  }];
+}
 function addItem(item, options = {}) {
   if (!item || itemInventory.some(owned => owned.id === item.id)) return false;
   const instance = {
@@ -302,7 +326,8 @@ function addItem(item, options = {}) {
     stats: { ...(item.stats || {}) },
     affixes: (item.affixes || []).map(affix => ({ ...affix })),
     enchantments: (item.enchantments || []).map(enchantment => ({ ...enchantment })),
-    curses: (item.curses || []).map(curse => ({ ...curse }))
+    curses: (item.curses || []).map(curse => ({ ...curse })),
+    identified: options.identified !== undefined ? Boolean(options.identified) : item.identified !== false
   };
   if (options.curseChance && Math.random() < options.curseChance) {
     const curse = RPGSystems.CURSES[Math.floor(Math.random() * RPGSystems.CURSES.length)];
@@ -310,9 +335,11 @@ function addItem(item, options = {}) {
   }
   itemInventory.push(instance);
   if (typeof RPGCodex !== "undefined") {
-    RPGCodex.markItem(item.id);
-    RPGCodex.record("item-collected", { id: item.id, title: item.name, rarity: item.rarity });
-    for (const curse of instance.curses) RPGCodex.setDiscovery(`curse:${curse.id}`, "discovered", "Nhận vật phẩm bị nguyền");
+    if (instance.identified) RPGCodex.markItem(item.id);
+    RPGCodex.record("item-collected", { id: item.id, title: gearDisplayName(instance), rarity: instance.identified ? item.rarity : "unknown" });
+    if (instance.identified) {
+      for (const curse of instance.curses) RPGCodex.setDiscovery(`curse:${curse.id}`, "discovered", "Nhận vật phẩm bị nguyền");
+    }
   }
   return true;
 }
@@ -637,9 +664,9 @@ function spawnLootDrop(kind, item, amount = 1, origin = hero, metadata = {}) {
     spawnedAt: performance.now(), seed: Math.random() * Math.PI * 2,
     ...metadata
   };
-  drop.model = kind === "gear" ? createItemModel(item, 1) : itemModel(item, 1);
+  drop.model = kind === "gear" ? (drop.mystery ? mysteryGearModel(1) : createItemModel(item, 1)) : itemModel(item, 1);
   currentFloor.loot.push(drop);
-  RPGCombatAnimation.emit("drop", drop.x, drop.y, rarityColor(item.rarity), item.rarity === "mythic" ? 4 : item.rarity === "legend" ? 3 : 1);
+  RPGCombatAnimation.emit("drop", drop.x, drop.y, drop.mystery ? "#aeb5bd" : rarityColor(item.rarity), !drop.mystery && item.rarity === "mythic" ? 4 : !drop.mystery && item.rarity === "legend" ? 3 : 1);
   return drop;
 }
 
@@ -665,14 +692,16 @@ function lootGearRarity(source) {
   return randomRarity();
 }
 
-function dropGearLoot(source, origin) {
+function dropGearLoot(source, origin, options = {}) {
   const table = GEAR_LOOT_TABLES[source];
   if (!table || Math.random() >= table.chance) return null;
   const rarity = table.rarity === "depth" && source !== "lockedChest" ? randomRarity() : lootGearRarity(source);
   const item = randomItem(rarity);
   if (!item) return null;
+  const defaultCurseChance = source === "boss" ? 0.25 : source === "monster" ? 0.30 : 0.12;
   return spawnLootDrop("gear", item, 1, origin, {
-    curseChance: source === "boss" ? 0.18 : source === "monster" ? 0.04 : 0,
+    curseChance: options.curseChance ?? defaultCurseChance,
+    mystery: true,
     source
   });
 }
@@ -684,15 +713,17 @@ function dropTotemLoot(source, origin) {
   const pool = TOTEMS.filter(item => !owned.has(item.id));
   if (!pool.length) return null;
   const item = pool[Math.floor(Math.random() * pool.length)];
-  return spawnLootDrop("gear", item, 1, origin, { source });
+  return spawnLootDrop("gear", item, 1, origin, {
+    source, mystery: true, curseChance: source === "boss" ? 0.25 : 0.12
+  });
 }
 
 function collectLootDrop(drop) {
   if (!drop || !currentFloor.loot.includes(drop)) return false;
-  if (drop.kind === "gear" && !addItem(drop.item, { curseChance: drop.curseChance })) return false;
+  if (drop.kind === "gear" && !addItem(drop.item, { curseChance: drop.curseChance, identified: !drop.mystery })) return false;
   if (drop.kind === "consumable" && !addUsableItem(drop.item, drop.amount)) return false;
   currentFloor.loot = currentFloor.loot.filter(item => item !== drop);
-  const itemName = drop.kind === "consumable" ? consumableDisplayName(drop.item) : drop.item.name;
+  const itemName = drop.kind === "consumable" ? consumableDisplayName(drop.item) : gearDisplayName(drop.item, drop.mystery);
   const quantity = drop.kind === "consumable" ? ` ×${drop.amount}` : "";
   const rarity = drop.item.rarity || "common";
   setMessage(`Nhặt được ${itemName}${quantity}.`);
@@ -946,17 +977,18 @@ function openInventory(filterSlot = null, tab = "equipment") {
     }
     for (const item of items) {
       const card = document.createElement("button");
-      card.className = `inventory-item rarity-${item.rarity}`;
+      const mystery = isMysteryGear(item);
+      card.className = mystery ? "inventory-item inventory-item--mystery" : `inventory-item rarity-${item.rarity}`;
       card.draggable = true;
       card.innerHTML = `<canvas width="36" height="36"></canvas><span><b></b><small></small><small></small></span><i>TRANG BỊ</i>`;
-      card.querySelector("canvas").replaceWith(createItemModel(item, 2));
-      card.querySelector("b").textContent = item.name;
-      card.title = item.description || item.pros?.join(" · ") || "Trang bị dungeon.";
-      card.querySelector("span small").textContent = `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()} · ${item.description || item.pros?.join(" · ") || ""}`;
-      card.querySelectorAll("small")[1].textContent = [item.affix ? `(${item.affix})` : "", item.con ? `Điểm yếu: ${item.con}` : ""].filter(Boolean).join(" · ");
+      card.querySelector("canvas").replaceWith(gearDisplayModel(item, 2));
+      card.querySelector("b").textContent = gearDisplayName(item);
+      card.title = mystery ? "Một món trang bị chưa được định danh." : item.description || item.pros?.join(" · ") || "Trang bị dungeon.";
+      card.querySelector("span small").textContent = mystery ? "Chưa định danh · chỉ số bị che giấu" : `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()} · ${item.description || item.pros?.join(" · ") || ""}`;
+      card.querySelectorAll("small")[1].textContent = mystery ? "" : [item.affix ? `(${item.affix})` : "", item.con ? `Điểm yếu: ${item.con}` : ""].filter(Boolean).join(" · ");
       card.addEventListener("click", () => openItemWindow({
-        model: createItemModel(item, 3), title: item.name, subtitle: `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()}`, description: gearDescription(item),
-        actions: [{ label: "TRANG BỊ", run: () => { equipItem(item); if (!gameEnded) openInventory(filterSlot, "equipment"); } }]
+        model: gearDisplayModel(item, 3), title: gearDisplayName(item), subtitle: mystery ? "Chưa định danh" : `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()}`, description: gearDescription(item),
+        actions: [...gearIdentifyActions(item), { label: mystery ? "TRANG BỊ THỬ" : "TRANG BỊ", run: () => { equipItem(item); if (!gameEnded) openInventory(filterSlot, "equipment"); } }]
       }));
       card.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", `gear:${item.id}`));
       list.append(card);
@@ -969,10 +1001,10 @@ function openInventory(filterSlot = null, tab = "equipment") {
       button.dataset.slot = slot;
       button.innerHTML = `<canvas width="34" height="34"></canvas><span></span><b></b>`;
       button.querySelector("span").textContent = slotNames[slot];
-      button.querySelector("b").textContent = item?.name || "Trống";
-      button.title = item ? `${item.name}: ${item.description || item.pros?.join(" · ") || "Trang bị dungeon."}` : "Ô trang bị";
+      button.querySelector("b").textContent = item ? gearDisplayName(item) : "Trống";
+      button.title = item ? (isMysteryGear(item) ? "Trang bị bí ẩn chưa được định danh." : `${item.name}: ${item.description || item.pros?.join(" · ") || "Trang bị dungeon."}`) : "Ô trang bị";
       button.querySelector("canvas").replaceWith(item
-        ? createItemModel(item, 2)
+        ? gearDisplayModel(item, 2)
         : cardModel(`inventory-empty-${slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
       button.addEventListener("dragover", event => event.preventDefault());
       button.addEventListener("drop", event => {
@@ -985,8 +1017,8 @@ function openInventory(filterSlot = null, tab = "equipment") {
         }
       });
       if (item) button.addEventListener("click", () => openItemWindow({
-        model: createItemModel(item, 3), title: item.name, subtitle: `${slotNames[slot]} · đang mặc`, description: gearDescription(item),
-        actions: [{ label: "THÁO", run: () => { equipped[slot] = null; itemInventory.push(item); completeTurn([...hero.cd]); if (!gameEnded) openInventory(filterSlot, "equipment"); } }]
+        model: gearDisplayModel(item, 3), title: gearDisplayName(item), subtitle: isMysteryGear(item) ? `${slotNames[slot]} · chưa định danh` : `${slotNames[slot]} · đang mặc`, description: gearDescription(item),
+        actions: [...gearIdentifyActions(item), { label: "THÁO", run: () => { equipped[slot] = null; itemInventory.push(item); completeTurn([...hero.cd]); if (!gameEnded) openInventory(filterSlot, "equipment"); } }]
       }));
       equipmentGrid.append(button);
     }
@@ -1633,15 +1665,19 @@ function createMonster(id, x, y, options = {}) {
   const depth = floorDepth();
   const miniBoss = Boolean(options.miniBoss);
   const boss = Boolean(template.boss) && !miniBoss;
+  const humanoid = Boolean(template.humanoid);
+  const gearCarrier = humanoid && !boss && !miniBoss && Math.random() < 0.18;
   const difficulty = settings.difficulty === "story" ? 0.78 : settings.difficulty === "hard" ? 1.28 : 1;
   const hpScale = boss ? 0.26 : miniBoss ? 0.18 : 1;
-  const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.3 : miniBoss ? depth * 0.8 : Math.floor((depth - 1) / 10) * 2)) * difficulty);
+  const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.3 : miniBoss ? depth * 0.8 : Math.floor((depth - 1) / 10) * 2)) * difficulty * (gearCarrier ? 1.2 : 1));
   return {
     id, x, y, sprite: template.sprite, name: miniBoss ? `Thủ lĩnh ${template.name}` : template.name, type: template.type,
+    humanoid, gearCarrier,
+    gearColor: gearCarrier ? ["#d8bd79", "#a8b6c8", "#9d83c9", "#b96e55"][Math.floor(Math.random() * 4)] : null,
     damageType: template.damageType || ({ demon: "fire", spirit: "shadow", undead: "shadow" }[template.type] || "physical"),
     moveFrom: { x, y }, moveAt: 0, animationSeed: Math.random() * Math.PI * 2, attackAt: 0,
-    hp: maxHp, maxHp, atk: Math.min(depth === 1 && !boss && !miniBoss ? 3 : Infinity, Math.ceil((template.atk * (boss ? 0.65 : miniBoss ? 0.5 : 1) + Math.floor((depth - 1) / 10) + gearStat("enemyAtk")) * difficulty)),
-    def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : miniBoss ? 0.45 : 1))),
+    hp: maxHp, maxHp, atk: Math.min(depth === 1 && !boss && !miniBoss ? 3 : Infinity, Math.ceil((template.atk * (boss ? 0.65 : miniBoss ? 0.5 : 1) + Math.floor((depth - 1) / 10) + gearStat("enemyAtk")) * difficulty) + (gearCarrier ? 1 : 0)),
+    def: Math.max(0, Math.ceil(template.def * (boss ? 0.65 : miniBoss ? 0.45 : 1)) + (gearCarrier ? 1 : 0)),
     xp: template.xp, gold: template.gold, boss, miniBoss,
     turns: 0, poison: 0, burn: 0, stun: 0, freeze: 0, blind: 0, alerted: false, howlCooldown: 0,
     rangedCooldown: 0, bossPhase: 1, bossSkillCursor: 0, bossCooldowns: {}, bossPending: null,
@@ -1781,6 +1817,15 @@ function drawEnemy(enemy, x, y, size) {
   );
   if (state === "attack") ctx.rotate(facing * profileMotion[2] * attackMotion);
   ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
+  if (enemy.gearCarrier) {
+    ctx.fillStyle = enemy.gearColor || "#c8b58a";
+    ctx.fillRect(-size * 0.2, -size * 0.39, size * 0.4, size * 0.13);
+    ctx.fillRect(-size * 0.27, -size * 0.27, size * 0.54, size * 0.18);
+    ctx.fillStyle = "#252a31";
+    ctx.fillRect(-size * 0.07, -size * 0.35, size * 0.14, size * 0.05);
+    ctx.fillStyle = "#f1dca7";
+    ctx.fillRect(-size * 0.17, -size * 0.24, size * 0.34, size * 0.035);
+  }
   if (state === "hit" && progress < 0.7) {
     ctx.globalAlpha = 0.55 * (1 - progress);
     ctx.fillStyle = "#fff4d6";
@@ -2465,7 +2510,7 @@ function drawMap() {
 
 function drawLootDrop(drop) {
   const ctx = ui.ctx;
-  const color = rarityColor(drop.item.rarity);
+  const color = drop.mystery ? "#aeb5bd" : rarityColor(drop.item.rarity);
   const x = drop.x * TILE, y = drop.y * TILE;
   const bob = Math.sin(animationTime * 4 + drop.seed) * 1.5;
   const centerX = x + TILE / 2, centerY = y + TILE / 2 + bob;
@@ -2481,9 +2526,9 @@ function drawLootDrop(drop) {
   ctx.drawImage(drop.model, x + 6, y + 4 + bob, 20, 20);
   ctx.save();
   ctx.strokeStyle = color;
-  ctx.lineWidth = drop.item.rarity === "mythic" ? 2 : 1;
+  ctx.lineWidth = !drop.mystery && drop.item.rarity === "mythic" ? 2 : 1;
   ctx.strokeRect(x + 5.5, y + 3.5 + bob, 21, 21);
-  if (drop.item.rarity === "legend" || drop.item.rarity === "mythic") {
+  if (!drop.mystery && (drop.item.rarity === "legend" || drop.item.rarity === "mythic")) {
     ctx.fillStyle = drop.item.rarity === "mythic" ? "#fff0a8" : "#ffd58a";
     const spark = Math.sin(animationTime * 9 + drop.seed) > 0;
     if (spark) {
@@ -3044,11 +3089,12 @@ function renderEquipment() {
     const canvas = button.querySelector("canvas");
     const title = button.querySelector("b");
     if (item) {
-      canvas.replaceWith(createItemModel(item, 1));
-      button.querySelector("canvas").className = `equipped-model rarity-${item.rarity}`;
-      title.textContent = item.name;
-      button.title = item.affix ? `Đặc tính: ${item.affix}` : item.name;
-      button.style.setProperty("--rarity-color", rarityColor(item.rarity));
+      canvas.replaceWith(gearDisplayModel(item, 1));
+      button.querySelector("canvas").className = `equipped-model${isMysteryGear(item) ? " mystery-gear-model" : ` rarity-${item.rarity}`}`;
+      title.textContent = gearDisplayName(item);
+      button.title = isMysteryGear(item) ? "Trang bị bí ẩn chưa được định danh." : item.affix ? `Đặc tính: ${item.affix}` : item.name;
+      if (isMysteryGear(item)) button.style.removeProperty("--rarity-color");
+      else button.style.setProperty("--rarity-color", rarityColor(item.rarity));
     } else {
       canvas.replaceWith(cardModel(`empty-${button.dataset.slot}`, ["#3b403d", "#202422", "#a9b0a7"]));
       title.textContent = "Trống";
@@ -3525,9 +3571,13 @@ function killMonster(enemy) {
   }
   hero.kills++;
   awardMonsterMaterials(enemy);
-  // Ordinary enemies have a restrained drop chance; mini-bosses and bosses
-  // guarantee a useful consumable reward for surviving the encounter.
-  dropConsumableLoot(enemy.boss || enemy.miniBoss ? "boss" : "monster", enemy);
+  // Only humanoid enemies carry usable loot. Rare geared variants may drop equipment;
+  // humanoid bosses have a guaranteed gear roll and a 25% curse chance.
+  if (enemy.humanoid) {
+    if (enemy.boss || enemy.miniBoss) dropGearLoot("boss", enemy, { curseChance: 0.25 });
+    else if (enemy.gearCarrier) dropGearLoot("monster", enemy, { curseChance: 0.30 });
+    dropConsumableLoot(enemy.boss || enemy.miniBoss ? "boss" : "monster", enemy);
+  }
   const goldScale = enemy.boss || enemy.miniBoss ? 0.25 : 0.3;
   grantGold(Math.max(1, Math.floor(randomBetween(enemy.gold[0], enemy.gold[1]) *
     goldScale * (hero.classId === "crusader" ? 0.65 : 1) * (1 + gearStat("goldPct")))));
@@ -4185,7 +4235,7 @@ function usePotion() {
   useQuickSlot(0);
 }
 
-function useConsumable(index, fromInventory = false, action = "drink", target = null, identifyType = null) {
+function useConsumable(index, fromInventory = false, action = "drink", target = null, identifyType = null, identifyGearId = null) {
   if (!hero || gameEnded || (overlayAction && (!fromInventory || overlayAction.id !== "inventory"))) return;
   const item = usableInventory[index];
   if (!item) return;
@@ -4210,11 +4260,39 @@ function useConsumable(index, fromInventory = false, action = "drink", target = 
     }
   } else switch (item.type) {
     case "identify": {
+      const mysteryGear = [...itemInventory, ...equippedItems()].filter(entry => isMysteryGear(entry));
       const unknownTypes = [...new Set(usableInventory.filter(entry => isMysteryPotion(entry)).map(entry => entry.type))];
-      if (!unknownTypes.length) return setMessage("Không còn loại thuốc lạ nào trong túi để định danh.");
-      const type = unknownTypes.includes(identifyType) ? identifyType : unknownTypes[Math.floor(Math.random() * unknownTypes.length)];
-      identifyPotion(type);
-      message = `Cuộn giấy hé lộ: đây là ${CONSUMABLE_TYPES.find(entry => entry.id === type)?.name || "một loại thuốc đã biết"}.`;
+      if (identifyGearId) {
+        const targetGear = mysteryGear.find(entry => entry.id === identifyGearId);
+        if (!targetGear) return setMessage("Món trang bị này đã được định danh hoặc không còn tồn tại.");
+        targetGear.identified = true;
+        if (typeof RPGCodex !== "undefined") {
+          RPGCodex.markItem(targetGear.id);
+          for (const curse of targetGear.curses || []) RPGCodex.setDiscovery(`curse:${curse.id}`, "discovered", "Định danh trang bị bị nguyền");
+        }
+        message = `Cuộn giấy hé lộ: ${targetGear.name}.`;
+      } else if (identifyType && unknownTypes.includes(identifyType)) {
+        identifyPotion(identifyType);
+        message = `Cuộn giấy hé lộ: đây là ${CONSUMABLE_TYPES.find(entry => entry.id === identifyType)?.name || "một loại thuốc đã biết"}.`;
+      } else {
+        const candidates = [
+          ...mysteryGear.map(entry => ({ kind: "gear", entry })),
+          ...unknownTypes.map(type => ({ kind: "potion", type }))
+        ];
+        if (!candidates.length) return setMessage("Không còn trang bị bí ẩn hoặc thuốc lạ để định danh.");
+        const choice = candidates[Math.floor(Math.random() * candidates.length)];
+        if (choice.kind === "gear") {
+          choice.entry.identified = true;
+          if (typeof RPGCodex !== "undefined") {
+            RPGCodex.markItem(choice.entry.id);
+            for (const curse of choice.entry.curses || []) RPGCodex.setDiscovery(`curse:${curse.id}`, "discovered", "Định danh trang bị bị nguyền");
+          }
+          message = `Cuộn giấy hé lộ: ${choice.entry.name}.`;
+        } else {
+          identifyPotion(choice.type);
+          message = `Cuộn giấy hé lộ: đây là ${CONSUMABLE_TYPES.find(entry => entry.id === choice.type)?.name || "một loại thuốc đã biết"}.`;
+        }
+      }
       break;
     }
     case "ration":
@@ -4898,7 +4976,7 @@ function workshopActions(event, tab) {
     return [...gearRecipes, ...consumableRecipes];
   }
   if (tab === "enhance") {
-    return ownedEquipment().map(item => {
+    return ownedEquipment().filter(item => !isMysteryGear(item)).map(item => {
       const level = item.enhancementLevel || 0;
       const gold = 20 + level * 15;
       const materials = { scrap: 2 + level, ...(level >= 3 ? { rareOre: 1 } : {}) };
@@ -4921,7 +4999,7 @@ function workshopActions(event, tab) {
     });
   }
   if (tab === "salvage") {
-    return itemInventory.map(item => {
+    return itemInventory.filter(item => !isMysteryGear(item)).map(item => {
       const rewards = salvageYield(item);
       return serviceAction(
         `Tháo dỡ ${item.name}`,
@@ -4938,7 +5016,7 @@ function workshopActions(event, tab) {
     });
   }
   if (tab === "reforge") {
-    return ownedEquipment().map(item => {
+    return ownedEquipment().filter(item => !isMysteryGear(item)).map(item => {
       const stats = Object.keys(item.stats || {}).filter(stat => Number.isFinite(item.stats[stat]));
       const stat = stats[0];
       const gold = 25 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 15;
@@ -4960,7 +5038,7 @@ function workshopActions(event, tab) {
     });
   }
   if (tab === "random") {
-    return ownedEquipment().map(item => {
+    return ownedEquipment().filter(item => !isMysteryGear(item)).map(item => {
       const available = (RPGSystems.ENCHANTABLE_STATS[item.slot] || []).filter(stat => RPGSystems.canEnchant(item, stat));
       const gold = 25 + Math.max(0, ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity)) * 20;
       const materials = { essence: item.rarity === "mythic" ? 3 : item.rarity === "legend" ? 2 : 1 };
@@ -4985,7 +5063,7 @@ function workshopActions(event, tab) {
     });
   }
   if (tab === "targeted") {
-    return ownedEquipment().map(item => {
+    return ownedEquipment().filter(item => !isMysteryGear(item)).map(item => {
       const available = (RPGSystems.ENCHANTABLE_STATS[item.slot] || []).filter(stat => RPGSystems.canEnchant(item, stat));
       const gold = 65 + Math.max(0, ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity)) * 35;
       const materials = { essence: 2 };
@@ -5009,7 +5087,7 @@ function workshopActions(event, tab) {
     });
   }
   if (tab === "cleanse") {
-    return ownedEquipment().flatMap(item => (item.curses || []).map(curse => {
+    return ownedEquipment().filter(item => !isMysteryGear(item)).flatMap(item => (item.curses || []).map(curse => {
       const definition = RPGSystems.CURSES.find(entry => entry.id === curse.id);
       if (!definition) return null;
       return serviceAction(
