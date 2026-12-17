@@ -8,15 +8,32 @@ func load_json_catalog(path: String) -> Dictionary:
 	if file == null:
 		return {"ok": false, "errors": ["Cannot open item catalog: " + path]}
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
-	if typeof(parsed) != TYPE_ARRAY:
-		return {"ok": false, "errors": ["Item catalog root must be an array."]}
+	if typeof(parsed) == TYPE_ARRAY:
+		return load_entries(parsed)
+	if typeof(parsed) == TYPE_DICTIONARY:
+		var entries: Array = []
+		entries.append_array(parsed.get("random_loot", []))
+		entries.append_array(parsed.get("crafting_only", []))
+		entries.append_array(parsed.get("totems", []))
+		return load_entries(entries)
+	return {"ok": false, "errors": ["Unsupported item catalog root: " + path]}
+
+func load_authoritative_gear(catalog: Dictionary) -> Dictionary:
+	var entries: Array = []
+	entries.append_array(catalog.get("random_loot", []))
+	entries.append_array(catalog.get("crafting_only", []))
+	entries.append_array(catalog.get("totems", []))
+	return load_entries(entries)
+
+func load_entries(entries: Array) -> Dictionary:
 	var next: Dictionary = {}
 	var errors: Array[String] = []
-	for index in parsed.size():
-		var row: Variant = parsed[index]
-		if typeof(row) != TYPE_DICTIONARY:
+	for index in entries.size():
+		var raw: Variant = entries[index]
+		if typeof(raw) != TYPE_DICTIONARY:
 			errors.append("Entry %d is not an object." % index)
 			continue
+		var row: Dictionary = raw
 		var item_id := StringName(str(row.get("id", "")))
 		if item_id == &"":
 			errors.append("Entry %d has no id." % index)
@@ -24,8 +41,8 @@ func load_json_catalog(path: String) -> Dictionary:
 		if next.has(item_id):
 			errors.append("Duplicate item id: " + String(item_id))
 			continue
-		var slot := str(row.get("slot", ""))
-		var rarity := str(row.get("rarity", ""))
+		var slot := str(row.get("slot", row.get("category", "")))
+		var rarity := str(row.get("rarity", "common"))
 		if slot not in ["helmet", "armor", "boots", "accessory", "totem", "consumable", "material"]:
 			errors.append("Invalid slot/category for " + String(item_id))
 			continue
@@ -39,12 +56,12 @@ func load_json_catalog(path: String) -> Dictionary:
 		definition.rarity = rarity if rarity != "none" else "common"
 		definition.description = str(row.get("description", ""))
 		definition.stats = row.get("stats", {}).duplicate(true)
-		definition.passive_effects = row.get("passive_effects", []).duplicate(true)
-		definition.set_id = StringName(str(row.get("set_id", "")))
-		definition.random_loot = bool(row.get("random_loot", false))
-		definition.crafting_only = bool(row.get("crafting_only", false))
-		definition.icon_path = str(row.get("icon_path", ""))
-		definition.visual_profile = StringName(str(row.get("visual_profile", "")))
+		definition.passive_effects = row.get("passive_effects", row.get("passiveEffects", [])).duplicate(true)
+		definition.set_id = StringName(str(row.get("set_id", row.get("setId", ""))))
+		definition.random_loot = bool(row.get("random_loot", row.get("randomLoot", false)))
+		definition.crafting_only = bool(row.get("crafting_only", row.get("craftedOnly", false)))
+		definition.icon_path = str(row.get("icon_path", row.get("iconPath", "")))
+		definition.visual_profile = StringName(str(row.get("visual_profile", row.get("model", ""))))
 		if definition.rarity in ["rare", "legend", "mythic"] and definition.set_id != &"":
 			errors.append("Rare+ standalone item must not have set_id: " + String(item_id))
 			continue
