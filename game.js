@@ -556,10 +556,15 @@ function isMysteryPotion(item) {
   return Boolean(item && MYSTERY_POTION_TYPES.has(item.type) && !knownPotionTypes.has(item.type));
 }
 function consumableDisplayName(item) {
-  return isMysteryPotion(item) ? `Bình thuốc ${potionLook(item).name}` : item.name;
+  const size = item?.size === "grand" ? "Grand" : "Mini";
+  return isMysteryPotion(item) ? `${size} Bình thuốc ${potionLook(item).name}` : item.name;
 }
 function consumableDisplayDescription(item) {
-  if (isMysteryPotion(item)) return `Một bình thủy tinh chứa dung dịch màu ${potionLook(item).name}. Bạn chưa biết nó làm gì: hãy uống thử, ném thử hoặc dùng Cuộn Giấy Định Danh.`;
+  if (isMysteryPotion(item)) {
+    const size = item?.size === "grand" ? "Grand" : "Mini";
+    const sizeDescription = item?.size === "grand" ? "Bình dung tích lớn, hiệu lực mạnh hơn." : "Bình dung tích nhỏ, hiệu lực cơ bản.";
+    return `${size} · ${sizeDescription} Dung dịch màu ${potionLook(item).name}; công dụng chưa được nhận diện. Hãy dùng Cuộn Giấy Định Danh.`;
+  }
   const base = item?.description || "Chưa có mô tả cho vật phẩm này.";
   return isPotion(item) ? `${base} Dung dịch màu ${potionLook(item).name}; có thể uống hoặc ném.` : base;
 }
@@ -5819,7 +5824,6 @@ ui.inventoryButton.addEventListener("click", () => openInventory());
 ui.equipmentSlots.forEach(button => button.addEventListener("click", () => openInventory(button.dataset.slot)));
 document.addEventListener("keydown", handleKey);
 ui.canvas.addEventListener("click", handleCanvasExamine);
-ui.canvas.addEventListener("pointermove", handleCanvasHover);
 document.querySelector("#tile-examine-close")?.addEventListener("click", () => {
   const panel = document.querySelector("#tile-examine");
   if (panel) panel.hidden = true;
