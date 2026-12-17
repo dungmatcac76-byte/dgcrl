@@ -5669,10 +5669,27 @@ function handleCanvasExamine(event) {
     return;
   }
 
-  // Examine độc lập với Searching: click trực tiếp vào ô đã nhìn thấy.
+  // Chỉ cho phép Examine sau khi người chơi bật Searching bằng F.
+  if (!searchMode) return;
+
   const tile = canvasTileFromEvent(event);
   if (!tile) return;
+
+  // Chỉ các ô nằm trong vùng xanh 3×3 (không gồm ô đứng) mới được Examine.
+  const isSearchCell = searchCells().some(cell =>
+    hero.x + cell.x === tile.x && hero.y + cell.y === tile.y
+  );
+  if (!isSearchCell) return;
+
   inspectDungeonTile(tile.x, tile.y);
+
+  // Examine xong thì đóng Searching và xóa vùng highlight ngay lập tức.
+  searchMode = false;
+  searchPerformed = false;
+  const searchHint = document.querySelector("#search-hint");
+  if (searchHint) searchHint.hidden = true;
+  ui.canvas.style.cursor = "default";
+  render();
 }
 
 function handleKey(event) {
