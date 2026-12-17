@@ -1599,13 +1599,7 @@ function buildFloor() {
         occupied.add(`${tile.x},${tile.y}`);
       }
       if (currentFloor.beds.length) {
-        const secretBed = currentFloor.beds[currentFloor.beds.length - 1];
-        secretBed.hiddenCompartment = true;
-        currentFloor.events.push({
-          id: "hiddenBed", x: secretBed.x, y: secretBed.y, hidden: true,
-          revealed: false, exhausted: false, uses: 0,
-          description: "Một ngăn bí mật được giấu dưới khung giường."
-        });
+        currentFloor.beds[currentFloor.beds.length - 1].hiddenCompartment = true;
       }
     }
   }
@@ -5354,6 +5348,10 @@ function describeDungeonTile(x, y) {
   if (enemy && isVisible(x, y)) return { title: enemy.name, description: `Sinh vật đang chiếm ô này. ${enemy.boss ? "Đây là một kẻ địch trùm nguy hiểm." : enemy.elite ? "Có dấu hiệu mạnh hơn quái thường." : "Nó có thể phát hiện và tấn công bạn khi ở gần."}` };
   const drop = (currentFloor.loot || []).find(entry => entry.x === x && entry.y === y);
   if (drop) return { title: drop.kind === "gear" ? drop.item.name : consumableDisplayName(drop.item), description: drop.kind === "gear" ? (drop.item.description || "Một món trang bị nằm trên nền dungeon.") : consumableDisplayDescription(drop.item) };
+  const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
+  if (bed) return { title: bed.hiddenCompartment ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
+    description: bed.discovered ? "Bạn đã phát hiện cơ cấu ngăn bí mật dưới khung giường." :
+      "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
   const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
   if (event) {
     const eventInfo = {
@@ -5381,10 +5379,6 @@ function describeDungeonTile(x, y) {
   if (light?.kind === "campfire") return { title: "Lửa trại", description: light.rested ? "Đống lửa đã tàn dần, bạn đã nghỉ ở đây rồi." : "Một đống lửa ấm. Đứng cạnh và nhấn E để nghỉ một lần." };
   if (light?.kind === "torch") return { title: "Đuốc tường", description: "Ngọn đuốc gắn trên tường. Đứng cạnh và nhấn E để châm hoặc dập." };
   if (light?.kind === "crystal") return { title: "Pha lê phát sáng", description: "Tinh thể tỏa ánh sáng lạnh, soi rõ khu vực quanh nó." };
-  const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
-  if (bed) return { title: bed.hiddenCompartment ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
-    description: bed.discovered ? "Bạn nhận ra phần khung giường có cơ cấu giấu đồ. Khu vực này từng là nơi nghỉ của những kẻ canh gác." :
-      "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
   const terrain = currentFloor.grid[y]?.[x] || "#";
   const descriptions = {
     "#": ["Tường đá", "Bức tường kiên cố ngăn lối đi. Không thể di chuyển xuyên qua."],
@@ -5463,13 +5457,17 @@ function searchNearby() {
         found++;
       }
       for (const event of currentFloor.events) {
-        if ((event.id === "hiddenSwitch" || event.id === "hiddenBed") && event.x === x && event.y === y && event.hidden) {
+        if (event.id === "hiddenSwitch" && event.x === x && event.y === y && event.hidden) {
           event.hidden = false;
           event.revealed = true;
-          const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
-          if (bed) bed.discovered = true;
           found++;
         }
+      }
+      const hiddenBed = (currentFloor.beds || []).find(entry =>
+        entry.x === x && entry.y === y && entry.hiddenCompartment && !entry.discovered);
+      if (hiddenBed) {
+        hiddenBed.discovered = true;
+        found++;
       }
     }
     if (searchHint) searchHint.innerHTML = "<b>SEARCHING · ĐÃ QUÉT</b><span>Click một ô: Examine</span><span>F: đóng Searching</span>";
