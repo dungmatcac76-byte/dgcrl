@@ -88,7 +88,7 @@ Mở `index.html` bằng trình duyệt hiện đại. Đây là static web proj
 ## Nguyên tắc phát triển
 
 1. Không sửa trực tiếp `main`; mọi thay đổi đi qua nhánh phát triển và pull request.
-2. Không dùng dữ liệu README cũ (đặc biệt con số 512) làm nguồn sự thật.
+2. Không dùng dữ liệu trong README cũ làm nguồn sự thật.
 3. Không tự ý thay đổi các quyết định gameplay đã chốt.
 4. Tách rõ nội dung đã triển khai, nội dung đang chuyển đổi và nội dung chưa được kiểm thử.
 5. Không tuyên bố Godot runtime hoặc Web export đã chạy thành công nếu chưa thực sự kiểm thử bằng Godot.
