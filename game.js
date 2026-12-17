@@ -5610,6 +5610,8 @@ function handleKey(event) {
   };
   if (directions[key]) {
     event.preventDefault();
+    // A held key generates repeated keydown events in browsers; one press must equal one turn.
+    if (event.repeat) return;
     movePlayer(...directions[key]);
   } else if (key === "f") {
     searchNearby();
