@@ -142,7 +142,7 @@ const MONSTERS = {
   book:    { name: "Sách Ma", sprite: "book", type: "construct", hp: 18, atk: 7, def: 1, xp: 10, gold: [3, 8], fast: true, erratic: true, flying: true, dodge: 24, desc: "Trang sách sắc như dao cạo." },
   inkblob: { name: "Mực Sống", sprite: "inkblob", type: "spirit", hp: 22, atk: 6, def: 1, xp: 10, gold: [3, 7], blind: 3, dodge: 12, desc: "Bắn mực làm mù mắt, thu hẹp tầm nhìn." },
   wisp:    { name: "Hồn Nến", sprite: "wisp", type: "spirit", hp: 14, atk: 6, def: 0, xp: 11, gold: [4, 8], ranged: 4, burn: 2, dodge: 22, desc: "Bắn lửa nến từ xa, gây bỏng." },
-  ghost:   { name: "Hồn Ma Thủ Thư", sprite: "ghost", type: "undead", hp: 20, atk: 7, def: 0, xp: 12, gold: [4, 9], ghost: true, burrow: 5, dodge: 25, dodge: 42, desc: "Né 25% đòn đánh và dịch chuyển xuyên tường." },
+  ghost:   { name: "Hồn Ma Thủ Thư", sprite: "ghost", type: "undead", hp: 20, atk: 7, def: 0, xp: 12, gold: [4, 9], ghost: true, burrow: 5, dodge: 42, desc: "Né 42% đòn đánh và dịch chuyển xuyên tường." },
   gargoyle:{ name: "Cú Đá Canh Gác", sprite: "gargoyle", type: "construct", hp: 26, atk: 8, def: 4, xp: 13, gold: [5, 10], fast: true, dodge: 6, desc: "Tượng đá biết bay, cứng và nhanh." },
   armor:   { name: "Giáp Rỗng", sprite: "armor", type: "construct", hp: 34, atk: 9, def: 5, xp: 15, gold: [6, 12], slow: true, dodge: 0, desc: "Bộ giáp trống rỗng, cực kỳ cứng cáp." },
   archivist: { name: "Đại Thủ Thư Vô Diện", sprite: "archivist", type: "spirit", boss: true, hp: 290, atk: 11, def: 4, xp: 200, gold: [160, 200],
