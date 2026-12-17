@@ -155,7 +155,7 @@ let combatPreview = { type: "attack", index: -1 };
 let scanPulse = null;
 let searchMode = false;
 let knownPotionTypes = new Set();
-const MYSTERY_POTION_TYPES = new Set(["heal", "poison", "cleanse", "ward", "smoke", "antidote", "purge", "scout", "reveal"]);
+const MYSTERY_POTION_TYPES = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "scout", "reveal", "purge"]);
 
 function classById(id) {
   return CLASSES.find(heroClass => heroClass.id === id);
@@ -555,23 +555,12 @@ function isMysteryPotion(item) {
   return Boolean(item && MYSTERY_POTION_TYPES.has(item.type) && !knownPotionTypes.has(item.type));
 }
 function consumableDisplayName(item) {
-  return isMysteryPotion(item) ? "Bình thuốc chưa rõ" : item.name;
-}
-function potionColorDescription(item) {
-  const hex = item?.color?.[0] || "#999999";
-  const r = parseInt(hex.slice(1, 3), 16) || 0, g = parseInt(hex.slice(3, 5), 16) || 0, b = parseInt(hex.slice(5, 7), 16) || 0;
-  if (r > 190 && g < 130 && b < 150) return "đỏ hồng";
-  if (r > 170 && b > 170 && g < 160) return "tím";
-  if (g > r * 1.15 && g > b * 1.05) return "xanh lục";
-  if (b > r * 1.12 && b > g * 0.95) return "xanh lam";
-  if (r > 170 && g > 145 && b < 130) return "vàng hổ phách";
-  if (r > 170 && g > 170 && b > 170) return "trắng đục";
-  return "màu sẫm khó nhận biết";
+  return isMysteryPotion(item) ? `Bình thuốc ${potionLook(item).name}` : item.name;
 }
 function consumableDisplayDescription(item) {
-  return isMysteryPotion(item)
-    ? `Một bình thủy tinh nhỏ chứa dung dịch màu ${potionColorDescription(item)}. Mùi và công dụng chưa được xác định.`
-    : (item?.description || "Chưa có mô tả cho vật phẩm này.");
+  if (isMysteryPotion(item)) return `Một bình thủy tinh chứa dung dịch màu ${potionLook(item).name}. Bạn chưa biết nó làm gì: hãy uống thử, ném thử hoặc dùng Cuộn Giấy Định Danh.`;
+  const base = item?.description || "Chưa có mô tả cho vật phẩm này.";
+  return isPotion(item) ? `${base} Dung dịch màu ${potionLook(item).name}; có thể uống hoặc ném.` : base;
 }
 function addUsableItem(item, amount = 1) {
   if (!item || !Number.isSafeInteger(amount) || amount <= 0) return false;
@@ -652,7 +641,7 @@ function spawnLootDrop(kind, item, amount = 1, origin = hero, metadata = {}) {
     spawnedAt: performance.now(), seed: Math.random() * Math.PI * 2,
     ...metadata
   };
-  drop.model = kind === "gear" ? createItemModel(item, 1) : createConsumableModel(item, 1);
+  drop.model = kind === "gear" ? createItemModel(item, 1) : itemModel(item, 1);
   currentFloor.loot.push(drop);
   RPGCombatAnimation.emit("drop", drop.x, drop.y, rarityColor(item.rarity), item.rarity === "mythic" ? 4 : item.rarity === "legend" ? 3 : 1);
   return drop;
@@ -947,7 +936,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
   const instructions = ui.overlayContent.querySelector(".inventory-instructions");
   const rightContent = ui.overlayContent.querySelector(".inventory-right-content");
   if (tab === "equipment") {
-    instructions.textContent = "Chọn một món để trang bị, hoặc kéo vào ô trang bị tương ứng.";
+    instructions.textContent = "Chạm vào ô để xem mô tả và trang bị, hoặc kéo vào ô tương ứng.";
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "inventory-empty";
@@ -964,10 +953,10 @@ function openInventory(filterSlot = null, tab = "equipment") {
       card.title = item.description || item.pros?.join(" · ") || "Trang bị dungeon.";
       card.querySelector("span small").textContent = `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()} · ${item.description || item.pros?.join(" · ") || ""}`;
       card.querySelectorAll("small")[1].textContent = [item.affix ? `(${item.affix})` : "", item.con ? `Điểm yếu: ${item.con}` : ""].filter(Boolean).join(" · ");
-      card.addEventListener("click", () => {
-        equipItem(item);
-        if (!gameEnded) openInventory(filterSlot, "equipment");
-      });
+      card.addEventListener("click", () => openItemWindow({
+        model: createItemModel(item, 3), title: item.name, subtitle: `${slotNames[item.slot] || item.slot} · ${item.rarity.toUpperCase()}`, description: gearDescription(item),
+        actions: [{ label: "TRANG BỊ", run: () => { equipItem(item); if (!gameEnded) openInventory(filterSlot, "equipment"); } }]
+      }));
       card.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", `gear:${item.id}`));
       list.append(card);
     }
@@ -994,16 +983,14 @@ function openInventory(filterSlot = null, tab = "equipment") {
           if (!gameEnded) openInventory(filterSlot, "equipment");
         }
       });
-      if (item) button.addEventListener("click", () => {
-        equipped[slot] = null;
-        itemInventory.push(item);
-        completeTurn([...hero.cd]);
-        if (!gameEnded) openInventory(filterSlot, "equipment");
-      });
+      if (item) button.addEventListener("click", () => openItemWindow({
+        model: createItemModel(item, 3), title: item.name, subtitle: `${slotNames[slot]} · đang mặc`, description: gearDescription(item),
+        actions: [{ label: "THÁO", run: () => { equipped[slot] = null; itemInventory.push(item); completeTurn([...hero.cd]); if (!gameEnded) openInventory(filterSlot, "equipment"); } }]
+      }));
       equipmentGrid.append(button);
     }
   } else if (tab === "consumables") {
-    instructions.textContent = "Kéo vật phẩm vào ô số, hoặc chạm để gán vào ô trống. Dùng bằng phím 3–5.";
+    instructions.textContent = "Chạm vào ô để xem mô tả, uống hoặc ném. Kéo vào ô số để gán phím 3–5.";
     filters.classList.add("inventory-filters-hidden");
     if (!usableInventory.length) {
       const empty = document.createElement("p");
@@ -1016,16 +1003,12 @@ function openInventory(filterSlot = null, tab = "equipment") {
       card.className = `inventory-item rarity-${item.rarity}`;
       card.draggable = true;
       card.innerHTML = `<canvas width="36" height="36"></canvas><span><b></b><small></small></span><i></i>`;
-      card.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
+      card.querySelector("canvas").replaceWith(itemModel(item, 2));
       card.querySelector("b").textContent = `${consumableDisplayName(item)} × ${item.count}`;
       card.querySelector("span small").textContent = `${consumableDisplayDescription(item)} · ${item.rarity.toUpperCase()}`;
       card.title = consumableDisplayDescription(item);
-      card.querySelector("i").textContent = "GÁN";
-      card.addEventListener("click", () => {
-        const emptySlot = quickSlots.findIndex(id => !id);
-        assignQuickSlot(emptySlot < 0 ? 0 : emptySlot, item.id);
-        openInventory(null, "consumables");
-      });
+      card.querySelector("i").textContent = `×${item.count}`;
+      card.addEventListener("click", () => openConsumableWindow(item.id, true));
       card.addEventListener("dragstart", event => event.dataTransfer.setData("text/plain", `consumable:${item.id}`));
       list.append(card);
     }
@@ -1046,7 +1029,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
     button.className = `inventory-quick-slot${item ? " has-item" : ""}`;
     button.innerHTML = `<canvas width="32" height="32"></canvas><span><kbd>${index + 3}</kbd><b></b><small></small></span><i></i>`;
     if (item) {
-      button.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
+      button.querySelector("canvas").replaceWith(itemModel(item, 2));
       button.querySelector("b").textContent = consumableDisplayName(item);
       button.querySelector("small").textContent = `Còn ${item.count}`;
       button.title = consumableDisplayDescription(item);
@@ -1177,6 +1160,8 @@ function startRun() {
   usableInventory = [];
   quickSlots = Array(QUICK_SLOT_COUNT).fill(null);
   knownPotionTypes = new Set();
+  shufflePotionLooks();
+  throwAim = null;
   equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
   // Roguelike start: no free random gear; equipment is earned during the run.
   hero = makeHero(chosenClassId);
@@ -2907,12 +2892,8 @@ function render() {
     button.disabled = Boolean(cooldown) || gameEnded || Boolean(overlayAction);
     button.classList.toggle("ready", !cooldown);
   });
-  const qPotion = usableInventory.find(item => item.id === quickSlots[0]);
-  const qPotionCount = qPotion?.count || 0;
-  ui.potionCount.textContent = qPotionCount;
-  ui.potionButtonCount.textContent = `× ${qPotionCount}`;
   ui.potionButton.disabled = !qPotion || gameEnded || Boolean(overlayAction);
-  ui.potionButton.querySelector(".card-art canvas").replaceWith(createActionModel("potion", 2));
+  ui.potionButton.querySelector(".card-art canvas").replaceWith(qPotion ? itemModel(qPotion, 2) : createActionModel("potion", 2));
   ui.potionButton.querySelector("b").textContent = qPotion ? consumableDisplayName(qPotion) : "Ô thuốc trống";
   ui.potionButton.querySelector("small").textContent = qPotion ? consumableDisplayDescription(qPotion) : "Gán thuốc vào ô số 3 trong túi đồ.";
   ui.potionButton.title = qPotion ? consumableDisplayDescription(qPotion) : "Chưa gán vật phẩm cho phím Q.";
@@ -2949,7 +2930,7 @@ function renderUsableCards() {
     button.title = `${consumableDisplayName(item)}: ${consumableDisplayDescription(item)}`;
     const mystery = isMysteryPotion(item);
     button.innerHTML = `<span class="card-art"><canvas width="42" height="42"></canvas><kbd>${index + 3}</kbd></span><span><b>${mystery ? "?" : item.short}</b><small>${consumableDisplayName(item)}</small></span><em>× ${item.count}</em>`;
-    button.querySelector("canvas").replaceWith(createConsumableModel(item, 2));
+    button.querySelector("canvas").replaceWith(itemModel(item, 2));
     button.addEventListener("click", () => useQuickSlot(index));
     ui.usableCards.append(button);
   }
@@ -2958,7 +2939,12 @@ function renderUsableCards() {
 function useQuickSlot(slotIndex) {
   const itemId = quickSlots[slotIndex];
   const itemIndex = usableInventory.findIndex(item => item.id === itemId);
-  if (itemIndex >= 0) useConsumable(itemIndex);
+  if (itemIndex >= 0) {
+    const item = usableInventory[itemIndex];
+    if (isMysteryPotion(item)) openConsumableWindow(item.id);
+    else if (isPotion(item) && THROW_BY_DEFAULT.has(item.type)) startThrow(itemIndex);
+    else useConsumable(itemIndex);
+  }
   else setMessage("Ô phím nhanh này chưa được gán vật phẩm.");
 }
 
@@ -3943,7 +3929,7 @@ function usePotion() {
   useQuickSlot(0);
 }
 
-function useConsumable(index, fromInventory = false) {
+function useConsumable(index, fromInventory = false, action = "drink", target = null, identifyType = null) {
   if (!hero || gameEnded || (overlayAction && (!fromInventory || overlayAction.id !== "inventory"))) return;
   const item = usableInventory[index];
   if (!item) return;
@@ -3955,15 +3941,23 @@ function useConsumable(index, fromInventory = false) {
   const wasUnknownPotion = isMysteryPotion(item);
   let used = true;
   let message = "";
-  switch (item.type) {
+  let learned = false;
+  if (isPotion(item)) {
+    if (action === "throw") {
+      const result = shatterPotion(item, target);
+      message = result.message;
+      learned = result.identified;
+    } else {
+      message = drinkPotion(item, wasUnknownPotion);
+      if (message === null) return;
+      learned = true;
+    }
+  } else switch (item.type) {
     case "identify": {
       const unknownTypes = [...new Set(usableInventory.filter(entry => isMysteryPotion(entry)).map(entry => entry.type))];
       if (!unknownTypes.length) return setMessage("Không còn loại thuốc lạ nào trong túi để định danh.");
-      const type = unknownTypes[Math.floor(Math.random() * unknownTypes.length)];
-      knownPotionTypes.add(type);
-      for (const entry of usableInventory.filter(candidate => candidate.type === type)) {
-        if (typeof RPGCodex !== "undefined") RPGCodex.markItem(entry.id);
-      }
+      const type = unknownTypes.includes(identifyType) ? identifyType : unknownTypes[Math.floor(Math.random() * unknownTypes.length)];
+      identifyPotion(type);
       message = `Cuộn giấy hé lộ: đây là ${CONSUMABLE_TYPES.find(entry => entry.id === type)?.name || "một loại thuốc đã biết"}.`;
       break;
     }
@@ -3972,89 +3966,6 @@ function useConsumable(index, fromInventory = false) {
       hero.hunger = Math.min(100, (hero.hunger ?? 100) + Math.ceil(item.magnitude));
       hero.starvationTicks = 0;
       message = `${item.name} giúp bạn phục hồi sức lực.`;
-      break;
-    case "heal":
-      if (hero.hp >= effectiveMaxHp() && !wasUnknownPotion) return setMessage("HP của bạn đã đầy.");
-      healHero(Math.ceil(effectiveMaxHp() * Math.min(0.9, item.magnitude)));
-      message = `${item.name} hồi máu cho bạn.`;
-      break;
-    case "poison":
-      hero.poison = Math.max(hero.poison || 0, Math.min(9, Math.ceil(item.magnitude)));
-      hero.hp = Math.max(1, hero.hp - Math.max(1, Math.ceil(item.potency)));
-      message = "Chất độc ngấm vào cơ thể bạn. Bạn đã tự đầu độc chính mình!";
-      break;
-    case "stun": {
-      const targets = nearby.filter(enemy => distance(enemy, hero) <= 2);
-      if (!targets.length) return setMessage("Không có mục tiêu gần để ném bom choáng.");
-      for (const enemy of targets) {
-        const damage = Math.max(1, Math.ceil(item.magnitude * 1.5) - enemy.def);
-        enemy.hp -= damage;
-        enemy.stun = Math.max(enemy.stun, Math.min(5, Math.ceil(item.magnitude)));
-        addDamageFloat(enemy.x, enemy.y, damage, true);
-        if (enemy.hp <= 0) killMonster(enemy);
-      }
-      message = `Bom choáng làm choáng ${targets.length} kẻ địch.`;
-      break;
-    }
-    case "revive":
-      if (hero.reviveCharge) return setMessage("Thánh lực hồi sinh đã được kích hoạt.");
-      hero.reviveCharge = true;
-      message = "Thánh lực sẽ hồi sinh bạn một lần nếu gục ngã.";
-      break;
-    case "fire": {
-      const target = monsterOnRay(5);
-      let center = target || { x: hero.x, y: hero.y };
-      if (!target) {
-        for (let step = 1; step <= 4; step++) {
-          const x = hero.x + hero.facing.x * step, y = hero.y + hero.facing.y * step;
-          if (isWall(x, y)) break;
-          center = { x, y };
-        }
-      }
-      const targets = enemies.filter(enemy => Math.abs(enemy.x - center.x) <= 2 && Math.abs(enemy.y - center.y) <= 2);
-      for (const enemy of targets) {
-        const damage = Math.max(1, Math.ceil(item.magnitude * 1.6) - enemy.def);
-        enemy.hp -= damage;
-        enemy.burn = Math.max(enemy.burn, Math.min(6, Math.ceil(item.magnitude)));
-        addDamageFloat(enemy.x, enemy.y, damage, true);
-        if (enemy.hp <= 0) killMonster(enemy);
-      }
-      igniteGrass(center);
-      message = `Bom lửa phát nổ${targets.length ? `, thiêu đốt ${targets.length} quái` : ""}.`;
-      break;
-    }
-    case "smoke":
-      hero.invisible = Math.max(hero.invisible, Math.min(8, Math.ceil(item.magnitude)));
-      hero.hidden = true;
-      hero.hiddenTurns = 0;
-      message = "Làn khói che khuất bạn; quái mất dấu trong vài lượt.";
-      break;
-    case "antidote":
-      if(!hero.poison && !wasUnknownPotion)return setMessage("Bạn không bị nhiễm độc.");
-      hero.poison=0;message="Thuốc giải độc trung hòa độc tố.";break;
-    case "purge":
-      if(!hero.poison&&!hero.burn&&!hero.blind&&!hero.stickyTurns && !wasUnknownPotion)return setMessage("Không có hiệu ứng bất lợi cần tẩy uế.");
-      hero.poison=hero.burn=hero.blind=hero.stickyTurns=0;message="Dược tẩy uế loại bỏ các hiệu ứng bất lợi.";break;
-    case "scout": {
-      const center={x:hero.x,y:hero.y};currentFloor.scoutReveal={x:center.x,y:center.y,radius:4,turns:6+Math.ceil(item.potency)};revealVisible();
-      message="Bình trinh sát mở rộng tầm nhìn. Bẫy vô hình vẫn cần Thuốc Reveal.";break;
-    }
-    case "reveal": {
-      let revealed=0;for(const trap of currentFloor.traps||[])if(!trap.revealed&&distance(trap,hero)<=Math.max(3,Math.ceil(item.magnitude))){trap.revealed=true;trap.detectedAt=run.turns||0;revealed++;}
-      message=revealed?`Thuốc Reveal làm lộ diện ${revealed} bẫy vô hình!`:"Thuốc Reveal phát sáng nhưng không tìm thấy bẫy trong phạm vi.";break;
-    }
-    case "cleanse": {
-      const hadStatus = hero.poison || hero.burn || hero.blind;
-      if (!hadStatus && hero.hp >= effectiveMaxHp() && !wasUnknownPotion) return setMessage("Bạn không có hiệu ứng xấu cần thanh tẩy.");
-      hero.poison = hero.burn = hero.blind = 0;
-      healHero(Math.ceil(effectiveMaxHp() * Math.min(0.25, 0.06 * item.potency)));
-      message = "Độc tố và hiệu ứng bất lợi đã được thanh tẩy.";
-      break;
-    }
-    case "ward":
-      hero.shield += Math.ceil(item.magnitude);
-      hero.shieldTurns = Math.max(hero.shieldTurns, 3 + Math.floor(item.potency));
-      message = `Bùa hộ mệnh tạo ${Math.ceil(item.magnitude)} điểm khiên.`;
       break;
     case "torch":
       currentFloor.lights.push({
@@ -4076,10 +3987,9 @@ function useConsumable(index, fromInventory = false) {
       used = false;
   }
   if (!used) return;
-  if (wasUnknownPotion) {
-    knownPotionTypes.add(item.type);
-    if (typeof RPGCodex !== "undefined") RPGCodex.markItem(item.id);
-    message = `${item.name}: ${message}`;
+  if (wasUnknownPotion && learned) {
+    identifyPotion(item.type);
+    message = `${item.name}! ${message}`;
   }
   if (item.type !== "smoke") hero.hidden = false;
   if (item.type !== "key") {
@@ -4089,19 +3999,22 @@ function useConsumable(index, fromInventory = false) {
       quickSlots = quickSlots.map(itemId => itemId === item.id ? null : itemId);
     }
   }
-  if (typeof RPGCodex !== "undefined") RPGCodex.record("item-used", { id: item.id, title: item.name, type: item.type });
+  if (typeof RPGCodex !== "undefined") RPGCodex.record("item-used", { id: item.id, title: consumableDisplayName(item), type: item.type });
   saveConsumableInventory();
   const effectType = {
     heal: "heal", poison: "poison", stun: "impact", revive: "heal", fire: "fire",
     smoke: "shadow", cleanse: "heal", antidote: "heal", purge: "holy", scout: "holy", ward: "shield", torch: "fire", key: "holy", identify: "holy"
   }[item.type];
-  if (effectType) RPGCombatAnimation.emit(effectType, hero.x, hero.y, item.color[0], 3);
+  if (effectType) RPGCombatAnimation.emit(effectType, (target || hero).x, (target || hero).y, isPotion(item) ? potionLook(item).color[0] : item.color[0], 3);
   if (fromInventory) {
     ui.overlay.hidden = true;
     overlayAction = null;
   }
   setMessage(message);
   completeTurn(previousCooldowns);
+  if (action === "drink" && item.type === "stun") {
+    for (let turn = 0; turn < 2 && !gameEnded; turn++) completeTurn([...hero.cd]);
+  }
   if (fromInventory && !gameEnded && !overlayAction) openInventory();
 }
 
@@ -4718,6 +4631,8 @@ function workshopActions(event, tab) {
         `${recipe.gold} vàng · ${formatMaterials(recipe.materials)} · ${item?.category || "vật phẩm"}`,
         () => {
           if (!item || !commitService(recipe.gold, recipe.materials, () => addUsableItem(item, recipe.amount))) return false;
+          identifyPotion(item.type);
+          saveConsumableInventory();
           setMessage(`Đã chế tạo ${item.name} ×${recipe.amount}.`);
           return true;
         },
@@ -4898,7 +4813,7 @@ function renderWorkshop(event, service, tab) {
     button.className = "event-action";
     button.disabled = action.disabled;
     button.innerHTML = `<span>${action.label}</span><small>${action.detail}</small>`;
-    if (action.item) button.prepend(action.item.type ? createConsumableModel(action.item, 1) : createItemModel(action.item, 1));
+    if (action.item) button.prepend(action.item.type ? itemModel(action.item, 1) : createItemModel(action.item, 1));
     let selector = null;
     if (action.selectOptions) {
       selector = document.createElement("select");
@@ -4995,16 +4910,16 @@ function renderEvent(event) {
         const item = stock.item;
         const price = stock.kind === "gear"
           ? Math.ceil((24 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 28) * (1 + gearStat("shop")))
-          : Math.ceil(14 + item.magnitude * 5);
+          : isMysteryPotion(item) ? 30 : Math.ceil(14 + item.magnitude * 5);
         return {
-          label: stock.kind === "gear" ? `Đổi trang bị: ${item.name}` : `Mua vật phẩm: ${item.name}`,
-          detail: `${stock.kind === "gear" ? item.rarity.toUpperCase() : item.description} · ${price} vàng`,
+          label: stock.kind === "gear" ? `Đổi trang bị: ${item.name}` : `Mua vật phẩm: ${consumableDisplayName(item)}`,
+          detail: `${stock.kind === "gear" ? item.rarity.toUpperCase() : consumableDisplayDescription(item)} · ${price} vàng`,
           disabled: hero.gold < price,
           run: () => {
             const purchased = purchaseWithGold(price, () => stock.kind === "gear" ? addItem(item) : (addUsableItem(item), true));
             if (!purchased) return;
             stock.remaining = 0;
-            setMessage(`Đã giao dịch ${item.name}. Người buôn vẫn ở đây; các món còn lại vẫn có thể mua.`);
+            setMessage(`Đã giao dịch ${stock.kind === "gear" ? item.name : consumableDisplayName(item)}. Người buôn vẫn ở đây; các món còn lại vẫn có thể mua.`);
           }
         };
       });
@@ -5073,9 +4988,9 @@ function renderEvent(event) {
           ? Math.ceil(item.price * (1 + gearStat("shop")))
           : stock.kind === "gear"
             ? Math.ceil((20 + ITEM_RARITIES.findIndex(rarity => rarity.id === item.rarity) * 30) * (1 + gearStat("shop")))
-            : Math.ceil(12 + item.magnitude * 6);
+            : isMysteryPotion(item) ? 30 : Math.ceil(12 + item.magnitude * 6);
         return {
-          label: isWare ? item.name : stock.kind === "gear" ? `Trang bị: ${item.name}` : `Vật phẩm: ${item.name}`,
+          label: isWare ? item.name : stock.kind === "gear" ? `Trang bị: ${item.name}` : `Vật phẩm: ${consumableDisplayName(item)}`,
           detail: `${isWare ? item.desc : item.rarity.toUpperCase()} · ${price} vàng`,
           disabled: hero.gold < price,
           run: () => {
@@ -5089,7 +5004,7 @@ function renderEvent(event) {
             stock.remaining = 0;
             if (typeof RPGCodex !== "undefined" && isWare) RPGCodex.setDiscovery(`ware:${item.id}`, "discovered", "Mua từ thương nhân");
             saveConsumableInventory();
-            setMessage(`Đã mua ${item.name}. Người bán vẫn ở đây; bạn có thể xem các món còn lại.`);
+            setMessage(`Đã mua ${stock.kind === "usable" ? consumableDisplayName(item) : item.name}. Người bán vẫn ở đây; bạn có thể xem các món còn lại.`);
           }
         };
       });
@@ -5385,6 +5300,8 @@ function describeDungeonTile(x, y) {
   if (x < 0 || y < 0 || x >= MAP_WIDTH || y >= MAP_HEIGHT) return { title: "Ngoài bản đồ", description: "Không có địa hình nào ở phía bên kia ranh giới dungeon." };
   const key = `${x},${y}`;
   if (!revealMap && !currentFloor.explored.has(key)) return { title: "Vùng chưa khám phá", description: "Bạn chưa từng nhìn thấy ô này. Bóng tối che khuất mọi chi tiết." };
+  if (hero.x === x && hero.y === y) return { title: classById(hero.classId).name, description: `Chính là bạn. HP ${hero.hp}/${effectiveMaxHp()}.` };
+  if (hero.mercenary?.hp > 0 && hero.mercenary.x === x && hero.mercenary.y === y) return { title: hero.mercenary.name, description: "Đồng hành đang chiến đấu bên bạn." };
   const enemy = currentFloor.enemies.find(entry => entry.hp > 0 && entry.x === x && entry.y === y);
   if (enemy && isVisible(x, y)) return { title: enemy.name, description: `Sinh vật đang chiếm ô này. ${enemy.boss ? "Đây là một kẻ địch trùm nguy hiểm." : enemy.elite ? "Có dấu hiệu mạnh hơn quái thường." : "Nó có thể phát hiện và tấn công bạn khi ở gần."}` };
   const drop = (currentFloor.loot || []).find(entry => entry.x === x && entry.y === y);
@@ -5411,6 +5328,10 @@ function describeDungeonTile(x, y) {
   const trap = (currentFloor.traps || []).find(entry => entry.x === x && entry.y === y && entry.revealed);
   if (trap) return { title: "Bẫy đã lộ diện", description: "Một cơ chế bẫy được phát hiện. Hãy cân nhắc đường đi trước khi bước lên ô này." };
   if (x === EXIT.x && y === EXIT.y) return { title: "Lối xuống tầng sâu", description: "Lối thoát dẫn đến khu vực tiếp theo. Hãy chuẩn bị trước khi rời tầng." };
+  const light = currentFloor.lights.find(entry => entry.x === x && entry.y === y);
+  if (light?.kind === "campfire") return { title: "Lửa trại", description: light.rested ? "Đống lửa đã tàn dần, bạn đã nghỉ ở đây rồi." : "Một đống lửa ấm. Đứng cạnh và nhấn E để nghỉ một lần." };
+  if (light?.kind === "torch") return { title: "Đuốc tường", description: "Ngọn đuốc gắn trên tường. Đứng cạnh và nhấn E để châm hoặc dập." };
+  if (light?.kind === "crystal") return { title: "Pha lê phát sáng", description: "Tinh thể tỏa ánh sáng lạnh, soi rõ khu vực quanh nó." };
   const terrain = currentFloor.grid[y]?.[x] || "#";
   const descriptions = {
     "#": ["Tường đá", "Bức tường kiên cố ngăn lối đi. Không thể di chuyển xuyên qua."],
@@ -5435,6 +5356,7 @@ function inspectDungeonTile(x, y) {
   const info = describeDungeonTile(x, y);
   const panel = document.querySelector("#tile-examine");
   if (panel) {
+    drawTileIcon(x, y);
     document.querySelector("#tile-examine-title").textContent = info.title;
     document.querySelector("#tile-examine-description").textContent = info.description;
     panel.hidden = false;
@@ -5444,8 +5366,20 @@ function inspectDungeonTile(x, y) {
   setMessage(`Examine: ${info.title}.`);
 }
 
+// Chụp đúng ô đang xem trên bản đồ để làm biểu tượng cho bảng mô tả.
+function drawTileIcon(x, y) {
+  const icon = document.querySelector("#tile-examine-icon");
+  if (!icon) return;
+  const { zoom, ox, oy } = cameraTransform();
+  const context = icon.getContext("2d");
+  context.imageSmoothingEnabled = false;
+  context.clearRect(0, 0, icon.width, icon.height);
+  context.drawImage(ui.canvas, ox + x * TILE * zoom, oy + y * TILE * zoom, TILE * zoom, TILE * zoom, 0, 0, icon.width, icon.height);
+}
+
 function searchNearby() {
   if (!hero || gameEnded || overlayAction) return;
+  throwAim = null;
   searchMode = !searchMode;
   ui.canvas.style.cursor = searchMode ? "crosshair" : "default";
   const panel = document.querySelector("#tile-examine");
@@ -5454,21 +5388,25 @@ function searchNearby() {
   render();
 }
 
-function canvasTileFromEvent(event) {
-  const rect = ui.canvas.getBoundingClientRect();
-  const sx = (event.clientX - rect.left) * (ui.canvas.width / rect.width);
-  const sy = (event.clientY - rect.top) * (ui.canvas.height / rect.height);
+function cameraTransform() {
   const zoom = CAMERA_SCALE + Math.max(0, Number(settings.zoom) - 6) * 0.075;
   const progress = Math.min(1, Math.max(0, (performance.now() - hero.moveAt) / 180));
   const cx = hero.moveFrom.x + (hero.x - hero.moveFrom.x) * progress;
   const cy = hero.moveFrom.y + (hero.y - hero.moveFrom.y) * progress;
-  const ox = ui.canvas.width / 2 - (cx * TILE + TILE / 2) * zoom;
-  const oy = ui.canvas.height / 2 - (cy * TILE + TILE / 2) * zoom;
+  return { zoom, ox: ui.canvas.width / 2 - (cx * TILE + TILE / 2) * zoom, oy: ui.canvas.height / 2 - (cy * TILE + TILE / 2) * zoom };
+}
+
+function canvasTileFromEvent(event) {
+  const rect = ui.canvas.getBoundingClientRect();
+  const sx = (event.clientX - rect.left) * (ui.canvas.width / rect.width);
+  const sy = (event.clientY - rect.top) * (ui.canvas.height / rect.height);
+  const { zoom, ox, oy } = cameraTransform();
   return { x: Math.floor((sx - ox) / (TILE * zoom)), y: Math.floor((sy - oy) / (TILE * zoom)) };
 }
 
 function handleCanvasExamine(event) {
   if (!hero || gameEnded || overlayAction) return;
+  if (throwAim) { const aim = canvasTileFromEvent(event); throwAt(aim.x, aim.y); return; }
   if (!searchMode) return;
   const tile = canvasTileFromEvent(event);
   inspectDungeonTile(tile.x, tile.y);
@@ -5483,6 +5421,13 @@ function handleCanvasHover(event) {
 
 function handleKey(event) {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (!document.querySelector("#item-window").hidden) {
+    if (key === "Escape") closeItemWindow();
+    return;
+  }
+  if (!document.querySelector("#codex-root").hidden) return;
+  if (key === "Escape" && throwAim) { cancelThrow(); return; }
+  if (key === "Escape" && searchMode) { searchNearby(); return; }
   if (ui.classScreen.hidden === false && !ui.start.disabled && key === "Enter") {
     startRun();
     return;
@@ -5704,21 +5649,25 @@ document.querySelector("#character-stats-button")?.addEventListener("click", ope
 document.querySelector("#close-character-stats")?.addEventListener("click", () => { document.querySelector("#character-stats-modal").hidden = true; });
 document.querySelector("#character-stats-modal")?.addEventListener("click", event => { if (event.target.id === "character-stats-modal") event.currentTarget.hidden = true; });
 bindSettings();
+installItemUi();
 RPGCodex.init();
-const soundToggleButton = document.querySelector("#toggle-sound-button");
-if (soundToggleButton) {
-  soundToggleButton.addEventListener("click", () => {
-    const muted = RPGSound.toggleMute();
-    settings.sound = !muted;
-    saveSettings();
-    const label = soundToggleButton.querySelector("b");
-    if (label) label.textContent = muted ? "TẮT TIẾNG" : "ÂM THANH";
-    soundToggleButton.setAttribute("aria-pressed", String(!muted));
-  });
-  const soundLabel = soundToggleButton.querySelector("b");
-  if (soundLabel) soundLabel.textContent = settings.sound === false ? "TẮT TIẾNG" : "ÂM THANH";
-  soundToggleButton.setAttribute("aria-pressed", String(settings.sound !== false));
-}
+const soundButtons = document.querySelectorAll("[data-toggle-sound]");
+const syncSoundButtons = () => soundButtons.forEach(button => {
+  const muted = settings.sound === false;
+  const label = button.querySelector("b");
+  if (label) label.textContent = muted ? "TẮT TIẾNG" : "ÂM THANH";
+  else button.textContent = muted ? "🔇 TẮT TIẾNG" : "🔊 ÂM THANH";
+  button.setAttribute("aria-pressed", String(!muted));
+});
+soundButtons.forEach(button => button.addEventListener("click", () => {
+  settings.sound = !RPGSound.toggleMute();
+  saveSettings();
+  const checkbox = document.querySelector("#setting-sound");
+  if (checkbox) checkbox.checked = settings.sound;
+  syncSoundButtons();
+}));
+document.querySelector("#setting-sound")?.addEventListener("change", () => setTimeout(syncSoundButtons));
+syncSoundButtons();
 document.querySelectorAll("[data-menu]").forEach(button => button.addEventListener("click", () => {
   const destination = button.dataset.menu;
   showPanel(destination === "play" ? "classes" : destination);

@@ -8,13 +8,13 @@ const CONSUMABLE_RARITIES = [
 
 const CONSUMABLE_TYPES = [
   { id: "heal", name: "Thuốc Hồi Sinh Lực", short: "Bình Máu", category: "recovery", color: ["#e84f58", "#722639", "#ffc0a0"], base: 0.22, description: "Hồi một phần máu tối đa." },
-  { id: "poison", name: "Nọc Độc", short: "Độc Dược", category: "combat", color: ["#91d252", "#385829", "#e0ff8b"], base: 2, description: "Đầu độc kẻ địch gần nhất." },
-  { id: "stun", name: "Lựu Choáng", short: "Bom Choáng", category: "combat", color: ["#f0cb52", "#85532b", "#fff3a0"], base: 2, description: "Gây sát thương và choáng quái gần bạn." },
+  { id: "poison", name: "Thuốc Độc", short: "Độc Dược", category: "combat", color: ["#91d252", "#385829", "#e0ff8b"], base: 2, description: "Ném để phun khí độc; uống vào thì chính bạn trúng độc." },
+  { id: "stun", name: "Thuốc Choáng", short: "Choáng", category: "combat", color: ["#f0cb52", "#85532b", "#fff3a0"], base: 2, description: "Ném để nổ làm choáng quái; uống vào thì bạn choáng 2 lượt." },
   { id: "revive", name: "Thánh Lực Hồi Sinh", short: "Thánh Lực", category: "rare-utility", color: ["#fff0a0", "#aa6e33", "#ffffff"], base: 1, description: "Ngăn một lần gục ngã trong chuyến đi." },
-  { id: "fire", name: "Bom Lửa", short: "Bom Lửa", category: "combat", color: ["#ff813b", "#922e22", "#ffe185"], base: 3, description: "Đốt cỏ và gây bỏng quanh điểm ném." },
-  { id: "smoke", name: "Bom Khói", short: "Bom Khói", category: "rare-utility", color: ["#b395d8", "#49375f", "#e8d8ff"], base: 3, description: "Ẩn thân, khiến quái mất dấu." },
+  { id: "fire", name: "Thuốc Lửa", short: "Lửa", category: "combat", color: ["#ff813b", "#922e22", "#ffe185"], base: 3, description: "Ném để đốt cỏ và gây bỏng; uống vào thì bạn bốc cháy." },
+  { id: "smoke", name: "Thuốc Khói", short: "Khói", category: "rare-utility", color: ["#b395d8", "#49375f", "#e8d8ff"], base: 3, description: "Ném để ẩn thân trong khói; uống vào thì bạn mờ mắt, dễ đánh trượt." },
   { id: "cleanse", name: "Thuốc Thanh Tẩy", short: "Thanh Tẩy", category: "recovery", color: ["#7be0d0", "#246767", "#dffff3"], base: 1, description: "Xóa độc, bỏng, mù và hồi máu." },
-  { id: "ward", name: "Bùa Hộ Mệnh", short: "Bùa Khiên", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." },
+  { id: "ward", name: "Thuốc Hộ Mệnh", short: "Hộ Mệnh", category: "buff", color: ["#75b9ed", "#315280", "#e8fbff"], base: 4, description: "Tạo khiên hấp thụ sát thương." },
   { id: "ration", name: "Khẩu Phần Lương Khô", short: "Lương Khô", category: "food", color: ["#d8a85f", "#68452a", "#ffe0a0"], base: 28, description: "Ăn để phục hồi no bụng và chống kiệt sức." }
 ];
 

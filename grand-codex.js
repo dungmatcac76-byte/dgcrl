@@ -598,7 +598,7 @@
     if (initialized) return;
     rootElement = document.querySelector("#codex-root");
     if (!rootElement) return;
-    document.querySelector("#open-codex-button")?.addEventListener("click", open);
+    document.querySelectorAll("[data-open-codex]").forEach(button => button.addEventListener("click", () => open()));
     document.addEventListener("keydown", event => {
       if (rootElement.hidden) return;
       if (event.key === "Escape") {
@@ -763,7 +763,7 @@
     const [sectionId, label] = SECTION_BY_ID[view.section];
     const progress = progressFor(sectionId);
     shell.querySelector(".codex-kicker").textContent = "CHƯƠNG";
-    shell.querySelector(".codex-section-title").textContent = label;
+    shell.querySelector(".codex-section-title").textContent = `${label} (${progress.found}/${progress.total})`;
     shell.querySelector(".codex-section-progress").textContent = `${progress.found}/${progress.total} · ${progress.percent}% KHÁM PHÁ`;
     const categorySelect = shell.querySelector(".codex-category-filter");
     const currentEntries = sectionEntries(sectionId);
@@ -813,7 +813,7 @@
     } else if (entry.sourceType === "gear" || entry.sourceType === "totem") {
       target.append(createItemModel(entry.source, 3));
     } else if (entry.type === "consumable") {
-      target.append(createConsumableModel(entry.source, 3));
+      target.append(typeof hero !== "undefined" && hero ? itemModel(entry.source, 3) : createConsumableModel(entry.source, 3));
     } else if (entry.type === "class") {
       const canvas = document.createElement("canvas");
       SpriteCache.portrait(canvas, entry.source.sprite, 5);
@@ -877,6 +877,7 @@
       card.querySelector(".codex-entry-copy b").textContent = entry.title;
       card.querySelector(".codex-entry-copy small").textContent = `${entry.category}${entry.rarity ? ` · ${entry.rarity.toUpperCase()}` : ""}`;
       card.querySelector(".codex-entry-state").textContent = STATE_LABELS[discovery];
+      card.dataset.state = discovery;
       bindTooltip(card, entry);
       list.append(card);
     }
@@ -906,6 +907,13 @@
       empty.className = "codex-detail-empty";
       empty.innerHTML = "<span>✦</span><b>Chọn một trang để đọc</b><small>Những bí mật chưa khám phá sẽ được ghi lại khi bạn chạm trán chúng.</small>";
       target.append(empty);
+      return;
+    }
+    if (stateOf(entry) === "unknown") {
+      const hidden = document.createElement("div");
+      hidden.className = "codex-detail-empty";
+      hidden.innerHTML = "<span>?</span><b>???</b><small>Chưa được khám phá. Hãy chạm trán nó trong dungeon.</small>";
+      target.append(hidden);
       return;
     }
     const page = document.createElement("div");

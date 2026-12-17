@@ -11,12 +11,10 @@ Open `index.html` in a browser. From the main menu choose **Vào trận**, selec
 - **WASD / arrow keys:** move one tile; movement-speed bonuses can grant an extra step. Walking into an enemy attacks it.
 - **Space:** use the basic-attack card against an enemy directly ahead.
 - **1 / 2:** use the selected class's two skill cards.
-- **Q:** use a healing-potion card (two at the start of each run); **3 / 4 / 5:** use the consumable assigned to that quick slot.
+- **Q:** use the potion in the first quick slot (two unidentified potions at the start of each run); **3 / 4 / 5:** use the consumable assigned to that quick slot.
 - **E:** interact with a nearby event.
-- **F:** search the eight surrounding tiles for hidden traps and secret doors; searching consumes a turn.
-- **X:** enter Examine mode, then click an explored tile to inspect it without spending a turn.
+- **F:** Examine mode; click a tile in the 3×3 area around you (no turn spent).
 - **Hunger:** actions gradually reduce satiety; eat ration items from quick slots or rest once beside a campfire. Starvation slowly drains HP.
-- **X:** enter Examine mode, then click an explored tile to inspect its terrain, occupants, loot, event, or discovered trap; examining does not consume a turn.
 - **R:** reveal the current map (debug/assist).
 - Each level grants a skill point shown in the character panel. Open **Cây kỹ năng** when you want to spend it; the branching tree is optional and never interrupts a turn.
 - Click a card or use the on-screen directional buttons on touch devices.
@@ -51,9 +49,11 @@ Codex discovery history is stored separately in `localStorage` under `adfb-grand
 This is a static site and can be deployed from the repository root on Netlify without a build command.
 
 - **X:** emit a brief cyan 3×3 scan pulse centered on the hero; it is a visual range marker, not a reveal effect.
-- **F:** toggle targeted search mode, then click one tile inside the 3×3 area to investigate concealed doors/objects; the search consumes a turn.
 - Invisible traps are revealed only by the dedicated **Reveal** potion, not by scan/search. The Scout flask expands vision but does not expose traps.
 
 
 ## Examine địa hình
 Nhấn **F** để bật chế độ Examine, sau đó nhấp một ô trong vùng 3×3 quanh nhân vật. Bảng mô tả sẽ cho biết đó là tường, nền đá, cỏ, nước, lửa, vật phẩm, rương, bẫy đã lộ diện hay sinh vật. Examine không tiêu hao lượt; rê chuột lên bản đồ cũng hiện mô tả nhanh.
+
+## Thuốc chưa nhận diện
+Mỗi lượt chơi, màu của 12 loại thuốc được xáo lại. Thuốc lạ chỉ hiện màu dung dịch. Mọi loại đều **uống** hoặc **ném** (tầm 5 ô) được; hiệu ứng nhìn thấy được, chế tạo hoặc Cuộn Giấy Định Danh sẽ nhận diện loại thuốc đó.
