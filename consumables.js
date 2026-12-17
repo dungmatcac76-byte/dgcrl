@@ -26,37 +26,37 @@ const CONSUMABLE_LOOT_TABLES = Object.freeze({
     // Low baseline chance keeps potion drops meaningful across many combat rooms.
     chance: 0.10, quantity: [1, 1],
     rarityWeights: { common: 82, uncommon: 16, rare: 2, legend: 0, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, reveal: 1, ration: 2, silverKey: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, cleanse: 1, ward: 1, antidote: 2, scout: 1, reveal: 1, ration: 2 }
   },
   boss: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 25, uncommon: 35, rare: 25, legend: 12, mythic: 3 },
-    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, identify: 1, silverKey: 1, goldKey: 1, blackKey: 1 }
+    typeWeights: { heal: 3, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, identify: 1 }
   },
   chest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 65, uncommon: 27, rare: 7, legend: 1, mythic: 0 },
-    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, silverKey: 2, goldKey: 1, blackKey: 1, identify: 1 }
+    typeWeights: { heal: 4, poison: 2, stun: 2, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
   },
   silverChest: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 45, uncommon: 35, rare: 16, legend: 4, mythic: 0 },
-    typeWeights: { heal: 3, poison: 1, stun: 1, revive: 0.5, fire: 1, smoke: 1, cleanse: 2, ward: 2, silverKey: 2, goldKey: 1, blackKey: 0.5, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 3, poison: 1, stun: 1, revive: 0.5, fire: 1, smoke: 1, cleanse: 2, ward: 2, antidote: 2, scout: 2, reveal: 2, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
   },
   goldChest: {
     chance: 1, quantity: [1, 2],
     rarityWeights: { common: 18, uncommon: 32, rare: 30, legend: 16, mythic: 4 },
-    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, silverKey: 2, goldKey: 2, blackKey: 1, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, grilledMeat: 3, soup: 3, identify: 1 }
+    typeWeights: { heal: 2, poison: 2, stun: 2, revive: 1, fire: 2, smoke: 2, cleanse: 2, ward: 3, antidote: 2, scout: 3, reveal: 3, purge: 2, ration: 4, grilledMeat: 3, soup: 3, identify: 1 }
   },
   exploration: {
     chance: 0.18, quantity: [1, 1],
     rarityWeights: { common: 55, uncommon: 32, rare: 11, legend: 2, mythic: 0 },
-    typeWeights: { heal: 3, cleanse: 2, ward: 2, silverKey: 2, goldKey: 1, blackKey: 1, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 3, cleanse: 2, ward: 2, antidote: 2, scout: 4, reveal: 3, purge: 1, ration: 3, grilledMeat: 2, soup: 2, identify: 1 }
   },
   milestone: {
     chance: 1, quantity: [1, 1],
     rarityWeights: { common: 10, uncommon: 50, rare: 30, legend: 9, mythic: 1 },
-    typeWeights: { heal: 2, cleanse: 2, ward: 2, silverKey: 2, goldKey: 1, blackKey: 1, antidote: 2, scout: 3, purge: 2, grilledMeat: 2, soup: 2, identify: 1 }
+    typeWeights: { heal: 2, cleanse: 2, ward: 2, antidote: 2, scout: 3, purge: 2, grilledMeat: 2, soup: 2, identify: 1 }
   }
 });
 
