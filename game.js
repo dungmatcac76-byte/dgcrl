@@ -1042,7 +1042,7 @@ function openInventory(filterSlot = null, tab = "equipment") {
       card.innerHTML = `<canvas width="36" height="36"></canvas><span><b></b><small></small></span><i></i>`;
       card.querySelector("canvas").replaceWith(itemModel(item, 2));
       card.querySelector("b").textContent = `${consumableDisplayName(item)} × ${item.count}`;
-      card.querySelector("span small").textContent = `${consumableDisplayDescription(item)} · ${item.rarity.toUpperCase()}`;
+      card.querySelector("span small").textContent = `${consumableDisplayDescription(item)}${isPotion(item) ? ` · ${item.size.toUpperCase()}` : item.type === "blackKey" ? ` · Còn ${item.usesRemaining || 3}/3 lượt` : ""}`;
       card.title = consumableDisplayDescription(item);
       card.querySelector("i").textContent = `×${item.count}`;
       card.addEventListener("click", () => openConsumableWindow(item.id, true));
@@ -2354,10 +2354,21 @@ function drawMap() {
           ctx.fillRect(px + 12 - sway, py + 4, 2, 3);
         }
         if (terrain === "^") {
-          ctx.fillStyle = "#ffb14f";
-          const flame = Math.round(Math.sin(animationTime * 16 + x + y) * 2);
-          ctx.fillRect(px + 4, py + 14 - flame, 4, 3 + flame);
-          ctx.fillRect(px + 15, py + 5 + flame, 5, 3);
+          const flame = Math.sin(animationTime * 15 + x * 1.7 + y) * 2;
+          ctx.fillStyle = "#8f321f"; ctx.fillRect(px + 2, py + 17, 20, 4);
+          ctx.fillStyle = "#ed5b25";
+          ctx.fillRect(px + 3, py + 12 - flame, 5, 7 + flame);
+          ctx.fillRect(px + 11, py + 8 + flame, 5, 10 - flame);
+          ctx.fillRect(px + 17, py + 13 - flame, 3, 6 + flame);
+          ctx.fillStyle = "#ffb447";
+          ctx.fillRect(px + 5, py + 9 - flame, 3, 5);
+          ctx.fillRect(px + 12, py + 5 + flame, 3, 6);
+          ctx.fillStyle = "#fff0a0";
+          ctx.fillRect(px + 7, py + 12, 2, 3);
+          ctx.fillRect(px + 13, py + 10, 2, 3);
+          ctx.fillStyle = "#ffd26a";
+          const spark = Math.floor((animationTime * 9 + x * 3 + y * 5) % 7);
+          ctx.fillRect(px + 4 + spark * 2, py + 5 - spark % 3, 1, 2);
         }
         ctx.fillStyle = colors.speck;
         const variation = tileHash(x, y, depth + 11);
@@ -2384,6 +2395,24 @@ function drawMap() {
         ctx.fillRect(px, py, TILE, TILE);
       }
     }
+  }
+
+  for (const [key, turns] of Object.entries(currentFloor.poisonTiles || {})) {
+    const [x, y] = key.split(",").map(Number);
+    if (!isVisible(x, y) || turns <= 0) continue;
+    const px = x * TILE, py = y * TILE;
+    const pulse = 0.55 + Math.sin(animationTime * 7 + x * 1.7 + y) * 0.18;
+    ctx.save();
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = "#5d9b3b";
+    ctx.fillRect(px + 3, py + 13, 7, 4);
+    ctx.fillRect(px + 11, py + 9, 8, 5);
+    ctx.fillStyle = "#a8e85b";
+    ctx.fillRect(px + 5 + Math.sin(animationTime * 3 + x) * 2, py + 8, 3, 3);
+    ctx.fillRect(px + 14 + Math.cos(animationTime * 4 + y) * 2, py + 5, 2, 3);
+    ctx.fillStyle = "#d9ff91";
+    ctx.fillRect(px + 9, py + 12, 2, 2);
+    ctx.restore();
   }
 
   ctx.save();
@@ -2824,41 +2853,110 @@ function updateStealth() {
   hero.hidden = canHide;
 }
 
+function igniteFloorTile(x, y, duration) {
+  if (!inBounds(x, y) || x <= 0 || y <= 0 || x >= MAP_WIDTH - 1 || y >= MAP_HEIGHT - 1) return false;
+  const terrain = currentFloor.grid[y][x], key = `${x},${y}`;
+  if (terrain === "#" || terrain === "^" || (x === EXIT.x && y === EXIT.y)) return false;
+  currentFloor.fireTerrain[key] = terrain;
+  currentFloor.grid[y][x] = "^";
+  currentFloor.fireTiles[key] = Math.max(currentFloor.fireTiles[key] || 0, duration);
+  const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+  if (enemy) enemy.burn = Math.max(enemy.burn || 0, 2);
+  if (hero.x === x && hero.y === y) {
+    hero.hidden = false;
+    hero.burn = Math.max(hero.burn || 0, 2);
+  }
+  return true;
+}
+
 function igniteGrass(center) {
   const duration = 5 + treeRank("int");
   let ignited = 0;
   for (let y = Math.max(1, center.y - 2); y <= Math.min(MAP_HEIGHT - 2, center.y + 2); y++) {
     for (let x = Math.max(1, center.x - 2); x <= Math.min(MAP_WIDTH - 2, center.x + 2); x++) {
-      if (currentFloor.grid[y][x] !== "g" || distance(center, { x, y }) > 2) continue;
-      currentFloor.grid[y][x] = "^";
-      currentFloor.fireTiles[`${x},${y}`] = duration;
-      ignited++;
-      const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
-      if (enemy) enemy.burn = Math.max(enemy.burn, 3);
-      if (hero.x === x && hero.y === y) {
-        hero.hidden = false;
-        hero.burn = Math.max(hero.burn, 2);
-      }
+      if (distance(center, { x, y }) > 2) continue;
+      if (currentFloor.grid[y][x] !== "g" && distance(center, { x, y }) > 0) continue;
+      if (igniteFloorTile(x, y, duration)) ignited++;
     }
   }
+  if (!ignited && igniteFloorTile(center.x, center.y, duration)) ignited++;
   if (!ignited) return 0;
   currentFloor.lights.push({ x: center.x, y: center.y, kind: "fire", radius: 5, turns: duration, permanent: false });
-  setMessage(`Lửa bén vào ${ignited} bụi cỏ; ánh lửa soi rõ khu vực.`);
+  setMessage(`Lửa bùng lên trên ${ignited} ô sàn và có thể lan rộng. Tránh xa vùng cháy!`);
   return ignited;
+}
+
+function createPoisonCloud(center, radius = 1, duration = 5) {
+  if (!currentFloor?.poisonTiles || !center) return 0;
+  let created = 0;
+  for (let y = Math.max(1, center.y - radius); y <= Math.min(MAP_HEIGHT - 2, center.y + radius); y++) {
+    for (let x = Math.max(1, center.x - radius); x <= Math.min(MAP_WIDTH - 2, center.x + radius); x++) {
+      if (distance(center, { x, y }) > radius || currentFloor.grid[y][x] === "#") continue;
+      const key = `${x},${y}`;
+      currentFloor.poisonTiles[key] = Math.max(currentFloor.poisonTiles[key] || 0, duration);
+      const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+      if (enemy) enemy.poison = Math.max(enemy.poison || 0, 2);
+      if (hero.x === x && hero.y === y) hero.poison = Math.max(hero.poison || 0, 2);
+      created++;
+    }
+  }
+  return created;
 }
 
 function tickEnvironment() {
   if (currentFloor.scoutReveal?.turns > 0) currentFloor.scoutReveal.turns--;
-  for (const [key, turns] of Object.entries(currentFloor.fireTiles)) {
-    const remaining = turns - 1;
+
+  const burning = Object.keys(currentFloor.fireTiles);
+  for (const key of burning) {
+    const remaining = currentFloor.fireTiles[key] - 1;
     if (remaining <= 0) {
       const [x, y] = key.split(",").map(Number);
-      currentFloor.grid[y][x] = ".";
+      currentFloor.grid[y][x] = currentFloor.fireTerrain[key] || ".";
       delete currentFloor.fireTiles[key];
-    } else {
-      currentFloor.fireTiles[key] = remaining;
+      delete currentFloor.fireTerrain[key];
+    } else currentFloor.fireTiles[key] = remaining;
+  }
+  for (const key of burning) {
+    if (!currentFloor.fireTiles[key] || Object.keys(currentFloor.fireTiles).length >= 18) continue;
+    if (Math.random() > 0.34) continue;
+    const [x, y] = key.split(",").map(Number);
+    const directions = [...DIRECTIONS].sort(() => Math.random() - 0.5);
+    for (const direction of directions) {
+      if (igniteFloorTile(x + direction.x, y + direction.y, 3 + treeRank("int"))) break;
     }
   }
+
+  const poisoned = Object.keys(currentFloor.poisonTiles);
+  for (const key of poisoned) {
+    const remaining = currentFloor.poisonTiles[key] - 1;
+    if (remaining <= 0) delete currentFloor.poisonTiles[key];
+    else currentFloor.poisonTiles[key] = remaining;
+  }
+  for (const key of poisoned) {
+    if (!currentFloor.poisonTiles[key] || Object.keys(currentFloor.poisonTiles).length >= 18 || Math.random() > 0.3) continue;
+    const [x, y] = key.split(",").map(Number);
+    const directions = [...DIRECTIONS].sort(() => Math.random() - 0.5);
+    for (const direction of directions) {
+      const nx = x + direction.x, ny = y + direction.y, nextKey = `${nx},${ny}`;
+      if (!inBounds(nx, ny) || currentFloor.grid[ny][nx] === "#" || currentFloor.poisonTiles[nextKey]) continue;
+      currentFloor.poisonTiles[nextKey] = 3;
+      break;
+    }
+  }
+
+  for (const key of Object.keys(currentFloor.fireTiles)) {
+    const [x, y] = key.split(",").map(Number);
+    if (hero.x === x && hero.y === y) { hero.hidden = false; hero.burn = Math.max(hero.burn || 0, 2); }
+    const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+    if (enemy) enemy.burn = Math.max(enemy.burn || 0, 2);
+  }
+  for (const key of Object.keys(currentFloor.poisonTiles)) {
+    const [x, y] = key.split(",").map(Number);
+    if (hero.x === x && hero.y === y) hero.poison = Math.max(hero.poison || 0, 2);
+    const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
+    if (enemy) enemy.poison = Math.max(enemy.poison || 0, 2);
+  }
+
   for (const light of currentFloor.lights) {
     if (light.permanent || light.turns === undefined) continue;
     light.turns--;
