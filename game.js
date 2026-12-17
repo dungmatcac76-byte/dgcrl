@@ -154,6 +154,7 @@ let animationHandle = 0;
 let combatPreview = { type: "attack", index: -1 };
 let scanPulse = null;
 let searchMode = false;
+let searchPerformed = false;
 let knownPotionTypes = new Set();
 const MYSTERY_POTION_TYPES = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "scout", "reveal", "purge"]);
 
@@ -2359,7 +2360,7 @@ function drawMap() {
     ctx.fillText("✦", hero.x * TILE + TILE / 2, hero.y * TILE - 4);
   }
   if(scanPulse){const elapsed=performance.now()-scanPulse.startedAt;if(elapsed>=scanPulse.duration)scanPulse=null;else{ctx.save();ctx.globalAlpha=(1-elapsed/scanPulse.duration)*.34;ctx.fillStyle="#35cfff";ctx.strokeStyle="#72e6ff";ctx.lineWidth=2;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const tx=scanPulse.x+ox,ty=scanPulse.y+oy;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}}
-  if(searchMode){ctx.save();ctx.globalAlpha=.22+Math.sin(animationTime*8)*.07;ctx.fillStyle="#35cfff";ctx.strokeStyle="#8cecff";ctx.lineWidth=2;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const tx=hero.x+ox,ty=hero.y+oy;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}
+  if(searchMode){ctx.save();ctx.globalAlpha=searchPerformed?.34:.22+Math.sin(animationTime*8)*.07;ctx.fillStyle=searchPerformed?"#42d6ff":"#35cfff";ctx.strokeStyle="#8cecff";ctx.lineWidth=2;for(const cell of searchCells()){const tx=hero.x+cell.x,ty=hero.y+cell.y;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}
   ctx.restore();
   for (const floating of damageFloats) {
     if (floating.age > 650) continue;
@@ -5374,10 +5375,14 @@ function describeDungeonTile(x, y) {
   return { title: info[0], description: info[1] };
 }
 
+function searchCells() {
+  return [{x:0,y:-1},{x:1,y:-1},{x:1,y:0},{x:0,y:1},{x:-1,y:1},{x:-1,y:0}];
+}
+
 function inspectDungeonTile(x, y) {
   if (!hero || !currentFloor) return;
-  if (Math.max(Math.abs(x - hero.x), Math.abs(y - hero.y)) > 1) {
-    setMessage("Chỉ có thể Examine trong vùng 3×3 quanh bạn.");
+  if (!searchMode || !searchPerformed || !searchCells().some(cell => hero.x + cell.x === x && hero.y + cell.y === y)) {
+    setMessage("Hãy nhấn F để bật Searching, nhấn F lần nữa để quét, rồi click một trong sáu ô.");
     return;
   }
   const info = describeDungeonTile(x, y);
@@ -5407,11 +5412,42 @@ function drawTileIcon(x, y) {
 function searchNearby() {
   if (!hero || gameEnded || overlayAction) return;
   throwAim = null;
-  searchMode = !searchMode;
-  ui.canvas.style.cursor = searchMode ? "crosshair" : "default";
   const panel = document.querySelector("#tile-examine");
   if (panel) panel.hidden = true;
-  setMessage(searchMode ? "Examine: chọn một ô trong vùng 3×3 để xem mô tả." : "Đã hủy Examine.");
+  if (!searchMode) {
+    searchMode = true;
+    searchPerformed = false;
+    ui.canvas.style.cursor = "crosshair";
+    setMessage("SEARCHING · Nhấn F lần nữa để quét sáu ô xung quanh. Sau đó click một ô để Examine.");
+  } else if (!searchPerformed) {
+    searchPerformed = true;
+    let found = 0;
+    for (const cell of searchCells()) {
+      const x = hero.x + cell.x, y = hero.y + cell.y;
+      const door = currentFloor.secretDoors.find(entry => entry.x === x && entry.y === y && !entry.revealed);
+      if (door) {
+        door.revealed = true;
+        currentFloor.grid[y][x] = "d";
+        const room = currentFloor.secretRooms.find(entry => entry.id === door.roomId);
+        if (room) room.discovered = true;
+        found++;
+      }
+      for (const event of currentFloor.events) {
+        if ((event.id === "hiddenSwitch" || event.id === "hiddenBed") && event.x === x && event.y === y && event.hidden) {
+          event.hidden = false;
+          event.revealed = true;
+          found++;
+        }
+      }
+    }
+    setMessage(found ? `Searching hoàn tất: phát hiện ${found} dấu hiệu bí mật. Click một trong sáu ô để Examine.` :
+      "Searching hoàn tất: không phát hiện công tắc, phòng hoặc giường ẩn. Click một ô để Examine địa hình.");
+  } else {
+    searchMode = false;
+    searchPerformed = false;
+    ui.canvas.style.cursor = "default";
+    setMessage("Đã đóng Searching.");
+  }
   render();
 }
 
@@ -5439,12 +5475,7 @@ function handleCanvasExamine(event) {
   inspectDungeonTile(tile.x, tile.y);
 }
 
-function handleCanvasHover(event) {
-  if (!hero || !currentFloor || searchMode) return;
-  const tile = canvasTileFromEvent(event);
-  const info = describeDungeonTile(tile.x, tile.y);
-  ui.canvas.title = `${info.title}: ${info.description}`;
-}
+
 
 function handleKey(event) {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
@@ -5478,9 +5509,6 @@ function handleKey(event) {
     movePlayer(...directions[key]);
   } else if (key === "f") {
     searchNearby();
-  } else if (key === "x") {
-    scanPulse={x:hero.x,y:hero.y,startedAt:performance.now(),duration:850};
-    setMessage("Xung dò tìm 3×3! Vật thể ẩn cần được khảo sát bằng F.");render();
   } else if (key === "q") {
     usePotion();
   } else if (key === "e") {
