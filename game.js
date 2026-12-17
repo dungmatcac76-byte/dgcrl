@@ -2368,8 +2368,10 @@ function drawMap() {
     for (let x = 0; x < MAP_WIDTH; x++) {
       const px = x * TILE, py = y * TILE;
       const key = `${x},${y}`;
-      const explored = currentFloor.explored.has(key) || revealMap;
       const visible = isVisible(x, y);
+      // The render pass must never paint a currently visible tile as unexplored.
+      if (visible) currentFloor.explored.add(key);
+      const explored = currentFloor.explored.has(key) || revealMap;
       if (!explored) {
         ctx.fillStyle = "#08090b";
         ctx.fillRect(px, py, TILE, TILE);
