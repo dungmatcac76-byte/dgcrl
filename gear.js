@@ -232,11 +232,123 @@ const TOTEMS = TOTEM_DEFINITIONS.map((definition, index) => ({
   rarity: index < 6 ? "rare" : index < 14 ? "legend" : "mythic"
 }));
 
+function gearNamedVisualProfile(item) {
+  const name = String(item?.name || "").toLowerCase();
+  const rules = [
+    ["compass", ["dẫn đường", "la bàn"]],
+    ["dune", ["cát lưu"]],
+    ["wind", ["gió lạc", "gió xoáy", "tầng mây"]],
+    ["solar", ["mặt trời", "tàn quang"]],
+    ["moss", ["rêu biếc"]],
+    ["water", ["thủy mạch", "suối ngầm"]],
+    ["crystal", ["sinh trưởng", "thiên khải"]],
+    ["orbit", ["thiên văn", "quỹ đạo"]],
+    ["meteor", ["lưu tinh", "sao băng"]],
+    ["ember", ["tro đỏ", "câm lặng"]],
+    ["ash", ["lưu đày"]],
+    ["flame", ["tàn hỏa"]],
+    ["wave", ["hải triều", "biển sâu"]],
+    ["coral", ["san hô"]],
+    ["pearl", ["thủy triều"]],
+    ["storm", ["mắt bão"]],
+    ["vortex", ["tâm lốc", "tâm phong"]],
+    ["eclipse", ["nhật thực", "hoàng hôn"]],
+    ["seal", ["ấn tín"]],
+    ["celestial", ["thiên không", "thiên mệnh"]],
+    ["halo", ["thánh tích"]],
+    ["star", ["vạn giới"]],
+    ["dragon", ["long cốt", "cự long", "long tích"]],
+    ["creation", ["khai nguyên", "sáng thế"]]
+  ];
+  for (const [profile, terms] of rules) if (terms.some(term => name.includes(term))) return profile;
+  return "arcane";
+}
+
+function drawGearNamedSigil(pixel, profile, main, shadow, highlight, accent) {
+  const p = (x, y, color, w = 1, h = 1) => pixel(x, y, color, w, h);
+  switch (profile) {
+    case "compass":
+      p(9,5,highlight,2,10); p(5,9,highlight,10,2); p(8,7,accent,4,6);
+      p(9,3,highlight,2,2); p(9,15,main,2,2); p(3,9,main,2,2); p(15,9,main,2,2); break;
+    case "dune":
+      p(3,10,main,5,2); p(7,8,highlight,8,2); p(12,10,main,5,2);
+      p(4,13,shadow,12,2); p(6,15,highlight,8,1); break;
+    case "wind":
+      p(4,6,highlight,10,1); p(8,8,main,8,1); p(3,10,highlight,11,1);
+      p(6,12,main,8,1); p(10,14,highlight,5,1); break;
+    case "solar":
+      p(8,7,highlight,4,6); p(6,9,accent,8,2); p(9,3,highlight,2,3);
+      p(9,14,highlight,2,3); p(4,9,highlight,3,2); p(13,9,highlight,3,2); break;
+    case "moss":
+      p(9,5,highlight,2,9); p(6,7,main,3,2); p(11,9,main,3,2);
+      p(5,6,highlight,2,2); p(13,8,highlight,2,2); p(7,14,accent,6,1); break;
+    case "water":
+      p(3,8,highlight,5,1); p(8,7,main,5,1); p(13,8,highlight,4,1);
+      p(3,11,main,5,1); p(8,10,highlight,5,1); p(13,11,main,4,1); break;
+    case "crystal":
+      p(9,4,highlight,2,2); p(7,6,main,6,2); p(6,8,highlight,8,4);
+      p(8,12,main,4,2); p(9,14,highlight,2,2); p(9,7,"#ffffff",2,3); break;
+    case "orbit":
+      p(4,8,highlight,12,1); p(5,7,main,2,5); p(13,7,main,2,5);
+      p(8,5,highlight,4,1); p(8,13,highlight,4,1); p(9,8,accent,2,3); p(15,6,highlight,2,2); break;
+    case "meteor":
+      p(4,13,shadow,3,2); p(7,10,main,3,2); p(10,7,highlight,3,2);
+      p(13,4,"#ffffff",2,2); p(3,15,accent,2,1); p(6,13,accent,2,1); break;
+    case "ember":
+    case "ash":
+      p(8,5,highlight,4,3); p(7,8,main,6,4); p(9,12,accent,2,3);
+      p(4,7,highlight,2,2); p(14,5,main,2,2); p(5,14,accent,2,2); break;
+    case "flame":
+      p(9,3,highlight,2,3); p(7,6,main,6,4); p(6,10,accent,8,4);
+      p(9,8,"#fff2b0",2,4); p(8,14,shadow,4,2); break;
+    case "wave":
+      p(3,7,highlight,5,2); p(8,9,main,5,2); p(13,7,highlight,4,2);
+      p(3,12,main,5,2); p(8,10,highlight,5,2); p(13,12,main,4,2); break;
+    case "coral":
+      p(9,8,main,2,8); p(7,6,highlight,2,4); p(5,4,main,2,3);
+      p(11,6,highlight,2,4); p(13,4,main,2,3); p(6,14,accent,8,1); break;
+    case "pearl":
+      p(7,6,shadow,6,8); p(8,5,highlight,4,1); p(6,8,main,8,4);
+      p(8,7,"#ffffff",2,2); p(9,14,accent,2,1); break;
+    case "storm":
+      p(10,3,highlight,3,3); p(8,6,main,4,3); p(10,9,highlight,3,2);
+      p(7,11,main,4,2); p(6,13,highlight,3,2); break;
+    case "vortex":
+      p(5,6,highlight,9,1); p(13,7,main,2,5); p(6,12,highlight,8,1);
+      p(5,8,main,2,4); p(8,8,accent,5,3); p(9,9,"#ffffff",2,1); break;
+    case "eclipse":
+      p(6,5,highlight,8,2); p(4,7,main,12,6); p(6,13,highlight,8,2);
+      p(9,7,shadow,5,6); p(10,8,accent,2,4); break;
+    case "seal":
+      p(6,5,highlight,8,2); p(5,7,main,10,6); p(6,13,highlight,8,2);
+      p(8,8,accent,4,4); p(9,9,"#ffffff",2,2); break;
+    case "celestial":
+    case "halo":
+      p(7,5,highlight,6,1); p(5,7,highlight,10,1); p(7,9,main,6,3);
+      p(9,12,highlight,2,3); p(9,3,"#ffffff",2,2); p(3,8,accent,2,2); p(15,8,accent,2,2); break;
+    case "star":
+      p(9,3,highlight,2,4); p(7,7,main,6,2); p(9,9,highlight,2,5);
+      p(5,8,accent,4,2); p(11,8,accent,4,2); break;
+    case "dragon":
+      p(5,5,highlight,3,3); p(12,5,highlight,3,3); p(7,8,main,6,5);
+      p(5,13,accent,3,2); p(12,13,accent,3,2); p(9,7,"#ffffff",2,2); break;
+    case "creation":
+      p(9,4,highlight,2,3); p(9,13,highlight,2,3); p(4,9,highlight,3,2);
+      p(13,9,highlight,3,2); p(7,7,main,6,6); p(9,9,"#ffffff",2,2); break;
+    default:
+      p(8,6,highlight,4,2); p(6,8,main,8,4); p(8,12,accent,4,2);
+      p(9,9,"#ffffff",2,2);
+  }
+}
+
 function createItemModel(item, scale = 2) {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 20 * scale;
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
+  const visualProfile = ["rare", "legend", "mythic"].includes(item.rarity) ? gearNamedVisualProfile(item) : null;
+  if (visualProfile) canvas.className = `gear-art gear-art--${item.rarity} gear-art--${visualProfile}`;
+  canvas.setAttribute("aria-label", item.name || "Trang bị");
   const [main, shadow, highlight] = item.colors || ["#d9b866", "#654328", "#fff0a8"];
   const accent = item.colors?.[2] || highlight;
   const hash = gearHash(item.id || item.name || "item");
@@ -363,5 +475,6 @@ function createItemModel(item, scale = 2) {
     pixel(9,1,highlight); pixel(10,1,highlight); pixel(9,2,accent); pixel(10,2,accent);
     if (item.rarity === "mythic") { pixel(8,0,highlight); pixel(11,0,highlight); }
   }
+  if (visualProfile) drawGearNamedSigil(pixel, visualProfile, main, shadow, highlight, accent);
   return canvas;
 }
