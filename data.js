@@ -122,9 +122,9 @@ const MONSTERS = {
   goblin:  { name: "Yêu Tinh Cỏ", sprite: "goblin", type: "beast", humanoid: true, hp: 9, atk: 3, def: 0, xp: 4, gold: [2, 5], dodge: 12, desc: "Tham lam, hay cướp vàng." , steal: true },
   snake:   { name: "Rắn Độc", sprite: "snake", type: "beast", hp: 8, atk: 3, def: 0, xp: 5, gold: [2, 4], poison: 3, dodge: 38, desc: "Răng nanh tẩm độc; hạ gục trước khi độc bào mòn HP." },
   bee:     { name: "Ong Bắp Cày", sprite: "bee", type: "beast", hp: 5, atk: 2, def: 0, xp: 3, gold: [0, 2], fast: true, erratic: true, poison: 1, flying: true, deathBurst: 3, deathPoison: 2, dodge: 28, desc: "Bay loạn xạ, chích độc nhẹ. Khi bị hạ, phát nổ trong phạm vi 1 ô và để lại độc." },
-  wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, howl: true, dodge: 18, desc: "Di chuyển nhanh. Khi phát hiện bạn, hú gọi những quái vật còn sống trong dungeon kéo đến." },
+  wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, howl: true, meatDropChance: 0.4, dodge: 18, desc: "Di chuyển nhanh. Khi phát hiện bạn, hú gọi những quái vật còn sống trong dungeon kéo đến." },
   mushroom:{ name: "Nấm Độc", sprite: "mushroom", type: "plant", hp: 12, atk: 3, def: 1, xp: 5, gold: [1, 4], stationary: true, ranged: 3, poison: 3, dodge: 0, desc: "Đứng yên, phun bào tử độc 3 ô." },
-  boar:    { name: "Lợn Rừng", sprite: "boar", type: "beast", hp: 16, atk: 4, def: 1, xp: 7, gold: [2, 6], charge: true, dodge: 4, desc: "Lấy đà trước khi húc. Cú lao gây thêm sát thương nhưng có thể đoán trước." },
+  boar:    { name: "Lợn Rừng", sprite: "boar", type: "beast", hp: 16, atk: 4, def: 1, xp: 7, gold: [2, 6], charge: true, meatDropChance: 0.7, dodge: 4, desc: "Lấy đà trước khi húc. Cú lao gây thêm sát thương nhưng có thể đoán trước." },
   treantKing: { name: "Lão Mộc Vương", sprite: "treantKing", type: "plant", boss: true, hp: 95, atk: 5, def: 2, xp: 60, gold: [60, 80],
     summon: ["slime", "bee"], summonEvery: 5, slamEvery: 4, desc: "Cổ thụ ngàn năm canh giữ đồng cỏ." },
 
@@ -150,7 +150,7 @@ const MONSTERS = {
 
   // Hell
   imp:     { name: "Tiểu Quỷ", sprite: "imp", type: "demon", humanoid: true, hp: 22, atk: 9, def: 1, xp: 15, gold: [5, 10], ranged: 4, burn: 2, erratic: true, dodge: 22, desc: "Ném cầu lửa nhỏ rồi chạy lung tung." },
-  hellhound:{ name: "Chó Địa Ngục", sprite: "hellhound", type: "demon", hp: 30, atk: 10, def: 2, xp: 17, gold: [5, 11], fast: true, burn: 2, dodge: 20, desc: "Bờm lửa, chạy 2 ô mỗi lượt." },
+  hellhound:{ name: "Chó Địa Ngục", sprite: "hellhound", type: "demon", hp: 30, atk: 10, def: 2, xp: 17, gold: [5, 11], fast: true, burn: 2, meatDropChance: 0.25, dodge: 20, desc: "Bờm lửa, chạy 2 ô mỗi lượt." },
   fireElemental: { name: "Tinh Linh Lửa", sprite: "fireElemental", type: "spirit", humanoid: true, hp: 26, atk: 10, def: 2, xp: 17, gold: [6, 12], explode: 8, burn: 3, dodge: 8, desc: "Phát nổ khi chết, đừng đứng gần." },
   boneKnight:{ name: "Kỵ Sĩ Xương", sprite: "boneKnight", type: "undead", humanoid: true, hp: 40, atk: 12, def: 5, xp: 20, gold: [8, 14], lifesteal: 0.3, dodge: 4, desc: "Hút máu bằng thanh kiếm nguyền." },
   demon:   { name: "Ác Quỷ Sừng", sprite: "demon", type: "demon", humanoid: true, hp: 48, atk: 13, def: 3, xp: 22, gold: [8, 15], charge: true, dodge: 8, desc: "Húc cực mạnh khi lao tới." },
@@ -213,11 +213,9 @@ const WARES = [
 ];
 
 const EVENT_INFO = {
-  chest: { name: "Rương Báu", sprite: "chest" },
-  rareChest: { name: "Rương Hiếm", sprite: "chest" },
-  lockedChest: { name: "Rương Khóa", sprite: "chest" },
-  specialChest: { name: "Rương Hầm Ngục", sprite: "chest" },
-  hiddenChest: { name: "Rương Bí Mật", sprite: "chest" },
+  chest: { name: "Rương Thường", sprite: "chest" },
+  silverChest: { name: "Rương Bạc", sprite: "chest" },
+  goldChest: { name: "Rương Vàng", sprite: "chest" },
   hiddenSwitch: { name: "Công Tắc Ẩn", sprite: "statue" },
   mailman: { name: "Người Đưa Thư", sprite: "mailman" },
   peddler: { name: "Người Bán Hàng Rong", sprite: "peddler" },
