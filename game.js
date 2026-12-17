@@ -152,7 +152,6 @@ let lootNotifications = [];
 let animationTime = 0;
 let animationHandle = 0;
 let combatPreview = { type: "attack", index: -1 };
-let scanPulse = null;
 let searchMode = false;
 let searchPerformed = false;
 let knownPotionTypes = new Set();
@@ -2384,7 +2383,6 @@ function drawMap() {
     ctx.font = "bold 12px monospace";
     ctx.fillText("✦", hero.x * TILE + TILE / 2, hero.y * TILE - 4);
   }
-  if(scanPulse){const elapsed=performance.now()-scanPulse.startedAt;if(elapsed>=scanPulse.duration)scanPulse=null;else{ctx.save();ctx.globalAlpha=(1-elapsed/scanPulse.duration)*.34;ctx.fillStyle="#35cfff";ctx.strokeStyle="#72e6ff";ctx.lineWidth=2;for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){const tx=scanPulse.x+ox,ty=scanPulse.y+oy;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}}
   if(searchMode){ctx.save();ctx.globalAlpha=searchPerformed?.34:.22+Math.sin(animationTime*8)*.07;ctx.fillStyle=searchPerformed?"#42d6ff":"#35cfff";ctx.strokeStyle="#8cecff";ctx.lineWidth=2;for(const cell of searchCells()){const tx=hero.x+cell.x,ty=hero.y+cell.y;ctx.fillRect(tx*TILE+1,ty*TILE+1,TILE-2,TILE-2);ctx.strokeRect(tx*TILE+1.5,ty*TILE+1.5,TILE-3,TILE-3);}ctx.restore();}
   ctx.restore();
   for (const floating of damageFloats) {
@@ -5012,8 +5010,12 @@ function renderEvent(event) {
       if (!event.quest) {
         description = "Một chiến binh cổ đại đứng lặng giữa căn phòng. Ông không chủ động tấn công. Nếu trò chuyện, ông sẽ giao một nhiệm vụ bí mật; nếu ra đòn trước, ông sẽ lập tức phản kháng.";
         actions = [{ label: "TRÒ CHUYỆN", detail: "Nhận một nhiệm vụ bí mật ngẫu nhiên", run: () => {
-          const targetMonsterId = Math.random() < 0.5
-            ? currentBiome().monsters[Math.floor(Math.random() * currentBiome().monsters.length)]
+          const availableTargets = Object.entries(currentFloor.enemies
+            .filter(enemy => !enemy.boss && !enemy.miniBoss)
+            .reduce((counts, enemy) => ({ ...counts, [enemy.id]: (counts[enemy.id] || 0) + 1 }), {}))
+            .filter(([, count]) => count >= 2).map(([id]) => id);
+          const targetMonsterId = availableTargets.length && Math.random() < 0.5
+            ? availableTargets[Math.floor(Math.random() * availableTargets.length)]
             : null;
           event.quest = {
             active: true, completed: false, progress: 0,
@@ -5559,6 +5561,7 @@ function searchNearby() {
       const door = currentFloor.secretDoors.find(entry => entry.x === x && entry.y === y && !entry.revealed);
       if (door) {
         door.revealed = true;
+        currentFloor.explored.add(`${x},${y}`);
         currentFloor.grid[y][x] = "d";
         const room = currentFloor.secretRooms.find(entry => entry.id === door.roomId);
         if (room) room.discovered = true;
@@ -5568,6 +5571,7 @@ function searchNearby() {
         if (event.id === "hiddenSwitch" && event.x === x && event.y === y && event.hidden) {
           event.hidden = false;
           event.revealed = true;
+          currentFloor.explored.add(`${x},${y}`);
           found++;
         }
       }
@@ -5575,6 +5579,7 @@ function searchNearby() {
         entry.x === x && entry.y === y && entry.hiddenCompartment && !entry.discovered);
       if (hiddenBed) {
         hiddenBed.discovered = true;
+        currentFloor.explored.add(`${x},${y}`);
         found++;
       }
     }
