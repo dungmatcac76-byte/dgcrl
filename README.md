@@ -1,59 +1,94 @@
-# AI Dungeon Final Boss
+# DGCRL — Dungeon Crawler Roguelike
 
-A Vietnamese pixel-art, turn-based dungeon crawler that runs directly in a browser. No dependencies or build step are needed.
+DGCRL là game dungeon crawler roguelike góc nhìn pixel-art, chiến đấu theo lượt, phát triển nhân vật theo class/skill tree và thu thập trang bị. Nhánh này là **nhánh phát triển chính của phiên bản JavaScript**; mọi thay đổi gameplay đã thống nhất được triển khai tại đây trước khi đối chiếu và chuyển sang Godot.
 
-## Play
+> **Phạm vi dữ liệu chuẩn:** phiên bản thiết kế hiện tại dùng **92 món random loot**, không phải 512. Con số 512 thuộc README/tài liệu cũ và không còn là chuẩn của dự án.
 
-Open `index.html` in a browser. From the main menu choose **Vào trận**, select one of eight classes, then start the run. Explore four biomes with four dungeons each; each biome's fourth dungeon contains its boss. Defeat all enemies and reach the gold exit to progress. Beat the final boss in dungeon 4-4 to win.
+## Trạng thái dự án
 
-### Controls
+- **JavaScript source branch:** `dungmatcac76-byte-basic-dungeon-crawler`
+- **Pull request:** [#2 — Expand dungeon crawler RPG systems](https://github.com/dungmatcac76-byte/dgcrl/pull/2) — Draft, chưa merge.
+- **Godot migration:** được phát triển riêng trên nhánh `godot-migration`, dựa trên nhánh JavaScript này; không chỉnh sửa trực tiếp `main`.
+- JavaScript là nguồn đối chiếu gameplay và dữ liệu. Godot là bản chuyển đổi runtime, không phải dự án thiết kế lại.
 
-- **WASD / arrow keys:** move one tile; movement-speed bonuses can grant an extra step. Walking into an enemy attacks it.
-- **Space:** use the basic-attack card against an enemy directly ahead.
-- **1 / 2:** use the selected class's two skill cards.
-- **Q:** use the potion in the first quick slot (two unidentified potions at the start of each run); **3 / 4 / 5:** use the consumable assigned to that quick slot.
-- **E:** interact with a nearby event.
-- **F:** Examine mode; click a tile in the 3×3 area around you (no turn spent).
-- **Hunger:** actions gradually reduce satiety; eat ration items from quick slots or rest once beside a campfire. Starvation slowly drains HP.
-- **R:** reveal the current map (debug/assist).
-- Each level grants a skill point shown in the character panel. Open **Cây kỹ năng** when you want to spend it; the branching tree is optional and never interrupts a turn.
-- Click a card or use the on-screen directional buttons on touch devices.
-- Every move, attack, skill, potion, and completed event advances one turn; visible enemies act after the player.
+## Nội dung trang bị — chuẩn hiện tại
 
-## Game systems
+### Random loot: 92 món
 
-- Eight class-specific pixel sprites, two active skills, and a passive with three benefits and a drawback per class.
-- Four biomes (grassland, desert, library, hell), multi-room floors, unexplored fog of war, and a minimap. Floors use smaller enemy groups, with visible threat priorities and attack telegraphs to help plan target order.
-- Events include treasure chests, a mail carrier, traveling merchant, blacksmith, healing spring, deity statues, sacrifice altar, and mercenary encounters.
-- Hire one of five mercenaries with gold or challenge one to recruit them; a companion attacks nearby enemies each turn.
-- 512 generated pixel-art equipment items across helmet, armor, boots, and accessory slots; five rarity tiers; 18 equipable totems; themed equipment sets activate synergies.
-- The blacksmith can craft unlocked recipes, enhance equipment up to five times, salvage spare gear into materials, or reforge an item's primary stat. The enchanter offers random or stat-targeted enchantments and can cleanse curses; each service transaction checks and deducts its gold and materials together.
-- Gear, enchantments, curses, and set bonuses feed a capped stat pipeline for combat, elemental damage and resistance, armor penetration, status effects, healing, mana costs, and turn-based movement/cooldowns.
-- Earn gold from combat, chests, events, and clearing each dungeon; use the shared balance at shops, altars, and to hire companions. Equipment rarity is fixed by item ID across reloads. Equip items from the inventory panel; each item shows its stats and totems also list their drawback.
-- A generated consumable pool includes healing, food rations, combat utilities, revive, smoke, cleansing, shielding, light, and dungeon-key items. Ordinary monsters have a restrained chance to drop a consumable; mini-bosses and bosses guarantee a consumable reward. Chests and event/NPC interactions remain additional sources. Open the inventory to browse equipment and consumables separately; drag consumables to quick slots **3 / 4 / 5** (or tap an item to assign it). Each run starts with two healing potions and no carried consumables. Fire abilities can ignite grass; standing in unburnt grass hides you from nearby enemies.
-- The dungeon camera follows the hero closely. Torch, fire, and crystal light reveal nearby rooms; the viewport, minimap, and animated pixel sprites keep exploration focused on the current room.
-- The HUD uses a dark, brass-trimmed pixel-RPG layout: character and passive panels sit to the left of the dungeon, with objectives, inventory, and log to the right; combat cards form a compact action bar beneath the map. Mobile layouts stack these regions for readability.
-- Enemies have animated idle, movement, and attack motions.
-- Procedural floors include concealed secret chambers, hidden switches, and sleeping-quarters rooms with 2–3 beds. The sleeping quarters contain a small number of deliberately placed hidden traps several tiles inside the entrance; traps are not scattered across ordinary rooms. Searching can expose secret doors, hidden switches, and a concealed bed compartment, but it never reveals traps. Use a **Reveal** potion for traps.
-- **Searching / Examine (F):** press F to show six nearby tiles, press F again to search them, then click one tile to inspect its description. Hovering over tiles does nothing. This action does not consume a turn.
-- Hover or keyboard-focus the basic attack and skill cards to preview the exact target tiles or affected area on the dungeon map. The preview updates with the hero's facing and the selected skill.
+| Nhóm | Số lượng | Quy tắc |
+|---|---:|---|
+| Common sets | 8 bộ × 4 món = 32 | Mũ, giáp, giày, phụ kiện |
+| Uncommon sets | 5 bộ × 4 món = 20 | Mũ, giáp, giày, phụ kiện |
+| Rare standalone | 24 | Trang bị độc lập, không thuộc set |
+| Legendary standalone | 12 | Trang bị độc lập, không thuộc set |
+| Mythic standalone | 4 | Trang bị độc lập, không thuộc set |
+| **Tổng random loot** | **92** | **52 món thuộc set + 40 món độc lập** |
 
-- The main menu includes seven persisted settings and credits the game to `dungmatcac76-byte`.
+- Có **13 set**; mỗi set có bonus theo mốc **2/3/4 món**.
+- 40 món Rare+ độc lập không có `setId`, không nhận set bonus.
+- Trang bị thông thường chỉ có bốn slot: **Helmet, Armor, Boots, Accessory**. Không có slot vũ khí.
+- **Totem là hệ trang bị riêng**, không chiếm slot phụ kiện và không bị gộp vào 92 random loot.
+- Có **18 Totem** với hiệu ứng và đánh đổi riêng.
+- Có **34 món giáp crafting-only** (4 món chế tác thủ công và 30 blueprint gắn với quái). Chúng không rơi từ random loot và không tham gia set bonus.
+- Tổng nguồn định nghĩa ở ba nhóm trên là **144**: 92 random loot + 34 crafting-only + 18 Totem. Không cộng trùng các món thuộc set.
 
-## Grand Codex
+## Hệ thống gameplay
 
-Open the **GRAND CODEX** button in the top bar at any time, or interact with the Librarian event inside a dungeon. Its ten sections are assembled from the game's current item, monster, skill, crafting, class, biome, event, and rules data. Search and filters only return entries that have been encountered or discovered.
+### Nhân vật và chiến đấu
+- 8 class, mỗi class có bộ kỹ năng và passive riêng.
+- Skill tree gồm 5 nhánh: Strength, Agility, Intelligence, Defense và Luck; có nâng cấp nhánh, phối hợp build và hiệu ứng cộng hưởng.
+- Combat theo lượt; mục tiêu, vùng ảnh hưởng, trạng thái và hồi chiêu phải hiển thị rõ để người chơi có thể lập kế hoạch.
+- Quái cần có bộ skill/passive đa dạng theo từng loài; cơ chế né tránh (dodge) là một passive cần được xét trong hệ chiến đấu, không chỉ tăng HP/ATK cho quái.
 
-Codex discovery history is stored separately in `localStorage` under `adfb-grand-codex-v1`; existing game saves are not migrated into it, and no pre-installation discoveries or run history are invented. Enemies are recorded when they become visible, items and materials when acquired, skills when used, and a dungeon when entered or completed. Loot source probabilities are derived from active loot tables where the game exposes enough information; item-specific equipment chances are labeled as source-level chances when ownership and eligibility affect the result.
+### Dungeon và tiến trình
+- Thế giới được chia theo biome; thiết kế tiến trình hiện tại hướng tới **10 dungeon mỗi biome**.
+- Mốc tầng 5 có mini-boss; boss cuối biome có bộ kỹ năng riêng, hoạt ảnh và cơ chế chiến đấu riêng.
+- Dungeon tạo ngẫu nhiên, gồm nhiều phòng, đường nối, sự kiện, rương, bẫy, phòng bí mật và phần thưởng.
+- Bẫy có thể được giấu có chủ ý; tìm kiếm/khảo sát và thuốc Reveal là các cơ chế khác nhau, không được đánh đồng.
+- Fog of war, minimap, ánh sáng và khám phá từng khu vực là một phần của vòng lặp roguelike.
 
-This is a static site and can be deployed from the repository root on Netlify without a build command.
+### Khảo sát và tương tác
+- Hệ thống khảo sát ô cần dùng vùng **3×3 quanh nhân vật**, có highlight xanh nước biển và thao tác chọn ô rõ ràng.
+- Phân biệt khảo sát thông tin, tìm kiếm bí mật và phát hiện bẫy; không để thao tác khảo sát tự động tiết lộ mọi loại bí mật.
+- Các tương tác môi trường, NPC, sự kiện, rương, công tắc và phòng bí mật phải dùng chung quy tắc lượt chơi nhất quán.
 
+### Vật phẩm sử dụng được
+- Thuốc và consumable là các vật phẩm riêng với trang bị; hỗ trợ uống, ném, quick slot và nhận diện thuốc chưa biết.
+- Loot table cần phân biệt nguồn rơi, độ hiếm, loại vật phẩm và giới hạn theo tầng/đối tượng.
+- Quái thường, elite, mini-boss và boss không nên dùng chung một loot profile đơn giản.
 
-- Invisible traps are revealed only by the dedicated **Reveal** potion, not by scan/search. The Scout flask expands vision but does not expose traps.
+### Crafting, enchantment và Codex
+- Blacksmith/crafting hỗ trợ công thức, vật liệu, nâng cấp, salvage và reforge.
+- Enchantment và curse có tác động rõ ràng lên chỉ số; mọi giao dịch phải kiểm tra đủ vàng/vật liệu trước khi trừ tài nguyên.
+- Grand Codex ghi nhận khám phá theo dữ liệu thực tế của lượt chơi; không tự bịa lịch sử khám phá hoặc phần thưởng chưa nhận.
 
+### Lưu tiến trình — Roguelike Model A
+- **Run state reset sau mỗi lượt chơi:** tầng, bản đồ, quái, loot, túi đồ trong run, trang bị đang mặc và trạng thái chiến đấu.
+- **Profile state được lưu lâu dài:** Codex, thống kê, cài đặt và nội dung đã mở khóa theo thiết kế.
+- Không mang nguyên trạng inventory/equipment của run cũ sang run mới.
 
-## Examine địa hình
-Nhấn **F** để bật Searching, nhấn **F** lần nữa để quét sáu ô xung quanh, sau đó click một ô để xem mô tả. Rê chuột không kích hoạt mô tả; thao tác này không tiêu hao lượt.
+## Hướng chuyển đổi sang Godot
 
-## Thuốc chưa nhận diện
-Mỗi lượt chơi, màu của 12 loại thuốc được xáo lại. Grand Codex chỉ hiển thị hai cỡ cho mỗi loại: **Mini** và **Grand**; mỗi cỡ có mô tả và hiệu lực riêng. Thuốc lạ chỉ hiện màu dung dịch cho đến khi được nhận diện.
+Bản Godot phải kế thừa nội dung và hành vi từ nhánh JavaScript này, đồng thời chia thành module có trách nhiệm rõ ràng:
+
+- Core: run state, turn system, combat, event dispatcher.
+- Entities: player, monster, elite, miniboss, boss.
+- Items: item definitions/instances, gear, set bonus, totems, consumables, loot tables.
+- World: biome, floor progression, room generation, traps, secrets, events.
+- Progression: classes, skill tree, synergies, crafting, enchantment, curses, Codex.
+- Presentation: pixel art, animation, VFX, audio, HUD, inventory và responsive UI.
+- Platform: desktop và web export; save profile tách khỏi run state.
+
+**Không được dùng prototype Godot cũ làm chuẩn nội dung.** Prototype Claude trong file `dgcrl-godot-dot4.zip` là nền kỹ thuật để tiếp tục phát triển; các hệ thống và dữ liệu phải được cập nhật theo nhánh JavaScript hiện tại.
+
+## Chạy phiên bản JavaScript
+
+Mở `index.html` bằng trình duyệt hiện đại. Đây là static web project, không cần bước build. Xem hướng dẫn điều khiển trong GUIDE trong game để tránh tài liệu phím tắt bị lệch khi gameplay thay đổi.
+
+## Nguyên tắc phát triển
+
+1. Không sửa trực tiếp `main`; mọi thay đổi đi qua nhánh phát triển và pull request.
+2. Không dùng dữ liệu README cũ (đặc biệt con số 512) làm nguồn sự thật.
+3. Không tự ý thay đổi các quyết định gameplay đã chốt.
+4. Tách rõ nội dung đã triển khai, nội dung đang chuyển đổi và nội dung chưa được kiểm thử.
+5. Không tuyên bố Godot runtime hoặc Web export đã chạy thành công nếu chưa thực sự kiểm thử bằng Godot.
