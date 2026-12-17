@@ -1216,7 +1216,7 @@ function startRun() {
     hero.materials = Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 99]));
     hero.skillPoints = 75;
   }
-  run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0 };
+  run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0, floorHistory: {} };
   if (godMode) { hero.hp = effectiveMaxHp(); hero.mana = effectiveMaxMana(); }
   lootNotifications = [];
   saveConsumableInventory();
@@ -2437,6 +2437,15 @@ function drawMap() {
     drawTrap(trap);
   }
   const events = currentFloor.events;
+  if (run.depth > 1 && run.floorHistory?.[run.depth - 1] && (revealMap || isVisible(START.x, START.y))) {
+    ctx.save();
+    ctx.fillStyle = "#9fd5ff";
+    ctx.font = "bold 18px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("↑", START.x * TILE + TILE / 2, START.y * TILE + TILE / 2);
+    ctx.restore();
+  }
   for (const event of events) {
     if (!event.hidden && (revealMap || isVisible(event.x, event.y))) {
       const sprite = event.sprite || EVENT_INFO[event.id].sprite;
@@ -5004,49 +5013,69 @@ function summonMinion(boss) {
 }
 
 function advanceFloor() {
-  if (!hero || !currentFloor || gameEnded || hero.x !== EXIT.x || hero.y !== EXIT.y || currentFloor.completionRewardClaimed) return;
+  if (!hero || !currentFloor || gameEnded || hero.x !== EXIT.x || hero.y !== EXIT.y) return;
   const finalBossDefeated = !currentFloor.enemies.some(enemy => enemy.boss && enemy.id === currentBiome().boss);
   const floorCleared = currentFloor.enemies.length === 0 || (currentFloor.bossFloor && finalBossDefeated);
-  if (currentFloor.bossFloor && !finalBossDefeated) {
+  if (!currentFloor.completionRewardClaimed && currentFloor.bossFloor && !finalBossDefeated) {
     setMessage(`${MONSTERS[currentBiome().boss].name} vẫn còn sống. Hãy hạ trùm tầng 10; những quái được triệu hồi còn lại không bắt buộc phải tiêu diệt.`);
     return;
   }
-  currentFloor.completionRewardClaimed = true;
-  if (typeof RPGCodex !== "undefined") {
-    if (floorCleared) RPGCodex.setDiscovery(`dungeon:${currentBiome().id}-${run.floorIndex + 1}`, "fully_researched", "Hoàn thành dungeon");
-    RPGCodex.record(floorCleared ? "dungeon-cleared" : "dungeon-escaped", { id: `${currentBiome().id}-${run.floorIndex + 1}`, title: currentFloorName(), depth: run.depth, enemiesLeft: currentFloor.enemies.length });
-  }
-  const fullFloorReward = 10 + run.depth * 5;
-  const floorReward = floorCleared || (currentFloor.bossFloor && finalBossDefeated) ? fullFloorReward : Math.floor(fullFloorReward * 0.25);
-  grantGold(floorReward);
+  let floorReward = 0;
   let mercenaryDismissed = false;
-  if (hero.mercenary) {
-    hero.mercenary.remainingDungeons = Math.max(0, (hero.mercenary.remainingDungeons ?? 2) - 1);
-    if (hero.mercenary.remainingDungeons === 0) {
-      hero.mercenary = null;
-      mercenaryDismissed = true;
+  if (!currentFloor.completionRewardClaimed) {
+    currentFloor.completionRewardClaimed = true;
+    if (typeof RPGCodex !== "undefined") {
+      if (floorCleared) RPGCodex.setDiscovery(`dungeon:${currentBiome().id}-${run.floorIndex + 1}`, "fully_researched", "Hoàn thành dungeon");
+      RPGCodex.record(floorCleared ? "dungeon-cleared" : "dungeon-escaped", { id: `${currentBiome().id}-${run.floorIndex + 1}`, title: currentFloorName(), depth: run.depth, enemiesLeft: currentFloor.enemies.length });
+    }
+    const fullFloorReward = 10 + run.depth * 5;
+    floorReward = floorCleared || (currentFloor.bossFloor && finalBossDefeated) ? fullFloorReward : Math.floor(fullFloorReward * 0.25);
+    grantGold(floorReward);
+    if (hero.mercenary) {
+      hero.mercenary.remainingDungeons = Math.max(0, (hero.mercenary.remainingDungeons ?? 2) - 1);
+      if (hero.mercenary.remainingDungeons === 0) {
+        hero.mercenary = null;
+        mercenaryDismissed = true;
+      }
     }
   }
   if (currentFloor.bossFloor && run.biomeIndex === BIOMES.length - 1 && finalBossDefeated) {
     endRun(true);
     return;
   }
+  run.floorHistory[run.depth] = currentFloor;
   if (run.floorIndex < 9) {
     run.floorIndex++;
   } else {
     run.biomeIndex++;
     run.floorIndex = 0;
   }
-  hero.hp = Math.min(effectiveMaxHp(), hero.hp + Math.ceil(effectiveMaxHp() * 0.12));
-  hero.poison = 0;
-  hero.burn = 0;
-  buildFloor();
+  run.depth = floorDepth();
+  const cachedFloor = run.floorHistory[run.depth];
+  const restored = Boolean(cachedFloor);
+  if (cachedFloor) {
+    currentFloor = cachedFloor;
+    hero.x = START.x;
+    hero.y = START.y;
+    hero.moveFrom = { x: START.x, y: START.y };
+    hero.moveAt = 0;
+    hero.floorTurns = 0;
+    hero.facing = { x: 1, y: 0 };
+    hero.poison = 0;
+    hero.burn = 0;
+  } else {
+    hero.hp = Math.min(effectiveMaxHp(), hero.hp + Math.ceil(effectiveMaxHp() * 0.12));
+    hero.poison = 0;
+    hero.burn = 0;
+    buildFloor();
+  }
   const floorMessage = currentFloor.bossFloor
     ? `TRÙM TẦNG 10 · ${MONSTERS[currentBiome().boss].name} đang chờ phía trước.`
-    : currentFloor.miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[currentBiome().boss].name} đang canh giữ căn phòng.`
+    : currentFloor.miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[currentBiome().boss].name} đang canh giữ một căn phòng.`
       : `${currentBiome().name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`;
-  const escapeNote = floorCleared ? "" : ` Bạn đã rút lui, còn ${currentFloor.enemies.length} quái ở tầng trước; thưởng thăm dò chỉ còn 25%.`;
-  setMessage(`${floorMessage} Thưởng vượt tầng: +${floorReward} vàng.${escapeNote}${mercenaryDismissed ? " Lính đánh thuê đã hoàn thành hợp đồng hai dungeon và rời đội." : hero.mercenary ? ` Lính đánh thuê còn ${hero.mercenary.remainingDungeons} dungeon.` : ""}`);
+  const escapeNote = !restored && !floorCleared ? ` Bạn đã rút lui, còn ${currentFloor.enemies.length} quái ở tầng trước; thưởng thăm dò chỉ còn 25%.` : "";
+  const rewardNote = floorReward > 0 ? ` Thưởng vượt tầng: +${floorReward} vàng.` : "";
+  setMessage(`${restored ? "Bạn trở lại tầng đã khám phá. " : ""}${floorMessage}${rewardNote}${escapeNote}${mercenaryDismissed ? " Lính đánh thuê đã hoàn thành hợp đồng hai dungeon và rời đội." : hero.mercenary ? ` Lính đánh thuê còn ${hero.mercenary.remainingDungeons} dungeon.` : ""}`);
   render();
 }
 
@@ -5103,38 +5132,28 @@ function serviceAction(label, detail, run, options = {}) {
 
 function workshopActions(event, tab) {
   if (tab === "craft") {
-    const gearRecipes = RPGSystems.CRAFT_RECIPES.map(recipe => {
-      const item = GEAR_ITEMS.find(definition => definition.id === recipe.resultItemId);
-      const locked = floorDepth() < recipe.requiredDepth;
-      const alreadyOwned = ownedEquipment().some(owned => owned.id === recipe.resultItemId);
-      const materials = recipe.materials;
-      return serviceAction(
-        `Rèn: ${recipe.name}`,
-        `${recipe.gold} vàng · ${formatMaterials(materials)} · mở ở tầng ${recipe.requiredDepth}`,
-        () => {
-          if (!item || alreadyOwned || !commitService(recipe.gold, materials, () => addItem(item))) return false;
-          setMessage(`Đã rèn ${recipe.name}.`);
-          return true;
-        },
-        { item, recipeId: recipe.id, disabled: locked || alreadyOwned || !hasMaterials(materials) || !canSpendGold(recipe.gold) }
-      );
-    });
-    const consumableRecipes = CONSUMABLE_RECIPES.map(recipe => {
-      const item = USABLE_ITEMS.find(definition => definition.id === recipe.resultId);
-      return serviceAction(
-        `Chế tạo ${item?.name || recipe.resultId} ×${recipe.amount}`,
-        `${recipe.gold} vàng · ${formatMaterials(recipe.materials)} · ${item?.category || "vật phẩm"}`,
-        () => {
-          if (!item || !commitService(recipe.gold, recipe.materials, () => addUsableItem(item, recipe.amount))) return false;
-          identifyPotion(item.type);
-          saveConsumableInventory();
-          setMessage(`Đã chế tạo ${item.name} ×${recipe.amount}.`);
-          return true;
-        },
-        { item, recipeId: recipe.id, disabled: !item || !hasMaterials(recipe.materials) || !canSpendGold(recipe.gold) }
-      );
-    });
-    return [...gearRecipes, ...consumableRecipes];
+    const gearRecipes = RPGSystems.CRAFT_RECIPES
+      .filter(recipe => {
+        const item = GEAR_ITEMS.find(definition => definition.id === recipe.resultItemId);
+        return item && ["helmet", "armor", "boots"].includes(item.slot);
+      })
+      .map(recipe => {
+        const item = GEAR_ITEMS.find(definition => definition.id === recipe.resultItemId);
+        const locked = floorDepth() < recipe.requiredDepth;
+        const alreadyOwned = ownedEquipment().some(owned => owned.id === recipe.resultItemId);
+        const materials = recipe.materials;
+        return serviceAction(
+          `Rèn: ${recipe.name}`,
+          `${recipe.gold} vàng · ${formatMaterials(materials)} · mở ở tầng ${recipe.requiredDepth}`,
+          () => {
+            if (!item || alreadyOwned || !commitService(recipe.gold, materials, () => addItem(item))) return false;
+            setMessage(`Đã rèn ${recipe.name}.`);
+            return true;
+          },
+          { item, recipeId: recipe.id, disabled: locked || alreadyOwned || !hasMaterials(materials) || !canSpendGold(recipe.gold) }
+        );
+      });
+    return gearRecipes;
   }
   if (tab === "enhance") {
     return ownedEquipment().filter(item => !isMysteryGear(item)).map(item => {
@@ -5739,8 +5758,37 @@ function closeOverlay() {
   render();
 }
 
+function returnToPreviousFloor() {
+  if (!hero || !run || !currentFloor || run.depth <= 1 || distance(hero, START) > 1) return false;
+  const previousDepth = run.depth - 1;
+  const previousFloor = run.floorHistory?.[previousDepth];
+  if (!previousFloor) return false;
+  if (run.floorIndex > 0) run.floorIndex--;
+  else { run.biomeIndex = Math.max(0, run.biomeIndex - 1); run.floorIndex = 9; }
+  run.depth = floorDepth();
+  currentFloor = previousFloor;
+  const candidates = DIRECTIONS.map(direction => ({ x: EXIT.x + direction.x, y: EXIT.y + direction.y }))
+    .filter(point => !isWall(point.x, point.y) && !currentFloor.enemies.some(enemy => enemy.x === point.x && enemy.y === point.y));
+  const landing = candidates[0] || { x: EXIT.x - 1, y: EXIT.y };
+  hero.x = landing.x;
+  hero.y = landing.y;
+  hero.moveFrom = { ...landing };
+  hero.moveAt = 0;
+  hero.facing = { x: -1, y: 0 };
+  hero.floorTurns = 0;
+  hero.poison = 0;
+  hero.burn = 0;
+  setMessage(`Bạn đã quay lại tầng ${run.depth}. Tầng này được khôi phục nguyên trạng; hãy bước lên cầu thang phía dưới để tiếp tục hành trình.`);
+  render();
+  return true;
+}
+
 function interact() {
   if (!hero || gameEnded || overlayAction) return;
+  if (run.depth > 1 && distance(hero, START) <= 1 && run.floorHistory?.[run.depth - 1]) {
+    returnToPreviousFloor();
+    return;
+  }
   if (collectNearbyLoot()) return;
   const nearbyCampfire = currentFloor.lights.find(light => light.kind === "campfire" && distance(light, hero) <= 1);
   if (nearbyCampfire && !nearbyCampfire.rested) {
@@ -5844,6 +5892,7 @@ function describeDungeonTile(x, y) {
     return { title: trap.specialName || trapNames[trap.kind] || "Bẫy đã lộ diện",
       description: trap.specialDescription || trapDetails[trap.kind] || "Một cơ chế bẫy đã được phát hiện. Hãy cẩn thận khi đi qua." };
   }
+  if (x === START.x && y === START.y && run.depth > 1 && run.floorHistory?.[run.depth - 1]) return { title: "Cầu thang lên tầng trước", description: "Đứng cạnh cầu thang và nhấn E để quay lại tầng đã đi qua. Trạng thái tầng cũ được giữ nguyên." };
   if (x === EXIT.x && y === EXIT.y) return { title: "Lối xuống tầng sâu", description: "Lối thoát dẫn đến khu vực tiếp theo. Hãy chuẩn bị trước khi rời tầng." };
   const light = currentFloor.lights.find(entry => entry.x === x && entry.y === y);
   if (light?.kind === "campfire") return { title: "Lửa trại", description: light.rested ? "Đống lửa đã được sử dụng. Bạn đã nghỉ và hồi phục tại đây." : "Một đống lửa dựng tạm trong dungeon. Đứng cạnh và nhấn E để nghỉ, hồi một phần HP và giảm đói." };
