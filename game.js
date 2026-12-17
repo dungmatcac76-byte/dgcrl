@@ -4244,6 +4244,31 @@ function usePotion() {
   useQuickSlot(0);
 }
 
+const CHEST_KEY_TYPES = new Set(["silverKey", "goldKey", "blackKey"]);
+function isChestEvent(event) { return Boolean(event && ["chest", "silverChest", "goldChest"].includes(event.id)); }
+function matchingChestKey(event, preferred = null) {
+  if (!event || event.id === "chest") return null;
+  const required = event.id === "silverChest" ? "silverKey" : "goldKey";
+  if (preferred && preferred.count > 0 && (preferred.type === required || preferred.type === "blackKey")) return preferred;
+  return usableInventory.find(item => item.count > 0 && item.type === required) ||
+    usableInventory.find(item => item.count > 0 && item.type === "blackKey") || null;
+}
+function consumeChestKey(key) {
+  if (!key || !CHEST_KEY_TYPES.has(key.type)) return;
+  if (key.type === "blackKey") {
+    key.usesRemaining = Math.max(1, key.usesRemaining || 3) - 1;
+    if (key.usesRemaining <= 0) {
+      key.count--;
+      if (key.count > 0) key.usesRemaining = 3;
+    }
+  } else key.count--;
+  if (key.count <= 0) {
+    usableInventory = usableInventory.filter(item => item !== key);
+    quickSlots = quickSlots.map(id => id === key.id ? null : id);
+  }
+  saveConsumableInventory();
+}
+
 function useConsumable(index, fromInventory = false, action = "drink", target = null, identifyType = null, identifyGearId = null) {
   if (!hero || gameEnded || (overlayAction && (!fromInventory || overlayAction.id !== "inventory"))) return;
   const item = usableInventory[index];
@@ -4305,24 +4330,38 @@ function useConsumable(index, fromInventory = false, action = "drink", target = 
       break;
     }
     case "ration":
-      if ((hero.hunger ?? 100) >= 100) return setMessage("Bạn chưa đói; hãy giữ khẩu phần cho chuyến đi sâu hơn.");
-      hero.hunger = Math.min(100, (hero.hunger ?? 100) + Math.ceil(item.magnitude));
+    case "grilledMeat":
+    case "soup": {
+      if ((hero.hunger ?? 100) >= 100 && item.type === "ration") return setMessage("Bạn chưa đói; hãy giữ khẩu phần cho chuyến đi sâu hơn.");
+      const hungerGain = Math.ceil(item.magnitude);
+      hero.hunger = Math.min(100, (hero.hunger ?? 100) + hungerGain);
       hero.starvationTicks = 0;
-      message = `${item.name} giúp bạn phục hồi sức lực.`;
+      if (item.type === "grilledMeat") healHero(3);
+      if (item.type === "soup") healHero(6);
+      message = `Bạn ăn ${item.name}, phục hồi ${hungerGain}% no bụng.`;
       break;
-    case "torch":
-      currentFloor.lights.push({
-        x: hero.x, y: hero.y, kind: "torch",
-        radius: 5 + Math.min(4, Math.floor(item.potency)),
-        turns: 6 + Math.ceil(item.magnitude), permanent: false
-      });
-      revealVisible();
-      message = "Đuốc linh hồn soi sáng các căn phòng chưa được khám phá.";
+    }
+    case "rawMeat": {
+      if (action !== "throw") return setMessage("Thịt sống chưa thể ăn. Hãy ném nó vào một ô đang cháy để nướng.");
+      const fireKey = target ? `${target.x},${target.y}` : "";
+      if (!target || !currentFloor.fireTiles[fireKey]) return setMessage("Hãy ném thịt sống vào một ô đang có lửa để nướng.");
+      const cooked = USABLE_ITEMS.find(entry => entry.type === "grilledMeat");
+      if (!cooked) return setMessage("Không tìm thấy công thức Thịt Nướng.");
+      spawnLootDrop("consumable", cooked, 1, target, { x: target.x, y: target.y });
+      message = "Thịt sống chạm vào lửa và chuyển thành Thịt Nướng. Nhặt nó lên!";
       break;
-    case "key": {
-      const chest = currentFloor.events.find(event => event.id === "lockedChest" && !event.exhausted && distance(event, hero) <= 1);
-      if (!chest) return setMessage("Chìa khóa chỉ mở được rương khóa ở gần bạn.");
-      if (!openChest(chest)) return;
+    }
+    case "silverKey":
+    case "goldKey":
+    case "blackKey": {
+      const chest = currentFloor.events
+        .filter(event => isChestEvent(event) && !event.exhausted && distance(event, hero) <= 1)
+        .sort((a, b) => distance(a, hero) - distance(b, hero))
+        .find(event => event.id !== "chest" && matchingChestKey(event, item));
+      if (!chest) return setMessage(item.type === "silverKey" ? "Chìa Khóa Bạc chỉ mở được Rương Bạc ở gần bạn."
+        : item.type === "goldKey" ? "Chìa Khóa Vàng chỉ mở được Rương Vàng ở gần bạn."
+          : "Không có rương cần chìa khóa nào ở gần bạn.");
+      if (!openChest(chest, item)) return;
       message = ui.message.textContent;
       break;
     }
@@ -4335,7 +4374,7 @@ function useConsumable(index, fromInventory = false, action = "drink", target = 
     message = `${item.name}! ${message}`;
   }
   if (item.type !== "smoke") hero.hidden = false;
-  if (item.type !== "key") {
+  if (!CHEST_KEY_TYPES.has(item.type)) {
     item.count--;
     if (item.count <= 0) {
       usableInventory.splice(index, 1);
@@ -4346,7 +4385,8 @@ function useConsumable(index, fromInventory = false, action = "drink", target = 
   saveConsumableInventory();
   const effectType = {
     heal: "heal", poison: "poison", stun: "impact", revive: "heal", fire: "fire",
-    smoke: "shadow", cleanse: "heal", antidote: "heal", purge: "holy", scout: "holy", ward: "shield", torch: "fire", key: "holy", identify: "holy"
+    smoke: "shadow", cleanse: "heal", antidote: "heal", purge: "holy", scout: "holy", ward: "shield",
+    silverKey: "holy", goldKey: "holy", blackKey: "holy", grilledMeat: "heal", soup: "heal", identify: "holy"
   }[item.type];
   if (effectType) RPGCombatAnimation.emit(effectType, (target || hero).x, (target || hero).y, isPotion(item) ? potionLook(item).color[0] : item.color[0], 3);
   if (fromInventory) {
