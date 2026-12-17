@@ -40,7 +40,7 @@ const CLASS_BUILD_TITLES = {
   berserker: ["Cuồng Phong Đẫm Máu", "Nộ Hỏa Sát Thương", "Chiến Binh Bất Tử", "Cuồng Nộ Tài Lộc", "Máu Nóng Tốc Chiến", "Cơn Thịnh Nộ Cuối Cùng"],
   assassin: ["Ám Sát Tốc Hành", "Độc Ảnh Chí Tử", "Bóng Ma Trường Tồn", "Dao Găm Tài Lộc", "Kẻ Săn Trong Đêm", "Ám Ảnh Không Thể Chết"]
 };
-const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader"];
+const EVENT_KEYS = ["chest", "chest", "rareChest", "lockedChest", "specialChest", "mailman", "peddler", "blacksmith", "enchanter", "spring", "statue", "sacrifice", "mercenary", "relicTrader", "ancientWarrior"];
 const USABLE_INVENTORY_KEY = "adfb-consumables-v1";
 const QUICK_SLOT_COUNT = 3;
 const MERCENARIES = [
@@ -3157,6 +3157,24 @@ function startAnimationLoop() {
 
 function attackBasic() {
   if (!hero || gameEnded || overlayAction) return;
+  const warrior = currentFloor.events.find(event => event.id === "ancientWarrior" && !event.exhausted &&
+    event.x === hero.x + hero.facing.x && event.y === hero.y + hero.facing.y);
+  if (warrior) {
+    const previous = [...hero.cd];
+    const damage = Math.max(1, Math.ceil(hero.atk + gearStat("atk") - (warrior.def || 3)));
+    warrior.hp = Math.max(0, (warrior.hp ?? 48) - damage);
+    warrior.engaged = true;
+    RPGCombatAnimation.emit("impact", warrior.x, warrior.y, "#d8bd83", 4, { duration: 420 });
+    if (warrior.hp <= 0) {
+      grantAncientWarriorWeapon(warrior);
+    } else {
+      damageHero(Math.max(1, (warrior.atk || 8) - hero.def), "Chiến Binh Cổ Đại", { damageType: "physical" });
+      setMessage(`Bạn gây ${damage} sát thương. Chiến binh cổ đại phản kích!`);
+    }
+    completeTurn(previous);
+    render();
+    return;
+  }
   const target = monsterOnRay(1);
   if (!target) {
     setMessage("Không có kẻ địch ngay phía trước.");
@@ -3461,6 +3479,15 @@ function killMonster(enemy) {
     });
   }
   hero.kills++;
+  const warriorQuest = currentFloor.events.find(event => event.id === "ancientWarrior" && event.quest?.active && !event.quest.completed);
+  if (warriorQuest && (!warriorQuest.quest.targetMonsterId || warriorQuest.quest.targetMonsterId === enemy.id) &&
+      !enemy.boss && !enemy.miniBoss) {
+    warriorQuest.quest.progress++;
+    if (warriorQuest.quest.progress >= warriorQuest.quest.targetKills) {
+      warriorQuest.quest.completed = true;
+      setMessage("Bạn đã hoàn thành nhiệm vụ bí mật. Hãy quay lại gặp Chiến Binh Cổ Đại.");
+    }
+  }
   awardMonsterMaterials(enemy);
   // Ordinary enemies have a restrained drop chance; mini-bosses and bosses
   // guarantee a useful consumable reward for surviving the encounter.
@@ -3956,7 +3983,9 @@ function movePlayer(dx, dy) {
       }
       const event = currentFloor.events.find(item => !item.hidden && item.x === nextX && item.y === nextY);
       if (event) {
-        setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
+        setMessage(event.id === "ancientWarrior"
+          ? "Chiến Binh Cổ Đại ở đây. Nhấn E để trò chuyện hoặc đối mặt bằng Space."
+          : `${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
         break;
       }
       if (nextX === EXIT.x && nextY === EXIT.y) {
@@ -3974,7 +4003,7 @@ function movePlayer(dx, dy) {
   }
   completeTurn(previousCooldowns);
   const event = currentFloor.events.find(item => item.x === hero.x && item.y === hero.y);
-  if (event && !gameEnded) openEvent(event);
+  if (event && !gameEnded && event.id !== "ancientWarrior") openEvent(event);
 }
 
 function usePotion() {
@@ -4933,6 +4962,29 @@ function openEvent(event) {
   render();
 }
 
+function grantAncientWarriorWeapon(event) {
+  if (!event || event.exhausted) return false;
+  const blade = {
+    id: "gear-ancient-cursed-blade", slot: "weapon", rarity: "mythic",
+    name: "Cổ Kiếm Huyết Nguyền", model: "greatsword",
+    theme: "dodge", tag: "dodge",
+    colors: ["#8c344b", "#301b2a", "#f3c47b"],
+    stats: { atk: 9, crit: 7, critDamage: 0.28, physicalDamage: 0.12 },
+    description: "+9 ATK · +7% chí mạng · +28% sát thương chí mạng · +12% sát thương vật lý. Lời nguyền: giảm 18% giảm sát thương, đổi lại +55% sát thương chí mạng.",
+    affix: "Cổ Đại",
+    enchantments: [],
+    curses: [{ id: "glass-soul", acquiredAt: Date.now() }],
+    enhancementLevel: 0
+  };
+  if (!itemInventory.some(item => item.id === blade.id)) addItem(blade);
+  event.exhausted = true;
+  event.dead = true;
+  currentFloor.events = currentFloor.events.filter(entry => entry !== event);
+  setMessage("Chiến Binh Cổ Đại gục xuống và tan vào bụi thời gian. Cổ Kiếm Huyết Nguyền được trao lại cho bạn.");
+  closeOverlay();
+  return true;
+}
+
 function renderEvent(event) {
   const deity = event.id === "statue" ? GODS.find(god => god.id === event.godId) : null;
   const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: event.sprite || EVENT_INFO[event.id].sprite };
@@ -4951,6 +5003,36 @@ function renderEvent(event) {
   let description = "";
   let actions = [];
   switch (event.id) {
+    case "ancientWarrior": {
+      if (!event.quest) {
+        description = "Một chiến binh cổ đại đứng lặng giữa căn phòng. Ông không chủ động tấn công. Nếu trò chuyện, ông sẽ giao một nhiệm vụ bí mật; nếu ra đòn trước, ông sẽ lập tức phản kháng.";
+        actions = [{ label: "TRÒ CHUYỆN", detail: "Nhận một nhiệm vụ bí mật ngẫu nhiên", run: () => {
+          const targetMonsterId = Math.random() < 0.5
+            ? currentBiome().monsters[Math.floor(Math.random() * currentBiome().monsters.length)]
+            : null;
+          event.quest = {
+            active: true, completed: false, progress: 0,
+            targetMonsterId, targetKills: targetMonsterId ? 2 : 3
+          };
+          const targetName = targetMonsterId ? MONSTERS[targetMonsterId]?.name || targetMonsterId : "bất kỳ";
+          setMessage(targetMonsterId
+            ? `Nhiệm vụ bí mật: hạ 2 ${targetName}. Quay lại gặp ông khi hoàn thành.`
+            : "Nhiệm vụ bí mật: hạ 3 quái vật bất kỳ trong tầng này. Quay lại gặp ông khi hoàn thành.");
+          closeOverlay();
+        } }];
+      } else if (event.quest.completed) {
+        description = "Ánh mắt chiến binh đã dịu xuống. Nhiệm vụ được hoàn thành; ông chuẩn bị trao lại thanh kiếm cuối cùng của mình.";
+        actions = [{ label: "NHẬN CỔ KIẾM BỊ NGUYỀN", detail: "Vũ khí mạnh, nhưng mang lời nguyền Linh Hồn Thủy Tinh.", run: () => grantAncientWarriorWeapon(event) }];
+      } else {
+        const targetName = event.quest.targetMonsterId ? MONSTERS[event.quest.targetMonsterId]?.name || event.quest.targetMonsterId : "quái vật bất kỳ";
+        description = `Nhiệm vụ bí mật: hạ ${event.quest.targetKills} ${targetName}. Tiến độ: ${event.quest.progress}/${event.quest.targetKills}.`;
+        actions = [{ label: "TIẾP TỤC NHIỆM VỤ", detail: "Quay lại đây sau khi hoàn thành mục tiêu.", run: () => {
+          setMessage(`Tiến độ nhiệm vụ: ${event.quest.progress}/${event.quest.targetKills}.`);
+          closeOverlay();
+        } }];
+      }
+      break;
+    }
     case "hiddenSwitch":
       description = "Một công tắc cổ bị che giấu trong căn phòng bí mật. Gạt nó để kích hoạt cơ cấu còn sót lại.";
       actions = [{ label: "GẠT CÔNG TẮC", detail: "Kích hoạt cơ cấu bí mật trong căn phòng", run: () => {
@@ -5386,7 +5468,8 @@ function describeDungeonTile(x, y) {
       mailman: ["Người đưa thư", "Một nhân vật mang theo tin tức hoặc phần thưởng."],
       sacrifice: ["Bệ hiến tế", "Một cơ chế cổ xưa đòi hỏi sự đánh đổi."],
       mercenary: ["Lính đánh thuê", "Có thể thuê đồng minh hỗ trợ chiến đấu."],
-      hiddenSwitch: ["Công tắc ẩn", "Một cơ cấu nhỏ gắn trong tường. Gạt công tắc có thể kích hoạt phần thưởng bí mật." ]
+      hiddenSwitch: ["Công tắc ẩn", "Một cơ cấu nhỏ gắn trong tường. Gạt công tắc có thể kích hoạt phần thưởng bí mật." ],
+      ancientWarrior: ["Chiến Binh Cổ Đại", "Một chiến binh bí ẩn. Có thể trò chuyện để nhận nhiệm vụ bí mật hoặc chủ động giao chiến."]
     };
     const info = eventInfo[event.id] || ["Điểm tương tác", "Một vật thể có thể tương tác trong dungeon."];
     return { title: info[0], description: info[1] };
