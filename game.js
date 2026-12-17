@@ -1698,8 +1698,8 @@ function buildFloor() {
           }
           const sign = horizontal ? Math.sign(room.cx-entry.x) : Math.sign(room.cy-entry.y);
           const idealBeds = horizontal
-            ? [-2,0,2].map(offset=>({x:room.cx+sign*2,y:room.cy+offset}))
-            : [-2,0,2].map(offset=>({x:room.cx+offset,y:room.cy+sign*2}));
+            ? [-1,0,1].map(offset=>({x:room.cx+sign,y:room.cy+offset}))
+            : [-1,0,1].map(offset=>({x:room.cx+offset,y:room.cy+sign}));
           const bedPoints = idealBeds.filter(tile => chosen.tiles.some(open=>open.x===tile.x&&open.y===tile.y) &&
             !occupied.has(`${tile.x},${tile.y}`) && !currentFloor.enemies.some(enemy=>enemy.x===tile.x&&enemy.y===tile.y));
           for (const tile of bedPoints) takeBed(room,tile.x,tile.y,{challengeId:roomId});
