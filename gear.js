@@ -141,7 +141,7 @@ const GEAR_ITEMS = (() => {
     const set = GEAR_SET_DEFINITIONS[setIndex];
     for (let index = 0; index < slotOrder.length; index++) {
       const slot = slotOrder[index];
-      const slotLabel = ["Mũ", "Giáp", "Ủng", "Ấn"][index];
+      const slotLabel = ["Mũ", "Giáp", "Ủng", "Phụ kiện"][index];
       const model = GEAR_SLOTS[index].models[(index * 3 + setIndex) % GEAR_SLOTS[index].models.length];
       const profile = GEAR_SET_PROFILES[set.id][index];
       const scale = set.rarity === "uncommon" ? 1.25 : 1;
