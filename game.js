@@ -5768,7 +5768,10 @@ function returnToPreviousFloor() {
   run.depth = floorDepth();
   currentFloor = previousFloor;
   const candidates = DIRECTIONS.map(direction => ({ x: EXIT.x + direction.x, y: EXIT.y + direction.y }))
-    .filter(point => !isWall(point.x, point.y) && !currentFloor.enemies.some(enemy => enemy.x === point.x && enemy.y === point.y));
+    .filter(point => !isWall(point.x, point.y) &&
+      !currentFloor.enemies.some(enemy => enemy.x === point.x && enemy.y === point.y) &&
+      !currentFloor.events.some(event => event.x === point.x && event.y === point.y) &&
+      !(currentFloor.loot || []).some(drop => drop.x === point.x && drop.y === point.y));
   const landing = candidates[0] || { x: EXIT.x - 1, y: EXIT.y };
   hero.x = landing.x;
   hero.y = landing.y;
