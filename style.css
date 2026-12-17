@@ -1589,3 +1589,31 @@ body.in-run .hero-copy { flex: 1 1 auto; min-width: 0; }
   stroke-linejoin: round;
   shape-rendering: geometricPrecision;
 }
+
+
+/* Remove the redundant character title strip and consolidate passive details in the stats dialog. */
+body.in-run .hero-card { margin-top: 2px; }
+.stats-passive-group { grid-column: 1 / -1; }
+.stats-passive-line {
+  padding: 7px 0;
+  border-top: 1px solid #30382f;
+  color: #d0d6c9;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.stats-passive-drawback {
+  display: grid;
+  gap: 5px;
+  margin: 9px 0 0;
+  padding: 9px 10px;
+  border: 1px solid #60443a;
+  background: #30221e;
+  color: #e1b6a5;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.stats-passive-drawback b {
+  color: #e99a7b;
+  font: 10px var(--mono);
+  letter-spacing: .08em;
+}
