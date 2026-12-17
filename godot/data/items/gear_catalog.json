@@ -1,0 +1,3947 @@
+{
+  "schema_version": 1,
+  "source_branch": "dungmatcac76-byte-basic-dungeon-crawler",
+  "source_commit": "4957bd7da5903354eb280a5d5bb1ff784d715b8f",
+  "rarities": [
+    {
+      "id": "common",
+      "name": "THƯỜNG",
+      "color": "#b9b6aa",
+      "power": 1
+    },
+    {
+      "id": "uncommon",
+      "name": "BẤT THƯỜNG",
+      "color": "#76d39a",
+      "power": 1.35
+    },
+    {
+      "id": "rare",
+      "name": "HIẾM",
+      "color": "#73b5ff",
+      "power": 1.8
+    },
+    {
+      "id": "legend",
+      "name": "HUYỀN THOẠI",
+      "color": "#d792ff",
+      "power": 2.45
+    },
+    {
+      "id": "mythic",
+      "name": "THẦN THOẠI",
+      "color": "#ffb951",
+      "power": 3.3
+    }
+  ],
+  "slots": [
+    {
+      "id": "helmet",
+      "name": "Mũ"
+    },
+    {
+      "id": "armor",
+      "name": "Giáp"
+    },
+    {
+      "id": "boots",
+      "name": "Chân"
+    },
+    {
+      "id": "accessory",
+      "name": "Phụ kiện"
+    }
+  ],
+  "themes": [
+    {
+      "name": "Huyết Nguyệt",
+      "tag": "leech",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ]
+    },
+    {
+      "name": "Rễ Sống",
+      "tag": "regen",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ]
+    },
+    {
+      "name": "Thành Đồng",
+      "tag": "tank",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ]
+    },
+    {
+      "name": "Bão Tố",
+      "tag": "crit",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ]
+    },
+    {
+      "name": "Độc Xà",
+      "tag": "poison",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ]
+    },
+    {
+      "name": "Tro Tàn",
+      "tag": "burn",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ]
+    },
+    {
+      "name": "Băng Kính",
+      "tag": "frost",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ]
+    },
+    {
+      "name": "Tầm Bảo",
+      "tag": "gold",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ]
+    },
+    {
+      "name": "Bóng Đêm",
+      "tag": "dodge",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ]
+    },
+    {
+      "name": "Hư Không",
+      "tag": "echo",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ]
+    },
+    {
+      "name": "Khai Sơn",
+      "tag": "stagger",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ]
+    },
+    {
+      "name": "Linh Hồn",
+      "tag": "ward",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ]
+    }
+  ],
+  "sets": [
+    {
+      "id": "leech",
+      "name": "Huyết Nguyệt",
+      "rarity": "common",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "bonuses": [
+        {
+          "atk": 1
+        },
+        {
+          "def": 1,
+          "maxHp": 3
+        },
+        {
+          "dodge": 1
+        },
+        {
+          "leech": 0.03
+        }
+      ]
+    },
+    {
+      "id": "regen",
+      "name": "Rễ Sống",
+      "rarity": "common",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "bonuses": [
+        {
+          "maxHp": 4
+        },
+        {
+          "def": 1,
+          "regen": 0.25
+        },
+        {
+          "regen": 0.5
+        },
+        {
+          "regen": 0.25
+        }
+      ]
+    },
+    {
+      "id": "tank",
+      "name": "Thành Đồng",
+      "rarity": "common",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "bonuses": [
+        {
+          "def": 1
+        },
+        {
+          "def": 2,
+          "maxHp": 3
+        },
+        {
+          "def": 1
+        },
+        {
+          "ward": 2
+        }
+      ]
+    },
+    {
+      "id": "crit",
+      "name": "Bão Tố",
+      "rarity": "common",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "bonuses": [
+        {
+          "crit": 2
+        },
+        {
+          "atk": 1
+        },
+        {
+          "crit": 2
+        },
+        {
+          "crit": 2
+        }
+      ]
+    },
+    {
+      "id": "poison",
+      "name": "Độc Xà",
+      "rarity": "common",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "bonuses": [
+        {
+          "poisonChance": 0.04
+        },
+        {
+          "def": 1
+        },
+        {
+          "dodge": 1
+        },
+        {
+          "poisonChance": 0.05
+        }
+      ]
+    },
+    {
+      "id": "burn",
+      "name": "Tro Tàn",
+      "rarity": "common",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "bonuses": [
+        {
+          "atk": 1
+        },
+        {
+          "atk": 1,
+          "def": 1
+        },
+        {
+          "atk": 1
+        },
+        {
+          "fireDamage": 0.03
+        }
+      ]
+    },
+    {
+      "id": "frost",
+      "name": "Băng Kính",
+      "rarity": "common",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ],
+      "bonuses": [
+        {
+          "def": 1
+        },
+        {
+          "def": 1,
+          "maxHp": 3
+        },
+        {
+          "dodge": 1
+        },
+        {
+          "ward": 2
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "name": "Tầm Bảo",
+      "rarity": "common",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ],
+      "bonuses": [
+        {
+          "goldPct": 0.05
+        },
+        {
+          "def": 1
+        },
+        {
+          "dodge": 1
+        },
+        {
+          "goldPct": 0.08
+        }
+      ]
+    },
+    {
+      "id": "dodge",
+      "name": "Bóng Đêm",
+      "rarity": "uncommon",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ],
+      "bonuses": [
+        {
+          "dodge": 2
+        },
+        {
+          "def": 1
+        },
+        {
+          "dodge": 3
+        },
+        {
+          "crit": 2
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "Hư Không",
+      "rarity": "uncommon",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ],
+      "bonuses": [
+        {
+          "maxMana": 3
+        },
+        {
+          "skillDamage": 0.03
+        },
+        {
+          "cd": 0.1
+        },
+        {
+          "manaRegen": 0.25
+        }
+      ]
+    },
+    {
+      "id": "stagger",
+      "name": "Khai Sơn",
+      "rarity": "uncommon",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ],
+      "bonuses": [
+        {
+          "atk": 1
+        },
+        {
+          "atk": 1,
+          "def": 1
+        },
+        {
+          "atk": 1
+        },
+        {
+          "stagger": 0.05
+        }
+      ]
+    },
+    {
+      "id": "ward",
+      "name": "Linh Hồn",
+      "rarity": "uncommon",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ],
+      "bonuses": [
+        {
+          "ward": 2
+        },
+        {
+          "def": 1,
+          "ward": 2
+        },
+        {
+          "ward": 2
+        },
+        {
+          "ward": 3
+        }
+      ]
+    },
+    {
+      "id": "ancient",
+      "name": "Cổ Đại",
+      "rarity": "uncommon",
+      "colors": [
+        "#c5a56f",
+        "#57452f",
+        "#f5dfa7"
+      ],
+      "bonuses": [
+        {
+          "maxHp": 4
+        },
+        {
+          "def": 1,
+          "maxMana": 3
+        },
+        {
+          "regen": 0.25
+        },
+        {
+          "ward": 2
+        }
+      ]
+    }
+  ],
+  "random_loot": [
+    {
+      "id": "set-leech-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Huyết Nguyệt",
+      "setId": "leech",
+      "theme": "leech",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "model": "helm",
+      "stats": {
+        "atk": 1
+      },
+      "description": "+1 ATK"
+    },
+    {
+      "id": "set-leech-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Huyết Nguyệt",
+      "setId": "leech",
+      "theme": "leech",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "model": "coat",
+      "stats": {
+        "def": 1,
+        "maxHp": 3
+      },
+      "description": "+1 GIÁP · +3 HP tối đa"
+    },
+    {
+      "id": "set-leech-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Huyết Nguyệt",
+      "setId": "leech",
+      "theme": "leech",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "model": "wraps",
+      "stats": {
+        "dodge": 1
+      },
+      "description": "+1% né tránh"
+    },
+    {
+      "id": "set-leech-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Huyết Nguyệt",
+      "setId": "leech",
+      "theme": "leech",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "model": "amulet",
+      "stats": {
+        "leech": 0.03
+      },
+      "description": "+3% hút máu"
+    },
+    {
+      "id": "set-regen-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Rễ Sống",
+      "setId": "regen",
+      "theme": "regen",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "model": "crown",
+      "stats": {
+        "maxHp": 4
+      },
+      "description": "+4 HP tối đa"
+    },
+    {
+      "id": "set-regen-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Rễ Sống",
+      "setId": "regen",
+      "theme": "regen",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "model": "scale",
+      "stats": {
+        "def": 1,
+        "regen": 0.25
+      },
+      "description": "+1 GIÁP · +0.25 hồi HP/lượt"
+    },
+    {
+      "id": "set-regen-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Rễ Sống",
+      "setId": "regen",
+      "theme": "regen",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "model": "steps",
+      "stats": {
+        "regen": 0.5
+      },
+      "description": "+0.5 hồi HP/lượt"
+    },
+    {
+      "id": "set-regen-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Rễ Sống",
+      "setId": "regen",
+      "theme": "regen",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "model": "orb",
+      "stats": {
+        "regen": 0.25
+      },
+      "description": "+0.25 hồi HP/lượt"
+    },
+    {
+      "id": "set-tank-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Thành Đồng",
+      "setId": "tank",
+      "theme": "tank",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "model": "mask",
+      "stats": {
+        "def": 1
+      },
+      "description": "+1 GIÁP"
+    },
+    {
+      "id": "set-tank-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Thành Đồng",
+      "setId": "tank",
+      "theme": "tank",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "model": "mantle",
+      "stats": {
+        "def": 2,
+        "maxHp": 3
+      },
+      "description": "+2 GIÁP · +3 HP tối đa"
+    },
+    {
+      "id": "set-tank-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Thành Đồng",
+      "setId": "tank",
+      "theme": "tank",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "model": "boots",
+      "stats": {
+        "def": 1
+      },
+      "description": "+1 GIÁP"
+    },
+    {
+      "id": "set-tank-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Thành Đồng",
+      "setId": "tank",
+      "theme": "tank",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "model": "charm",
+      "stats": {
+        "ward": 2
+      },
+      "description": "+2 khiên"
+    },
+    {
+      "id": "set-crit-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Bão Tố",
+      "setId": "crit",
+      "theme": "crit",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "model": "hood",
+      "stats": {
+        "crit": 2
+      },
+      "description": "+2% chí mạng"
+    },
+    {
+      "id": "set-crit-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Bão Tố",
+      "setId": "crit",
+      "theme": "crit",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "model": "leather",
+      "stats": {
+        "atk": 1
+      },
+      "description": "+1 ATK"
+    },
+    {
+      "id": "set-crit-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Bão Tố",
+      "setId": "crit",
+      "theme": "crit",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "model": "greaves",
+      "stats": {
+        "crit": 2
+      },
+      "description": "+2% chí mạng"
+    },
+    {
+      "id": "set-crit-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Bão Tố",
+      "setId": "crit",
+      "theme": "crit",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "model": "relic",
+      "stats": {
+        "crit": 2
+      },
+      "description": "+2% chí mạng"
+    },
+    {
+      "id": "set-poison-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Độc Xà",
+      "setId": "poison",
+      "theme": "poison",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "model": "horns",
+      "stats": {
+        "poisonChance": 0.04
+      },
+      "description": "+4% gây độc"
+    },
+    {
+      "id": "set-poison-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Độc Xà",
+      "setId": "poison",
+      "theme": "poison",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "model": "mail",
+      "stats": {
+        "def": 1
+      },
+      "description": "+1 GIÁP"
+    },
+    {
+      "id": "set-poison-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Độc Xà",
+      "setId": "poison",
+      "theme": "poison",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "model": "sandals",
+      "stats": {
+        "dodge": 1
+      },
+      "description": "+1% né tránh"
+    },
+    {
+      "id": "set-poison-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Độc Xà",
+      "setId": "poison",
+      "theme": "poison",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "model": "brooch",
+      "stats": {
+        "poisonChance": 0.05
+      },
+      "description": "+5% gây độc"
+    },
+    {
+      "id": "set-burn-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Tro Tàn",
+      "setId": "burn",
+      "theme": "burn",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "model": "circlet",
+      "stats": {
+        "atk": 1
+      },
+      "description": "+1 ATK"
+    },
+    {
+      "id": "set-burn-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Tro Tàn",
+      "setId": "burn",
+      "theme": "burn",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "model": "bastion",
+      "stats": {
+        "atk": 1,
+        "def": 1
+      },
+      "description": "+1 ATK · +1 GIÁP"
+    },
+    {
+      "id": "set-burn-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Tro Tàn",
+      "setId": "burn",
+      "theme": "burn",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "model": "shoes",
+      "stats": {
+        "atk": 1
+      },
+      "description": "+1 ATK"
+    },
+    {
+      "id": "set-burn-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Tro Tàn",
+      "setId": "burn",
+      "theme": "burn",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "model": "crystal",
+      "stats": {
+        "fireDamage": 0.03
+      },
+      "description": "+3% sát thương lửa"
+    },
+    {
+      "id": "set-frost-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Băng Kính",
+      "setId": "frost",
+      "theme": "frost",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ],
+      "model": "cap",
+      "stats": {
+        "def": 1
+      },
+      "description": "+1 GIÁP"
+    },
+    {
+      "id": "set-frost-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Băng Kính",
+      "setId": "frost",
+      "theme": "frost",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ],
+      "model": "dragonhide",
+      "stats": {
+        "def": 1,
+        "maxHp": 3
+      },
+      "description": "+1 GIÁP · +3 HP tối đa"
+    },
+    {
+      "id": "set-frost-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Băng Kính",
+      "setId": "frost",
+      "theme": "frost",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ],
+      "model": "sabaton",
+      "stats": {
+        "dodge": 1
+      },
+      "description": "+1% né tránh"
+    },
+    {
+      "id": "set-frost-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Băng Kính",
+      "setId": "frost",
+      "theme": "frost",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ],
+      "model": "seal",
+      "stats": {
+        "ward": 2
+      },
+      "description": "+2 khiên"
+    },
+    {
+      "id": "set-gold-helmet",
+      "slot": "helmet",
+      "rarity": "common",
+      "name": "Mũ Tầm Bảo",
+      "setId": "gold",
+      "theme": "gold",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ],
+      "model": "visor",
+      "stats": {
+        "goldPct": 0.05
+      },
+      "description": "+5% vàng"
+    },
+    {
+      "id": "set-gold-armor",
+      "slot": "armor",
+      "rarity": "common",
+      "name": "Giáp Tầm Bảo",
+      "setId": "gold",
+      "theme": "gold",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ],
+      "model": "duelist",
+      "stats": {
+        "def": 1
+      },
+      "description": "+1 GIÁP"
+    },
+    {
+      "id": "set-gold-boots",
+      "slot": "boots",
+      "rarity": "common",
+      "name": "Ủng Tầm Bảo",
+      "setId": "gold",
+      "theme": "gold",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ],
+      "model": "treads",
+      "stats": {
+        "dodge": 1
+      },
+      "description": "+1% né tránh"
+    },
+    {
+      "id": "set-gold-accessory",
+      "slot": "accessory",
+      "rarity": "common",
+      "name": "Phụ kiện Tầm Bảo",
+      "setId": "gold",
+      "theme": "gold",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ],
+      "model": "ring",
+      "stats": {
+        "goldPct": 0.08
+      },
+      "description": "+8% vàng"
+    },
+    {
+      "id": "set-dodge-helmet",
+      "slot": "helmet",
+      "rarity": "uncommon",
+      "name": "Mũ Bóng Đêm",
+      "setId": "dodge",
+      "theme": "dodge",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ],
+      "model": "helm",
+      "stats": {
+        "dodge": 2.5
+      },
+      "description": "+3% né tránh"
+    },
+    {
+      "id": "set-dodge-armor",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "name": "Giáp Bóng Đêm",
+      "setId": "dodge",
+      "theme": "dodge",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ],
+      "model": "runic",
+      "stats": {
+        "def": 1.25
+      },
+      "description": "+1.25 GIÁP"
+    },
+    {
+      "id": "set-dodge-boots",
+      "slot": "boots",
+      "rarity": "uncommon",
+      "name": "Ủng Bóng Đêm",
+      "setId": "dodge",
+      "theme": "dodge",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ],
+      "model": "wraps",
+      "stats": {
+        "dodge": 3.75
+      },
+      "description": "+4% né tránh"
+    },
+    {
+      "id": "set-dodge-accessory",
+      "slot": "accessory",
+      "rarity": "uncommon",
+      "name": "Phụ kiện Bóng Đêm",
+      "setId": "dodge",
+      "theme": "dodge",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ],
+      "model": "amulet",
+      "stats": {
+        "crit": 2.5
+      },
+      "description": "+3% chí mạng"
+    },
+    {
+      "id": "set-echo-helmet",
+      "slot": "helmet",
+      "rarity": "uncommon",
+      "name": "Mũ Hư Không",
+      "setId": "echo",
+      "theme": "echo",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ],
+      "model": "crown",
+      "stats": {
+        "maxMana": 3.75
+      },
+      "description": "+3.75 MP tối đa"
+    },
+    {
+      "id": "set-echo-armor",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "name": "Giáp Hư Không",
+      "setId": "echo",
+      "theme": "echo",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ],
+      "model": "spiked",
+      "stats": {
+        "skillDamage": 0.04
+      },
+      "description": "+4% sát thương kỹ năng"
+    },
+    {
+      "id": "set-echo-boots",
+      "slot": "boots",
+      "rarity": "uncommon",
+      "name": "Ủng Hư Không",
+      "setId": "echo",
+      "theme": "echo",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ],
+      "model": "steps",
+      "stats": {
+        "cd": 0.13
+      },
+      "description": "+0.13 giảm hồi chiêu"
+    },
+    {
+      "id": "set-echo-accessory",
+      "slot": "accessory",
+      "rarity": "uncommon",
+      "name": "Phụ kiện Hư Không",
+      "setId": "echo",
+      "theme": "echo",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ],
+      "model": "orb",
+      "stats": {
+        "manaRegen": 0.31
+      },
+      "description": "+0.31 hồi MP/lượt"
+    },
+    {
+      "id": "set-stagger-helmet",
+      "slot": "helmet",
+      "rarity": "uncommon",
+      "name": "Mũ Khai Sơn",
+      "setId": "stagger",
+      "theme": "stagger",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ],
+      "model": "mask",
+      "stats": {
+        "atk": 1.25
+      },
+      "description": "+1.25 ATK"
+    },
+    {
+      "id": "set-stagger-armor",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "name": "Giáp Khai Sơn",
+      "setId": "stagger",
+      "theme": "stagger",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ],
+      "model": "vanguard",
+      "stats": {
+        "atk": 1.25,
+        "def": 1.25
+      },
+      "description": "+1.25 ATK · +1.25 GIÁP"
+    },
+    {
+      "id": "set-stagger-boots",
+      "slot": "boots",
+      "rarity": "uncommon",
+      "name": "Ủng Khai Sơn",
+      "setId": "stagger",
+      "theme": "stagger",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ],
+      "model": "boots",
+      "stats": {
+        "atk": 1.25
+      },
+      "description": "+1.25 ATK"
+    },
+    {
+      "id": "set-stagger-accessory",
+      "slot": "accessory",
+      "rarity": "uncommon",
+      "name": "Phụ kiện Khai Sơn",
+      "setId": "stagger",
+      "theme": "stagger",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ],
+      "model": "charm",
+      "stats": {
+        "stagger": 0.06
+      },
+      "description": "+0.06 % choáng"
+    },
+    {
+      "id": "set-ward-helmet",
+      "slot": "helmet",
+      "rarity": "uncommon",
+      "name": "Mũ Linh Hồn",
+      "setId": "ward",
+      "theme": "ward",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ],
+      "model": "hood",
+      "stats": {
+        "ward": 2.5
+      },
+      "description": "+2.5 khiên"
+    },
+    {
+      "id": "set-ward-armor",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "name": "Giáp Linh Hồn",
+      "setId": "ward",
+      "theme": "ward",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ],
+      "model": "platedrobe",
+      "stats": {
+        "def": 1.25,
+        "ward": 2.5
+      },
+      "description": "+1.25 GIÁP · +2.5 khiên"
+    },
+    {
+      "id": "set-ward-boots",
+      "slot": "boots",
+      "rarity": "uncommon",
+      "name": "Ủng Linh Hồn",
+      "setId": "ward",
+      "theme": "ward",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ],
+      "model": "greaves",
+      "stats": {
+        "ward": 2.5
+      },
+      "description": "+2.5 khiên"
+    },
+    {
+      "id": "set-ward-accessory",
+      "slot": "accessory",
+      "rarity": "uncommon",
+      "name": "Phụ kiện Linh Hồn",
+      "setId": "ward",
+      "theme": "ward",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ],
+      "model": "relic",
+      "stats": {
+        "ward": 3.75
+      },
+      "description": "+3.75 khiên"
+    },
+    {
+      "id": "set-ancient-helmet",
+      "slot": "helmet",
+      "rarity": "uncommon",
+      "name": "Mũ Cổ Đại",
+      "setId": "ancient",
+      "theme": "ancient",
+      "colors": [
+        "#c5a56f",
+        "#57452f",
+        "#f5dfa7"
+      ],
+      "model": "horns",
+      "stats": {
+        "maxHp": 5
+      },
+      "description": "+5 HP tối đa"
+    },
+    {
+      "id": "set-ancient-armor",
+      "slot": "armor",
+      "rarity": "uncommon",
+      "name": "Giáp Cổ Đại",
+      "setId": "ancient",
+      "theme": "ancient",
+      "colors": [
+        "#c5a56f",
+        "#57452f",
+        "#f5dfa7"
+      ],
+      "model": "corsair",
+      "stats": {
+        "def": 1.25,
+        "maxMana": 3.75
+      },
+      "description": "+1.25 GIÁP · +3.75 MP tối đa"
+    },
+    {
+      "id": "set-ancient-boots",
+      "slot": "boots",
+      "rarity": "uncommon",
+      "name": "Ủng Cổ Đại",
+      "setId": "ancient",
+      "theme": "ancient",
+      "colors": [
+        "#c5a56f",
+        "#57452f",
+        "#f5dfa7"
+      ],
+      "model": "sandals",
+      "stats": {
+        "regen": 0.31
+      },
+      "description": "+0.31 hồi HP/lượt"
+    },
+    {
+      "id": "set-ancient-accessory",
+      "slot": "accessory",
+      "rarity": "uncommon",
+      "name": "Phụ kiện Cổ Đại",
+      "setId": "ancient",
+      "theme": "ancient",
+      "colors": [
+        "#c5a56f",
+        "#57452f",
+        "#f5dfa7"
+      ],
+      "model": "brooch",
+      "stats": {
+        "ward": 2.5
+      },
+      "description": "+2.5 khiên"
+    },
+    {
+      "id": "unique-rare-01",
+      "slot": "helmet",
+      "rarity": "rare",
+      "name": "Mặt Nạ Kẻ Dẫn Đường",
+      "colors": [
+        "#d7a75c",
+        "#62452b",
+        "#fff0a8"
+      ],
+      "model": "visor",
+      "stats": {
+        "crit": 3,
+        "dodge": 2
+      },
+      "description": "+3% chí mạng · +2% né tránh"
+    },
+    {
+      "id": "unique-rare-02",
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Cát Lưu",
+      "colors": [
+        "#d7a75c",
+        "#62452b",
+        "#fff0a8"
+      ],
+      "model": "scale",
+      "stats": {
+        "def": 3,
+        "maxHp": 8
+      },
+      "description": "+3 GIÁP · +8 HP tối đa"
+    },
+    {
+      "id": "unique-rare-03",
+      "slot": "boots",
+      "rarity": "rare",
+      "name": "Ủng Gió Lạc Đường",
+      "colors": [
+        "#d7a75c",
+        "#62452b",
+        "#fff0a8"
+      ],
+      "model": "treads",
+      "stats": {
+        "dodge": 5
+      },
+      "description": "+5% né tránh"
+    },
+    {
+      "id": "unique-rare-04",
+      "slot": "accessory",
+      "rarity": "rare",
+      "name": "La Bàn Mặt Trời",
+      "colors": [
+        "#d7a75c",
+        "#62452b",
+        "#fff0a8"
+      ],
+      "model": "relic",
+      "stats": {
+        "goldPct": 0.12,
+        "crit": 2
+      },
+      "description": "+12% vàng · +2% chí mạng"
+    },
+    {
+      "id": "unique-rare-05",
+      "slot": "helmet",
+      "rarity": "rare",
+      "name": "Mũ Trùm Rêu Biếc",
+      "colors": [
+        "#83b9a1",
+        "#315c50",
+        "#d6ffe4"
+      ],
+      "model": "hood",
+      "stats": {
+        "regen": 0.5,
+        "maxHp": 4
+      },
+      "description": "+0.5 hồi HP/lượt · +4 HP tối đa"
+    },
+    {
+      "id": "unique-rare-06",
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Áo Choàng Thủy Mạch",
+      "colors": [
+        "#83b9a1",
+        "#315c50",
+        "#d6ffe4"
+      ],
+      "model": "mantle",
+      "stats": {
+        "def": 2,
+        "regen": 1
+      },
+      "description": "+2 GIÁP · +1 hồi HP/lượt"
+    },
+    {
+      "id": "unique-rare-07",
+      "slot": "boots",
+      "rarity": "rare",
+      "name": "Băng Quấn Suối Ngầm",
+      "colors": [
+        "#83b9a1",
+        "#315c50",
+        "#d6ffe4"
+      ],
+      "model": "wraps",
+      "stats": {
+        "dodge": 2,
+        "regen": 0.5
+      },
+      "description": "+2% né tránh · +0.5 hồi HP/lượt"
+    },
+    {
+      "id": "unique-rare-08",
+      "slot": "accessory",
+      "rarity": "rare",
+      "name": "Thủy Tinh Sinh Trưởng",
+      "colors": [
+        "#83b9a1",
+        "#315c50",
+        "#d6ffe4"
+      ],
+      "model": "crystal",
+      "stats": {
+        "maxHp": 8,
+        "regen": 0.5
+      },
+      "description": "+8 HP tối đa · +0.5 hồi HP/lượt"
+    },
+    {
+      "id": "unique-rare-09",
+      "slot": "helmet",
+      "rarity": "rare",
+      "name": "Vòng Trán Thiên Văn",
+      "colors": [
+        "#9aa7c8",
+        "#424c69",
+        "#e0e8ff"
+      ],
+      "model": "circlet",
+      "stats": {
+        "crit": 4
+      },
+      "description": "+4% chí mạng"
+    },
+    {
+      "id": "unique-rare-10",
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Phiến Lưu Tinh",
+      "colors": [
+        "#9aa7c8",
+        "#424c69",
+        "#e0e8ff"
+      ],
+      "model": "plate",
+      "stats": {
+        "def": 2,
+        "skillDamage": 0.05
+      },
+      "description": "+2 GIÁP · +5% sát thương kỹ năng"
+    },
+    {
+      "id": "unique-rare-11",
+      "slot": "boots",
+      "rarity": "rare",
+      "name": "Hộ Chân Sao Băng",
+      "colors": [
+        "#9aa7c8",
+        "#424c69",
+        "#e0e8ff"
+      ],
+      "model": "greaves",
+      "stats": {
+        "dodge": 3
+      },
+      "description": "+3% né tránh"
+    },
+    {
+      "id": "unique-rare-12",
+      "slot": "accessory",
+      "rarity": "rare",
+      "name": "Ấn Chú Quỹ Đạo",
+      "colors": [
+        "#9aa7c8",
+        "#424c69",
+        "#e0e8ff"
+      ],
+      "model": "seal",
+      "stats": {
+        "cd": 0.2,
+        "maxMana": 5
+      },
+      "description": "+0.2 giảm hồi chiêu · +5 MP tối đa"
+    },
+    {
+      "id": "unique-rare-13",
+      "slot": "helmet",
+      "rarity": "rare",
+      "name": "Sừng Tro Đỏ",
+      "colors": [
+        "#c47b62",
+        "#66352f",
+        "#ffd4a2"
+      ],
+      "model": "horns",
+      "stats": {
+        "atk": 2,
+        "fireResistance": 0.08
+      },
+      "description": "+2 ATK · +8% kháng lửa"
+    },
+    {
+      "id": "unique-rare-14",
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Chiến Bào Lưu Đày",
+      "colors": [
+        "#c47b62",
+        "#66352f",
+        "#ffd4a2"
+      ],
+      "model": "coat",
+      "stats": {
+        "def": 3,
+        "fireDamage": 0.06
+      },
+      "description": "+3 GIÁP · +6% sát thương lửa"
+    },
+    {
+      "id": "unique-rare-15",
+      "slot": "boots",
+      "rarity": "rare",
+      "name": "Chiến Ngoa Tàn Hỏa",
+      "colors": [
+        "#c47b62",
+        "#66352f",
+        "#ffd4a2"
+      ],
+      "model": "sabaton",
+      "stats": {
+        "dodge": 2,
+        "fireResistance": 0.08
+      },
+      "description": "+2% né tránh · +8% kháng lửa"
+    },
+    {
+      "id": "unique-rare-16",
+      "slot": "accessory",
+      "rarity": "rare",
+      "name": "Hỏa Châu Câm Lặng",
+      "colors": [
+        "#c47b62",
+        "#66352f",
+        "#ffd4a2"
+      ],
+      "model": "orb",
+      "stats": {
+        "fireDamage": 0.1,
+        "maxMana": 4
+      },
+      "description": "+10% sát thương lửa · +4 MP tối đa"
+    },
+    {
+      "id": "unique-rare-17",
+      "slot": "helmet",
+      "rarity": "rare",
+      "name": "Mặt Nạ Hải Triều",
+      "colors": [
+        "#70b9c5",
+        "#28566b",
+        "#d4fbff"
+      ],
+      "model": "mask",
+      "stats": {
+        "ward": 3,
+        "maxHp": 4
+      },
+      "description": "+3 khiên · +4 HP tối đa"
+    },
+    {
+      "id": "unique-rare-18",
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Vảy Biển Sâu",
+      "colors": [
+        "#70b9c5",
+        "#28566b",
+        "#d4fbff"
+      ],
+      "model": "mail",
+      "stats": {
+        "def": 3,
+        "ward": 3
+      },
+      "description": "+3 GIÁP · +3 khiên"
+    },
+    {
+      "id": "unique-rare-19",
+      "slot": "boots",
+      "rarity": "rare",
+      "name": "Dép San Hô",
+      "colors": [
+        "#70b9c5",
+        "#28566b",
+        "#d4fbff"
+      ],
+      "model": "sandals",
+      "stats": {
+        "dodge": 3
+      },
+      "description": "+3% né tránh"
+    },
+    {
+      "id": "unique-rare-20",
+      "slot": "accessory",
+      "rarity": "rare",
+      "name": "Trâm Ngọc Thủy Triều",
+      "colors": [
+        "#70b9c5",
+        "#28566b",
+        "#d4fbff"
+      ],
+      "model": "brooch",
+      "stats": {
+        "ward": 5,
+        "regen": 0.5
+      },
+      "description": "+5 khiên · +0.5 hồi HP/lượt"
+    },
+    {
+      "id": "unique-rare-21",
+      "slot": "helmet",
+      "rarity": "rare",
+      "name": "Vương Miện Mắt Bão",
+      "colors": [
+        "#a58bc8",
+        "#493b70",
+        "#f0e2ff"
+      ],
+      "model": "crown",
+      "stats": {
+        "crit": 3,
+        "maxMana": 4
+      },
+      "description": "+3% chí mạng · +4 MP tối đa"
+    },
+    {
+      "id": "unique-rare-22",
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Pháp Bào Tâm Lốc",
+      "colors": [
+        "#a58bc8",
+        "#493b70",
+        "#f0e2ff"
+      ],
+      "model": "robe",
+      "stats": {
+        "def": 2,
+        "skillDamage": 0.07
+      },
+      "description": "+2 GIÁP · +7% sát thương kỹ năng"
+    },
+    {
+      "id": "unique-rare-23",
+      "slot": "boots",
+      "rarity": "rare",
+      "name": "Ủng Gió Xoáy",
+      "colors": [
+        "#a58bc8",
+        "#493b70",
+        "#f0e2ff"
+      ],
+      "model": "boots",
+      "stats": {
+        "dodge": 4
+      },
+      "description": "+4% né tránh"
+    },
+    {
+      "id": "unique-rare-24",
+      "slot": "accessory",
+      "rarity": "rare",
+      "name": "Di Vật Tâm Phong",
+      "colors": [
+        "#a58bc8",
+        "#493b70",
+        "#f0e2ff"
+      ],
+      "model": "orb",
+      "stats": {
+        "crit": 4,
+        "cd": 0.1
+      },
+      "description": "+4% chí mạng · +0.1 giảm hồi chiêu"
+    },
+    {
+      "id": "unique-legend-25",
+      "slot": "helmet",
+      "rarity": "legend",
+      "name": "Vương Miện Nhật Thực",
+      "colors": [
+        "#d8a15b",
+        "#69452b",
+        "#fff0b0"
+      ],
+      "model": "crown",
+      "stats": {
+        "crit": 6.25,
+        "maxHp": 7.5
+      },
+      "description": "+6% chí mạng · +7.5 HP tối đa"
+    },
+    {
+      "id": "unique-legend-26",
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Vương Triều Tàn Quang",
+      "colors": [
+        "#d8a15b",
+        "#69452b",
+        "#fff0b0"
+      ],
+      "model": "bastion",
+      "stats": {
+        "def": 6.25,
+        "damageReduction": 0.05
+      },
+      "description": "+6.25 GIÁP · +5% giảm sát thương"
+    },
+    {
+      "id": "unique-legend-27",
+      "slot": "boots",
+      "rarity": "legend",
+      "name": "Hộ Chân Hoàng Hôn",
+      "colors": [
+        "#d8a15b",
+        "#69452b",
+        "#fff0b0"
+      ],
+      "model": "greaves",
+      "stats": {
+        "dodge": 6.25,
+        "atk": 1.25
+      },
+      "description": "+6% né tránh · +1.25 ATK"
+    },
+    {
+      "id": "unique-legend-28",
+      "slot": "accessory",
+      "rarity": "legend",
+      "name": "Ấn Tín Nhật Thực",
+      "colors": [
+        "#d8a15b",
+        "#69452b",
+        "#fff0b0"
+      ],
+      "model": "seal",
+      "stats": {
+        "crit": 6.25,
+        "ward": 5
+      },
+      "description": "+6% chí mạng · +5 khiên"
+    },
+    {
+      "id": "unique-legend-29",
+      "slot": "helmet",
+      "rarity": "legend",
+      "name": "Miện Thiên Không",
+      "colors": [
+        "#8fc9e8",
+        "#365a91",
+        "#e4f8ff"
+      ],
+      "model": "circlet",
+      "stats": {
+        "maxMana": 12.5,
+        "skillDamage": 0.1
+      },
+      "description": "+12.5 MP tối đa · +10% sát thương kỹ năng"
+    },
+    {
+      "id": "unique-legend-30",
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Pháp Y Thánh Tích",
+      "colors": [
+        "#8fc9e8",
+        "#365a91",
+        "#e4f8ff"
+      ],
+      "model": "robe",
+      "stats": {
+        "def": 3.75,
+        "ward": 6.25,
+        "skillDamage": 0.1
+      },
+      "description": "+3.75 GIÁP · +6.25 khiên · +10% sát thương kỹ năng"
+    },
+    {
+      "id": "unique-legend-31",
+      "slot": "boots",
+      "rarity": "legend",
+      "name": "Bước Chân Tầng Mây",
+      "colors": [
+        "#8fc9e8",
+        "#365a91",
+        "#e4f8ff"
+      ],
+      "model": "steps",
+      "stats": {
+        "dodge": 6.25,
+        "cd": 0.25
+      },
+      "description": "+6% né tránh · +0.25 giảm hồi chiêu"
+    },
+    {
+      "id": "unique-legend-32",
+      "slot": "accessory",
+      "rarity": "legend",
+      "name": "Tinh Thạch Thiên Khải",
+      "colors": [
+        "#8fc9e8",
+        "#365a91",
+        "#e4f8ff"
+      ],
+      "model": "crystal",
+      "stats": {
+        "maxMana": 15,
+        "manaRegen": 1.25
+      },
+      "description": "+15 MP tối đa · +1.25 hồi MP/lượt"
+    },
+    {
+      "id": "unique-legend-33",
+      "slot": "helmet",
+      "rarity": "legend",
+      "name": "Sừng Long Cốt",
+      "colors": [
+        "#bd8c83",
+        "#59353c",
+        "#ffe0c9"
+      ],
+      "model": "horns",
+      "stats": {
+        "atk": 3.75,
+        "def": 2.5
+      },
+      "description": "+3.75 ATK · +2.5 GIÁP"
+    },
+    {
+      "id": "unique-legend-34",
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Vảy Cự Long",
+      "colors": [
+        "#bd8c83",
+        "#59353c",
+        "#ffe0c9"
+      ],
+      "model": "dragonhide",
+      "stats": {
+        "def": 7.5,
+        "maxHp": 15
+      },
+      "description": "+7.5 GIÁP · +15 HP tối đa"
+    },
+    {
+      "id": "unique-legend-35",
+      "slot": "boots",
+      "rarity": "legend",
+      "name": "Ủng Long Tích",
+      "colors": [
+        "#bd8c83",
+        "#59353c",
+        "#ffe0c9"
+      ],
+      "model": "sabaton",
+      "stats": {
+        "atk": 2.5,
+        "dodge": 3.75
+      },
+      "description": "+2.5 ATK · +4% né tránh"
+    },
+    {
+      "id": "unique-legend-36",
+      "slot": "accessory",
+      "rarity": "legend",
+      "name": "Tâm Ngọc Cự Long",
+      "colors": [
+        "#bd8c83",
+        "#59353c",
+        "#ffe0c9"
+      ],
+      "model": "amulet",
+      "stats": {
+        "maxHp": 12.5,
+        "fireResistance": 0.15
+      },
+      "description": "+12.5 HP tối đa · +15% kháng lửa"
+    },
+    {
+      "id": "unique-mythic-37",
+      "slot": "helmet",
+      "rarity": "mythic",
+      "name": "Miện Thiên Mệnh",
+      "colors": [
+        "#f1c86d",
+        "#75502d",
+        "#fff8c7"
+      ],
+      "model": "crown",
+      "stats": {
+        "crit": 10.85,
+        "maxMana": 15.5,
+        "maxHp": 12.4
+      },
+      "description": "+11% chí mạng · +15.5 MP tối đa · +12.4 HP tối đa"
+    },
+    {
+      "id": "unique-mythic-38",
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Khai Nguyên",
+      "colors": [
+        "#f1c86d",
+        "#75502d",
+        "#fff8c7"
+      ],
+      "model": "vanguard",
+      "stats": {
+        "def": 12.4,
+        "maxHp": 34.1,
+        "damageReduction": 0.12
+      },
+      "description": "+12.4 GIÁP · +34.1 HP tối đa · +12% giảm sát thương"
+    },
+    {
+      "id": "unique-mythic-39",
+      "slot": "boots",
+      "rarity": "mythic",
+      "name": "Thần Ngoa Vạn Giới",
+      "colors": [
+        "#f1c86d",
+        "#75502d",
+        "#fff8c7"
+      ],
+      "model": "sabaton",
+      "stats": {
+        "atk": 4.65,
+        "dodge": 10.85,
+        "cd": 0.31
+      },
+      "description": "+4.65 ATK · +11% né tránh · +0.31 giảm hồi chiêu"
+    },
+    {
+      "id": "unique-mythic-40",
+      "slot": "accessory",
+      "rarity": "mythic",
+      "name": "Tâm Ấn Sáng Thế",
+      "colors": [
+        "#f1c86d",
+        "#75502d",
+        "#fff8c7"
+      ],
+      "model": "relic",
+      "stats": {
+        "ward": 15.5,
+        "skillDamage": 0.19,
+        "regen": 1.55
+      },
+      "description": "+15.5 khiên · +19% sát thương kỹ năng · +1.55 hồi HP/lượt"
+    }
+  ],
+  "crafting_only": [
+    {
+      "id": "crafted-wolf-warden",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Hộ Vệ Bầy Sói",
+      "theme": "dodge",
+      "tag": "dodge",
+      "model": "scale",
+      "colors": [
+        "#6c6254",
+        "#24252a",
+        "#d7bd8a"
+      ],
+      "stats": {
+        "def": 4,
+        "maxHp": 12,
+        "dodge": 5
+      },
+      "visualEffect": "wolf",
+      "description": "+4 giáp · +12 HP · +5% né tránh"
+    },
+    {
+      "id": "crafted-venom-stalker",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Kẻ Săn Nọc",
+      "theme": "poison",
+      "tag": "poison",
+      "model": "leather",
+      "colors": [
+        "#7d9651",
+        "#26331f",
+        "#c8df79"
+      ],
+      "stats": {
+        "def": 3,
+        "poisonResistance": 0.25,
+        "dodge": 3,
+        "atk": -1
+      },
+      "visualEffect": "venom",
+      "description": "+3 giáp · +25% kháng độc · +3% né tránh · −1 ATK"
+    },
+    {
+      "id": "crafted-ashen-plate",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Tro Tàn",
+      "theme": "burn",
+      "tag": "burn",
+      "model": "plate",
+      "colors": [
+        "#9b5140",
+        "#38201f",
+        "#ffb45e"
+      ],
+      "stats": {
+        "def": 6,
+        "maxHp": 18,
+        "fireResistance": 0.3,
+        "dodge": -5
+      },
+      "visualEffect": "ember",
+      "description": "+6 giáp · +18 HP · +30% kháng lửa · −5% né tránh"
+    },
+    {
+      "id": "crafted-spore-mantle",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Áo Choàng Bào Tử",
+      "theme": "ward",
+      "tag": "ward",
+      "model": "mantle",
+      "colors": [
+        "#82925a",
+        "#293322",
+        "#d7e7a0"
+      ],
+      "stats": {
+        "def": 2,
+        "maxMana": 10,
+        "manaRegen": 1,
+        "poisonResistance": 0.15,
+        "atk": -1
+      },
+      "visualEffect": "spore",
+      "description": "+2 giáp · +10 MP · +1 hồi MP/lượt · +15% kháng độc · −1 ATK"
+    },
+    {
+      "id": "crafted-slime-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Áo Giáp Gel Ngưng Tụ",
+      "theme": "ward",
+      "tag": "ward",
+      "model": "scale",
+      "colors": [
+        "#68c7a0",
+        "#235d50",
+        "#b4ffe0"
+      ],
+      "stats": {
+        "def": 2,
+        "maxHp": 8,
+        "regen": 1
+      },
+      "visualEffect": "spore",
+      "description": "Áo Giáp Gel Ngưng Tụ · Rèn từ nguyên liệu riêng của slime"
+    },
+    {
+      "id": "crafted-goblin-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Áo Da Kẻ Trộm Cỏ",
+      "theme": "dodge",
+      "tag": "dodge",
+      "model": "leather",
+      "colors": [
+        "#78934a",
+        "#354323",
+        "#d4c27a"
+      ],
+      "stats": {
+        "def": 2,
+        "dodge": 6,
+        "goldPct": 0.08
+      },
+      "visualEffect": "wolf",
+      "description": "Áo Da Kẻ Trộm Cỏ · Rèn từ nguyên liệu riêng của goblin"
+    },
+    {
+      "id": "crafted-snake-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Vảy Xà Độc",
+      "theme": "poison",
+      "tag": "poison",
+      "model": "scale",
+      "colors": [
+        "#80a64d",
+        "#344d27",
+        "#d8ef83"
+      ],
+      "stats": {
+        "def": 3,
+        "poisonResistance": 0.18,
+        "dodge": 2
+      },
+      "visualEffect": "venom",
+      "description": "Giáp Vảy Xà Độc · Rèn từ nguyên liệu riêng của snake"
+    },
+    {
+      "id": "crafted-bee-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Phiến Ong Bắp Cày",
+      "theme": "crit",
+      "tag": "crit",
+      "model": "mail",
+      "colors": [
+        "#d5ae45",
+        "#59451f",
+        "#fff0a0"
+      ],
+      "stats": {
+        "def": 2,
+        "crit": 5,
+        "dodge": 3
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Phiến Ong Bắp Cày · Rèn từ nguyên liệu riêng của bee"
+    },
+    {
+      "id": "crafted-wolf-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Da Sói Xám",
+      "theme": "dodge",
+      "tag": "dodge",
+      "model": "coat",
+      "colors": [
+        "#777d86",
+        "#343a44",
+        "#d5dce5"
+      ],
+      "stats": {
+        "def": 3,
+        "maxHp": 10,
+        "dodge": 5
+      },
+      "visualEffect": "wolf",
+      "description": "Giáp Da Sói Xám · Rèn từ nguyên liệu riêng của wolf"
+    },
+    {
+      "id": "crafted-mushroom-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Áo Choàng Mũ Nấm Độc",
+      "theme": "poison",
+      "tag": "poison",
+      "model": "mantle",
+      "colors": [
+        "#a16a87",
+        "#452b48",
+        "#e5b4d0"
+      ],
+      "stats": {
+        "def": 2,
+        "maxMana": 8,
+        "manaRegen": 1,
+        "poisonResistance": 0.12
+      },
+      "visualEffect": "spore",
+      "description": "Áo Choàng Mũ Nấm Độc · Rèn từ nguyên liệu riêng của mushroom"
+    },
+    {
+      "id": "crafted-boar-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Nanh Lợn Rừng",
+      "theme": "tank",
+      "tag": "tank",
+      "model": "plate",
+      "colors": [
+        "#986d49",
+        "#483326",
+        "#e0b887"
+      ],
+      "stats": {
+        "def": 4,
+        "maxHp": 12,
+        "atk": 1
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Nanh Lợn Rừng · Rèn từ nguyên liệu riêng của boar"
+    },
+    {
+      "id": "crafted-treantKing-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Tâm Mộc Cổ Thụ",
+      "theme": "regen",
+      "tag": "regen",
+      "model": "plate",
+      "colors": [
+        "#5e8b4b",
+        "#233c2a",
+        "#c5e68b"
+      ],
+      "stats": {
+        "def": 5,
+        "maxHp": 20,
+        "regen": 2,
+        "poisonResistance": 0.1
+      },
+      "visualEffect": "spore",
+      "description": "Giáp Tâm Mộc Cổ Thụ · Rèn từ nguyên liệu riêng của treantKing"
+    },
+    {
+      "id": "crafted-scorpion-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Mai Bọ Cạp",
+      "theme": "poison",
+      "tag": "poison",
+      "model": "scale",
+      "colors": [
+        "#c08b45",
+        "#694522",
+        "#f2cb75"
+      ],
+      "stats": {
+        "def": 4,
+        "poisonResistance": 0.22,
+        "atk": 1
+      },
+      "visualEffect": "venom",
+      "description": "Giáp Mai Bọ Cạp · Rèn từ nguyên liệu riêng của scorpion"
+    },
+    {
+      "id": "crafted-vulture-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Áo Choàng Cánh Kền Kền",
+      "theme": "dodge",
+      "tag": "dodge",
+      "model": "mantle",
+      "colors": [
+        "#9a8664",
+        "#4a4034",
+        "#e5d5a9"
+      ],
+      "stats": {
+        "def": 2,
+        "dodge": 8,
+        "crit": 3
+      },
+      "visualEffect": "wolf",
+      "description": "Áo Choàng Cánh Kền Kền · Rèn từ nguyên liệu riêng của vulture"
+    },
+    {
+      "id": "crafted-skeleton-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Xương Cướp Cát",
+      "theme": "tank",
+      "tag": "tank",
+      "model": "mail",
+      "colors": [
+        "#c9bd9b",
+        "#625b4a",
+        "#fff0c8"
+      ],
+      "stats": {
+        "def": 4,
+        "maxHp": 10,
+        "damageReduction": 0.04
+      },
+      "visualEffect": "spore",
+      "description": "Giáp Xương Cướp Cát · Rèn từ nguyên liệu riêng của skeleton"
+    },
+    {
+      "id": "crafted-mummy-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Vải Liệm Sa Mạc",
+      "theme": "regen",
+      "tag": "regen",
+      "model": "robe",
+      "colors": [
+        "#c5a56f",
+        "#665034",
+        "#f4dba4"
+      ],
+      "stats": {
+        "def": 3,
+        "regen": 1,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Vải Liệm Sa Mạc · Rèn từ nguyên liệu riêng của mummy"
+    },
+    {
+      "id": "crafted-cactus-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Gai Xương Rồng",
+      "theme": "tank",
+      "tag": "tank",
+      "model": "plate",
+      "colors": [
+        "#6e9b58",
+        "#304c32",
+        "#c2df83"
+      ],
+      "stats": {
+        "def": 4,
+        "thorns": 2,
+        "maxHp": 8
+      },
+      "visualEffect": "spore",
+      "description": "Giáp Gai Xương Rồng · Rèn từ nguyên liệu riêng của cactus"
+    },
+    {
+      "id": "crafted-sandworm-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Vảy Sâu Cát",
+      "theme": "dodge",
+      "tag": "dodge",
+      "model": "scale",
+      "colors": [
+        "#bd8b4f",
+        "#64452e",
+        "#f1c47a"
+      ],
+      "stats": {
+        "def": 4,
+        "dodge": 3,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Vảy Sâu Cát · Rèn từ nguyên liệu riêng của sandworm"
+    },
+    {
+      "id": "crafted-pharaoh-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Hoàng Kim Bất Tử",
+      "theme": "ward",
+      "tag": "ward",
+      "model": "plate",
+      "colors": [
+        "#d0a64a",
+        "#60451f",
+        "#fff0a3"
+      ],
+      "stats": {
+        "def": 6,
+        "maxHp": 18,
+        "fireResistance": 0.2,
+        "damageReduction": 0.05
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Hoàng Kim Bất Tử · Rèn từ nguyên liệu riêng của pharaoh"
+    },
+    {
+      "id": "crafted-book-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Áo Giáp Trang Sách Sắc",
+      "theme": "crit",
+      "tag": "crit",
+      "model": "robe",
+      "colors": [
+        "#8a6ab4",
+        "#392b58",
+        "#d8c4ff"
+      ],
+      "stats": {
+        "def": 3,
+        "crit": 6,
+        "skillDamage": 0.05
+      },
+      "visualEffect": "spore",
+      "description": "Áo Giáp Trang Sách Sắc · Rèn từ nguyên liệu riêng của book"
+    },
+    {
+      "id": "crafted-inkblob-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Áo Choàng Mực Sống",
+      "theme": "ward",
+      "tag": "ward",
+      "model": "mantle",
+      "colors": [
+        "#514b82",
+        "#211e3e",
+        "#aaa5ff"
+      ],
+      "stats": {
+        "def": 3,
+        "maxMana": 12,
+        "manaRegen": 1,
+        "shadowDamage": 0.06
+      },
+      "visualEffect": "spore",
+      "description": "Áo Choàng Mực Sống · Rèn từ nguyên liệu riêng của inkblob"
+    },
+    {
+      "id": "crafted-wisp-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Tàn Lửa Nến",
+      "theme": "burn",
+      "tag": "burn",
+      "model": "robe",
+      "colors": [
+        "#d2a45a",
+        "#68452a",
+        "#fff0a0"
+      ],
+      "stats": {
+        "def": 3,
+        "fireDamage": 0.08,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Tàn Lửa Nến · Rèn từ nguyên liệu riêng của wisp"
+    },
+    {
+      "id": "crafted-ghost-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp U Linh Thủ Thư",
+      "theme": "dodge",
+      "tag": "dodge",
+      "model": "mantle",
+      "colors": [
+        "#8c8fb4",
+        "#3e405f",
+        "#d5dcff"
+      ],
+      "stats": {
+        "def": 2,
+        "dodge": 7,
+        "shadowDamage": 0.06
+      },
+      "visualEffect": "wolf",
+      "description": "Giáp U Linh Thủ Thư · Rèn từ nguyên liệu riêng của ghost"
+    },
+    {
+      "id": "crafted-gargoyle-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Đá Cánh Gác",
+      "theme": "tank",
+      "tag": "tank",
+      "model": "plate",
+      "colors": [
+        "#858b92",
+        "#3b4149",
+        "#d0d6dc"
+      ],
+      "stats": {
+        "def": 5,
+        "maxHp": 12,
+        "damageReduction": 0.04
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Đá Cánh Gác · Rèn từ nguyên liệu riêng của gargoyle"
+    },
+    {
+      "id": "crafted-armor-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "legend",
+      "name": "Giáp Rỗng Ám Ảnh",
+      "theme": "tank",
+      "tag": "tank",
+      "model": "plate",
+      "colors": [
+        "#626b78",
+        "#292f3a",
+        "#c1cbd8"
+      ],
+      "stats": {
+        "def": 6,
+        "maxHp": 10,
+        "critDamage": 0.08
+      },
+      "visualEffect": "wolf",
+      "description": "Giáp Rỗng Ám Ảnh · Rèn từ nguyên liệu riêng của armor"
+    },
+    {
+      "id": "crafted-archivist-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Ấn Thủ Thư Vô Diện",
+      "theme": "ward",
+      "tag": "ward",
+      "model": "robe",
+      "colors": [
+        "#8066b9",
+        "#33254e",
+        "#e1caff"
+      ],
+      "stats": {
+        "def": 5,
+        "maxMana": 18,
+        "manaRegen": 1.5,
+        "skillDamage": 0.1
+      },
+      "visualEffect": "spore",
+      "description": "Giáp Ấn Thủ Thư Vô Diện · Rèn từ nguyên liệu riêng của archivist"
+    },
+    {
+      "id": "crafted-imp-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Vảy Tiểu Quỷ",
+      "theme": "burn",
+      "tag": "burn",
+      "model": "leather",
+      "colors": [
+        "#a34e42",
+        "#512321",
+        "#ffb078"
+      ],
+      "stats": {
+        "def": 3,
+        "fireResistance": 0.15,
+        "atk": 1
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Vảy Tiểu Quỷ · Rèn từ nguyên liệu riêng của imp"
+    },
+    {
+      "id": "crafted-hellhound-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Nan Chó Địa Ngục",
+      "theme": "burn",
+      "tag": "burn",
+      "model": "scale",
+      "colors": [
+        "#a94735",
+        "#4d201d",
+        "#ff9b5a"
+      ],
+      "stats": {
+        "def": 4,
+        "atk": 1,
+        "dodge": 3,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Nan Chó Địa Ngục · Rèn từ nguyên liệu riêng của hellhound"
+    },
+    {
+      "id": "crafted-fireElemental-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Lõi Tinh Linh Lửa",
+      "theme": "burn",
+      "tag": "burn",
+      "model": "plate",
+      "colors": [
+        "#e16a35",
+        "#702c1e",
+        "#ffd27a"
+      ],
+      "stats": {
+        "def": 4,
+        "fireDamage": 0.1,
+        "fireResistance": 0.2,
+        "maxHp": 8
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Lõi Tinh Linh Lửa · Rèn từ nguyên liệu riêng của fireElemental"
+    },
+    {
+      "id": "crafted-boneKnight-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Cốt Kỵ Sĩ",
+      "theme": "leech",
+      "tag": "leech",
+      "model": "plate",
+      "colors": [
+        "#b9b09b",
+        "#504b42",
+        "#f3e5c3"
+      ],
+      "stats": {
+        "def": 5,
+        "lifeSteal": 0.05,
+        "maxHp": 10
+      },
+      "visualEffect": "wolf",
+      "description": "Giáp Cốt Kỵ Sĩ · Rèn từ nguyên liệu riêng của boneKnight"
+    },
+    {
+      "id": "crafted-demon-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Sừng Ác Quỷ",
+      "theme": "crit",
+      "tag": "crit",
+      "model": "plate",
+      "colors": [
+        "#9c3e45",
+        "#421b28",
+        "#ff9b83"
+      ],
+      "stats": {
+        "def": 4,
+        "atk": 2,
+        "fireResistance": 0.1
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Sừng Ác Quỷ · Rèn từ nguyên liệu riêng của demon"
+    },
+    {
+      "id": "crafted-lavaGolem-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Thạch Nham Dung Nham",
+      "theme": "tank",
+      "tag": "tank",
+      "model": "plate",
+      "colors": [
+        "#8d4a40",
+        "#3b2426",
+        "#ff9b52"
+      ],
+      "stats": {
+        "def": 7,
+        "maxHp": 16,
+        "fireResistance": 0.25,
+        "dodge": -2
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Thạch Nham Dung Nham · Rèn từ nguyên liệu riêng của lavaGolem"
+    },
+    {
+      "id": "crafted-demonLord-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "mythic",
+      "name": "Giáp Tâm Hỏa Malgrath",
+      "theme": "burn",
+      "tag": "burn",
+      "model": "plate",
+      "colors": [
+        "#b84b3b",
+        "#3f141b",
+        "#ffd18a"
+      ],
+      "stats": {
+        "def": 8,
+        "maxHp": 24,
+        "fireResistance": 0.3,
+        "fireDamage": 0.12
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Tâm Hỏa Malgrath · Rèn từ nguyên liệu riêng của demonLord"
+    },
+    {
+      "id": "crafted-mimic-armor",
+      "craftedOnly": true,
+      "slot": "armor",
+      "rarity": "rare",
+      "name": "Giáp Hàm Rương Ma",
+      "theme": "crit",
+      "tag": "crit",
+      "model": "mail",
+      "colors": [
+        "#9c7547",
+        "#49301f",
+        "#e8c27b"
+      ],
+      "stats": {
+        "def": 3,
+        "crit": 4,
+        "goldPct": 0.1
+      },
+      "visualEffect": "ember",
+      "description": "Giáp Hàm Rương Ma · Rèn từ nguyên liệu riêng của mimic"
+    }
+  ],
+  "totems": [
+    {
+      "name": "Tim Sói Trăng",
+      "tag": "leech",
+      "pros": [
+        "Hút máu +8%"
+      ],
+      "con": "Nhận thêm 8% sát thương.",
+      "stats": {
+        "leech": 0.08,
+        "taken": 0.08
+      },
+      "id": "totem-01",
+      "sprite": "totem",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "rarity": "rare"
+    },
+    {
+      "name": "Hạt Mầm Bất Diệt",
+      "tag": "regen",
+      "pros": [
+        "Hồi 1 HP mỗi lượt"
+      ],
+      "con": "Giảm 1 ATK.",
+      "stats": {
+        "regen": 1,
+        "atk": -1
+      },
+      "id": "totem-02",
+      "sprite": "totem",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "rarity": "rare"
+    },
+    {
+      "name": "Mai Rùa Cổ",
+      "tag": "tank",
+      "pros": [
+        "+3 giáp"
+      ],
+      "con": "−10% né tránh.",
+      "stats": {
+        "def": 3,
+        "dodge": -10
+      },
+      "id": "totem-03",
+      "sprite": "totem",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "rarity": "rare"
+    },
+    {
+      "name": "Mắt Bão",
+      "tag": "crit",
+      "pros": [
+        "+12% chí mạng"
+      ],
+      "con": "−2 giáp.",
+      "stats": {
+        "crit": 12,
+        "def": -2
+      },
+      "id": "totem-04",
+      "sprite": "totem",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "rarity": "rare"
+    },
+    {
+      "name": "Nanh Độc",
+      "tag": "poison",
+      "pros": [
+        "Đòn đánh có 20% gây độc"
+      ],
+      "con": "−10% máu tối đa.",
+      "stats": {
+        "poisonChance": 0.2,
+        "maxHpPct": -0.1
+      },
+      "id": "totem-05",
+      "sprite": "totem",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "rarity": "rare"
+    },
+    {
+      "name": "Than Tim Quỷ",
+      "tag": "burn",
+      "pros": [
+        "+3 ATK"
+      ],
+      "con": "Mất 1 HP sau mỗi 5 lượt.",
+      "stats": {
+        "atk": 3,
+        "selfBurn": 5
+      },
+      "id": "totem-06",
+      "sprite": "totem",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "rarity": "rare"
+    },
+    {
+      "name": "Gương Băng",
+      "tag": "frost",
+      "pros": [
+        "Kỹ năng đóng băng lâu hơn 1 lượt"
+      ],
+      "con": "−15% vàng nhặt được.",
+      "stats": {
+        "freeze": 1,
+        "goldPct": -0.15
+      },
+      "id": "totem-07",
+      "sprite": "totem",
+      "colors": [
+        "#92d9ff",
+        "#416baf",
+        "#e8fbff"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Đồng Xu Tham Lam",
+      "tag": "gold",
+      "pros": [
+        "+35% vàng từ mọi nguồn"
+      ],
+      "con": "Quái vật có thêm 1 ATK.",
+      "stats": {
+        "goldPct": 0.35,
+        "enemyAtk": 1
+      },
+      "id": "totem-08",
+      "sprite": "totem",
+      "colors": [
+        "#f1d466",
+        "#96702a",
+        "#fff1a1"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Lông Quạ Đêm",
+      "tag": "dodge",
+      "pros": [
+        "+15% né tránh"
+      ],
+      "con": "−3 HP tối đa.",
+      "stats": {
+        "dodge": 15,
+        "maxHp": -3
+      },
+      "id": "totem-09",
+      "sprite": "totem",
+      "colors": [
+        "#ba8bf4",
+        "#4b326f",
+        "#ece0ff"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Bánh Răng Thời Gian",
+      "tag": "echo",
+      "pros": [
+        "Hồi chiêu kỹ năng nhanh hơn 1"
+      ],
+      "con": "−15% sát thương kỹ năng.",
+      "stats": {
+        "cd": 1,
+        "skillDamage": -0.15
+      },
+      "id": "totem-10",
+      "sprite": "totem",
+      "colors": [
+        "#ef77cb",
+        "#753e84",
+        "#ffe4fa"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Chuông Choáng",
+      "tag": "stagger",
+      "pros": [
+        "+20% làm choáng"
+      ],
+      "con": "−1 ATK.",
+      "stats": {
+        "stagger": 0.2,
+        "atk": -1
+      },
+      "id": "totem-11",
+      "sprite": "totem",
+      "colors": [
+        "#e29b61",
+        "#774733",
+        "#ffe0a2"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Giọt Sương Tiên",
+      "tag": "ward",
+      "pros": [
+        "Suối tiên hồi thêm 25% HP"
+      ],
+      "con": "Giá cửa hàng tăng 20%.",
+      "stats": {
+        "spring": 0.25,
+        "shop": 0.2
+      },
+      "id": "totem-12",
+      "sprite": "totem",
+      "colors": [
+        "#75dbc4",
+        "#276765",
+        "#d6fff5"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Mặt Nạ Thợ Săn",
+      "tag": "crit",
+      "pros": [
+        "+2 ATK khi ở trên 75% HP"
+      ],
+      "con": "−5% né tránh.",
+      "stats": {
+        "highHpAtk": 2,
+        "dodge": -5
+      },
+      "id": "totem-13",
+      "sprite": "totem",
+      "colors": [
+        "#e34d56",
+        "#741d34",
+        "#ffb36b"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Xương Cá Voi",
+      "tag": "tank",
+      "pros": [
+        "Khiên đầu tầng +8"
+      ],
+      "con": "−2 ATK.",
+      "stats": {
+        "floorShield": 8,
+        "atk": -2
+      },
+      "id": "totem-14",
+      "sprite": "totem",
+      "colors": [
+        "#79cf64",
+        "#28583b",
+        "#d0f18a"
+      ],
+      "rarity": "legend"
+    },
+    {
+      "name": "Con Mắt Slime",
+      "tag": "leech",
+      "pros": [
+        "Hút 3 HP khi tiêu diệt quái"
+      ],
+      "con": "Nhặt ít hơn 20% vàng.",
+      "stats": {
+        "killHeal": 3,
+        "goldPct": -0.2
+      },
+      "id": "totem-15",
+      "sprite": "totem",
+      "colors": [
+        "#a6b0bd",
+        "#4d586b",
+        "#f0d47a"
+      ],
+      "rarity": "mythic"
+    },
+    {
+      "name": "Hạt Hư Không",
+      "tag": "echo",
+      "pros": [
+        "Dùng kỹ năng hồi 1 HP"
+      ],
+      "con": "Quái vật di chuyển nhanh hơn.",
+      "stats": {
+        "skillHeal": 1,
+        "enemyFast": true
+      },
+      "id": "totem-16",
+      "sprite": "totem",
+      "colors": [
+        "#7ad7ed",
+        "#315e9c",
+        "#e7f8ff"
+      ],
+      "rarity": "mythic"
+    },
+    {
+      "name": "Bùa Đôi",
+      "tag": "regen",
+      "pros": [
+        "+2 ATK, +2 giáp"
+      ],
+      "con": "Mỗi đòn đánh mất 1 HP.",
+      "stats": {
+        "atk": 2,
+        "def": 2,
+        "attackCostHp": 1
+      },
+      "id": "totem-17",
+      "sprite": "totem",
+      "colors": [
+        "#a8e260",
+        "#456426",
+        "#e9c45d"
+      ],
+      "rarity": "mythic"
+    },
+    {
+      "name": "Tàn Tích Thần Mặt Trời",
+      "tag": "ward",
+      "pros": [
+        "+20% sát thương lên boss"
+      ],
+      "con": "Mọi giá phải trả ở tượng thần tăng gấp đôi.",
+      "stats": {
+        "bossDamage": 0.2,
+        "godCost": 2
+      },
+      "id": "totem-18",
+      "sprite": "totem",
+      "colors": [
+        "#ff8745",
+        "#8d382d",
+        "#ffd56d"
+      ],
+      "rarity": "mythic"
+    }
+  ],
+  "loot_tables": {
+    "monster": {
+      "chance": 0.14,
+      "rarity": "depth",
+      "allowTotem": false
+    },
+    "boss": {
+      "chance": 1,
+      "rarity": "boss-depth",
+      "allowTotem": true
+    },
+    "chest": {
+      "chance": 0.55,
+      "rarity": "depth",
+      "allowTotem": false
+    },
+    "rareChest": {
+      "chance": 1,
+      "rarity": "rare-depth",
+      "allowTotem": true
+    },
+    "lockedChest": {
+      "chance": 1,
+      "rarity": "depth",
+      "allowTotem": false
+    },
+    "specialChest": {
+      "chance": 1,
+      "rarity": "boss-depth",
+      "allowTotem": true
+    },
+    "hiddenChest": {
+      "chance": 0.75,
+      "rarity": "rare-depth",
+      "allowTotem": false
+    }
+  },
+  "blueprints": [
+    {
+      "monsterId": "slime",
+      "materialId": "slimeGel",
+      "name": "Áo Giáp Gel Ngưng Tụ",
+      "requiredDepth": 1,
+      "model": "scale",
+      "colors": [
+        "#68c7a0",
+        "#235d50",
+        "#b4ffe0"
+      ],
+      "theme": "ward",
+      "stats": {
+        "def": 2,
+        "maxHp": 8,
+        "regen": 1
+      },
+      "visualEffect": "spore",
+      "materialQty": 4,
+      "id": "crafted-slime-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "goblin",
+      "materialId": "goblinToken",
+      "name": "Áo Da Kẻ Trộm Cỏ",
+      "requiredDepth": 1,
+      "model": "leather",
+      "colors": [
+        "#78934a",
+        "#354323",
+        "#d4c27a"
+      ],
+      "theme": "dodge",
+      "stats": {
+        "def": 2,
+        "dodge": 6,
+        "goldPct": 0.08
+      },
+      "visualEffect": "wolf",
+      "materialQty": 4,
+      "id": "crafted-goblin-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "snake",
+      "materialId": "snakeScale",
+      "name": "Giáp Vảy Xà Độc",
+      "requiredDepth": 2,
+      "model": "scale",
+      "colors": [
+        "#80a64d",
+        "#344d27",
+        "#d8ef83"
+      ],
+      "theme": "poison",
+      "stats": {
+        "def": 3,
+        "poisonResistance": 0.18,
+        "dodge": 2
+      },
+      "visualEffect": "venom",
+      "materialQty": 4,
+      "id": "crafted-snake-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "bee",
+      "materialId": "waspCarapace",
+      "name": "Giáp Phiến Ong Bắp Cày",
+      "requiredDepth": 2,
+      "model": "mail",
+      "colors": [
+        "#d5ae45",
+        "#59451f",
+        "#fff0a0"
+      ],
+      "theme": "crit",
+      "stats": {
+        "def": 2,
+        "crit": 5,
+        "dodge": 3
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-bee-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "wolf",
+      "materialId": "wolfPelt",
+      "name": "Giáp Da Sói Xám",
+      "requiredDepth": 2,
+      "model": "coat",
+      "colors": [
+        "#777d86",
+        "#343a44",
+        "#d5dce5"
+      ],
+      "theme": "dodge",
+      "stats": {
+        "def": 3,
+        "maxHp": 10,
+        "dodge": 5
+      },
+      "visualEffect": "wolf",
+      "materialQty": 4,
+      "id": "crafted-wolf-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "mushroom",
+      "materialId": "toxicCap",
+      "name": "Áo Choàng Mũ Nấm Độc",
+      "requiredDepth": 3,
+      "model": "mantle",
+      "colors": [
+        "#a16a87",
+        "#452b48",
+        "#e5b4d0"
+      ],
+      "theme": "poison",
+      "stats": {
+        "def": 2,
+        "maxMana": 8,
+        "manaRegen": 1,
+        "poisonResistance": 0.12
+      },
+      "visualEffect": "spore",
+      "materialQty": 4,
+      "id": "crafted-mushroom-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "boar",
+      "materialId": "boarPlate",
+      "name": "Giáp Nanh Lợn Rừng",
+      "requiredDepth": 3,
+      "model": "plate",
+      "colors": [
+        "#986d49",
+        "#483326",
+        "#e0b887"
+      ],
+      "theme": "tank",
+      "stats": {
+        "def": 4,
+        "maxHp": 12,
+        "atk": 1
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-boar-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "treantKing",
+      "materialId": "treantHeartwood",
+      "name": "Giáp Tâm Mộc Cổ Thụ",
+      "requiredDepth": 4,
+      "model": "plate",
+      "colors": [
+        "#5e8b4b",
+        "#233c2a",
+        "#c5e68b"
+      ],
+      "theme": "regen",
+      "stats": {
+        "def": 5,
+        "maxHp": 20,
+        "regen": 2,
+        "poisonResistance": 0.1
+      },
+      "visualEffect": "spore",
+      "materialQty": 1,
+      "id": "crafted-treantKing-armor",
+      "rarity": "rare"
+    },
+    {
+      "monsterId": "scorpion",
+      "materialId": "scorpionShell",
+      "name": "Giáp Mai Bọ Cạp",
+      "requiredDepth": 5,
+      "model": "scale",
+      "colors": [
+        "#c08b45",
+        "#694522",
+        "#f2cb75"
+      ],
+      "theme": "poison",
+      "stats": {
+        "def": 4,
+        "poisonResistance": 0.22,
+        "atk": 1
+      },
+      "visualEffect": "venom",
+      "materialQty": 4,
+      "id": "crafted-scorpion-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "vulture",
+      "materialId": "vultureFeather",
+      "name": "Áo Choàng Cánh Kền Kền",
+      "requiredDepth": 5,
+      "model": "mantle",
+      "colors": [
+        "#9a8664",
+        "#4a4034",
+        "#e5d5a9"
+      ],
+      "theme": "dodge",
+      "stats": {
+        "def": 2,
+        "dodge": 8,
+        "crit": 3
+      },
+      "visualEffect": "wolf",
+      "materialQty": 4,
+      "id": "crafted-vulture-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "skeleton",
+      "materialId": "sunBone",
+      "name": "Giáp Xương Cướp Cát",
+      "requiredDepth": 6,
+      "model": "mail",
+      "colors": [
+        "#c9bd9b",
+        "#625b4a",
+        "#fff0c8"
+      ],
+      "theme": "tank",
+      "stats": {
+        "def": 4,
+        "maxHp": 10,
+        "damageReduction": 0.04
+      },
+      "visualEffect": "spore",
+      "materialQty": 4,
+      "id": "crafted-skeleton-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "mummy",
+      "materialId": "mummyLinen",
+      "name": "Giáp Vải Liệm Sa Mạc",
+      "requiredDepth": 6,
+      "model": "robe",
+      "colors": [
+        "#c5a56f",
+        "#665034",
+        "#f4dba4"
+      ],
+      "theme": "regen",
+      "stats": {
+        "def": 3,
+        "regen": 1,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-mummy-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "cactus",
+      "materialId": "cactusThorn",
+      "name": "Giáp Gai Xương Rồng",
+      "requiredDepth": 7,
+      "model": "plate",
+      "colors": [
+        "#6e9b58",
+        "#304c32",
+        "#c2df83"
+      ],
+      "theme": "tank",
+      "stats": {
+        "def": 4,
+        "thorns": 2,
+        "maxHp": 8
+      },
+      "visualEffect": "spore",
+      "materialQty": 4,
+      "id": "crafted-cactus-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "sandworm",
+      "materialId": "sandScale",
+      "name": "Giáp Vảy Sâu Cát",
+      "requiredDepth": 7,
+      "model": "scale",
+      "colors": [
+        "#bd8b4f",
+        "#64452e",
+        "#f1c47a"
+      ],
+      "theme": "dodge",
+      "stats": {
+        "def": 4,
+        "dodge": 3,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-sandworm-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "pharaoh",
+      "materialId": "pharaohSigil",
+      "name": "Giáp Hoàng Kim Bất Tử",
+      "requiredDepth": 8,
+      "model": "plate",
+      "colors": [
+        "#d0a64a",
+        "#60451f",
+        "#fff0a3"
+      ],
+      "theme": "ward",
+      "stats": {
+        "def": 6,
+        "maxHp": 18,
+        "fireResistance": 0.2,
+        "damageReduction": 0.05
+      },
+      "visualEffect": "ember",
+      "materialQty": 1,
+      "id": "crafted-pharaoh-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "book",
+      "materialId": "razorPage",
+      "name": "Áo Giáp Trang Sách Sắc",
+      "requiredDepth": 9,
+      "model": "robe",
+      "colors": [
+        "#8a6ab4",
+        "#392b58",
+        "#d8c4ff"
+      ],
+      "theme": "crit",
+      "stats": {
+        "def": 3,
+        "crit": 6,
+        "skillDamage": 0.05
+      },
+      "visualEffect": "spore",
+      "materialQty": 4,
+      "id": "crafted-book-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "inkblob",
+      "materialId": "livingInk",
+      "name": "Áo Choàng Mực Sống",
+      "requiredDepth": 9,
+      "model": "mantle",
+      "colors": [
+        "#514b82",
+        "#211e3e",
+        "#aaa5ff"
+      ],
+      "theme": "ward",
+      "stats": {
+        "def": 3,
+        "maxMana": 12,
+        "manaRegen": 1,
+        "shadowDamage": 0.06
+      },
+      "visualEffect": "spore",
+      "materialQty": 4,
+      "id": "crafted-inkblob-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "wisp",
+      "materialId": "candleWick",
+      "name": "Giáp Tàn Lửa Nến",
+      "requiredDepth": 10,
+      "model": "robe",
+      "colors": [
+        "#d2a45a",
+        "#68452a",
+        "#fff0a0"
+      ],
+      "theme": "burn",
+      "stats": {
+        "def": 3,
+        "fireDamage": 0.08,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-wisp-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "ghost",
+      "materialId": "wraithDust",
+      "name": "Giáp U Linh Thủ Thư",
+      "requiredDepth": 10,
+      "model": "mantle",
+      "colors": [
+        "#8c8fb4",
+        "#3e405f",
+        "#d5dcff"
+      ],
+      "theme": "dodge",
+      "stats": {
+        "def": 2,
+        "dodge": 7,
+        "shadowDamage": 0.06
+      },
+      "visualEffect": "wolf",
+      "materialQty": 4,
+      "id": "crafted-ghost-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "gargoyle",
+      "materialId": "gargoyleShard",
+      "name": "Giáp Đá Cánh Gác",
+      "requiredDepth": 11,
+      "model": "plate",
+      "colors": [
+        "#858b92",
+        "#3b4149",
+        "#d0d6dc"
+      ],
+      "theme": "tank",
+      "stats": {
+        "def": 5,
+        "maxHp": 12,
+        "damageReduction": 0.04
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-gargoyle-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "armor",
+      "materialId": "hauntedPlate",
+      "name": "Giáp Rỗng Ám Ảnh",
+      "requiredDepth": 11,
+      "model": "plate",
+      "colors": [
+        "#626b78",
+        "#292f3a",
+        "#c1cbd8"
+      ],
+      "theme": "tank",
+      "stats": {
+        "def": 6,
+        "maxHp": 10,
+        "critDamage": 0.08
+      },
+      "visualEffect": "wolf",
+      "materialQty": 4,
+      "id": "crafted-armor-armor",
+      "rarity": "legend"
+    },
+    {
+      "monsterId": "archivist",
+      "materialId": "archivistSeal",
+      "name": "Giáp Ấn Thủ Thư Vô Diện",
+      "requiredDepth": 12,
+      "model": "robe",
+      "colors": [
+        "#8066b9",
+        "#33254e",
+        "#e1caff"
+      ],
+      "theme": "ward",
+      "stats": {
+        "def": 5,
+        "maxMana": 18,
+        "manaRegen": 1.5,
+        "skillDamage": 0.1
+      },
+      "visualEffect": "spore",
+      "materialQty": 1,
+      "id": "crafted-archivist-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "imp",
+      "materialId": "impEmber",
+      "name": "Giáp Vảy Tiểu Quỷ",
+      "requiredDepth": 13,
+      "model": "leather",
+      "colors": [
+        "#a34e42",
+        "#512321",
+        "#ffb078"
+      ],
+      "theme": "burn",
+      "stats": {
+        "def": 3,
+        "fireResistance": 0.15,
+        "atk": 1
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-imp-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "hellhound",
+      "materialId": "hellhoundFang",
+      "name": "Giáp Nan Chó Địa Ngục",
+      "requiredDepth": 13,
+      "model": "scale",
+      "colors": [
+        "#a94735",
+        "#4d201d",
+        "#ff9b5a"
+      ],
+      "theme": "burn",
+      "stats": {
+        "def": 4,
+        "atk": 1,
+        "dodge": 3,
+        "fireResistance": 0.12
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-hellhound-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "fireElemental",
+      "materialId": "emberCore",
+      "name": "Giáp Lõi Tinh Linh Lửa",
+      "requiredDepth": 14,
+      "model": "plate",
+      "colors": [
+        "#e16a35",
+        "#702c1e",
+        "#ffd27a"
+      ],
+      "theme": "burn",
+      "stats": {
+        "def": 4,
+        "fireDamage": 0.1,
+        "fireResistance": 0.2,
+        "maxHp": 8
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-fireElemental-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "boneKnight",
+      "materialId": "knightBone",
+      "name": "Giáp Cốt Kỵ Sĩ",
+      "requiredDepth": 14,
+      "model": "plate",
+      "colors": [
+        "#b9b09b",
+        "#504b42",
+        "#f3e5c3"
+      ],
+      "theme": "leech",
+      "stats": {
+        "def": 5,
+        "lifeSteal": 0.05,
+        "maxHp": 10
+      },
+      "visualEffect": "wolf",
+      "materialQty": 4,
+      "id": "crafted-boneKnight-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "demon",
+      "materialId": "demonHorn",
+      "name": "Giáp Sừng Ác Quỷ",
+      "requiredDepth": 15,
+      "model": "plate",
+      "colors": [
+        "#9c3e45",
+        "#421b28",
+        "#ff9b83"
+      ],
+      "theme": "crit",
+      "stats": {
+        "def": 4,
+        "atk": 2,
+        "fireResistance": 0.1
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-demon-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "lavaGolem",
+      "materialId": "lavaCore",
+      "name": "Giáp Thạch Nham Dung Nham",
+      "requiredDepth": 15,
+      "model": "plate",
+      "colors": [
+        "#8d4a40",
+        "#3b2426",
+        "#ff9b52"
+      ],
+      "theme": "tank",
+      "stats": {
+        "def": 7,
+        "maxHp": 16,
+        "fireResistance": 0.25,
+        "dodge": -2
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-lavaGolem-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "demonLord",
+      "materialId": "malgrathHeart",
+      "name": "Giáp Tâm Hỏa Malgrath",
+      "requiredDepth": 16,
+      "model": "plate",
+      "colors": [
+        "#b84b3b",
+        "#3f141b",
+        "#ffd18a"
+      ],
+      "theme": "burn",
+      "stats": {
+        "def": 8,
+        "maxHp": 24,
+        "fireResistance": 0.3,
+        "fireDamage": 0.12
+      },
+      "visualEffect": "ember",
+      "materialQty": 1,
+      "id": "crafted-demonLord-armor",
+      "rarity": "mythic"
+    },
+    {
+      "monsterId": "mimic",
+      "materialId": "mimicFang",
+      "name": "Giáp Hàm Rương Ma",
+      "requiredDepth": 1,
+      "model": "mail",
+      "colors": [
+        "#9c7547",
+        "#49301f",
+        "#e8c27b"
+      ],
+      "theme": "crit",
+      "stats": {
+        "def": 3,
+        "crit": 4,
+        "goldPct": 0.1
+      },
+      "visualEffect": "ember",
+      "materialQty": 4,
+      "id": "crafted-mimic-armor",
+      "rarity": "rare"
+    }
+  ]
+}
