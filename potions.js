@@ -12,7 +12,9 @@ const POTION_LOOKS = [
   { name: "tím", color: ["#9d5fd0", "#43245f", "#e6c8ff"] },
   { name: "nâu", color: ["#9a6a42", "#48301c", "#e0bc94"] },
   { name: "bạc", color: ["#bfc6cc", "#59626a", "#ffffff"] },
-  { name: "đen", color: ["#4a4650", "#201e24", "#a8a0b4"] }
+  { name: "đen", color: ["#4a4650", "#201e24", "#a8a0b4"] },
+  { name: "băng lam", color: ["#8ce8ff", "#28658b", "#efffff"] },
+  { name: "tím nhạt", color: ["#d9d5ff", "#6254a0", "#ffffff"] }
 ];
 const THROW_BY_DEFAULT = new Set(["poison", "fire", "stun", "smoke"]);
 const THROW_RANGE = 5;
@@ -79,9 +81,16 @@ function drinkPotion(item, wasUnknown) {
       hero.reviveCharge = true;
       return "Thánh lực sẽ hồi sinh bạn một lần nếu gục ngã.";
     case "antidote":
-      if (!wasUnknown && !hero.poison) return refuse("Bạn không bị nhiễm độc.");
       hero.poison = 0;
-      return "Vị đắng dịu xuống, độc tố bị trung hòa.";
+      hero.poisonImmuneTurns = Math.max(hero.poisonImmuneTurns || 0, 9);
+      return "Độc tố bị trung hòa. Một lớp kháng độc tạm thời bảo vệ bạn.";
+    case "freeze":
+      hero.freeze = Math.max(hero.freeze || 0, 2);
+      return "Hơi lạnh đóng băng cơ thể bạn trong chốc lát!";
+    case "flight":
+      hero.flyTurns = Math.max(hero.flyTurns || 0, Math.ceil(item.magnitude));
+      RPGCombatAnimation.emit("flight", hero.x, hero.y, "#d9d5ff", 12, { duration: 720 });
+      return "Bạn được nâng khỏi mặt đất, có thể bay qua vực sâu!";
     case "purge":
       if (!wasUnknown && !hero.poison && !hero.burn && !hero.blind && !hero.stickyTurns) return refuse("Không có hiệu ứng bất lợi cần tẩy uế.");
       hero.poison = hero.burn = hero.blind = hero.stickyTurns = 0;
@@ -129,6 +138,25 @@ function shatterPotion(item, target) {
   const finish = targets => { for (const enemy of targets) if (enemy.hp <= 0) killMonster(enemy); };
   const nothing = { identified: false, message: "Bình vỡ tan. Dung dịch chảy ra nhưng không thấy gì xảy ra." };
   switch (item.type) {
+    case "freeze": {
+      let cooled = 0;
+      for (let y = target.y - 1; y <= target.y + 1; y++) for (let x = target.x - 1; x <= target.x + 1; x++) {
+        const key = `${x},${y}`;
+        if (currentFloor.fireWallTiles?.[key]) { delete currentFloor.fireWallTiles[key]; cooled++; }
+        if (currentFloor.fireTiles?.[key]) { delete currentFloor.fireTiles[key]; delete currentFloor.fireTerrain[key]; cooled++; }
+        for (const enemy of currentFloor.enemies.filter(entry => entry.x === x && entry.y === y)) enemy.freeze = Math.max(enemy.freeze || 0, 2);
+      }
+      RPGCombatAnimation.emit("frost-burst", target.x, target.y, "#8ce8ff", 16, { duration: 680 });
+      return { identified: true, message: cooled ? "Băng giá lan rộng, dập tắt một phần bức tường lửa!" : "Bình vỡ, luồng băng giá đóng băng khu vực xung quanh." };
+    }
+    case "flight":
+      if (distance(hero, target) <= 1) {
+        hero.flyTurns = Math.max(hero.flyTurns || 0, Math.ceil(item.magnitude));
+        RPGCombatAnimation.emit("flight", hero.x, hero.y, "#d9d5ff", 12, { duration: 720 });
+        return { identified: true, message: "Luồng khí nâng bạn lên khỏi mặt đất. Bạn có thể bay qua vực sâu!" };
+      }
+      RPGCombatAnimation.emit("flight", target.x, target.y, "#d9d5ff", 10, { duration: 650 });
+      return { identified: true, message: "Luồng gió xoáy tan đi trước khi có thể nâng bạn lên." };
     case "fire": {
       const targets = around(1);
       for (const enemy of targets) { enemy.burn = Math.max(enemy.burn || 0, Math.min(6, Math.ceil(item.magnitude))); hurt(enemy, item.magnitude * 1.6); }
