@@ -3749,6 +3749,8 @@ function drawCombatTargetPreview() {
   if (!hero || !currentFloor) return;
   const ctx = ui.ctx;
   const isSkill = combatPreview?.type === "skill";
+  const aimSkillId = skillAim ? classById(hero.classId).skills[skillAim.index]?.id : null;
+  const showExecuteAimArea = aimSkillId === "execute";
   const aimedTiles = skillAim ? skillAimTiles(skillAim.index) : [];
   const tiles = skillAim
     ? (aimedTiles.length ? aimedTiles : skillAimFallbackTiles(skillAim.index))
@@ -3759,7 +3761,7 @@ function drawCombatTargetPreview() {
   if (!tiles.length) return;
   ctx.save();
   for (const tile of tiles) {
-    if (isWall(tile.x, tile.y) || (!revealMap && !isVisible(tile.x, tile.y))) continue;
+    if (isWall(tile.x, tile.y) || (!revealMap && !isVisible(tile.x, tile.y) && !showExecuteAimArea)) continue;
     const enemy = currentFloor.enemies.some(candidate => candidate.x === tile.x && candidate.y === tile.y);
     const px = tile.x * TILE, py = tile.y * TILE;
     ctx.fillStyle = enemy ? "rgba(255, 91, 74, 0.30)" : "rgba(105, 190, 235, 0.20)";
