@@ -47,7 +47,7 @@ function openConsumableWindow(itemId, fromInventory = false) {
   openItemWindow({
     model: itemModel(item, 3),
     title: consumableDisplayName(item),
-    subtitle: `Số lượng: ${item.count}`,
+    subtitle: item.type === "blackKey" ? `Số lượng: ${item.count} · Còn ${item.usesRemaining || 3}/3 lượt` : `Số lượng: ${item.count}`,
     description: consumableDisplayDescription(item),
     actions
   });
