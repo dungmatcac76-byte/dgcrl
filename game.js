@@ -566,7 +566,7 @@ function treeStat(stat) {
 
 function randomUsableItem(rarity = null) {
   const excluded = new Set(["rawMeat", "silverKey", "goldKey", "blackKey"]);
-  let candidates = USABLE_ITEMS.filter(item => !excluded.has(item.type) && (!rarity || item.rarity === rarity));
+  let candidates = USABLE_ITEMS.filter(item => !excluded.has(item.type) && (!rarity || !isPotion(item) || item.rarity === rarity));
   if (!candidates.length) candidates = USABLE_ITEMS.filter(item => !excluded.has(item.type));
   return candidates[Math.floor(Math.random() * candidates.length)];
 }
