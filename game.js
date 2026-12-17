@@ -729,7 +729,12 @@ function effectiveCrit() {
 }
 
 function effectiveDodge() {
-  return calculateCharacterStat("dodge", hero.dodge) + (hero.invisible > 0 ? skillComboValue("vanish", "dodgeBonus") : 0);
+  // Dodge is a shared defensive baseline for every class, but never becomes a
+  // substitute for positioning or defensive skills.
+  return Math.max(0, Math.min(60,
+    calculateCharacterStat("dodge", hero.dodge) +
+    (hero.invisible > 0 ? skillComboValue("vanish", "dodgeBonus") : 0)
+  ));
 }
 
 function effectiveMaxHp() {
@@ -1649,6 +1654,8 @@ function createMonster(id, x, y, options = {}) {
       "summon", "summonEvery", "slamEvery", "rangedEvery", "teleportEvery", "blindDamage", "burnDamage", "enrage", "howl", "deathBurst", "deathPoison", "sticky"]
       .filter(key => template[key] !== undefined)
       .map(key => [key, template[key]])),
+    // Bosses and mini-bosses are deliberately exempt from the dodge layer.
+    dodge: boss || miniBoss ? 0 : Math.max(0, Math.min(50, template.dodge || 0)),
     fast: Boolean(template.fast || gearStat("enemyFast")),
     ...(boss || miniBoss ? { ranged: 0, rangedEvery: undefined, summonEvery: template.summonEvery ? template.summonEvery + (miniBoss ? 3 : 2) : undefined } : {}),
     effects: { poison: template.poison || 0, burn: template.burn || 0, blind: template.blind || 0 }
@@ -3322,6 +3329,22 @@ function damageHero(amount, source = "quái vật", options = {}) {
   return true;
 }
 
+function monsterDodgeChance(enemy) {
+  if (!enemy || enemy.boss || enemy.miniBoss || enemy.stun > 0 || enemy.freeze > 0) return 0;
+  let chance = enemy.dodge || 0;
+  // Snakes need open ground to coil and slip away; tight passages remove most
+  // of their evasion instead of letting them phase through solid walls.
+  if (enemy.id === "snake") {
+    const blocked = DIRECTIONS.reduce((count, direction) =>
+      count + (isWall(enemy.x + direction.x, enemy.y + direction.y) ? 1 : 0), 0);
+    if (blocked >= 2) chance *= 0.12;
+    else if (blocked === 1) chance *= 0.55;
+  }
+  // Flying and phase-shifting creatures retain their identity, but control
+  // effects and confined terrain remain reliable counters.
+  return Math.max(0, Math.min(50, chance));
+}
+
 function attackMonster(enemy, multiplier = 1, options = {}) {
   if (!enemy || !currentFloor.enemies.includes(enemy)) return false;
   const skillId = options.skill && hero.activeSkillIndex >= 0
@@ -3354,8 +3377,12 @@ function attackMonster(enemy, multiplier = 1, options = {}) {
     setMessage("Bị mù, bạn đánh trượt mục tiêu.");
     return true;
   }
-  if (enemy.dodge && Math.random() * 100 < enemy.dodge) {
-    setMessage(`${enemy.name} né được đòn đánh của bạn.`);
+  const dodgeChance = monsterDodgeChance(enemy);
+  const accuracyBonus = (options.skill ? 12 : 0) +
+    (options.ranged ? 6 : 0) +
+    (hero.classId === "archer" ? 5 : 0);
+  if (dodgeChance > 0 && Math.random() * 100 < Math.max(0, dodgeChance - accuracyBonus)) {
+    setMessage(`${enemy.name} né được đòn đánh! ${enemy.id === "snake" ? "Hãy ép nó vào hành lang hẹp hoặc khống chế trước khi ra đòn." : "Kỹ năng và hiệu ứng khống chế giúp giảm khả năng né."}`);
     return true;
   }
   hero.hidden = false;
