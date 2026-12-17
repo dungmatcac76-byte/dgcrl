@@ -1693,3 +1693,147 @@ body.in-run .hero-card { margin-top: 2px; }
     font-size: 7px;
   }
 }
+
+
+/* Combat hand: seven compact cards in one horizontal row; consumables are only 3/4/5. */
+@media (min-width: 761px) {
+  body.in-run .skill-buttons.card-hand {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    margin: 7px 0 5px;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button {
+    min-width: 0;
+    min-height: 66px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 5px 3px 12px;
+    text-align: center;
+  }
+  body.in-run .skill-buttons.card-hand .card-art,
+  body.in-run .skill-buttons.card-hand .consumable-card .card-art {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+  body.in-run .skill-buttons.card-hand .card-art canvas,
+  body.in-run .skill-buttons.card-hand .consumable-card .card-art canvas {
+    width: 28px;
+    height: 28px;
+  }
+  body.in-run .skill-buttons.card-hand .card-art kbd {
+    right: -5px;
+    bottom: -4px;
+    min-width: 13px;
+    padding: 1px 2px;
+    font-size: 7px;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button > span:not(.card-art) {
+    width: 100%;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button b {
+    overflow: hidden;
+    font-size: 8px;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button small {
+    display: none;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button em {
+    right: 3px;
+    bottom: 2px;
+    left: 3px;
+    overflow: hidden;
+    font-size: 6px;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body.in-run .skills-panel {
+    padding: 7px;
+  }
+  body.in-run .skills-panel .panel-heading {
+    margin-bottom: 3px;
+    font-size: 8px;
+  }
+  body.in-run .skills-panel .skill-hint {
+    margin-top: 4px;
+    font-size: 7px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  body.in-run .skill-buttons.card-hand {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button {
+    min-height: 60px;
+    padding: 4px 2px 11px;
+  }
+  body.in-run .skill-buttons.card-hand .skill-button b {
+    font-size: 7px;
+  }
+}
+@media (max-width: 760px) {
+  body.in-run .skill-buttons.card-hand {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+
+/* Skill-tree shortcut mirrors the compact inventory tile, with a three-branch glyph and points beneath. */
+.skill-tree-icon-button {
+  width: 34px;
+  height: 43px;
+  flex: 0 0 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 3px 2px 2px;
+  border: 1px solid #66513b;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #3a3025, #211d18);
+  color: #d9b77e;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px #b18a5130, 0 2px 5px #0008;
+}
+.skill-tree-icon-button svg {
+  width: 29px;
+  height: 25px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.skill-tree-icon-button svg circle {
+  fill: #2b2118;
+}
+.skill-tree-icon-button b {
+  color: #ffe0a1;
+  font: 700 8px var(--mono);
+  line-height: 10px;
+}
+.skill-tree-icon-button:hover,
+.skill-tree-icon-button:focus-visible,
+.skill-tree-icon-button.tree-ready {
+  border-color: #d6ae70;
+  color: #f3d49b;
+  outline: none;
+}
+body.in-run .hero-card {
+  gap: 6px;
+}
+body.in-run .hero-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
