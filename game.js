@@ -5318,29 +5318,27 @@ function renderEvent(event) {
       break;
     }
     case "chest":
-    case "rareChest":
-    case "lockedChest":
-    case "specialChest":
-    case "hiddenChest": {
-      const key = usableInventory.find(item => item.type === "key" && item.count > 0);
-      description = event.id === "lockedChest"
-        ? key ? "Ổ khóa cổ có thể mở bằng chìa khóa dungeon. Bên trong có một phần thưởng đáng giá." : "Rương bị khóa. Tìm chìa khóa từ khám phá, rương hiếm hoặc chế tạo tại thợ rèn."
-        : event.id === "specialChest" ? "Rương dungeon được niêm phong bằng phù văn cổ, chứa phần thưởng hiếm." :
-          event.id === "hiddenChest" ? "Một chiếc rương bí mật bị bụi và dây leo che phủ; dấu tích khám phá dẫn đến kho báu." :
-            event.id === "rareChest" ? "Chiếc rương viền xanh lam tỏa ánh sáng khác thường. Bên trong có thể có trang bị quý." :
-              "Chiếc rương phủ bụi nằm im trong góc tối. Bên trong có thể là kho báu... hoặc thứ gì đó đang chờ bạn.";
+    case "silverChest":
+    case "goldChest": {
+      const key = matchingChestKey(event);
+      description = event.id === "chest"
+        ? "Rương thường không khóa. Mở trực tiếp để nhận phần thưởng."
+        : event.id === "silverChest"
+          ? "Rương Bạc chứa phần thưởng tốt hơn rương thường. Chỉ Chìa Khóa Bạc hoặc Chìa Khóa Đen mới mở được."
+          : "Rương Vàng chứa phần thưởng giá trị nhất. Chỉ Chìa Khóa Vàng hoặc Chìa Khóa Đen mới mở được.";
+      const locked = event.id !== "chest";
       actions = [{
-        label: event.id === "lockedChest" ? "Dùng chìa khóa và mở rương" : "Mở rương",
-        detail: event.id === "lockedChest" && !key ? "Cần 1 Chìa Khóa Hầm Ngục" : "Kho báu sẽ xuất hiện trên mặt đất — hãy nhặt bằng E hoặc bước tới",
-        disabled: event.id === "lockedChest" && !key,
+        label: locked ? "MỞ RƯƠNG" : "MỞ RƯƠNG",
+        detail: locked && !key ? (event.id === "silverChest" ? "Cần Chìa Khóa Bạc hoặc Chìa Khóa Đen" : "Cần Chìa Khóa Vàng hoặc Chìa Khóa Đen") : "Phần thưởng sẽ xuất hiện cạnh rương — nhặt bằng E hoặc bước tới",
+        disabled: locked && !key,
         run: () => openChest(event)
       }];
       break;
     }
     case "mailman": {
       description = "Người đưa thư bí ẩn trao cho bạn một phong thư niêm sáp. Có vẻ lá thư này đã chờ người nhận từ rất lâu.";
-      const alreadyHasKey = usableInventory.some(item => item.type === "key");
-      actions = [{ label: "Nhận thư", detail: `+25 XP · +12 vàng · 1 bình hồi phục${alreadyHasKey ? "" : " · chìa khóa"}`, run: () => {
+      const alreadyHasKey = usableInventory.some(item => CHEST_KEY_TYPES.has(item.type));
+      actions = [{ label: "Nhận thư", detail: `+25 XP · +12 vàng · 1 bình hồi phục${alreadyHasKey ? "" : " · Chìa Khóa Bạc"}`, run: () => {
         gainXp(25);
         grantGold(12);
         const recoveryPotion = USABLE_ITEMS.find(item => item.type === "heal" && item.rarity === "common");
@@ -5348,12 +5346,12 @@ function renderEvent(event) {
           addUsableItem(recoveryPotion, 1);
           if (!quickSlots[0]) quickSlots[0] = recoveryPotion.id;
         }
-        const key = USABLE_ITEMS.find(item => item.id === "use-key-common-01");
-        const receivedKey = Boolean(key && !usableInventory.some(item => item.type === "key"));
+        const key = USABLE_ITEMS.find(item => item.type === "silverKey");
+        const receivedKey = Boolean(key && !usableInventory.some(item => CHEST_KEY_TYPES.has(item.type)));
         if (receivedKey) addUsableItem(key);
         saveConsumableInventory();
         event.exhausted = true;
-        setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình thuốc chưa rõ${receivedKey ? " và chìa khóa dungeon" : ""}.`);
+        setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình thuốc chưa rõ${receivedKey ? " và Chìa Khóa Bạc" : ""}.`);
       } }];
       break;
     }
@@ -5549,48 +5547,37 @@ function renderEvent(event) {
   ui.overlayContent.querySelector(".overlay-close").addEventListener("click", closeOverlay);
 }
 
-function openChest(event) {
-  if (!event || event.exhausted) return false;
-  if (event.id === "lockedChest") {
-    const keyIndex = usableInventory.findIndex(item => item.type === "key" && item.count > 0);
-    if (keyIndex < 0) {
-      setMessage("Rương cần chìa khóa dungeon.");
+function openChest(event, preferredKey = null) {
+  if (!event || event.exhausted || !isChestEvent(event)) return false;
+  let usedKey = null;
+  if (event.id !== "chest") {
+    usedKey = matchingChestKey(event, preferredKey);
+    if (!usedKey) {
+      setMessage(event.id === "silverChest" ? "Rương Bạc cần Chìa Khóa Bạc hoặc Chìa Khóa Đen."
+        : "Rương Vàng cần Chìa Khóa Vàng hoặc Chìa Khóa Đen.");
       return false;
     }
-    usableInventory[keyIndex].count--;
-    if (usableInventory[keyIndex].count <= 0) {
-      const consumedKey = usableInventory[keyIndex].id;
-      usableInventory.splice(keyIndex, 1);
-      quickSlots = quickSlots.map(itemId => itemId === consumedKey ? null : itemId);
-    }
-    saveConsumableInventory();
+    consumeChestKey(usedKey);
   }
   event.exhausted = true;
   event.opened = true;
   if (typeof RPGCodex !== "undefined") RPGCodex.record("chest-opened", { id: event.id, title: EVENT_INFO[event.id]?.name, depth: run.depth });
-  RPGCombatAnimation.emit("chest-open", event.x, event.y,
-    event.id === "specialChest" || event.id === "rareChest" ? "#8ecbff" : "#ffd47a", 3);
+  const chestColor = event.id === "silverChest" ? "#c8d9e8" : event.id === "goldChest" ? "#ffd36b" : "#d9b27a";
+  RPGCombatAnimation.emit("chest-open", event.x, event.y, chestColor, 3);
   if (event.id === "chest" && Math.random() < 0.15) {
     const point = adjacentOpenSpot(event.x, event.y);
     if (point) currentFloor.enemies.push(createMonster("mimic", point.x, point.y));
     setMessage("Rương bật mở và để lộ hàm răng! Rương Ma xuất hiện.");
     return true;
   }
-  const source = event.id === "hiddenChest" ? "hiddenChest" :
-    event.id === "lockedChest" ? "lockedChest" :
-      ["rareChest", "specialChest"].includes(event.id) ? event.id : "chest";
-  const goldRange = event.id === "specialChest" ? [55, 85] :
-    event.id === "rareChest" || event.id === "lockedChest" ? [35, 60] :
-      event.id === "hiddenChest" ? [28, 48] : [18, 35];
+  const source = event.lootSource || (event.id === "silverChest" ? "rareChest" : event.id === "goldChest" ? "specialChest" : "chest");
+  const goldRange = event.id === "goldChest" ? [55, 85] : event.id === "silverChest" ? [35, 60] : [18, 35];
   const gold = Math.floor(randomBetween(goldRange[0], goldRange[1]) * (1 + gearStat("goldPct")));
   grantGold(gold);
   const gearDrop = dropGearLoot(source, event);
   const totemDrop = dropTotemLoot(source, event);
-  const consumableDrop = dropConsumableLoot(
-    ["rareChest", "specialChest", "lockedChest", "hiddenChest"].includes(event.id) ? "rareChest" : "chest",
-    event
-  );
-  if (event.id === "specialChest" && !consumableDrop) {
+  const consumableDrop = dropConsumableLoot(event.id === "chest" ? "chest" : "rareChest", event);
+  if (event.id === "goldChest" && !consumableDrop) {
     const guaranteed = rollConsumableLoot("boss");
     if (guaranteed) spawnLootDrop("consumable", guaranteed.item, guaranteed.quantity, event);
   }
