@@ -4492,11 +4492,22 @@ function triggerTrapAt(x, y) {
   return true;
 }
 function hasLineOfSight(from, to) {
-  const dx = Math.sign(to.x - from.x), dy = Math.sign(to.y - from.y);
   let x = from.x, y = from.y;
+  const dx = Math.abs(to.x - x), sx = x < to.x ? 1 : -1;
+  const dy = -Math.abs(to.y - y), sy = y < to.y ? 1 : -1;
+  let error = dx + dy;
+
   while (x !== to.x || y !== to.y) {
-    x += dx;
-    y += dy;
+    const twiceError = 2 * error;
+    if (twiceError >= dy) {
+      error += dy;
+      x += sx;
+    }
+    if (twiceError <= dx) {
+      error += dx;
+      y += sy;
+    }
+    // The destination tile itself remains visible, even when it is a wall.
     if (x === to.x && y === to.y) return true;
     if (isWall(x, y)) return false;
   }
