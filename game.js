@@ -98,7 +98,6 @@ const ui = {
   defense: document.querySelector("#defense-value"),
   crit: document.querySelector("#crit-value"),
   potionCount: document.querySelector("#potion-count"),
-  potionButtonCount: document.querySelector("#potion-button-count"),
   gold: document.querySelector("#gold-count"),
   mana: document.querySelector("#mana-value"),
   manaFill: document.querySelector("#mana-fill"),
@@ -114,7 +113,6 @@ const ui = {
   lightLevel: document.querySelector("#light-level"),
   message: document.querySelector("#game-message"),
   abandon: document.querySelector("#abandon-button"),
-  potionButton: document.querySelector("#potion-button"),
   touchPotion: document.querySelector("#touch-potion")
   , attackCard: document.querySelector("#attack-card")
   , blockCard: document.querySelector("#block-card")
@@ -2957,14 +2955,6 @@ function render() {
   const qPotion = usableInventory.find(item => item.id === quickSlots[0]);
   const qPotionCount = qPotion?.count || 0;
   ui.potionCount.textContent = qPotionCount;
-  ui.potionButtonCount.textContent = `× ${qPotionCount}`;
-  const qPotionButton = ui.potionButton;
-  if (qPotionButton) {
-    qPotionButton.querySelector("b").textContent = qPotion ? consumableDisplayName(qPotion) : "Ô thuốc trống";
-    qPotionButton.querySelector("small").textContent = qPotion ? consumableDisplayDescription(qPotion) : "Gán thuốc vào ô số 3 trong túi đồ.";
-    qPotionButton.title = qPotion ? consumableDisplayDescription(qPotion) : "Chưa gán vật phẩm cho phím Q.";
-    qPotionButton.disabled = !qPotion || gameEnded || Boolean(overlayAction);
-  }
   ui.gold.textContent = normalizeGold();
   ui.kills.textContent = hero.kills;
   ui.turn.textContent = run.turns || 0;
@@ -2974,7 +2964,6 @@ function render() {
   renderThreatPriorities();
   ui.stealth.hidden = !hero.hidden;
   ui.skillPoints.textContent = hero.skillPoints || 0;
-  ui.treeButton.textContent = hero.skillPoints > 0 ? "✦ NÂNG CẤP CÂY KỸ NĂNG" : "✦ XEM CÂY KỸ NĂNG";
   ui.treeButton.setAttribute("aria-label", `Mở cây kỹ năng, ${hero.skillPoints || 0} điểm chưa dùng`);
   ui.treeButton.classList.toggle("tree-ready", hero.skillPoints > 0);
   const nearestLight = currentFloor.lights
@@ -3002,11 +2991,6 @@ function render() {
     button.disabled = Boolean(cooldown) || gameEnded || Boolean(overlayAction);
     button.classList.toggle("ready", !cooldown);
   });
-  ui.potionButton.disabled = !qPotion || gameEnded || Boolean(overlayAction);
-  ui.potionButton.querySelector(".card-art canvas").replaceWith(qPotion ? itemModel(qPotion, 2) : createActionModel("potion", 2));
-  ui.potionButton.querySelector("b").textContent = qPotion ? consumableDisplayName(qPotion) : "Ô thuốc trống";
-  ui.potionButton.querySelector("small").textContent = qPotion ? consumableDisplayDescription(qPotion) : "Gán thuốc vào ô số 3 trong túi đồ.";
-  ui.potionButton.title = qPotion ? consumableDisplayDescription(qPotion) : "Chưa gán vật phẩm cho phím Q.";
   if (ui.touchPotion) {
     ui.touchPotion.disabled = !qPotion || gameEnded || Boolean(overlayAction);
     ui.touchPotion.textContent = qPotion ? `✦ ${consumableDisplayName(qPotion)} × ${qPotionCount}` : "✦ CHƯA GÁN THUỐC";
@@ -5727,8 +5711,6 @@ function handleKey(event) {
     movePlayer(...directions[key]);
   } else if (key === "f") {
     searchNearby();
-  } else if (key === "q") {
-    usePotion();
   } else if (key === "e") {
     interact();
   } else if (key === "r") {
@@ -5967,7 +5949,6 @@ document.querySelectorAll(".action-card").forEach(button => {
   button.addEventListener("pointerleave", () => { combatPreview = { type: "attack", index: -1 }; });
   button.addEventListener("blur", () => { combatPreview = { type: "attack", index: -1 }; });
 });
-ui.potionButton.addEventListener("click", usePotion);
 ui.touchPotion.addEventListener("click", usePotion);
 document.querySelectorAll(".move-button").forEach(button => {
   button.addEventListener("click", () => {
