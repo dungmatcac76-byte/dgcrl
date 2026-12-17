@@ -125,6 +125,7 @@ const MONSTERS = {
   wolf:    { name: "Sói Xám", sprite: "wolf", type: "beast", hp: 10, atk: 3, def: 0, xp: 5, gold: [1, 3], fast: true, howl: true, meatDropChance: 0.4, dodge: 18, desc: "Di chuyển nhanh. Khi phát hiện bạn, hú gọi những quái vật còn sống trong dungeon kéo đến." },
   mushroom:{ name: "Nấm Độc", sprite: "mushroom", type: "plant", hp: 12, atk: 3, def: 1, xp: 5, gold: [1, 4], stationary: true, ranged: 3, poison: 3, dodge: 0, desc: "Đứng yên, phun bào tử độc 3 ô." },
   boar:    { name: "Lợn Rừng", sprite: "boar", type: "beast", hp: 16, atk: 4, def: 1, xp: 7, gold: [2, 6], charge: true, meatDropChance: 0.7, dodge: 4, desc: "Lấy đà trước khi húc. Cú lao gây thêm sát thương nhưng có thể đoán trước." },
+  briarMatriarch: { name: "Mẫu Hậu Gai", sprite: "briarMatriarch", type: "plant", hp: 82, atk: 7, def: 3, xp: 42, gold: [35, 50], poison: 2, thorns: 2, summon: ["snake", "bee"], summonEvery: 8, desc: "Thủ lĩnh gai cổ đại, gieo rễ độc và quật ngã kẻ xâm nhập." },
   treantKing: { name: "Lão Mộc Vương", sprite: "treantKing", type: "plant", boss: true, hp: 95, atk: 5, def: 2, xp: 60, gold: [60, 80],
     summon: ["slime", "bee"], summonEvery: 5, slamEvery: 4, desc: "Cổ thụ ngàn năm canh giữ đồng cỏ." },
 
@@ -135,6 +136,7 @@ const MONSTERS = {
   mummy:   { name: "Xác Ướp", sprite: "mummy", type: "undead", humanoid: true, hp: 24, atk: 6, def: 2, xp: 9, gold: [3, 7], slow: true, regen: 1, dodge: 0, desc: "Chậm chạp nhưng tự hồi phục." },
   cactus:  { name: "Xương Rồng Gai", sprite: "cactus", type: "plant", hp: 20, atk: 5, def: 2, xp: 8, gold: [2, 6], stationary: true, thorns: 3, dodge: 0, desc: "Đứng yên. Đánh cận chiến sẽ bị gai đâm." },
   sandworm:{ name: "Sâu Cát Khổng Lồ", sprite: "sandworm", type: "beast", hp: 22, atk: 8, def: 1, xp: 11, gold: [5, 10], burrow: 4, dodge: 18, desc: "Độn thổ rồi trồi lên cạnh bạn." },
+  scarabRegent: { name: "Bọ Hung Hoàng Triều", sprite: "scarabRegent", type: "beast", hp: 118, atk: 9, def: 4, xp: 65, gold: [50, 70], poison: 2, burrow: 4, desc: "Bọ hung khổng lồ trồi lên từ cát, điều khiển đàn bọ trong lăng mộ." },
   pharaoh: { name: "Sa Hoàng Bất Tử", sprite: "pharaoh", type: "undead", boss: true, humanoid: true, hp: 190, atk: 8, def: 3, xp: 120, gold: [110, 140],
     summon: ["mummy", "scorpion"], summonEvery: 6, ranged: 6, rangedEvery: 2, slamEvery: 5, desc: "Vị vua bị chôn sống, nguyền rủa cả sa mạc." },
 
@@ -145,6 +147,7 @@ const MONSTERS = {
   ghost:   { name: "Hồn Ma Thủ Thư", sprite: "ghost", type: "undead", humanoid: true, hp: 20, atk: 7, def: 0, xp: 12, gold: [4, 9], ghost: true, burrow: 5, dodge: 42, desc: "Né 42% đòn đánh và dịch chuyển xuyên tường." },
   gargoyle:{ name: "Cú Đá Canh Gác", sprite: "gargoyle", type: "construct", humanoid: true, hp: 26, atk: 8, def: 4, xp: 13, gold: [5, 10], fast: true, dodge: 6, desc: "Tượng đá biết bay, cứng và nhanh." },
   armor:   { name: "Giáp Rỗng", sprite: "armor", type: "construct", humanoid: true, hp: 34, atk: 9, def: 5, xp: 15, gold: [6, 12], slow: true, dodge: 0, desc: "Bộ giáp trống rỗng, cực kỳ cứng cáp." },
+  inkboundCurator: { name: "Giám Thủ Mực Đen", sprite: "inkboundCurator", type: "spirit", hp: 150, atk: 10, def: 3, xp: 85, gold: [65, 90], blind: 2, ranged: 4, rangedEvery: 3, desc: "Thực thể được kết từ những trang sách bị nguyền và mực sống." },
   archivist: { name: "Đại Thủ Thư Vô Diện", sprite: "archivist", type: "spirit", boss: true, humanoid: true, hp: 290, atk: 11, def: 4, xp: 200, gold: [160, 200],
     summon: ["book", "wisp"], summonEvery: 6, ranged: 7, rangedEvery: 2, teleportEvery: 5, blind: 3, desc: "Kẻ đã đọc mọi cuốn sách và đánh mất khuôn mặt." },
 
@@ -155,6 +158,7 @@ const MONSTERS = {
   boneKnight:{ name: "Kỵ Sĩ Xương", sprite: "boneKnight", type: "undead", humanoid: true, hp: 40, atk: 12, def: 5, xp: 20, gold: [8, 14], lifesteal: 0.3, dodge: 4, desc: "Hút máu bằng thanh kiếm nguyền." },
   demon:   { name: "Ác Quỷ Sừng", sprite: "demon", type: "demon", humanoid: true, hp: 48, atk: 13, def: 3, xp: 22, gold: [8, 15], charge: true, dodge: 8, desc: "Húc cực mạnh khi lao tới." },
   lavaGolem:{ name: "Người Đá Dung Nham", sprite: "lavaGolem", type: "construct", humanoid: true, hp: 56, atk: 13, def: 6, xp: 25, gold: [10, 16], slow: true, burn: 3, thorns: 4, dodge: 0, desc: "Chậm, cực cứng, chạm vào là bỏng." },
+  cinderJuggernaut: { name: "Phá Quân Tro Tàn", sprite: "cinderJuggernaut", type: "construct", hp: 205, atk: 12, def: 6, xp: 110, gold: [80, 110], burn: 2, charge: true, thorns: 3, desc: "Khối giáp dung nham khổng lồ nghiền nát mọi thứ trên đường tiến." },
   demonLord: { name: "Chúa Quỷ Malgrath", sprite: "demonLord", type: "demon", boss: true, humanoid: true, hp: 430, atk: 15, def: 5, xp: 0, gold: [0, 0],
     summon: ["imp", "hellhound"], summonEvery: 6, ranged: 6, rangedEvery: 3, slamEvery: 4, burn: 3, enrage: true, desc: "Kẻ cai trị lò lửa, mục tiêu cuối cùng." },
 
@@ -166,28 +170,28 @@ const BIOMES = [
   {
     id: "grass", name: "Đồng Cỏ Xanh", subtitle: "Nơi khởi đầu của mọi chuyến phiêu lưu",
     floors: ["Bìa Rừng", "Thảo Nguyên Gió", "Thung Lũng Nấm", "Suối Rễ Cổ", "Rừng Sương", "Đầm Lầy Rêu", "Thánh Địa Cổ Thụ", "Hang Rễ Đan", "Vực Mộc Tâm", "Điện Lão Mộc"],
-    monsters: ["slime", "goblin", "snake", "bee", "wolf", "mushroom", "boar"], boss: "treantKing",
+    monsters: ["slime", "goblin", "snake", "bee", "wolf", "mushroom", "boar"], miniBoss: "briarMatriarch", boss: "treantKing",
     colors: { floor: "#3f6b34", floor2: "#467a39", speck: "#5f9a48", flower: "#f4e27a", flower2: "#f08cb0",
       wallTop: "#2a4a2c", wallFace: "#5c6b4a", wallLine: "#46533a", wallMoss: "#4f8a3c", fog: "#0c140d", accent: "#c8ec8d" }
   },
   {
     id: "desert", name: "Sa Mạc Thiêu Đốt", subtitle: "Cát nóng chôn vùi một vương triều",
     floors: ["Cồn Cát Đỏ", "Ốc Đảo Khô", "Lăng Mộ Ngoài", "Biển Cát Lún", "Hẻm Núi Xương", "Thành Cổ Chìm", "Đường Hầm Pha Lê", "Mê Cung Sa Thạch", "Điện Mặt Trời", "Ngai Sa Hoàng"],
-    monsters: ["scorpion", "vulture", "skeleton", "mummy", "cactus", "sandworm"], boss: "pharaoh",
+    monsters: ["scorpion", "vulture", "skeleton", "mummy", "cactus", "sandworm"], miniBoss: "scarabRegent", boss: "pharaoh",
     colors: { floor: "#c9a061", floor2: "#d4ad6c", speck: "#b38a4e", flower: "#e8c98a", flower2: "#a8743a",
       wallTop: "#7a5430", wallFace: "#b3814a", wallLine: "#8f6438", wallMoss: "#d09a5a", fog: "#150f08", accent: "#f6d55c" }
   },
   {
     id: "library", name: "Thư Viện Cấm", subtitle: "Những trang sách thì thầm trong bóng tối",
     floors: ["Sảnh Đọc", "Kho Lưu Trữ", "Phòng Cấm Thư", "Hành Lang Mực", "Thư Khố Bị Lãng Quên", "Phòng Gương", "Tháp Đồng Hồ", "Mê Cung Cổ Ngữ", "Đại Sảnh Vô Diện", "Tháp Thủ Thư"],
-    monsters: ["book", "inkblob", "wisp", "ghost", "gargoyle", "armor"], boss: "archivist",
+    monsters: ["book", "inkblob", "wisp", "ghost", "gargoyle", "armor"], miniBoss: "inkboundCurator", boss: "archivist",
     colors: { floor: "#5a3a2a", floor2: "#634030", speck: "#4a2e22", flower: "#8a2a3a", flower2: "#c9a04a",
       wallTop: "#2c1a14", wallFace: "#6a4430", wallLine: "#3a2418", wallMoss: "#8a5a3a", fog: "#0c0808", accent: "#b9a0ff", shelves: true }
   },
   {
     id: "hell", name: "Địa Ngục Lửa", subtitle: "Ngọn lửa không bao giờ tắt",
     floors: ["Cổng Lưu Huỳnh", "Sông Dung Nham", "Pháo Đài Xương", "Cầu Tro Đỏ", "Hố Lửa Đen", "Nhà Ngục Quỷ", "Lò Rèn Địa Ngục", "Đền Hỏa Ngục", "Vực Malgrath", "Ngai Vàng Malgrath"],
-    monsters: ["imp", "hellhound", "fireElemental", "boneKnight", "demon", "lavaGolem"], boss: "demonLord",
+    monsters: ["imp", "hellhound", "fireElemental", "boneKnight", "demon", "lavaGolem"], miniBoss: "cinderJuggernaut", boss: "demonLord",
     colors: { floor: "#3a1a1e", floor2: "#421e22", speck: "#5a2228", flower: "#ff6a2a", flower2: "#ffb03a",
       wallTop: "#1a0c10", wallFace: "#4a2228", wallLine: "#2e1216", wallMoss: "#ff5a2a", fog: "#0a0406", accent: "#ff8a5a" }
   }
