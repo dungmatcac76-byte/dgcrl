@@ -145,7 +145,7 @@ let skillAim = null;
 let searchMode = false;
 let searchPerformed = false;
 let knownPotionTypes = new Set();
-const MYSTERY_POTION_TYPES = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "scout", "reveal", "purge"]);
+const MYSTERY_POTION_TYPES = new Set(["heal", "poison", "stun", "revive", "fire", "smoke", "cleanse", "ward", "antidote", "freeze", "flight", "scout", "reveal", "purge"]);
 
 function classById(id) {
   return CLASSES.find(heroClass => heroClass.id === id);
@@ -1216,7 +1216,7 @@ function startRun() {
     hero.materials = Object.fromEntries(RPGSystems.MATERIALS.map(material => [material.id, 99]));
     hero.skillPoints = 75;
   }
-  run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0, floorHistory: {} };
+  run = { biomeIndex: 0, floorIndex: 0, depth: 1, turns: 0, floorHistory: {}, teleportPairGenerated: false };
   if (godMode) { hero.hp = effectiveMaxHp(); hero.mana = effectiveMaxMana(); }
   lootNotifications = [];
   saveConsumableInventory();
@@ -1444,7 +1444,7 @@ function buildFloor() {
   hero.floorTurns = 0;
   hero.berserkerRevive = true;
   const grid = makeGrid(bossFloor);
-  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, fireTerrain: {}, poisonTiles: {}, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
+  currentFloor = { grid, rooms: grid.rooms, enemies: [], deaths: [], events: [], traps: [], beds: [], loot: [], lights: [], fireTiles: {}, fireTerrain: {}, fireWallTiles: {}, chasmTiles: new Set(), poisonRoomTiles: new Set(), portals: [], specialRooms: [], upStair: run.depth > 1 ? { x: START.x + 1, y: START.y } : null, secretDoors: [], secretRooms: [], exit: { ...EXIT }, bossFloor, miniBossFloor, explored: new Set(), explorationMilestone: 0 };
   // Rare optional chambers sit behind a concealed wall tile and never block the main route.
   const secretRandom = grid.random || Math.random;
   if (!bossFloor && secretRandom() < 0.34) {
@@ -1477,6 +1477,7 @@ function buildFloor() {
   }
   openTiles.sort(() => Math.random() - 0.5);
   const occupied = new Set([`${START.x},${START.y}`, `${EXIT.x},${EXIT.y}`]);
+  if (currentFloor.upStair) occupied.add(`${currentFloor.upStair.x},${currentFloor.upStair.y}`);
   const fireTypes = ["torch", "torch", "torch", "campfire", "crystal"];
   const bossArenaRoom = bossFloor ? currentFloor.rooms.find(room => room.role === "bossArena") : null;
   const miniBossRoom = miniBossFloor
@@ -1596,9 +1597,9 @@ function buildFloor() {
       currentFloor.enemies.push(createMonster(biome.boss, bossSpot.x, bossSpot.y));
     }
   }
-  // A deliberate sleeping-quarters encounter replaces scattered invisible traps.
-  // Its entrance remains clear; the first hidden mechanisms sit several tiles inside.
-  if (!bossFloor && currentFloor.rooms.length && floorRandom() < 0.58) {
+  // Special challenge chambers replace the old random sleeping-quarters/trap system.
+  // A run may contain one linked pair of teleport chambers; other room types are single chambers.
+  if (!bossFloor && !miniBossFloor && currentFloor.rooms.length) {
     const roomCandidates = currentFloor.rooms
       .filter(room => room.role === "combat" && room.width >= 6 && room.height >= 5)
       .map(room => ({ room, tiles: openTiles.filter(tile =>
@@ -1606,42 +1607,114 @@ function buildFloor() {
         tile.y > room.y && tile.y < room.y + room.height - 1) }))
       .filter(entry => entry.tiles.length >= 12);
     if (roomCandidates.length) {
-      const chosen = roomCandidates[Math.floor(floorRandom() * roomCandidates.length)];
-      const room = chosen.room;
-      room.role = "sleepingQuarters";
-      const entry = chosen.tiles.slice().sort((a,b) => distance(a, START)-distance(b, START))[0];
-      const interior = chosen.tiles.filter(tile => distance(tile, entry) >= 2 && distance(tile, entry) <= 4 &&
-        !occupied.has(`${tile.x},${tile.y}`));
-      const trapTiles = [];
-      for (const targetDistance of [2, 3]) {
-        const candidates = interior.filter(tile => distance(tile, entry) === targetDistance &&
-          !trapTiles.some(other => distance(other, tile) < 2));
-        const tile = candidates[Math.floor(floorRandom() * Math.max(1, candidates.length))];
-        if (tile) trapTiles.push(tile);
-      }
-      trapTiles.forEach((tile, index) => {
-        const kind = index === 0 ? "snare" : "poison";
-        currentFloor.traps.push({
-          x: tile.x, y: tile.y, kind, damage: index === 0 ? Math.max(4, Math.ceil(effectiveMaxHp() * 0.09)) : 1,
-          armed: true, revealed: false, sprung: false, placement: "sleeping-quarters", specialId: index === 0 ? "bedwire" : "sleepingGas",
-          specialName: index === 0 ? "Bẫy dây thép dưới thảm giường" : "Bẫy khí mê từ khe giường",
-          specialDescription: index === 0
-            ? "Dây thép bật ngang lối đi, ghim chân người xâm nhập."
-            : "Khí mê rỉ ra từ khe sàn, làm suy yếu và đầu độc kẻ bước qua.",
-          biome: biome.id, hiddenUntilDetected: true
-        });
-        occupied.add(`${tile.x},${tile.y}`);
-      });
-      const farBeds = chosen.tiles.filter(tile => distance(tile, entry) >= 3 &&
-        !occupied.has(`${tile.x},${tile.y}`) && !trapTiles.some(trap => trap.x === tile.x && trap.y === tile.y))
-        .sort((a,b) => distance(b, entry)-distance(a, entry));
-      const bedCount = Math.min(3, Math.max(2, 1 + Math.floor(floorRandom() * 3)));
-      for (const tile of farBeds.slice(0, bedCount)) {
-        currentFloor.beds.push({ x: tile.x, y: tile.y, hiddenCompartment: false, discovered: false });
-        occupied.add(`${tile.x},${tile.y}`);
-      }
-      if (currentFloor.beds.length) {
-        currentFloor.beds[currentFloor.beds.length - 1].hiddenCompartment = true;
+      const wantsTeleport = !run.teleportPairGenerated && roomCandidates.length >= 2 && floorRandom() < 0.12;
+      const specialType = wantsTeleport ? "teleport" : ["firewall", "abyss", "tripleBeds", "poison"][Math.floor(floorRandom() * 4)];
+      const takeBed = (room, x, y, options = {}) => {
+        const point = { x, y };
+        if (isWall(x, y) || occupied.has(`${x},${y}`) || currentFloor.enemies.some(enemy => enemy.x === x && enemy.y === y)) return null;
+        const depthRatio = Math.max(0, Math.min(1, (run.depth - 1) / 39));
+        const rarityRoll = floorRandom();
+        const rarity = rarityRoll < 0.75 - 0.55 * depthRatio ? "common"
+          : rarityRoll < 0.95 - 0.25 * depthRatio ? "uncommon"
+            : rarityRoll < 0.99 - 0.04 * depthRatio ? "rare"
+              : rarityRoll < 1 - 0.01 * depthRatio ? "legend" : "mythic";
+        const bed = { ...point, opened: false, rarity, roomId: room?.id || null, challengeId: options.challengeId || null,
+          cache: Boolean(options.cache), contents: options.contents || [] };
+        currentFloor.beds.push(bed);
+        occupied.add(`${x},${y}`);
+        return bed;
+      };
+      const potion = type => USABLE_ITEMS.find(item => item.type === type && item.size === "mini") || USABLE_ITEMS.find(item => item.type === type);
+      const cacheContents = counterType => {
+        const decoys = ["fire", "poison", "stun", "smoke", "heal", "ward"].filter(type => type !== counterType);
+        const count = 2 + Math.floor(floorRandom() * 2);
+        const chosen = [counterType];
+        while (chosen.length < count) {
+          const pick = decoys.splice(Math.floor(floorRandom() * decoys.length), 1)[0];
+          if (!pick) break;
+          chosen.push(pick);
+        }
+        return chosen.map(type => ({ item: potion(type), amount: 1 })).filter(entry => entry.item);
+      };
+      const chooseBedTiles = (entry, count) => {
+        const room = entry.room;
+        const center = { x: room.cx, y: room.cy };
+        const ideal = room.width >= room.height
+          ? Array.from({ length: count }, (_, i) => ({ x: room.cx + (i - (count - 1) / 2) * 2, y: room.cy }))
+          : Array.from({ length: count }, (_, i) => ({ x: room.cx, y: room.cy + (i - (count - 1) / 2) * 2 }));
+        const valid = ideal.filter(tile => entry.tiles.some(open => open.x === tile.x && open.y === tile.y) &&
+          !occupied.has(`${tile.x},${tile.y}`) && !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y));
+        if (valid.length === count) return valid;
+        return entry.tiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) &&
+          !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y))
+          .sort((a,b) => distance(a, center)-distance(b, center)).slice(0,count);
+      };
+      const addSupplyCache = (counterType, minimumBeds = 2) => {
+        const outside = openTiles.filter(tile => !occupied.has(`${tile.x},${tile.y}`) &&
+          !roomCandidates.some(candidate => tile.x > candidate.room.x && tile.x < candidate.room.x + candidate.room.width - 1 &&
+            tile.y > candidate.room.y && tile.y < candidate.room.y + candidate.room.height - 1) &&
+          !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y) &&
+          distance(tile, START) > 4 && distance(tile, EXIT) > 4)
+          .sort(() => floorRandom() - 0.5);
+        const first = outside.shift();
+        if (first) takeBed(null, first.x, first.y, { cache: true, contents: cacheContents(counterType) });
+        while (currentFloor.beds.length < minimumBeds && outside.length) {
+          const tile = outside.shift();
+          takeBed(null, tile.x, tile.y, { cache: true, contents: cacheContents(counterType) });
+        }
+      };
+      if (specialType === "teleport") {
+        const pair = [...roomCandidates].sort(() => floorRandom() - 0.5).slice(0, 2);
+        const pairId = `portal-pair-${run.depth}`;
+        const portalPoints = pair.map(entry => entry.tiles
+          .filter(tile => !occupied.has(`${tile.x},${tile.y}`) && !currentFloor.enemies.some(enemy => enemy.x === tile.x && enemy.y === tile.y))
+          .sort((a,b) => distance(a, {x:entry.room.cx,y:entry.room.cy})-distance(b,{x:entry.room.cx,y:entry.room.cy}))[0]);
+        if (portalPoints.every(Boolean)) {
+          run.teleportPairGenerated = true;
+          pair.forEach((entry,index) => {
+            entry.room.role = "teleport";
+            const portal = { ...portalPoints[index], pairId, pairIndex: index, used: false, roomId: entry.room.id };
+            currentFloor.portals.push(portal);
+            occupied.add(`${portal.x},${portal.y}`);
+          });
+          currentFloor.specialRooms.push({ id: pairId, type: "teleport", rooms: pair.map(entry => entry.room.id) });
+          addSupplyCache("scout", 2);
+        }
+      } else {
+        const chosen = roomCandidates[Math.floor(floorRandom() * roomCandidates.length)];
+        const room = chosen.room;
+        const roomId = `challenge-${run.depth}-${specialType}`;
+        room.role = "challenge";
+        currentFloor.specialRooms.push({ id: roomId, type: specialType, roomId, room: { x: room.x, y: room.y, width: room.width, height: room.height, cx: room.cx, cy: room.cy }, tiles: chosen.tiles });
+        const entry = chosen.tiles.slice().sort((a,b) => distance(a, START)-distance(b, START))[0];
+        if (specialType === "firewall") {
+          const horizontal = Math.abs(entry.x - room.cx) > Math.abs(entry.y - room.cy);
+          const barrier = horizontal
+            ? Array.from({length:3},(_,i)=>({x:room.cx,y:room.cy-1+i}))
+            : Array.from({length:3},(_,i)=>({x:room.cx-1+i,y:room.cy}));
+          for (const tile of barrier) currentFloor.fireWallTiles[`${tile.x},${tile.y}`] = { roomId, active: true };
+          const bedPoints = chooseBedTiles(chosen, 3).filter(tile => !barrier.some(wall => wall.x===tile.x&&wall.y===tile.y));
+          for (const tile of bedPoints) takeBed(room,tile.x,tile.y,{challengeId:roomId});
+          addSupplyCache("freeze", 2);
+        } else if (specialType === "abyss") {
+          const center = chooseBedTiles(chosen,1)[0] || {x:room.cx,y:room.cy};
+          for (let y=center.y-1;y<=center.y+1;y++) for (let x=center.x-1;x<=center.x+1;x++) {
+            if (x===center.x&&y===center.y) continue;
+            if (chosen.tiles.some(tile=>tile.x===x&&tile.y===y)) currentFloor.chasmTiles.add(`${x},${y}`);
+          }
+          takeBed(room,center.x,center.y,{challengeId:roomId});
+          addSupplyCache("flight", 2);
+        } else if (specialType === "tripleBeds") {
+          const points = chooseBedTiles(chosen,3);
+          for (const tile of points) takeBed(room,tile.x,tile.y,{challengeId:roomId});
+          currentFloor.specialRooms[currentFloor.specialRooms.length-1].bedCount = points.length;
+          addSupplyCache("ward", 4);
+        } else if (specialType === "poison") {
+          for (const tile of chosen.tiles) currentFloor.poisonRoomTiles.add(`${tile.x},${tile.y}`);
+          const center = chooseBedTiles(chosen,1)[0] || {x:room.cx,y:room.cy};
+          takeBed(room,center.x,center.y,{challengeId:roomId});
+          addSupplyCache("antidote", 2);
+        }
       }
     }
   }
@@ -2457,13 +2530,13 @@ function drawMap() {
     drawTrap(trap);
   }
   const events = currentFloor.events;
-  if (run.depth > 1 && run.floorHistory?.[run.depth - 1] && (revealMap || isVisible(START.x, START.y))) {
+  if (currentFloor.upStair && (revealMap || isVisible(currentFloor.upStair.x, currentFloor.upStair.y))) {
     ctx.save();
     ctx.fillStyle = "#9fd5ff";
     ctx.font = "bold 18px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("↑", START.x * TILE + TILE / 2, START.y * TILE + TILE / 2);
+    ctx.fillText("↑", currentFloor.upStair.x * TILE + TILE / 2, currentFloor.upStair.y * TILE + TILE / 2);
     ctx.restore();
   }
   for (const event of events) {
@@ -2483,17 +2556,49 @@ function drawMap() {
       }
     }
   }
+  for (const key of currentFloor.chasmTiles || []) {
+    const [x,y]=key.split(",").map(Number);
+    if (revealMap || isVisible(x,y)) {
+      const px=x*TILE,py=y*TILE;
+      ctx.fillStyle="#101a2b";ctx.fillRect(px,py,TILE,TILE);
+      ctx.fillStyle="#283b57";ctx.fillRect(px+3,py+4,5,2);ctx.fillRect(px+14,py+13,6,2);
+      ctx.strokeStyle="#587da5";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px+2,py+18);ctx.lineTo(px+9,py+13);ctx.lineTo(px+15,py+19);ctx.stroke();
+    }
+  }
+  for (const key of currentFloor.poisonRoomTiles || []) {
+    const [x,y]=key.split(",").map(Number);
+    if (revealMap || isVisible(x,y)) {
+      const pulse=(Math.sin(animationTime*3+x*0.7+y)*0.5+0.5);
+      ctx.fillStyle=`rgba(112,190,66,${0.12+pulse*0.12})`;ctx.fillRect(x*TILE+1,y*TILE+1,TILE-2,TILE-2);
+      ctx.fillStyle="rgba(170,230,95,.55)";ctx.fillRect(x*TILE+5,y*TILE+7,3,3);ctx.fillRect(x*TILE+15,y*TILE+14,4,4);
+    }
+  }
+  for (const [key,wall] of Object.entries(currentFloor.fireWallTiles || {})) {
+    if (!wall.active) continue;
+    const [x,y]=key.split(",").map(Number);
+    if (!revealMap && !isVisible(x,y)) continue;
+    const px=x*TILE,py=y*TILE,pulse=Math.sin(animationTime*13+x+y)*2;
+    ctx.fillStyle="#a52e20";ctx.fillRect(px+3,py+2,18,20);
+    ctx.fillStyle="#ff6b2f";ctx.fillRect(px+5,py+4+pulse,5,15);
+    ctx.fillStyle="#ffd36b";ctx.fillRect(px+12,py+2-pulse,5,17);
+    ctx.fillStyle="#fff0a6";ctx.fillRect(px+9,py+7,3,7);
+  }
+  for (const portal of currentFloor.portals || []) {
+    if (portal.used || (!revealMap && !isVisible(portal.x,portal.y))) continue;
+    const px=portal.x*TILE+TILE/2,py=portal.y*TILE+TILE/2,pulse=Math.sin(animationTime*5)*2;
+    ctx.save();ctx.translate(px,py);ctx.strokeStyle="#b59aff";ctx.lineWidth=2;
+    ctx.beginPath();ctx.ellipse(0,0,7+pulse,10+pulse,0,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="#e6d8ff";ctx.beginPath();ctx.ellipse(0,0,3,7,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  }
   for (const bed of currentFloor.beds || []) {
     if (revealMap || isVisible(bed.x, bed.y)) {
       const bx = bed.x * TILE, by = bed.y * TILE;
       ctx.fillStyle = "#38251d"; ctx.fillRect(bx + 3, by + 4, 18, 15);
-      ctx.fillStyle = "#9b6849"; ctx.fillRect(bx + 4, by + 3, 16, 12);
-      ctx.fillStyle = "#e0d1b2"; ctx.fillRect(bx + 5, by + 5, 6, 5);
-      ctx.fillStyle = "#a8b8b8"; ctx.fillRect(bx + 11, by + 5, 8, 9);
+      ctx.fillStyle = bed.opened ? "#665044" : "#9b6849"; ctx.fillRect(bx + 4, by + 3, 16, 12);
+      ctx.fillStyle = bed.opened ? "#8b8174" : "#e0d1b2"; ctx.fillRect(bx + 5, by + 5, 6, 5);
+      ctx.fillStyle = bed.opened ? "#5a463b" : "#a8b8b8"; ctx.fillRect(bx + 11, by + 5, 8, 9);
       ctx.fillStyle = "#5a3827"; ctx.fillRect(bx + 4, by + 17, 3, 3); ctx.fillRect(bx + 17, by + 17, 3, 3);
-      if (bed.hiddenCompartment && bed.discovered) {
-        ctx.strokeStyle = "#72d8ef"; ctx.lineWidth = 1; ctx.strokeRect(bx + 2, by + 2, 20, 18);
-      }
+      if (!bed.opened) { ctx.strokeStyle = "#e9c98e";ctx.lineWidth=1;ctx.strokeRect(bx+2,by+2,20,18); }
     }
   }
   for (const drop of currentFloor.loot) {
@@ -2685,6 +2790,23 @@ function drawCombatEffect(effect) {
     } else if (style.includes("ember") || style.includes("meteor")) {
       for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(-0.8 + i * 0.22); ctx.fillRect(-2, -r * (0.35 + (i % 3) * 0.15), 4, r * 0.42); ctx.restore(); }
       ctx.beginPath(); ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2); ctx.fill();
+    } else if (style.includes("rune-prism")) {
+      for(let i=0;i<4;i++){ctx.save();ctx.rotate(i*Math.PI/4+progress*0.4);ctx.strokeRect(-r*0.42,-r*0.42,r*0.84,r*0.84);ctx.restore();}
+      ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*0.55,0);ctx.lineTo(0,r);ctx.lineTo(-r*0.55,0);ctx.closePath();ctx.stroke();
+    } else if (style.includes("ink-flood")) {
+      for(let i=0;i<8;i++){const a=i*Math.PI/4+progress*2;const x=Math.cos(a)*r*0.62,y=Math.sin(a)*r*0.62;ctx.beginPath();ctx.arc(x,y,2.5+(i%3),0,Math.PI*2);ctx.fill();}
+      ctx.beginPath();ctx.arc(0,0,r*(0.25+progress*0.35),0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="#d7faff";ctx.beginPath();ctx.arc(0,0,r*0.72,progress*3,progress*3+Math.PI*1.5);ctx.stroke();
+    } else if (style.includes("lava-surge")) {
+      ctx.beginPath();ctx.moveTo(-r,-r*0.55);ctx.lineTo(-r*0.5,r*0.25);ctx.lineTo(0,-r*0.12);ctx.lineTo(r*0.45,r*0.5);ctx.lineTo(r,-r*0.2);ctx.stroke();
+      for(let i=0;i<7;i++){const x=-r*0.8+i*r*0.26;ctx.fillRect(x,Math.sin(i+progress*8)*r*0.45,3,5);}
+      ctx.strokeStyle="#fff1b2";ctx.lineWidth=2;ctx.stroke();
+    } else if (style.includes("hell-meteor")) {
+      ctx.save();ctx.rotate(-0.8+progress*0.3);ctx.fillRect(-r*0.16,-r*0.95,r*0.32,r*0.75);ctx.fillRect(-r*0.34,-r*0.45,r*0.68,r*0.35);ctx.restore();
+      for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(Math.cos(i)*r*0.5,Math.sin(i*1.7)*r*0.55,2,0,Math.PI*2);ctx.fill();}
+    } else if (style.includes("dune-blade")) {
+      ctx.beginPath();ctx.moveTo(-r,-r*0.25);ctx.quadraticCurveTo(0,-r*1.1,r,r*0.2);ctx.quadraticCurveTo(0,r*0.65,-r,-r*0.25);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(-r*0.7,r*0.5);ctx.lineTo(r*0.7,-r*0.5);ctx.stroke();
     } else if (style.includes("lava") || style.includes("fissure")) {
       ctx.beginPath(); ctx.moveTo(-r, -r * 0.35); ctx.lineTo(-r * 0.45, r * 0.1); ctx.lineTo(-r * 0.15, -r * 0.12); ctx.lineTo(r * 0.25, r * 0.42); ctx.lineTo(r * 0.5, -r * 0.08); ctx.lineTo(r, r * 0.3); ctx.stroke();
       ctx.lineWidth = 2; ctx.strokeStyle = "#fff0b0"; ctx.stroke();
@@ -2928,7 +3050,7 @@ function createPoisonCloud(center, radius = 1, duration = 5) {
       currentFloor.poisonTiles[key] = Math.max(currentFloor.poisonTiles[key] || 0, duration);
       const enemy = currentFloor.enemies.find(item => item.x === x && item.y === y);
       if (enemy) enemy.poison = Math.max(enemy.poison || 0, 2);
-      if (hero.x === x && hero.y === y) hero.poison = Math.max(hero.poison || 0, 2);
+      if (hero.x === x && hero.y === y && hero.poisonImmuneTurns <= 0) hero.poison = Math.max(hero.poison || 0, 2);
       created++;
     }
   }
@@ -2958,6 +3080,7 @@ function tickEnvironment() {
     }
   }
 
+  if (hero.poisonImmuneTurns <= 0 && currentFloor.poisonRoomTiles?.has(`${hero.x},${hero.y}`)) hero.poison = Math.max(hero.poison || 0, 2);
   const poisoned = Object.keys(currentFloor.poisonTiles);
   for (const key of poisoned) {
     const remaining = currentFloor.poisonTiles[key] - 1;
@@ -3424,7 +3547,11 @@ function inBounds(x, y) {
 }
 
 function isWall(x, y) {
-  return !inBounds(x, y) || currentFloor.grid[y][x] === "#";
+  if (!inBounds(x,y) || currentFloor.grid[y][x] === "#") return true;
+  const key = `${x},${y}`;
+  if (currentFloor.fireWallTiles?.[key]?.active) return true;
+  if (currentFloor.chasmTiles?.has(key) && !(hero?.flyTurns > 0)) return true;
+  return false;
 }
 
 function distance(a, b) {
@@ -4329,6 +4456,7 @@ function hasLineOfSight(from, to) {
 
 function movePlayer(dx, dy) {
   if (!hero || gameEnded || overlayAction) return;
+  if (hero.freeze > 0) { setMessage("Cơ thể bạn đang bị đóng băng, chưa thể di chuyển!"); completeTurn([...hero.cd]); return; }
   if (dx !== 0 || dy !== 0) hero.facing = { x: dx, y: dy };
   const x = hero.x + dx, y = hero.y + dy;
   if (isWall(x, y)) {
@@ -4368,6 +4496,10 @@ function movePlayer(dx, dy) {
         setMessage(`${EVENT_INFO[event.id].name} ở đây. Nhấn E để tương tác.`);
         break;
       }
+      if (currentFloor.upStair && nextX === currentFloor.upStair.x && nextY === currentFloor.upStair.y) {
+        setMessage("Cầu thang đi lên. Bước lên để quay lại tầng trước.");
+        break;
+      }
       if (nextX === EXIT.x && nextY === EXIT.y) {
         if (currentFloor.enemies.length) setMessage(`Bạn đang rút lui khỏi tầng với ${currentFloor.enemies.length} quái còn sống.`);
         else setMessage("Bạn đã tìm thấy lối sang tầng tiếp theo.");
@@ -4382,6 +4514,12 @@ function movePlayer(dx, dy) {
     }
   }
   completeTurn(previousCooldowns);
+  if (currentFloor?.upStair && hero.x === currentFloor.upStair.x && hero.y === currentFloor.upStair.y && run.floorHistory?.[run.depth - 1]) {
+    returnToPreviousFloor();
+    return;
+  }
+  const portal = currentFloor.portals?.find(entry => !entry.used && entry.x === hero.x && entry.y === hero.y);
+  if (portal) activateDungeonPortal(portal);
   const event = currentFloor.events.find(item => !item.hidden && item.x === hero.x && item.y === hero.y);
   if (event && !gameEnded) openEvent(event);
 }
@@ -4605,6 +4743,9 @@ function completeTurn(previousCooldowns = [...hero.cd]) {
   if (gameEnded) return;
   if (hero.blockTurns > 0) { hero.blockTurns = 0; hero.blockReduction = 0; }
   if (hero.stickyTurns > 0) hero.stickyTurns--;
+  if (hero.freeze > 0) hero.freeze--;
+  if (hero.flyTurns > 0) hero.flyTurns--;
+  if (hero.poisonImmuneTurns > 0) hero.poisonImmuneTurns--;
   tickHeroStatuses();
   tickEnemyStatuses();
   hero.cd = godMode ? [0, 0] : hero.cd.map((cooldown, index) => previousCooldowns[index] > 0 ? Math.max(0, cooldown - 1) : cooldown);
@@ -4779,10 +4920,9 @@ function resolveBossTelegraph(enemy) {
     const statusTurns = Math.min(enemy.miniBoss ? 1 : 2, pending.statusTurns || 1);
     hero[pending.status] = Math.max(hero[pending.status] || 0, statusTurns);
   }
-  if (pending.effect) {
-    const effectColor = pending.color || (pending.effect.includes("hell") || pending.effect.includes("meteor") || pending.effect.includes("ember") || pending.effect.includes("lava") ? "#ff7542" : pending.effect.includes("root") || pending.effect.includes("thorn") || pending.effect.includes("vine") ? "#9bd45b" : pending.effect.includes("dune") || pending.effect.includes("scarab") || pending.effect.includes("sun") || pending.effect.includes("tomb") || pending.effect.includes("royal") ? "#e8c46b" : "#b49aff");
-    if (pending.effect.startsWith("boss-")) RPGCombatAnimation.emit("boss-skill", hero.x, hero.y, effectColor, 1, { bossStyle: pending.effect, duration: 560 });
-    else RPGCombatAnimation.emit(pending.effect, hero.x, hero.y, effectColor, 3);
+  if (pending.effect && !pending.effect.startsWith("boss-")) {
+    const effectColor = pending.color || "#b49aff";
+    RPGCombatAnimation.emit(pending.effect, hero.x, hero.y, effectColor, 5);
   }
   if (gameEnded) return true;
   setMessage(applied
@@ -4829,7 +4969,8 @@ function runBossTurn(enemy) {
       damage: skill.damage * (enemy.miniBoss ? 0.62 : 1), status: skill.status, statusTurns: enemy.miniBoss ? Math.min(1, skill.statusTurns || 1) : skill.statusTurns,
       damageType: skill.damageType, effect: skill.effect, color
     };
-    RPGCombatAnimation.emit("boss-skill", enemy.x, enemy.y, color, 1, { bossStyle: skill.effect, duration: 620 });
+    RPGCombatAnimation.emit("boss-skill", enemy.x, enemy.y, color, 1, { bossStyle: skill.effect, duration: 760, bossCast: true });
+    for (const tile of tiles) RPGCombatAnimation.emit("boss-skill", tile.x, tile.y, color, 1, { bossStyle: skill.effect, duration: 700, bossImpact: true });
     setMessage(`${enemy.name} chuẩn bị ${skill.name}! Vùng vàng đang báo trước đòn đánh — hãy di chuyển hoặc đỡ đòn.`);
     return true;
   }
@@ -5102,7 +5243,7 @@ function advanceFloor() {
   }
   const floorMessage = currentFloor.bossFloor
     ? `TRÙM TẦNG 10 · ${MONSTERS[currentBiome().boss].name} đang chờ phía trước.`
-    : currentFloor.miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[currentBiome().boss].name} đang canh giữ một căn phòng.`
+    : currentFloor.miniBossFloor ? `MINI-BOSS TẦNG 5 · ${MONSTERS[currentBiome().miniBoss].name} đang canh giữ một căn phòng.`
       : `${currentBiome().name}: ${currentFloorName()}. ${currentFloor.events.length} sự kiện đang chờ khám phá.`;
   const escapeNote = !restored && !floorCleared ? ` Bạn đã rút lui, còn ${currentFloor.enemies.length} quái ở tầng trước; thưởng thăm dò chỉ còn 25%.` : "";
   const rewardNote = floorReward > 0 ? ` Thưởng vượt tầng: +${floorReward} vàng.` : "";
@@ -5785,8 +5926,36 @@ function closeOverlay() {
   render();
 }
 
+function activateDungeonPortal(portal) {
+  const pair = currentFloor.portals.filter(entry => entry.pairId === portal.pairId);
+  const destination = pair.find(entry => entry !== portal);
+  if (!destination || portal.used || destination.used) return false;
+  portal.used = true;
+  destination.used = true;
+  const from = { x: hero.x, y: hero.y };
+  hero.moveFrom = { ...from };
+  hero.x = destination.x;
+  hero.y = destination.y;
+  hero.moveAt = performance.now();
+  RPGCombatAnimation.emit("portal", from.x, from.y, "#a98cff", 12, { duration: 650 });
+  RPGCombatAnimation.emit("portal", destination.x, destination.y, "#a98cff", 16, { duration: 760 });
+  const room = currentFloor.rooms.find(entry => entry.id === destination.roomId);
+  const nearbyEnemies = currentFloor.enemies.filter(enemy => room && enemy.x >= room.x && enemy.x < room.x + room.width && enemy.y >= room.y && enemy.y < room.y + room.height);
+  if (distance(destination, from) > 8) {
+    for (const enemy of nearbyEnemies) {
+      enemy.atk = Math.ceil(enemy.atk * 1.18);
+      enemy.maxHp = Math.ceil(enemy.maxHp * 1.18);
+      enemy.hp = Math.min(enemy.maxHp, Math.ceil(enemy.hp * 1.18));
+      enemy.elite = true;
+    }
+    setMessage("Cánh cổng ném bạn tới một khu vực xa lạ. Những quái vật ở đây mạnh hơn thường lệ — cổng đã khép lại, không thể quay về.");
+  } else setMessage("Bạn được dịch chuyển sang căn phòng liên kết. Cả hai cổng đã tắt, không thể quay ngược lại.");
+  render();
+  return true;
+}
+
 function returnToPreviousFloor() {
-  if (!hero || !run || !currentFloor || run.depth <= 1 || distance(hero, START) > 1) return false;
+  if (!hero || !run || !currentFloor || run.depth <= 1 || !currentFloor.upStair || hero.x !== currentFloor.upStair.x || hero.y !== currentFloor.upStair.y) return false;
   const previousDepth = run.depth - 1;
   const previousFloor = run.floorHistory?.[previousDepth];
   if (!previousFloor) return false;
@@ -5814,12 +5983,49 @@ function returnToPreviousFloor() {
   return true;
 }
 
+function openDungeonBed(bed) {
+  if (!bed || bed.opened) return false;
+  bed.opened = true;
+  const rewards = [];
+  for (const entry of bed.contents || []) {
+    if (entry.item) {
+      addUsableItem(entry.item, entry.amount || 1);
+      rewards.push(consumableDisplayName(entry.item));
+    }
+  }
+  const gear = randomItem(bed.rarity || "common");
+  if (gear) {
+    addItem(gear);
+    rewards.push(gear.name);
+  } else addMaterials({ scrap: 2, essence: run.depth >= 15 ? 1 : 0 });
+  RPGCombatAnimation.emit("bed-open", bed.x, bed.y, "#e9c98e", 8, { duration: 520 });
+  const challenge = bed.challengeId && currentFloor.specialRooms.find(room => room.id === bed.challengeId);
+  if (challenge?.type === "tripleBeds" && !challenge.spawnedAmbush) {
+    const beds = currentFloor.beds.filter(entry => entry.challengeId === challenge.id);
+    if (beds.length >= 3 && beds.every(entry => entry.opened)) {
+      challenge.spawnedAmbush = true;
+      const room = currentFloor.rooms.find(entry => entry.id === challenge.roomId);
+      const entryTile = challenge.tiles.slice().sort((a,b)=>distance(a,START)-distance(b,START))[0];
+      const spawnTiles = challenge.tiles.filter(tile => !currentFloor.beds.some(entry=>entry.x===tile.x&&entry.y===tile.y) &&
+        !currentFloor.enemies.some(enemy=>enemy.x===tile.x&&enemy.y===tile.y) &&
+        !(tile.x===hero.x&&tile.y===hero.y)).sort((a,b)=>distance(a,entryTile)-distance(b,entryTile));
+      const count = 5 + Math.floor(Math.random()*2);
+      for(let i=0;i<count&&spawnTiles.length;i++){
+        const tile=spawnTiles.shift();
+        const monsterId=currentBiome().monsters[Math.floor(Math.random()*currentBiome().monsters.length)];
+        currentFloor.enemies.push(createMonster(monsterId,tile.x,tile.y));
+      }
+      RPGCombatAnimation.emit("ambush", room?.cx ?? bed.x, room?.cy ?? bed.y, "#ff8a62", 18, {duration:760});
+      setMessage(`Cả ba chiếc giường đồng loạt bật mở! ${count} quái vật tràn ra, chặn lối thoát!`);
+    }
+  }
+  saveConsumableInventory();
+  if (!challenge?.spawnedAmbush) setMessage(rewards.length ? `Bạn lục soát chiếc giường: ${rewards.join(", ")}.` : "Chiếc giường chỉ còn lại vài mảnh vật liệu.");
+  return true;
+}
+
 function interact() {
   if (!hero || gameEnded || overlayAction) return;
-  if (run.depth > 1 && distance(hero, START) <= 1 && run.floorHistory?.[run.depth - 1]) {
-    returnToPreviousFloor();
-    return;
-  }
   if (collectNearbyLoot()) return;
   const nearbyCampfire = currentFloor.lights.find(light => light.kind === "campfire" && distance(light, hero) <= 1);
   if (nearbyCampfire && !nearbyCampfire.rested) {
@@ -5838,17 +6044,9 @@ function interact() {
     completeTurn([...hero.cd]);
     return;
   }
-  const hiddenBed = (currentFloor.beds || []).find(bed =>
-    bed.hiddenCompartment && bed.discovered && !bed.opened && distance(bed, hero) <= 1);
-  if (hiddenBed) {
-    hiddenBed.opened = true;
-    addMaterials({ scrap: 2 });
-    const reward = randomUsableItem("common");
-    if (reward) addUsableItem(reward);
-    saveConsumableInventory();
-    setMessage(reward
-      ? `Bạn mở ngăn bí mật dưới giường: nhận 2 Mảnh Kim Loại và ${consumableDisplayName(reward)}.`
-      : "Bạn mở ngăn bí mật dưới giường và nhận 2 Mảnh Kim Loại.");
+  const nearbyBed = (currentFloor.beds || []).find(bed => !bed.opened && distance(bed, hero) <= 1);
+  if (nearbyBed) {
+    openDungeonBed(nearbyBed);
     completeTurn([...hero.cd]);
     return;
   }
@@ -5890,10 +6088,7 @@ function describeDungeonTile(x, y) {
   const drop = (currentFloor.loot || []).find(entry => entry.x === x && entry.y === y);
   if (drop) return { title: drop.kind === "gear" ? drop.item.name : consumableDisplayName(drop.item), description: drop.kind === "gear" ? (drop.item.description || "Một món trang bị nằm trên nền dungeon.") : consumableDisplayDescription(drop.item) };
   const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
-  if (bed) return { title: bed.discovered ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
-    description: bed.opened ? "Ngăn bí mật dưới khung giường đã được mở." :
-      bed.discovered ? "Bạn đã phát hiện cơ cấu ngăn bí mật dưới khung giường." :
-        "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
+  if (bed) return { title: bed.opened ? "Giường đã được lục soát" : "Giường bỏ hoang", description: bed.opened ? "Không còn phần thưởng trong chiếc giường này." : "Có thể lục soát chiếc giường để tìm vật phẩm. Nhấn E khi đứng cạnh." };
   const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
   if (event) {
     // NPCs are characters, not map objects to inspect.
@@ -6019,13 +6214,6 @@ function searchNearby() {
         currentFloor.explored.add(`${x},${y}`);
         found++;
       }
-    }
-    const hiddenBed = (currentFloor.beds || []).find(entry =>
-      entry.x === x && entry.y === y && entry.hiddenCompartment && !entry.discovered);
-    if (hiddenBed) {
-      hiddenBed.discovered = true;
-      currentFloor.explored.add(`${x},${y}`);
-      found++;
     }
   }
 
