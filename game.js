@@ -1569,11 +1569,11 @@ function buildFloor() {
   // Its entrance remains clear; the first hidden mechanisms sit several tiles inside.
   if (!bossFloor && currentFloor.rooms.length && floorRandom() < 0.58) {
     const roomCandidates = currentFloor.rooms
-      .filter(room => room.role === "combat" && room.width >= 5 && room.height >= 4)
+      .filter(room => room.role === "combat" && room.width >= 6 && room.height >= 5)
       .map(room => ({ room, tiles: openTiles.filter(tile =>
         tile.x > room.x && tile.x < room.x + room.width - 1 &&
         tile.y > room.y && tile.y < room.y + room.height - 1) }))
-      .filter(entry => entry.tiles.length >= 8);
+      .filter(entry => entry.tiles.length >= 12);
     if (roomCandidates.length) {
       const chosen = roomCandidates[Math.floor(floorRandom() * roomCandidates.length)];
       const room = chosen.room;
@@ -5474,8 +5474,9 @@ function describeDungeonTile(x, y) {
   if (drop) return { title: drop.kind === "gear" ? drop.item.name : consumableDisplayName(drop.item), description: drop.kind === "gear" ? (drop.item.description || "Một món trang bị nằm trên nền dungeon.") : consumableDisplayDescription(drop.item) };
   const bed = (currentFloor.beds || []).find(entry => entry.x === x && entry.y === y);
   if (bed) return { title: bed.discovered ? "Giường cũ có ngăn bí mật" : "Giường nghỉ trong hầm ngục",
-    description: bed.discovered ? "Bạn đã phát hiện cơ cấu ngăn bí mật dưới khung giường." :
-      "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
+    description: bed.opened ? "Ngăn bí mật dưới khung giường đã được mở." :
+      bed.discovered ? "Bạn đã phát hiện cơ cấu ngăn bí mật dưới khung giường." :
+        "Một chiếc giường gỗ cũ. Vết xước trên chân giường cho thấy nó đã bị kéo đi nhiều lần." };
   const event = (currentFloor.events || []).find(entry => !entry.exhausted && entry.x === x && entry.y === y && !entry.hidden);
   if (event) {
     const eventInfo = {
