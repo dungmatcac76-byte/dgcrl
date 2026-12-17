@@ -3771,7 +3771,7 @@ function useSkill(index, aimTarget = null) {
     return;
   }
   const skillIdForAim = classById(hero.classId).skills[index]?.id;
-  const targetableSkills = ["pierceShot", "arrowRain", "fireball", "curse", "drain"];
+  const targetableSkills = ["pierceShot", "arrowRain", "fireball", "curse", "drain", "execute"];
   if (!aimTarget && skillAim && skillAim.index === index && targetableSkills.includes(skillIdForAim)) {
     const validTiles = skillAimTiles(index);
     const validEnemies = currentFloor.enemies
@@ -4031,8 +4031,8 @@ function performSkill(index, aimTarget = null) {
       setMessage("Bạn tan vào bóng tối. Đòn kế tiếp chắc chắn chí mạng.");
       return true;
     case "execute":
-      enemy = nearestMonster(5);
-      if (!enemy) return noTarget();
+      enemy = currentFloor.enemies.find(item => item.x === aimTarget?.x && item.y === aimTarget?.y);
+      if (!enemy || enemy.hp <= 0 || distance(hero, enemy) > 5 || !skillAimHasLineOfSight(hero, enemy)) return noTarget();
       {
         const step = findPathStep(enemy, hero, new Set(currentFloor.enemies.map(item => `${item.x},${item.y}`)));
         if (step) {
