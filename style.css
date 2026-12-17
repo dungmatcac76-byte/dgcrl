@@ -1617,3 +1617,79 @@ body.in-run .hero-card { margin-top: 2px; }
   font: 10px var(--mono);
   letter-spacing: .08em;
 }
+
+
+/* Compact character HUD: keep the complete left panel visible without scrolling. */
+@media (min-width: 761px) {
+  body.in-run .sidebar-left {
+    top: 44px;
+    bottom: auto;
+    max-height: calc(100% - 52px);
+    overflow: visible;
+    gap: 4px;
+  }
+  body.in-run .sidebar-left .hero-panel {
+    padding: 6px;
+  }
+  body.in-run .sidebar-left .hero-card {
+    gap: 7px;
+    margin: 1px 0 5px;
+  }
+  body.in-run .sidebar-left .hero-card canvas {
+    width: 32px;
+    height: 32px;
+  }
+  body.in-run .sidebar-left .hero-copy h2 {
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+  body.in-run .sidebar-left .hero-copy p {
+    font-size: 8px;
+  }
+  body.in-run .sidebar-left .skill-point-readout {
+    margin-bottom: 4px;
+    padding: 3px 6px;
+    font-size: 7px;
+  }
+  body.in-run .sidebar-left .tree-button {
+    margin-bottom: 4px;
+    padding: 5px;
+    font-size: 7px;
+  }
+  body.in-run .sidebar-left .health-bar,
+  body.in-run .sidebar-left .mana-bar,
+  body.in-run .sidebar-left .hunger-bar {
+    margin: 3px 0 5px;
+  }
+  body.in-run .sidebar-left .health-label,
+  body.in-run .sidebar-left .mana-label,
+  body.in-run .sidebar-left .hunger-label {
+    font-size: 8px;
+  }
+  body.in-run .sidebar-left .stats-row {
+    margin-top: 2px;
+    font-size: 8px;
+  }
+  body.in-run .sidebar-left .resources-row {
+    gap: 7px;
+    margin-top: 5px;
+    padding-top: 4px;
+    font-size: 8px;
+  }
+}
+.abandon-top-button {
+  border-color: #805044;
+  background: #291714;
+  color: #f0aaa0;
+}
+.abandon-top-button:hover {
+  border-color: #c97968;
+  background: #3a1d18;
+  color: #ffd0c7;
+}
+@media (max-width: 480px) {
+  .abandon-top-button {
+    padding: 6px 7px;
+    font-size: 7px;
+  }
+}
