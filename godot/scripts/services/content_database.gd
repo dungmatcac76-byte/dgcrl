@@ -30,12 +30,12 @@ func load_all() -> Dictionary:
 		_load_into(CLASS_TREE_PATH, class_trees)
 	]
 	for result in results:
-		if not result.ok:
+		if not bool(result.get("ok", false)):
 			errors.append_array(result.errors)
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
 	var item_db_result := _build_item_database()
-	if not item_db_result.ok:
+	if not bool(item_db_result.get("ok", false)):
 		errors.append_array(item_db_result.errors)
 	if not errors.is_empty():
 		return {"ok": false, "errors": errors}
