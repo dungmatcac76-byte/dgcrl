@@ -5499,8 +5499,7 @@ function renderEvent(event) {
     }
     case "mailman": {
       description = "Người đưa thư bí ẩn trao cho bạn một phong thư niêm sáp. Có vẻ lá thư này đã chờ người nhận từ rất lâu.";
-      const alreadyHasKey = usableInventory.some(item => CHEST_KEY_TYPES.has(item.type));
-      actions = [{ label: "Nhận thư", detail: `+25 XP · +12 vàng · 1 bình hồi phục${alreadyHasKey ? "" : " · Chìa Khóa Bạc"}`, run: () => {
+      actions = [{ label: "Nhận thư", detail: "+25 XP · +12 vàng · 1 bình hồi phục", run: () => {
         gainXp(25);
         grantGold(12);
         const recoveryPotion = USABLE_ITEMS.find(item => item.type === "heal" && item.rarity === "common");
@@ -5508,12 +5507,9 @@ function renderEvent(event) {
           addUsableItem(recoveryPotion, 1);
           if (!quickSlots[0]) quickSlots[0] = recoveryPotion.id;
         }
-        const key = USABLE_ITEMS.find(item => item.type === "silverKey");
-        const receivedKey = Boolean(key && !usableInventory.some(item => CHEST_KEY_TYPES.has(item.type)));
-        if (receivedKey) addUsableItem(key);
         saveConsumableInventory();
         event.exhausted = true;
-        setMessage(`Bức thư chứa bản đồ, 12 vàng, một bình thuốc chưa rõ${receivedKey ? " và Chìa Khóa Bạc" : ""}.`);
+        setMessage("Bức thư chứa bản đồ, 12 vàng và một bình thuốc chưa rõ.");
       } }];
       break;
     }
