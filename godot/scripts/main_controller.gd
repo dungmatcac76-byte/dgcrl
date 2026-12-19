@@ -95,6 +95,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if mode == "shop":
 		_handle_shop_key(key)
 		return
+	if mode == "log":
+		_handle_log_key(key)
+		return
 	if mode == "inventory":
 		_handle_inventory_key(key)
 		return
@@ -134,6 +137,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_open_crafting()
 	elif key == KEY_T:
 		mode = "skills"
+	elif key == KEY_L:
+		log_page = 0
+		mode = "log"
 	elif key == KEY_K:
 		_open_library("codex")
 	elif key == KEY_P:
@@ -189,6 +195,30 @@ func _map_cell_at(at: Vector2) -> Vector2i:
 	return player + Vector2i(floori(local.x / TILE), floori(local.y / TILE))
 
 
+var log_page := 0
+const LOG_PAGE_SIZE := 12
+
+func _handle_log_key(key: int) -> void:
+	var pages := maxi(1, ceili(float(log_lines.size()) / LOG_PAGE_SIZE))
+	if key == KEY_ESCAPE or key == KEY_L:
+		mode = "play"
+	elif key == KEY_UP or key == KEY_W or key == KEY_PAGEUP:
+		log_page = maxi(0, log_page - 1)
+	elif key == KEY_DOWN or key == KEY_S or key == KEY_PAGEDOWN:
+		log_page = mini(pages - 1, log_page + 1)
+	queue_redraw()
+
+func _draw_log_history() -> void:
+	_draw_library_panel("NHẬT KÝ", "↑ ↓ / Page Up / Page Down đổi trang · L / Esc đóng")
+	var pages := maxi(1, ceili(float(log_lines.size()) / LOG_PAGE_SIZE))
+	draw_string(ThemeDB.fallback_font, Vector2(190, 145), "Trang %d/%d · Mới nhất trước" % [log_page + 1, pages], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#b9c0d4"))
+	for row in LOG_PAGE_SIZE:
+		var index := log_page * LOG_PAGE_SIZE + row
+		if index >= log_lines.size():
+			break
+		draw_string(ThemeDB.fallback_font, Vector2(200, 185 + row * 34), log_lines[index], HORIZONTAL_ALIGNMENT_LEFT, 880, 17, Color("#d7d8e0"))
+
+
 func _send_menu_key(key: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
@@ -213,7 +243,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif Rect2(730, 580, 200, 40).has_point(at):
 			_send_menu_key(KEY_O)
 	elif mode == "play":
-		if examine_flash and Rect2(24, 72, 792, 584).has_point(at):
+		if Rect2(865, 565, 160, 32).has_point(at) and not examine_flash:
+			_send_menu_key(KEY_L)
+		elif examine_flash and Rect2(24, 72, 792, 584).has_point(at):
 			var cell := _map_cell_at(at)
 			if maxi(absi(cell.x - player.x), absi(cell.y - player.y)) <= 1:
 				_inspect_at(cell)
@@ -1355,10 +1387,13 @@ func _material_name(id: String) -> String:
 
 func _add_log(message: String) -> void:
 	log_lines.push_front(message)
-	while log_lines.size() > 6:
+	while log_lines.size() > 200:
 		log_lines.pop_back()
 
 func _draw() -> void:
+	if mode == "log":
+		_draw_log_history()
+		return
 	if mode == "shop":
 		_draw_shop()
 		return
@@ -1525,13 +1560,14 @@ func _draw_game() -> void:
 	_draw_menu_button(Rect2(983, 420, 110, 32), "Hồ sơ")
 	_draw_menu_button(Rect2(1101, 420, 110, 32), "Cài đặt")
 
-	draw_string(ThemeDB.fallback_font, Vector2(865, 602), "TIẾN TRÌNH · BIOME %d/4" % (int(run.get("biome_index", 0)) + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#b9c0d4"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 615), "TIẾN TRÌNH · BIOME %d/4" % (int(run.get("biome_index", 0)) + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#b9c0d4"))
 	for i in 10:
 		var filled := i < int(run.get("local_floor", 1))
 		var color := Color("#a8ddb1") if filled else Color("#354052")
 		if i == 4 or i == 9:
 			color = Color("#f3c76b") if filled else Color("#5b4d38")
-		draw_rect(Rect2(865 + i * 34, 614, 28, 9), color)
+		draw_rect(Rect2(865 + i * 34, 632, 28, 9), color)
+	_draw_menu_button(Rect2(865, 565, 160, 32), "L · Nhật ký")
 	for i in mini(log_lines.size(), 4) if bool(SaveService.profile.get("settings", {}).get("show_log", true)) else 0:
 		draw_string(ThemeDB.fallback_font, Vector2(865, 465 + i * 27), log_lines[i].left(45), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c7ccd8"))
 
