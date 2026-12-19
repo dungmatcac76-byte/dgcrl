@@ -58,11 +58,33 @@ func register_codex_entry(category: String, entry_id: String) -> void:
 
 func _migrate_profile(data: Dictionary) -> Dictionary:
 	var migrated := profile.duplicate(true)
-	for key in data:
-		if key == "statistics" or key == "codex" or key == "settings" or key == "unlocks":
-			if typeof(data[key]) == TYPE_DICTIONARY:
-				migrated[key].merge(data[key], true)
-			elif typeof(data[key]) == TYPE_ARRAY:
-				migrated[key] = data[key].duplicate(true)
+	var stats: Variant = data.get("statistics", {})
+	if stats is Dictionary:
+		for key in migrated["statistics"]:
+			var value: Variant = stats.get(key, 0)
+			if value is int or value is float:
+				migrated["statistics"][key] = maxi(0, int(value))
+	var codex: Variant = data.get("codex", {})
+	if codex is Dictionary:
+		for category in migrated["codex"]:
+			var entries: Variant = codex.get(category, [])
+			if entries is Array:
+				var clean: Array = []
+				for entry in entries:
+					if entry is String and not clean.has(entry):
+						clean.append(entry)
+				clean.sort()
+				migrated["codex"][category] = clean
+	var settings: Variant = data.get("settings", {})
+	if settings is Dictionary:
+		for key in settings:
+			if settings[key] is bool:
+				migrated["settings"][key] = settings[key]
+	var unlocks: Variant = data.get("unlocks", [])
+	if unlocks is Array:
+		for entry in unlocks:
+			if entry is String and not migrated["unlocks"].has(entry):
+				migrated["unlocks"].append(entry)
 	migrated["schema_version"] = PROFILE_VERSION
 	return migrated
+
