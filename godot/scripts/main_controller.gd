@@ -845,6 +845,7 @@ func _resolve_enemies() -> void:
 	if int(hero.get("hp", 0)) <= 0:
 		mode = "dead"
 		GameState.finish_run(false)
+		SaveService.record_run_finished(false, int(run.get("depth", 1)))
 		_add_log("Bạn đã gục ngã. Enter để bắt đầu run mới.")
 	queue_redraw()
 
@@ -1119,6 +1120,7 @@ func _use_stairs() -> void:
 	if int(run.get("local_floor", 1)) == 10 and int(run.get("biome_index", 0)) == 3:
 		mode = "won"
 		GameState.finish_run(true)
+		SaveService.record_run_finished(true, int(run.get("depth", 1)))
 		_add_log("Bạn đã hoàn thành 40 tầng. Run kết thúc!")
 		return
 	var next := BiomeProgressionService.next_floor(int(run.get("biome_index", 0)), int(run.get("local_floor", 1)))
