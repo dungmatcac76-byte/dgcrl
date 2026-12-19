@@ -258,8 +258,6 @@ func _generate_floor() -> void:
 	monsters.clear()
 	world_objects.clear()
 
-	_place_floor_events()
-
 	explored.clear()
 	visible_tiles.clear()
 	examine_flash = false
@@ -308,7 +306,7 @@ func _find_open_tile(avoid: Vector2i) -> Vector2i:
 	return candidates.pick_random() if not candidates.is_empty() else player + Vector2i.RIGHT
 
 func _place_floor_events() -> void:
-	var event_ids := ["chest", "rareChest", "spring", "statue"]
+	var event_ids := ["chest", "rareChest", "spring", "statue", "mailman"]
 	var event_count := 2 if int(run.get("local_floor", 1)) not in [5, 10] else 1
 	for event_index in event_count:
 		var event_id: String = event_ids.pick_random()
@@ -336,7 +334,7 @@ func _interact_with_world_object() -> void:
 				SaveService.register_codex_entry("items", gear_id)
 				_add_log("Mở rương: nhận " + str(gear.item.get("name", gear_id)))
 			else:
-				hero.gold = int(hero.get("gold", 0)) + randi_range(4, 12)
+				_change_gold(randi_range(4, 12))
 				_add_log("Mở rương: nhận vàng.")
 			var usable := gameplay.roll_consumable(event_id)
 			if usable.get("ok", false) and usable.get("dropped", false):
@@ -344,6 +342,21 @@ func _interact_with_world_object() -> void:
 				inventory_items.append(usable_id)
 				SaveService.register_codex_entry("items", usable_id)
 				_add_log("Rương còn có " + str(usable.item.get("name", usable_id)))
+		"mailman":
+			hero["xp"] = int(hero.get("xp", 0)) + 25
+			_change_gold(12)
+			for item in content_db.consumables.get("usable_items", []):
+				if str(item.get("type", "")) != "heal" or str(item.get("rarity", "")) != "common":
+					continue
+				var item_id := str(item.get("id", ""))
+				if gameplay.inventory.has_space_for(StringName(item_id)):
+					var added := gameplay.add_item(item_id)
+					if added.get("ok", false):
+						_refresh_inventory_list()
+						SaveService.register_codex_entry("items", item_id)
+				break
+			_gain_levels()
+			_add_log("Nhận thư: +25 XP · +12 vàng · bình hồi phục nếu còn chỗ.")
 		"spring":
 			var healing := maxi(1, roundi(float(hero.get("max_hp", 1)) * 0.3))
 			hero.hp = mini(int(hero.max_hp), int(hero.hp) + healing)
@@ -353,7 +366,7 @@ func _interact_with_world_object() -> void:
 			if int(hero.get("gold", 0)) < cost:
 				_add_log("Tượng thần yêu cầu %d vàng." % cost)
 				return
-			hero.gold = int(hero.get("gold", 0)) - cost
+			_change_gold(-cost)
 			var blessing: String = ["atk_bonus", "dodge_bonus", "crit_bonus"].pick_random()
 			hero[blessing] = int(hero.get(blessing, 0)) + 1
 			_add_log("Tượng thần ban phước: %s +1." % blessing)
@@ -362,6 +375,12 @@ func _interact_with_world_object() -> void:
 	event["opened"] = true
 	world_objects[target] = event
 	_complete_event_turn()
+
+func _change_gold(amount: int) -> void:
+	var total := maxi(0, int(run.get("gold", 0)) + amount)
+	run["gold"] = total
+	run.hero["gold"] = total
+
 
 func _complete_event_turn() -> void:
 	run["turn"] = int(run.get("turn", 0)) + 1
@@ -451,8 +470,7 @@ func _attack_monster(index: int, multiplier: float) -> void:
 		_add_log("Đã hạ " + str(mob.get("name", "quái")) + "!")
 		var hero_data: Dictionary = run.hero
 		hero_data["xp"] = int(hero_data.get("xp", 0)) + int(mob.get("xp", 1))
-		hero_data["gold"] = int(hero_data.get("gold", 0)) + randi_range(1, 3)
-		run["gold"] = int(run.get("gold", 0)) + 1
+		_change_gold(randi_range(1, 3))
 		var run_materials: Dictionary = run.get("materials", {})
 		run_materials["scrap"] = int(run_materials.get("scrap", 0)) + 1
 		if randf() < 0.25:
@@ -572,7 +590,7 @@ func _resolve_enemies() -> void:
 						CombatService.apply_status(hero, "slow", 1)
 					if bool(mob.get("steal", false)) and int(hero.get("gold", 0)) > 0:
 						var stolen := mini(int(hero.gold), randi_range(1, 3))
-						hero.gold = int(hero.gold) - stolen
+						_change_gold(-stolen)
 						_add_log("%s trộm %d vàng." % [mob.get("name", "Quái"), stolen])
 					_add_log("%s đánh bạn %d sát thương." % [mob.get("name", "Quái"), attack.damage])
 				else:
@@ -802,8 +820,7 @@ func _apply_skill_hit(index: int, multiplier: float, status_id: String = "", dur
 		monsters[index] = mob
 		var hero: Dictionary = run.hero
 		hero.xp = int(hero.get("xp", 0)) + int(mob.get("xp", 1))
-		hero.gold = int(hero.get("gold", 0)) + randi_range(1, 3)
-		run.gold = int(run.get("gold", 0)) + 1
+		_change_gold(randi_range(1, 3))
 		_gain_levels()
 		SaveService.register_codex_entry("monsters", str(mob.get("id", "")))
 		var loot := gameplay.roll_loot("boss" if mob.get("boss", false) else "monster", int(run.get("depth", 1)))
