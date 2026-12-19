@@ -58,6 +58,54 @@ var camera_elapsed := 0.0
 var camera_depth := -1
 var camera_initialized := false
 
+var ambient_time := 0.0
+var ambient_redraw := 0.0
+var wall_tiles: Dictionary = {}
+var light_texture: ImageTexture
+
+func _update_ambient(delta: float) -> void:
+	if mode != "play" or not bool(SaveService.profile.get("settings", {}).get("smooth_camera", true)):
+		return
+	ambient_time = fmod(ambient_time + delta, 3600.0)
+	ambient_redraw += delta
+	if ambient_redraw >= 0.125:
+		ambient_redraw = fmod(ambient_redraw, 0.125)
+		queue_redraw()
+
+func _rebuild_wall_tiles() -> void:
+	wall_tiles.clear()
+	for raw in explored:
+		var cell: Vector2i = raw
+		if not tiles.has(cell):
+			continue
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if dx == 0 and dy == 0:
+					continue
+				var neighbor := cell + Vector2i(dx, dy)
+				if not tiles.has(neighbor):
+					wall_tiles[neighbor] = bool(wall_tiles.get(neighbor, false)) or visible_tiles.has(cell)
+
+func _light_glow_texture() -> ImageTexture:
+	if light_texture != null:
+		return light_texture
+	var image := Image.create_empty(64, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 64:
+			var distance := Vector2(x - 31.5, y - 31.5).length() / 31.5
+			var alpha := pow(maxf(0.0, 1.0 - distance), 2.0) * 0.32
+			image.set_pixel(x, y, Color(1.0, 1.0, 1.0, alpha))
+	light_texture = ImageTexture.create_from_image(image)
+	return light_texture
+
+func _draw_player_glow(palette: Dictionary) -> void:
+	var center := MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5) + (_render_camera_position() - Vector2(player)) * TILE
+	var pulse := 1.0 + sin(ambient_time * 4.0) * 0.025
+	var size := Vector2.ONE * TILE * 6.0 * pulse
+	var tint := Color(str(palette.get("accent", "#f4e27a")))
+	draw_texture_rect(_light_glow_texture(), Rect2(center - size * 0.5, size), false, tint)
+
+
 func _update_camera(delta: float) -> void:
 	if mode != "play":
 		if mode == "title":
@@ -89,6 +137,7 @@ func _render_camera_position() -> Vector2:
 
 func _process(delta: float) -> void:
 	_update_camera(delta)
+	_update_ambient(delta)
 	var track := "menu"
 	var in_run := mode in ["play", "inventory", "crafting", "skills", "shop", "log", "dead", "won"] or (mode in ["codex", "profile", "settings"] and library_return == "play") or (mode == "help" and help_return == "play")
 	if in_run:
@@ -703,6 +752,7 @@ func _buy_shop_item() -> void:
 			"map":
 				for pos in tiles:
 					explored[pos] = true
+				_rebuild_wall_tiles()
 			"antidote":
 				hero["hp"] = mini(int(hero.max_hp), int(hero.hp) + 8)
 				var statuses: Dictionary = hero.get("statuses", {})
@@ -1276,6 +1326,7 @@ func _refresh_fog() -> void:
 			if p.distance_to(player) <= 5.5 and tiles.has(p):
 				visible_tiles[p] = true
 				explored[p] = true
+	_rebuild_wall_tiles()
 
 func _find_consumable(item_id: String) -> Dictionary:
 	for item in content_db.consumables.get("usable_items", []):
@@ -1661,27 +1712,18 @@ func _biome_palette(biome_id: String) -> Dictionary:
 			return entry.get("colors", {})
 	return {}
 
-func _draw_wall_tiles(palette: Dictionary, biome: String) -> void:
-	var walls: Dictionary = {}
-	for raw in explored:
-		var cell: Vector2i = raw
-		if not tiles.has(cell):
-			continue
-		for dy in range(-1, 2):
-			for dx in range(-1, 2):
-				if dx == 0 and dy == 0:
-					continue
-				var neighbor := cell + Vector2i(dx, dy)
-				if not tiles.has(neighbor):
-					walls[neighbor] = bool(walls.get(neighbor, false)) or visible_tiles.has(cell)
+func _draw_wall_tiles(palette: Dictionary, biome: String, bounds: Rect2) -> void:
+
 	var top := Color(str(palette.get("wallTop", "#2a4a2c")))
 	var face := Color(str(palette.get("wallFace", "#5c6b4a")))
 	var line := Color(str(palette.get("wallLine", "#46533a")))
 	var moss := Color(str(palette.get("wallMoss", "#4f8a3c")))
-	for raw in walls:
+	for raw in wall_tiles:
 		var cell: Vector2i = raw
+		if not bounds.has_point(Vector2(cell)):
+			continue
 		var px := MAP_ORIGIN + Vector2(cell - player) * TILE
-		var shade := 1.0 if bool(walls[cell]) else 0.48
+		var shade := 1.0 if bool(wall_tiles[cell]) else 0.48
 		var pattern := cell.x * 13 + cell.y * 7
 		draw_rect(Rect2(px, Vector2(TILE, TILE)), top * shade)
 		draw_rect(Rect2(px + Vector2(1, 5), Vector2(TILE - 2, TILE - 7)), face * shade)
@@ -1717,8 +1759,9 @@ func _draw_floor_detail(px: Vector2, pattern: int, biome: String, tile_color: Co
 	match biome:
 		"grass":
 			if posmod(pattern, 3) != 0:
+				var sway := roundi(sin(ambient_time * 2.0 + pattern * 0.1)) if bool(SaveService.profile.get("settings", {}).get("smooth_camera", true)) else 0
 				draw_rect(Rect2(px + offset, Vector2(2, 5)), light)
-				draw_rect(Rect2(px + offset + Vector2(3, 2), Vector2(2, 4)), light)
+				draw_rect(Rect2(px + offset + Vector2(3 + sway, 2), Vector2(2, 4)), light)
 				draw_rect(Rect2(px + offset + Vector2(-3, 3), Vector2(2, 3)), light)
 			if posmod(pattern, 11) == 0:
 				draw_rect(Rect2(px + Vector2(22, 8), Vector2(3, 3)), Color(str(palette.get("flower", "#f4e27a"))))
@@ -1736,6 +1779,25 @@ func _draw_floor_detail(px: Vector2, pattern: int, biome: String, tile_color: Co
 			draw_rect(Rect2(px + offset + Vector2(5, 6), Vector2(2, 4)), dark)
 
 
+func _fit_label(text: String, width: float, font_size: int) -> String:
+	var font := ThemeDB.fallback_font
+	if font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
+		return text
+	var shortened := text
+	while not shortened.is_empty() and font.get_string_size(shortened + "…", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+		shortened = shortened.left(shortened.length() - 1)
+	return shortened + "…"
+
+func _draw_hud_bar(area: Rect2, current: float, maximum: float, color: Color) -> void:
+	draw_rect(area, Color("#303a4b"))
+	var ratio := clampf(current / maxf(1.0, maximum), 0.0, 1.0)
+	if ratio > 0:
+		var fill := Rect2(area.position, Vector2(roundf(area.size.x * ratio), area.size.y))
+		draw_rect(fill, color)
+		draw_rect(Rect2(fill.position, Vector2(fill.size.x, minf(2.0, fill.size.y))), color.lightened(0.25))
+	draw_rect(area, Color("#48556b"), false, 1.0)
+
+
 func _draw_game() -> void:
 	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
 	var palette := _biome_palette(biome)
@@ -1743,9 +1805,12 @@ func _draw_game() -> void:
 	var zoom := 1.5 if bool(SaveService.profile.get("settings", {}).get("large_map", true)) else 1.0
 	var camera_offset := (Vector2(player) - _render_camera_position()) * TILE * zoom
 	draw_set_transform((Vector2(420, 364) - (MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)) * zoom + camera_offset).round(), 0.0, Vector2.ONE * zoom)
-	_draw_wall_tiles(palette, biome)
+	var camera := _render_camera_position()
+	var half_view := Vector2(396, 292) / (TILE * zoom) + Vector2.ONE * 2.0
+	var bounds := Rect2(camera - half_view, half_view * 2.0)
+	_draw_wall_tiles(palette, biome, bounds)
 	for pos in tiles:
-		if not explored.has(pos):
+		if not explored.has(pos) or not bounds.has_point(Vector2(pos)):
 			continue
 		var px := MAP_ORIGIN + Vector2(pos - player) * TILE
 		var pattern: int = pos.x * 13 + pos.y * 7 + int(run.get("depth", 1)) * 3
@@ -1773,6 +1838,7 @@ func _draw_game() -> void:
 			draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), Color(0.2, 0.65, 1.0, 0.34), true)
 			if pos == examine_cursor:
 				draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), Color("#bce8ff"), false, 2.0)
+	_draw_player_glow(palette)
 	for event_position in world_objects:
 		var event: Dictionary = world_objects[event_position]
 		if bool(event.get("opened", false)) or not visible_tiles.has(event_position):
@@ -1797,20 +1863,35 @@ func _draw_game() -> void:
 	draw_rect(Rect2(24, 72, 792, 584), Color("#48556b"), false, 1.0)
 	_draw_minimap()
 	draw_string(ThemeDB.fallback_font, Vector2(24, 52), "DGCRL · BẢN ĐỒ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#b9c0d4"))
+	for entry in content_db.world.get("biomes", []):
+		if str(entry.get("id", "")) == biome:
+			var floor_name := str(entry.get("floors", [])[int(run.get("local_floor", 1)) - 1])
+			draw_string(ThemeDB.fallback_font, Vector2(200, 52), _fit_label(floor_name, 425, 16), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#d7d8e0"))
+			break
 	_draw_menu_button(Rect2(650, 24, 160, 36), "H · Hướng dẫn")
 	draw_rect(Rect2(840, 72, 400, 584), Color("#191e29"), true)
+	draw_rect(Rect2(840, 72, 400, 584), Color("#48556b"), false, 1.0)
 	var hero: Dictionary = run.get("hero", {})
-	var biome_title: String = biome.capitalize()
-	draw_string(ThemeDB.fallback_font, Vector2(865, 105), "%s · Floor %d/40" % [biome_title, run.get("depth", 1)], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
-	draw_string(ThemeDB.fallback_font, Vector2(865, 140), "%s · Lv.%d · Turn %d" % [selected_class.get("name", ""), hero.get("level", 1), run.get("turn", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
-	draw_string(ThemeDB.fallback_font, Vector2(865, 176), "HP %d/%d    Mana %d/%d" % [hero.get("hp", 0), hero.get("max_hp", 0), hero.get("mana", 0), hero.get("max_mana", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaa5"))
-	draw_string(ThemeDB.fallback_font, Vector2(865, 207), "XP %d/%d     Gold %d" % [hero.get("xp", 0), hero.get("next_xp", 10), hero.get("gold", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#f3d57a"))
+	var biome_name := biome.capitalize()
+	for entry in content_db.world.get("biomes", []):
+		if str(entry.get("id", "")) == biome:
+			biome_name = str(entry.get("name", biome_name))
+			break
+	draw_string(ThemeDB.fallback_font, Vector2(865, 105), _fit_label("%s · %d/40" % [biome_name, run.get("depth", 1)], 350, 22), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 140), "%s · Lv.%d · Lượt %d" % [selected_class.get("name", ""), hero.get("level", 1), run.get("turn", 0)], HORIZONTAL_ALIGNMENT_LEFT, 355, 16, Color("#d7d8e0"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 165), "HP %d/%d" % [hero.get("hp", 0), hero.get("max_hp", 1)], HORIZONTAL_ALIGNMENT_LEFT, 160, 15, Color("#ffb4a9"))
+	draw_string(ThemeDB.fallback_font, Vector2(1045, 165), "Mana %d/%d" % [hero.get("mana", 0), hero.get("max_mana", 1)], HORIZONTAL_ALIGNMENT_LEFT, 160, 15, Color("#a9c9ff"))
+	_draw_hud_bar(Rect2(865, 176, 160, 12), float(hero.get("hp", 0)), float(hero.get("max_hp", 1)), Color("#d96363"))
+	_draw_hud_bar(Rect2(1045, 176, 160, 12), float(hero.get("mana", 0)), float(hero.get("max_mana", 1)), Color("#628bd7"))
+	draw_string(ThemeDB.fallback_font, Vector2(865, 216), "XP %d/%d · Vàng %d" % [hero.get("xp", 0), hero.get("next_xp", 10), hero.get("gold", 0)], HORIZONTAL_ALIGNMENT_LEFT, 350, 15, Color("#f3d57a"))
+	_draw_hud_bar(Rect2(865, 225, 340, 6), float(hero.get("xp", 0)), float(hero.get("next_xp", 10)), Color("#b9954e"))
 	for i in 2:
 		var skill: Dictionary = selected_class.skills[i]
-		draw_string(ThemeDB.fallback_font, Vector2(865, 252 + i * 30), "%d: %s  (%d mana)" % [i + 1, skill.get("name", "Skill"), skill.get("mana", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#a9c9ff"))
+		draw_string(ThemeDB.fallback_font, Vector2(865, 262 + i * 28), _fit_label("%d · %s (%d mana)" % [i + 1, skill.get("name", "Skill"), skill.get("mana", 0)], 350, 14), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#a9c9ff"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 330), "Quái còn lại: %d" % monsters.filter(func(m): return int(m.get("hp", 0)) > 0).size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaaa"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 370), "I túi đồ · Q bình máu · C chế tạo · T skill tree", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 408), "E cầu thang · G tương tác · X XMI · F dò bẫy", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
+
 	_draw_menu_button(Rect2(865, 420, 110, 32), "Codex")
 	_draw_menu_button(Rect2(983, 420, 110, 32), "Hồ sơ")
 	_draw_menu_button(Rect2(1101, 420, 110, 32), "Cài đặt")
