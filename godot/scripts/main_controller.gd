@@ -36,7 +36,31 @@ var skill_tree := SkillTreeService.new()
 var selected_branch := 0
 var current_skill_id := ""
 
+var interface_audio := preload("res://scripts/services/interface_audio.gd").new()
+
+func _input(event: InputEvent) -> void:
+	var pressed: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)
+	if not pressed:
+		return
+	interface_audio.begin()
+	var is_menu := mode != "play"
+	if event is InputEventKey and mode == "play":
+		is_menu = event.keycode in [KEY_I, KEY_C, KEY_T, KEY_K, KEY_P, KEY_O, KEY_L]
+	elif event is InputEventMouseButton and mode == "play":
+		is_menu = event.position.x >= 840 or examine_flash
+	if is_menu and bool(SaveService.profile.get("settings", {}).get("ui_sound_enabled", true)):
+		interface_audio.click()
+
+func _process(_delta: float) -> void:
+	var track := "menu"
+	var in_run := mode in ["play", "inventory", "crafting", "skills", "shop", "log", "dead", "won"] or (mode in ["codex", "profile", "settings"] and library_return == "play")
+	if in_run:
+		track = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
+	interface_audio.update_track(track, bool(SaveService.profile.get("settings", {}).get("music_enabled", true)))
+
+
 func _ready() -> void:
+	add_child(interface_audio)
 	RenderingServer.set_default_clear_color(Color("#10131a"))
 	var visual_file := FileAccess.open("res://data/visuals/sprites.json", FileAccess.READ)
 	if visual_file != null:
@@ -284,8 +308,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var index := floori(float(codex_row) / CODEX_PAGE_SIZE) * CODEX_PAGE_SIZE + floori((at.y - 197) / 31.0)
 			if index < _codex_entries().size():
 				codex_row = index
-	elif mode == "settings" and Rect2(190, 155, 700, 192).has_point(at):
-		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 3)
+	elif mode == "settings" and Rect2(190, 155, 700, 288).has_point(at):
+		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 5)
 		_send_menu_key(KEY_ENTER)
 	queue_redraw()
 
@@ -1242,9 +1266,9 @@ func _handle_library_key(key: int) -> void:
 					codex_row = posmod(codex_row + 1, entries.size())
 	elif mode == "settings":
 		if key == KEY_UP or key == KEY_W or key == KEY_DOWN or key == KEY_S:
-			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 4)
+			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 6)
 		elif key == KEY_ENTER or key == KEY_SPACE:
-			var setting: String = ["show_grid", "show_log", "large_map", "show_minimap"][settings_row]
+			var setting: String = ["show_grid", "show_log", "large_map", "show_minimap", "music_enabled", "ui_sound_enabled"][settings_row]
 			var settings: Dictionary = SaveService.profile["settings"]
 			settings[setting] = not bool(settings.get(setting, true))
 			SaveService.save_profile()
@@ -1338,8 +1362,8 @@ func _draw_profile() -> void:
 
 func _draw_settings() -> void:
 	_draw_library_panel("CÀI ĐẶT", "↑ ↓ chọn · Enter bật/tắt · O / Esc đóng")
-	var labels := ["Đường lưới bản đồ", "Nhật ký trong trò chơi", "Phóng to bản đồ", "Bản đồ thu nhỏ"]
-	var keys := ["show_grid", "show_log", "large_map", "show_minimap"]
+	var labels := ["Đường lưới bản đồ", "Nhật ký trong trò chơi", "Phóng to bản đồ", "Bản đồ thu nhỏ", "Nhạc nền", "Âm thanh giao diện"]
+	var keys := ["show_grid", "show_log", "large_map", "show_minimap", "music_enabled", "ui_sound_enabled"]
 	var settings: Dictionary = SaveService.profile.get("settings", {})
 	for i in labels.size():
 		var state := "Bật" if bool(settings.get(keys[i], true)) else "Tắt"
