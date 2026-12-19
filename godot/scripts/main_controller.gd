@@ -56,6 +56,7 @@ func _process(_delta: float) -> void:
 	var in_run := mode in ["play", "inventory", "crafting", "skills", "shop", "log", "dead", "won"] or (mode in ["codex", "profile", "settings"] and library_return == "play")
 	if in_run:
 		track = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
+	interface_audio.set_volume(float(SaveService.profile.get("settings", {}).get("volume", 0.7)))
 	interface_audio.update_track(track, bool(SaveService.profile.get("settings", {}).get("music_enabled", true)))
 
 
@@ -308,9 +309,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			var index := floori(float(codex_row) / CODEX_PAGE_SIZE) * CODEX_PAGE_SIZE + floori((at.y - 197) / 31.0)
 			if index < _codex_entries().size():
 				codex_row = index
-	elif mode == "settings" and Rect2(190, 155, 700, 288).has_point(at):
-		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 5)
-		_send_menu_key(KEY_ENTER)
+	elif mode == "settings" and Rect2(190, 155, 890, 336).has_point(at):
+		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 6)
+		if settings_row == 6:
+			var settings: Dictionary = SaveService.profile["settings"]
+			settings["volume"] = clampf(snappedf((at.x - 610.0) / 400.0, 0.1), 0.0, 1.0)
+			SaveService.save_profile()
+		else:
+			_send_menu_key(KEY_ENTER)
 	queue_redraw()
 
 func _draw_menu_button(area: Rect2, label: String) -> void:
@@ -1266,8 +1272,13 @@ func _handle_library_key(key: int) -> void:
 					codex_row = posmod(codex_row + 1, entries.size())
 	elif mode == "settings":
 		if key == KEY_UP or key == KEY_W or key == KEY_DOWN or key == KEY_S:
-			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 6)
-		elif key == KEY_ENTER or key == KEY_SPACE:
+			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 7)
+		elif settings_row == 6 and key in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
+			var settings: Dictionary = SaveService.profile["settings"]
+			var delta := 0.1 if key == KEY_RIGHT or key == KEY_D else -0.1
+			settings["volume"] = clampf(snappedf(float(settings.get("volume", 0.7)) + delta, 0.1), 0.0, 1.0)
+			SaveService.save_profile()
+		elif (key == KEY_ENTER or key == KEY_SPACE) and settings_row < 6:
 			var setting: String = ["show_grid", "show_log", "large_map", "show_minimap", "music_enabled", "ui_sound_enabled"][settings_row]
 			var settings: Dictionary = SaveService.profile["settings"]
 			settings[setting] = not bool(settings.get(setting, true))
@@ -1361,7 +1372,7 @@ func _draw_profile() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(200, 185 + i * 45), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
 
 func _draw_settings() -> void:
-	_draw_library_panel("CÀI ĐẶT", "↑ ↓ chọn · Enter bật/tắt · O / Esc đóng")
+	_draw_library_panel("CÀI ĐẶT", "↑ ↓ chọn · Enter bật/tắt · ← → âm lượng · O / Esc đóng")
 	var labels := ["Đường lưới bản đồ", "Nhật ký trong trò chơi", "Phóng to bản đồ", "Bản đồ thu nhỏ", "Nhạc nền", "Âm thanh giao diện"]
 	var keys := ["show_grid", "show_log", "large_map", "show_minimap", "music_enabled", "ui_sound_enabled"]
 	var settings: Dictionary = SaveService.profile.get("settings", {})
@@ -1369,6 +1380,10 @@ func _draw_settings() -> void:
 		var state := "Bật" if bool(settings.get(keys[i], true)) else "Tắt"
 		draw_string(ThemeDB.fallback_font, Vector2(200, 185 + i * 48), ("%s%s · %s" % ["› " if i == settings_row else "  ", labels[i], state]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#a8ddb1") if i == settings_row else Color.WHITE)
 
+
+	draw_string(ThemeDB.fallback_font, Vector2(200, 473), ("› " if settings_row == 6 else "  ") + "Âm lượng · %d%%" % roundi(float(settings.get("volume", 0.7)) * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#a8ddb1") if settings_row == 6 else Color.WHITE)
+	draw_rect(Rect2(610, 455, 400, 20), Color("#354052"))
+	draw_rect(Rect2(610, 455, 400 * float(settings.get("volume", 0.7)), 20), Color("#a8ddb1"))
 
 func _draw_skill_tree() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#10131a"), true)
