@@ -92,6 +92,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if mode == "codex" or mode == "profile" or mode == "settings":
 		_handle_library_key(key)
 		return
+	if mode == "shop":
+		_handle_shop_key(key)
+		return
 	if mode == "inventory":
 		_handle_inventory_key(key)
 		return
@@ -171,6 +174,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_send_menu_key(KEY_P)
 		elif Rect2(1101, 420, 110, 32).has_point(at):
 			_send_menu_key(KEY_O)
+	elif mode == "shop" and Rect2(190, 165, 750, 320).has_point(at):
+		var index := floori((at.y - 165) / 40.0)
+		if index < _shop_stock().size():
+			shop_index = index
+			if event.double_click:
+				_send_menu_key(KEY_ENTER)
 	elif mode == "inventory" and Rect2(270, 180, 750, 392).has_point(at):
 		var row := floori((at.y - 180) / 28.0)
 		var index := floori(float(selected_item) / 14.0) * 14 + row
@@ -306,7 +315,7 @@ func _find_open_tile(avoid: Vector2i) -> Vector2i:
 	return candidates.pick_random() if not candidates.is_empty() else player + Vector2i.RIGHT
 
 func _place_floor_events() -> void:
-	var event_ids := ["chest", "rareChest", "spring", "statue", "mailman"]
+	var event_ids := ["chest", "rareChest", "spring", "statue", "mailman", "peddler"]
 	var event_count := 2 if int(run.get("local_floor", 1)) not in [5, 10] else 1
 	for event_index in event_count:
 		var event_id: String = event_ids.pick_random()
@@ -323,6 +332,9 @@ func _interact_with_world_object() -> void:
 	var event_id := str(event.get("id", ""))
 	if bool(event.get("opened", false)):
 		_add_log("Vật thể này đã được sử dụng.")
+		return
+	if event_id == "peddler":
+		_open_peddler(target)
 		return
 	var hero: Dictionary = run.hero
 	match event_id:
@@ -375,6 +387,138 @@ func _interact_with_world_object() -> void:
 	event["opened"] = true
 	world_objects[target] = event
 	_complete_event_turn()
+
+var shop_position := Vector2i.ZERO
+var shop_index := 0
+var shop_feedback := ""
+const SHOP_WARES := [
+	{"id": "potion", "name": "Bình Máu", "price": 18},
+	{"id": "elixir", "name": "Tiên Dược", "price": 45},
+	{"id": "boots", "name": "Giày Nhẹ", "price": 35},
+	{"id": "map", "name": "Bản Đồ Tầng", "price": 15},
+	{"id": "antidote", "name": "Thuốc Giải", "price": 12},
+	{"id": "tome", "name": "Sách Kinh Nghiệm", "price": 40}
+]
+
+func _open_peddler(at: Vector2i) -> void:
+	shop_position = at
+	shop_index = 0
+	shop_feedback = ""
+	var event: Dictionary = world_objects[at]
+	if not event.has("stock"):
+		var stock: Array = []
+		for ware in SHOP_WARES:
+			stock.append({"kind": "ware", "id": ware.id, "name": ware.name, "price": ware.price, "sold": false})
+		var usable: Array = content_db.consumables.get("usable_items", [])
+		for i in 2:
+			if usable.is_empty():
+				break
+			var item: Dictionary = usable.pick_random()
+			var known: Array = run.get("known_potions", [])
+			var identified := known.has(str(item.get("type", "")))
+			var price := ceili(12 + float(item.get("magnitude", 1)) * 6) if identified else 30
+			stock.append({"kind": "usable", "id": item.id, "name": item.name if identified else "Bình chưa rõ", "price": price, "sold": false})
+		event["stock"] = stock
+		world_objects[at] = event
+	mode = "shop"
+	queue_redraw()
+
+func _shop_stock() -> Array:
+	return world_objects.get(shop_position, {}).get("stock", [])
+
+func _buy_shop_item() -> void:
+	var stock := _shop_stock()
+	if shop_index < 0 or shop_index >= stock.size():
+		return
+	var entry: Dictionary = stock[shop_index]
+	if bool(entry.get("sold", false)):
+		shop_feedback = "Món này đã bán."
+		return
+	var price := int(entry.get("price", 0))
+	if int(run.get("gold", 0)) < price:
+		shop_feedback = "Không đủ vàng."
+		return
+	var item_to_add := ""
+	if entry.kind == "usable":
+		item_to_add = str(entry.id)
+	elif entry.id == "potion":
+		for item in content_db.consumables.get("usable_items", []):
+			if str(item.get("type", "")) == "heal" and str(item.get("rarity", "")) == "common":
+				item_to_add = str(item.id)
+				break
+		if item_to_add.is_empty():
+			shop_feedback = "Không tìm thấy bình hồi phục."
+			return
+	if not item_to_add.is_empty():
+		if not gameplay.inventory.has_space_for(StringName(item_to_add)):
+			shop_feedback = "Túi đồ đã đầy."
+			return
+		var added := gameplay.add_item(item_to_add)
+		if not added.get("ok", false):
+			shop_feedback = "Không thể thêm vào túi."
+			return
+		_refresh_inventory_list()
+		SaveService.register_codex_entry("items", item_to_add)
+	else:
+		var hero: Dictionary = run.hero
+		match str(entry.id):
+			"elixir":
+				hero["max_hp"] = int(hero.max_hp) + 4
+				hero["hp"] = int(hero.hp) + 4
+			"boots":
+				hero["dodge"] = float(hero.get("dodge", 0)) + 4
+			"map":
+				for pos in tiles:
+					explored[pos] = true
+			"antidote":
+				hero["hp"] = mini(int(hero.max_hp), int(hero.hp) + 8)
+				var statuses: Dictionary = hero.get("statuses", {})
+				for status in ["poison", "burn", "blind"]:
+					statuses.erase(status)
+				hero["statuses"] = statuses
+			"tome":
+				hero["xp"] = int(hero.get("xp", 0)) + ceili(float(hero.get("next_xp", 10)) * 0.6)
+				_gain_levels()
+			_:
+				shop_feedback = "Món hàng chưa có hiệu ứng."
+				return
+	_change_gold(-price)
+	entry["sold"] = true
+	stock[shop_index] = entry
+	world_objects[shop_position]["stock"] = stock
+	shop_feedback = "Đã mua " + str(entry.name)
+	_add_log(shop_feedback)
+	mode = "play"
+	_complete_event_turn()
+	if mode == "play":
+		mode = "shop"
+	queue_redraw()
+
+func _handle_shop_key(key: int) -> void:
+	var count := _shop_stock().size()
+	if key == KEY_ESCAPE or key == KEY_G:
+		mode = "play"
+	elif key == KEY_UP or key == KEY_W:
+		shop_index = posmod(shop_index - 1, maxi(1, count))
+		shop_feedback = ""
+	elif key == KEY_DOWN or key == KEY_S:
+		shop_index = posmod(shop_index + 1, maxi(1, count))
+		shop_feedback = ""
+	elif key == KEY_ENTER or key == KEY_SPACE:
+		_buy_shop_item()
+	queue_redraw()
+
+func _draw_shop() -> void:
+	_draw_library_panel("NGƯỜI BÁN HÀNG RONG", "↑ ↓ chọn · Enter mua · G / Esc đóng")
+	draw_string(ThemeDB.fallback_font, Vector2(190, 145), "Vàng: %d" % int(run.get("gold", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3d57a"))
+	var stock := _shop_stock()
+	for i in stock.size():
+		var entry: Dictionary = stock[i]
+		var label := ("%s · %d vàng" % [entry.name, entry.price]) if not bool(entry.get("sold", false)) else (str(entry.name) + " · Đã bán")
+		var color := Color("#a8ddb1") if i == shop_index else Color("#d7d8e0")
+		draw_string(ThemeDB.fallback_font, Vector2(200, 190 + i * 40), ("› " if i == shop_index else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+	draw_string(ThemeDB.fallback_font, Vector2(190, 600), shop_feedback, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3d57a"))
+
 
 func _change_gold(amount: int) -> void:
 	var total := maxi(0, int(run.get("gold", 0)) + amount)
@@ -1151,6 +1295,9 @@ func _add_log(message: String) -> void:
 		log_lines.pop_back()
 
 func _draw() -> void:
+	if mode == "shop":
+		_draw_shop()
+		return
 	if mode == "codex":
 		_draw_codex()
 		return
