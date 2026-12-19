@@ -63,6 +63,7 @@ func _process(_delta: float) -> void:
 func _ready() -> void:
 	add_child(interface_audio)
 	RenderingServer.set_default_clear_color(Color("#10131a"))
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var visual_file := FileAccess.open("res://data/visuals/sprites.json", FileAccess.READ)
 	if visual_file != null:
 		var visual_data: Variant = JSON.parse_string(visual_file.get_as_text())
@@ -1833,36 +1834,51 @@ func _draw_crafting() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(200, 632), craft_feedback, HORIZONTAL_ALIGNMENT_LEFT, 870, 16, Color("#f3d57a"))
 
 
-func _draw_pixel_sprite(sprite_name: String, area: Rect2) -> void:
+var sprite_texture_cache: Dictionary = {}
+
+func _sprite_texture(sprite_name: String) -> ImageTexture:
+	if sprite_texture_cache.has(sprite_name):
+		return sprite_texture_cache[sprite_name]
 	var sprite: Dictionary = sprite_catalog.get(sprite_name, {})
-	if sprite.is_empty():
-		draw_rect(area, Color("#d84e62"), true)
-		return
 	var rows: Array = sprite.get("rows", [])
 	if rows.is_empty():
-		return
+		return null
 	var width := 0
 	for row in rows:
 		width = maxi(width, str(row).length())
+	if width == 0:
+		return null
 	var height := rows.size()
-	var cell_size := Vector2(area.size.x / float(width + 2), area.size.y / float(height + 2))
-	var palette: Dictionary = sprite.get("palette", {})
+	var image := Image.create_empty(width + 2, height + 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color.TRANSPARENT)
 	var outline := Color("#140e1a")
 	for y in range(-1, height + 1):
 		for x in range(-1, width + 1):
 			if _sprite_pixel_filled(rows, x, y):
 				continue
 			if _sprite_pixel_filled(rows, x - 1, y) or _sprite_pixel_filled(rows, x + 1, y) or _sprite_pixel_filled(rows, x, y - 1) or _sprite_pixel_filled(rows, x, y + 1):
-				var outline_pos := area.position + Vector2((x + 1) * cell_size.x, (y + 1) * cell_size.y)
-				draw_rect(Rect2(outline_pos, cell_size), outline, true)
+				image.set_pixel(x + 1, y + 1, outline)
+	var palette: Dictionary = sprite.get("palette", {})
+	var colors: Dictionary = {}
+	for key in palette:
+		colors[key] = Color(str(palette[key]))
 	for y in height:
 		var row := str(rows[y])
 		for x in row.length():
 			var pixel := row.substr(x, 1)
-			if pixel == ".":
-				continue
-			var pixel_pos := area.position + Vector2((x + 1) * cell_size.x, (y + 1) * cell_size.y)
-			draw_rect(Rect2(pixel_pos, cell_size), Color(str(palette.get(pixel, "#ff00ff"))), true)
+			if pixel != ".":
+				image.set_pixel(x + 1, y + 1, colors.get(pixel, Color.MAGENTA))
+	var texture := ImageTexture.create_from_image(image)
+	sprite_texture_cache[sprite_name] = texture
+	return texture
+
+func _draw_pixel_sprite(sprite_name: String, area: Rect2) -> void:
+	var texture := _sprite_texture(sprite_name)
+	if texture == null:
+		draw_rect(area, Color("#d84e62"))
+		return
+	draw_texture_rect(texture, area, false)
+
 
 func _sprite_pixel_filled(rows: Array, x: int, y: int) -> bool:
 	if y < 0 or y >= rows.size():
