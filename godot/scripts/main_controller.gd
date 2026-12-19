@@ -304,6 +304,18 @@ func _send_menu_key(key: Key) -> void:
 	_unhandled_key_input(event)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var up: bool = event.button_index == MOUSE_BUTTON_WHEEL_UP
+		if mode in ["inventory", "crafting", "codex", "shop", "settings", "skills"]:
+			_send_menu_key(KEY_UP if up else KEY_DOWN)
+			get_viewport().set_input_as_handled()
+		elif mode == "log":
+			_send_menu_key(KEY_PAGEUP if up else KEY_PAGEDOWN)
+			get_viewport().set_input_as_handled()
+		elif mode == "help":
+			_send_menu_key(KEY_LEFT if up else KEY_RIGHT)
+			get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
 	var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
