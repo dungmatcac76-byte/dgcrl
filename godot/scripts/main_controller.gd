@@ -141,6 +141,70 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key == KEY_ESCAPE:
 		mode = "title"
 	queue_redraw()
+func _send_menu_key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	_unhandled_key_input(event)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var at := get_global_mouse_position()
+	if mode == "title":
+		if Rect2(350, 525, 125, 40).has_point(at):
+			_send_menu_key(KEY_LEFT)
+		elif Rect2(485, 525, 125, 40).has_point(at):
+			_send_menu_key(KEY_RIGHT)
+		elif Rect2(620, 525, 310, 40).has_point(at):
+			_send_menu_key(KEY_ENTER)
+		elif Rect2(350, 580, 180, 40).has_point(at):
+			_send_menu_key(KEY_K)
+		elif Rect2(540, 580, 180, 40).has_point(at):
+			_send_menu_key(KEY_P)
+		elif Rect2(730, 580, 200, 40).has_point(at):
+			_send_menu_key(KEY_O)
+	elif mode == "play":
+		if Rect2(865, 420, 110, 32).has_point(at):
+			_send_menu_key(KEY_K)
+		elif Rect2(983, 420, 110, 32).has_point(at):
+			_send_menu_key(KEY_P)
+		elif Rect2(1101, 420, 110, 32).has_point(at):
+			_send_menu_key(KEY_O)
+	elif mode == "inventory" and Rect2(270, 180, 750, 392).has_point(at):
+		var row := floori((at.y - 180) / 28.0)
+		var index := floori(float(selected_item) / 14.0) * 14 + row
+		if index < inventory_items.size():
+			selected_item = index
+			if event.double_click:
+				_send_menu_key(KEY_ENTER)
+	elif mode == "crafting" and Rect2(190, 175, 450, 392).has_point(at):
+		var row := floori((at.y - 175) / 28.0)
+		var index := floori(float(selected_recipe) / 14.0) * 14 + row
+		if index < craft_recipes.size():
+			selected_recipe = index
+			craft_feedback = ""
+			if event.double_click:
+				_send_menu_key(KEY_ENTER)
+	elif mode == "codex":
+		if Rect2(190, 125, 750, 40).has_point(at):
+			codex_tab = clampi(floori((at.x - 190) / 250.0), 0, 2)
+			codex_row = 0
+		elif Rect2(190, 197, 750, 372).has_point(at):
+			var index := floori(float(codex_row) / CODEX_PAGE_SIZE) * CODEX_PAGE_SIZE + floori((at.y - 197) / 31.0)
+			if index < _codex_entries().size():
+				codex_row = index
+	elif mode == "settings" and Rect2(190, 155, 700, 96).has_point(at):
+		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 1)
+		_send_menu_key(KEY_ENTER)
+	queue_redraw()
+
+func _draw_menu_button(area: Rect2, label: String) -> void:
+	draw_rect(area, Color("#293447"), true)
+	draw_rect(area, Color("#53677f"), false, 1.0)
+	draw_string(ThemeDB.fallback_font, area.position + Vector2(0, 26), label, HORIZONTAL_ALIGNMENT_CENTER, area.size.x, 16, Color("#e1e9f7"))
+
+
 func _start_run() -> void:
 	selected_class = classes[class_index]
 	var begun := gameplay.begin_run(str(selected_class.id))
@@ -1110,8 +1174,12 @@ func _draw_title() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(395, 395), str(c.get("passive", {}).get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3c76b"))
 	for i in mini(c.get("skills", []).size(), 2):
 		draw_string(ThemeDB.fallback_font, Vector2(395, 430 + i * 27), "%d · %s" % [i + 1, c.skills[i].get("name", "")], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#d7d8e0"))
-	draw_string(ThemeDB.fallback_font, Vector2(405, 555), "← / → chọn class      Enter bắt đầu", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#a8ddb1"))
-	draw_string(ThemeDB.fallback_font, Vector2(405, 595), "K Codex · P Hồ sơ · O Cài đặt", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#b9c0d4"))
+	_draw_menu_button(Rect2(350, 525, 125, 40), "← Trước")
+	_draw_menu_button(Rect2(485, 525, 125, 40), "Sau →")
+	_draw_menu_button(Rect2(620, 525, 310, 40), "Enter · Bắt đầu")
+	_draw_menu_button(Rect2(350, 580, 180, 40), "K · Codex")
+	_draw_menu_button(Rect2(540, 580, 180, 40), "P · Hồ sơ")
+	_draw_menu_button(Rect2(730, 580, 200, 40), "O · Cài đặt")
 
 func _draw_game() -> void:
 	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
@@ -1171,6 +1239,10 @@ func _draw_game() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(865, 330), "Quái còn lại: %d" % monsters.filter(func(m): return int(m.get("hp", 0)) > 0).size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaaa"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 370), "I túi đồ · Q bình máu · C chế tạo · T skill tree", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 408), "E cầu thang · G tương tác · X XMI · F dò bẫy", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
+	_draw_menu_button(Rect2(865, 420, 110, 32), "Codex")
+	_draw_menu_button(Rect2(983, 420, 110, 32), "Hồ sơ")
+	_draw_menu_button(Rect2(1101, 420, 110, 32), "Cài đặt")
+
 	for i in mini(log_lines.size(), 6) if bool(SaveService.profile.get("settings", {}).get("show_log", true)) else 0:
 		draw_string(ThemeDB.fallback_font, Vector2(865, 465 + i * 27), log_lines[i].left(45), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c7ccd8"))
 
