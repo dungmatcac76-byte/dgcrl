@@ -51,7 +51,44 @@ func _input(event: InputEvent) -> void:
 	if is_menu and bool(SaveService.profile.get("settings", {}).get("ui_sound_enabled", true)):
 		interface_audio.click()
 
-func _process(_delta: float) -> void:
+var camera_position := Vector2.ZERO
+var camera_from := Vector2.ZERO
+var camera_target := Vector2.ZERO
+var camera_elapsed := 0.0
+var camera_depth := -1
+var camera_initialized := false
+
+func _update_camera(delta: float) -> void:
+	if mode != "play":
+		if mode == "title":
+			camera_initialized = false
+		return
+	var target := Vector2(player)
+	var depth := int(run.get("depth", 1))
+	var smooth := bool(SaveService.profile.get("settings", {}).get("smooth_camera", true))
+	if not camera_initialized or camera_depth != depth or not smooth:
+		camera_position = target
+		camera_target = target
+		camera_from = target
+		camera_depth = depth
+		camera_initialized = true
+		camera_elapsed = 0.18
+		return
+	if target != camera_target:
+		camera_from = camera_position
+		camera_target = target
+		camera_elapsed = 0.0
+	if camera_elapsed < 0.18:
+		camera_elapsed = minf(0.18, camera_elapsed + delta)
+		camera_position = camera_from.lerp(camera_target, camera_elapsed / 0.18)
+		queue_redraw()
+
+func _render_camera_position() -> Vector2:
+	return camera_position if camera_initialized else Vector2(player)
+
+
+func _process(delta: float) -> void:
+	_update_camera(delta)
 	var track := "menu"
 	var in_run := mode in ["play", "inventory", "crafting", "skills", "shop", "log", "dead", "won"] or (mode in ["codex", "profile", "settings"] and library_return == "play") or (mode == "help" and help_return == "play")
 	if in_run:
@@ -225,7 +262,8 @@ func _handle_examine_key(key: int) -> void:
 func _map_cell_at(at: Vector2) -> Vector2i:
 	var zoom := 1.5 if bool(SaveService.profile.get("settings", {}).get("large_map", true)) else 1.0
 	var local := (at - Vector2(420, 364)) / zoom + Vector2(TILE * 0.5, TILE * 0.5)
-	return player + Vector2i(floori(local.x / TILE), floori(local.y / TILE))
+	var world := _render_camera_position() + local / TILE
+	return Vector2i(floori(world.x), floori(world.y))
 
 
 var log_page := 0
@@ -379,8 +417,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var index := floori(float(codex_row) / CODEX_PAGE_SIZE) * CODEX_PAGE_SIZE + floori((at.y - 197) / 31.0)
 			if index < _codex_entries().size():
 				codex_row = index
-	elif mode == "settings" and Rect2(190, 155, 890, 336).has_point(at):
-		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 6)
+	elif mode == "settings" and Rect2(190, 155, 890, 384).has_point(at):
+		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 7)
 		if settings_row == 6:
 			var settings: Dictionary = SaveService.profile["settings"]
 			settings["volume"] = clampf(snappedf((at.x - 610.0) / 400.0, 0.1), 0.0, 1.0)
@@ -1342,11 +1380,15 @@ func _handle_library_key(key: int) -> void:
 					codex_row = posmod(codex_row + 1, entries.size())
 	elif mode == "settings":
 		if key == KEY_UP or key == KEY_W or key == KEY_DOWN or key == KEY_S:
-			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 7)
+			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 8)
 		elif settings_row == 6 and key in [KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D]:
 			var settings: Dictionary = SaveService.profile["settings"]
 			var delta := 0.1 if key == KEY_RIGHT or key == KEY_D else -0.1
 			settings["volume"] = clampf(snappedf(float(settings.get("volume", 0.7)) + delta, 0.1), 0.0, 1.0)
+			SaveService.save_profile()
+		elif (key == KEY_ENTER or key == KEY_SPACE) and settings_row == 7:
+			var settings: Dictionary = SaveService.profile["settings"]
+			settings["smooth_camera"] = not bool(settings.get("smooth_camera", true))
 			SaveService.save_profile()
 		elif (key == KEY_ENTER or key == KEY_SPACE) and settings_row < 6:
 			var setting: String = ["show_grid", "show_log", "large_map", "show_minimap", "music_enabled", "ui_sound_enabled"][settings_row]
@@ -1454,6 +1496,8 @@ func _draw_settings() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(200, 473), ("› " if settings_row == 6 else "  ") + "Âm lượng · %d%%" % roundi(float(settings.get("volume", 0.7)) * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#a8ddb1") if settings_row == 6 else Color.WHITE)
 	draw_rect(Rect2(610, 455, 400, 20), Color("#354052"))
 	draw_rect(Rect2(610, 455, 400 * float(settings.get("volume", 0.7)), 20), Color("#a8ddb1"))
+	var smooth := bool(settings.get("smooth_camera", true))
+	draw_string(ThemeDB.fallback_font, Vector2(200, 521), ("%sChuyển động mượt · %s" % ["› " if settings_row == 7 else "  ", "Bật" if smooth else "Tắt"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#a8ddb1") if settings_row == 7 else Color.WHITE)
 
 func _draw_skill_tree() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#10131a"), true)
@@ -1697,7 +1741,8 @@ func _draw_game() -> void:
 	var palette := _biome_palette(biome)
 	draw_rect(Rect2(24, 72, 792, 584), Color(str(palette.get("fog", "#151b25"))))
 	var zoom := 1.5 if bool(SaveService.profile.get("settings", {}).get("large_map", true)) else 1.0
-	draw_set_transform(Vector2(420, 364) - (MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)) * zoom, 0.0, Vector2.ONE * zoom)
+	var camera_offset := (Vector2(player) - _render_camera_position()) * TILE * zoom
+	draw_set_transform((Vector2(420, 364) - (MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)) * zoom + camera_offset).round(), 0.0, Vector2.ONE * zoom)
 	_draw_wall_tiles(palette, biome)
 	for pos in tiles:
 		if not explored.has(pos):
@@ -1742,7 +1787,7 @@ func _draw_game() -> void:
 		if int(mob.get("hp", 0)) > 0 and visible_tiles.has(p):
 			var center := MAP_ORIGIN + Vector2(p - player) * TILE + Vector2(TILE * 0.5, TILE * 0.5)
 			_draw_pixel_sprite(str(mob.get("sprite", mob.get("id", "slime"))), Rect2(center - Vector2(16, 18), Vector2(32, 36)))
-	var player_px := MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)
+	var player_px := MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5) + (_render_camera_position() - Vector2(player)) * TILE
 	_draw_pixel_sprite(str(selected_class.get("sprite", selected_class.get("id", "mace"))), Rect2(player_px - Vector2(16, 19), Vector2(32, 38)))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_rect(Rect2(0, 0, 1280, 72), Color("#10131a"))
