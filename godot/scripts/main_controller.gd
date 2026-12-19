@@ -194,8 +194,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var index := floori(float(codex_row) / CODEX_PAGE_SIZE) * CODEX_PAGE_SIZE + floori((at.y - 197) / 31.0)
 			if index < _codex_entries().size():
 				codex_row = index
-	elif mode == "settings" and Rect2(190, 155, 700, 96).has_point(at):
-		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 1)
+	elif mode == "settings" and Rect2(190, 155, 700, 192).has_point(at):
+		settings_row = clampi(floori((at.y - 155) / 48.0), 0, 3)
 		_send_menu_key(KEY_ENTER)
 	queue_redraw()
 
@@ -983,9 +983,9 @@ func _handle_library_key(key: int) -> void:
 					codex_row = posmod(codex_row + 1, entries.size())
 	elif mode == "settings":
 		if key == KEY_UP or key == KEY_W or key == KEY_DOWN or key == KEY_S:
-			settings_row = 1 - settings_row
+			settings_row = posmod(settings_row + (1 if key == KEY_DOWN or key == KEY_S else -1), 4)
 		elif key == KEY_ENTER or key == KEY_SPACE:
-			var setting := "show_grid" if settings_row == 0 else "show_log"
+			var setting: String = ["show_grid", "show_log", "large_map", "show_minimap"][settings_row]
 			var settings: Dictionary = SaveService.profile["settings"]
 			settings[setting] = not bool(settings.get(setting, true))
 			SaveService.save_profile()
@@ -1047,8 +1047,8 @@ func _draw_profile() -> void:
 
 func _draw_settings() -> void:
 	_draw_library_panel("CÀI ĐẶT", "↑ ↓ chọn · Enter bật/tắt · O / Esc đóng")
-	var labels := ["Đường lưới bản đồ", "Nhật ký trong trò chơi"]
-	var keys := ["show_grid", "show_log"]
+	var labels := ["Đường lưới bản đồ", "Nhật ký trong trò chơi", "Phóng to bản đồ", "Bản đồ thu nhỏ"]
+	var keys := ["show_grid", "show_log", "large_map", "show_minimap"]
 	var settings: Dictionary = SaveService.profile.get("settings", {})
 	for i in labels.size():
 		var state := "Bật" if bool(settings.get(keys[i], true)) else "Tắt"
@@ -1181,7 +1181,52 @@ func _draw_title() -> void:
 	_draw_menu_button(Rect2(540, 580, 180, 40), "P · Hồ sơ")
 	_draw_menu_button(Rect2(730, 580, 200, 40), "O · Cài đặt")
 
+func _draw_minimap() -> void:
+	if not bool(SaveService.profile.get("settings", {}).get("show_minimap", true)):
+		return
+	var panel := Rect2(36, 498, 190, 146)
+	draw_rect(panel, Color("#151b25"))
+	draw_rect(panel, Color("#48556b"), false, 1.0)
+	draw_string(ThemeDB.fallback_font, Vector2(46, 519), "Bản đồ đã khám phá", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#b9c0d4"))
+	var origin := Vector2(47, 526)
+	var cell := 4.5
+	for pos in explored:
+		if not tiles.has(pos):
+			continue
+		var color := Color("#61748a") if visible_tiles.has(pos) else Color("#354356")
+		if pos == stairs:
+			color = Color("#ffe78a")
+		if pos == player:
+			color = Color("#a8ddb1")
+		draw_rect(Rect2(origin + Vector2(pos) * cell, Vector2.ONE * (cell - 0.5)), color)
+
+
+func _draw_floor_detail(px: Vector2, pattern: int, biome: String, tile_color: Color) -> void:
+	var light := tile_color.lightened(0.17)
+	var dark := tile_color.darkened(0.22)
+	var offset := Vector2(4 + posmod(pattern * 3, 17), 5 + posmod(pattern * 5, 16))
+	match biome:
+		"grass":
+			if posmod(pattern, 3) != 0:
+				draw_rect(Rect2(px + offset, Vector2(2, 5)), dark)
+				draw_rect(Rect2(px + offset + Vector2(3, 2), Vector2(2, 4)), light)
+				draw_rect(Rect2(px + offset + Vector2(-3, 3), Vector2(2, 3)), light)
+		"desert":
+			draw_rect(Rect2(px + offset, Vector2(8, 2)), light)
+			draw_rect(Rect2(px + offset + Vector2(4, 3), Vector2(7, 2)), dark)
+		"library":
+			draw_rect(Rect2(px + Vector2(3, 15), Vector2(25, 1)), dark)
+			draw_rect(Rect2(px + Vector2(10 + posmod(pattern, 3) * 4, 3), Vector2(1, 12)), dark)
+			draw_rect(Rect2(px + offset, Vector2(3, 2)), light)
+		"hell":
+			draw_rect(Rect2(px + offset, Vector2(2, 6)), dark)
+			draw_rect(Rect2(px + offset + Vector2(2, 4), Vector2(5, 2)), dark)
+			draw_rect(Rect2(px + offset + Vector2(5, 6), Vector2(2, 4)), light)
+
 func _draw_game() -> void:
+	draw_rect(Rect2(24, 72, 792, 584), Color("#151b25"))
+	var zoom := 1.5 if bool(SaveService.profile.get("settings", {}).get("large_map", true)) else 1.0
+	draw_set_transform(Vector2(420, 364) - (MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)) * zoom, 0.0, Vector2.ONE * zoom)
 	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
 	var base_color: Color = BIOME_COLORS.get(biome, Color.DARK_GREEN)
 	for pos in tiles:
@@ -1193,8 +1238,7 @@ func _draw_game() -> void:
 		var tile_color: Color = base_color.lightened(float(posmod(pattern, 4)) * 0.035) * shade
 		var gap := 1.0 if bool(SaveService.profile.get("settings", {}).get("show_grid", true)) else 0.0
 		draw_rect(Rect2(px, Vector2(TILE - gap, TILE - gap)), tile_color, true)
-		var speck_pos := px + Vector2(4 + posmod(pattern * 3, 23), 4 + posmod(pattern * 5, 23))
-		draw_rect(Rect2(speck_pos, Vector2(3, 3)), tile_color.lightened(0.2), true)
+		_draw_floor_detail(px, pattern, biome, tile_color)
 		var edge_color: Color = base_color.darkened(0.42) * shade
 		if not tiles.has(pos + Vector2i.UP):
 			draw_rect(Rect2(px, Vector2(TILE - 1, 2)), edge_color, true)
@@ -1226,6 +1270,14 @@ func _draw_game() -> void:
 			_draw_pixel_sprite(str(mob.get("sprite", mob.get("id", "slime"))), Rect2(center - Vector2(16, 18), Vector2(32, 36)))
 	var player_px := MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)
 	_draw_pixel_sprite(str(selected_class.get("sprite", selected_class.get("id", "mace"))), Rect2(player_px - Vector2(16, 19), Vector2(32, 38)))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	draw_rect(Rect2(0, 0, 1280, 72), Color("#10131a"))
+	draw_rect(Rect2(0, 656, 1280, 64), Color("#10131a"))
+	draw_rect(Rect2(0, 72, 24, 584), Color("#10131a"))
+	draw_rect(Rect2(816, 72, 464, 584), Color("#10131a"))
+	draw_rect(Rect2(24, 72, 792, 584), Color("#48556b"), false, 1.0)
+	_draw_minimap()
+	draw_string(ThemeDB.fallback_font, Vector2(24, 52), "DGCRL · BẢN ĐỒ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#b9c0d4"))
 	draw_rect(Rect2(840, 72, 400, 584), Color("#191e29"), true)
 	var hero: Dictionary = run.get("hero", {})
 	var biome_title: String = biome.capitalize()
@@ -1243,7 +1295,14 @@ func _draw_game() -> void:
 	_draw_menu_button(Rect2(983, 420, 110, 32), "Hồ sơ")
 	_draw_menu_button(Rect2(1101, 420, 110, 32), "Cài đặt")
 
-	for i in mini(log_lines.size(), 6) if bool(SaveService.profile.get("settings", {}).get("show_log", true)) else 0:
+	draw_string(ThemeDB.fallback_font, Vector2(865, 602), "TIẾN TRÌNH · BIOME %d/4" % (int(run.get("biome_index", 0)) + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#b9c0d4"))
+	for i in 10:
+		var filled := i < int(run.get("local_floor", 1))
+		var color := Color("#a8ddb1") if filled else Color("#354052")
+		if i == 4 or i == 9:
+			color = Color("#f3c76b") if filled else Color("#5b4d38")
+		draw_rect(Rect2(865 + i * 34, 614, 28, 9), color)
+	for i in mini(log_lines.size(), 4) if bool(SaveService.profile.get("settings", {}).get("show_log", true)) else 0:
 		draw_string(ThemeDB.fallback_font, Vector2(865, 465 + i * 27), log_lines[i].left(45), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c7ccd8"))
 
 func _draw_inventory() -> void:
