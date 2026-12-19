@@ -280,7 +280,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Rect2(190, 125, 750, 40).has_point(at):
 			codex_tab = clampi(floori((at.x - 190) / 250.0), 0, 2)
 			codex_row = 0
-		elif Rect2(190, 197, 750, 372).has_point(at):
+		elif Rect2(190, 197, 440, 372).has_point(at):
 			var index := floori(float(codex_row) / CODEX_PAGE_SIZE) * CODEX_PAGE_SIZE + floori((at.y - 197) / 31.0)
 			if index < _codex_entries().size():
 				codex_row = index
@@ -1260,7 +1260,10 @@ func _codex_label(id: String) -> String:
 		return str(mob.get("name", id))
 	if codex_tab == 1:
 		var item: ItemDefinition = content_db.item_database.get_definition(StringName(id))
-		return id if item == null else item.display_name
+		if item != null:
+			return item.display_name
+		var usable := _find_consumable(id)
+		return str(usable.get("name", id))
 	for biome in content_db.world.get("biomes", []):
 		if str(biome.get("id", "")) == id:
 			return str(biome.get("name", id))
@@ -1287,7 +1290,36 @@ func _draw_codex() -> void:
 		if index >= entries.size():
 			break
 		var label := _codex_label(str(entries[index]))
-		draw_string(ThemeDB.fallback_font, Vector2(200, 220 + i * 31), ("› " if index == codex_row else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#a8ddb1") if index == codex_row else Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(200, 220 + i * 31), ("› " if index == codex_row else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, 430, 17, Color("#a8ddb1") if index == codex_row else Color.WHITE)
+	_draw_codex_detail(str(entries[codex_row]))
+
+func _draw_codex_detail(id: String) -> void:
+	draw_rect(Rect2(650, 175, 430, 420), Color("#151b25"))
+	if codex_tab == 0:
+		var mob: Dictionary = content_db.world.get("monsters", {}).get(id, {})
+		if mob.is_empty():
+			return
+		draw_string(ThemeDB.fallback_font, Vector2(675, 215), str(mob.get("name", id)), HORIZONTAL_ALIGNMENT_LEFT, 380, 22, Color("#f4e6b5"))
+		_draw_pixel_sprite(str(mob.get("sprite", id)), Rect2(760, 245, 180, 180))
+		draw_string(ThemeDB.fallback_font, Vector2(675, 475), "Đã ghi nhận trong hành trình.", HORIZONTAL_ALIGNMENT_LEFT, 380, 17, Color("#b9c0d4"))
+	elif codex_tab == 1:
+		draw_string(ThemeDB.fallback_font, Vector2(675, 215), _codex_label(id), HORIZONTAL_ALIGNMENT_LEFT, 380, 21, Color("#f4e6b5"))
+		var usable := _find_consumable(id)
+		if not usable.is_empty():
+			draw_multiline_string(ThemeDB.fallback_font, Vector2(675, 265), str(usable.get("description", "")), HORIZONTAL_ALIGNMENT_LEFT, 375, 17, -1, Color("#d7d8e0"))
+		else:
+			draw_string(ThemeDB.fallback_font, Vector2(675, 265), "Đã ghi nhận trong hành trình.", HORIZONTAL_ALIGNMENT_LEFT, 380, 17, Color("#b9c0d4"))
+	else:
+		for biome in content_db.world.get("biomes", []):
+			if str(biome.get("id", "")) != id:
+				continue
+			draw_string(ThemeDB.fallback_font, Vector2(675, 215), str(biome.get("name", id)), HORIZONTAL_ALIGNMENT_LEFT, 380, 22, Color("#f4e6b5"))
+			draw_multiline_string(ThemeDB.fallback_font, Vector2(675, 250), str(biome.get("subtitle", "")), HORIZONTAL_ALIGNMENT_LEFT, 375, 16, -1, Color("#b9c0d4"))
+			var floors: Array = biome.get("floors", [])
+			for i in floors.size():
+				draw_string(ThemeDB.fallback_font, Vector2(675, 295 + i * 27), "%d · %s" % [i + 1, floors[i]], HORIZONTAL_ALIGNMENT_LEFT, 380, 15, Color("#d7d8e0"))
+			break
+
 
 func _draw_profile() -> void:
 	_draw_library_panel("HỒ SƠ", "P / Esc đóng")
