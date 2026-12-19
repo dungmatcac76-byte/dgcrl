@@ -1015,28 +1015,54 @@ func _open_crafting() -> void:
 	selected_recipe = 0
 	mode = "crafting"
 
+var craft_feedback := ""
+
 func _handle_crafting_key(key: int) -> void:
 	if key == KEY_C or key == KEY_ESCAPE:
 		mode = "play"
 	elif key == KEY_UP or key == KEY_W:
 		selected_recipe = posmod(selected_recipe - 1, maxi(1, craft_recipes.size()))
+		craft_feedback = ""
 	elif key == KEY_DOWN or key == KEY_S:
 		selected_recipe = posmod(selected_recipe + 1, maxi(1, craft_recipes.size()))
+		craft_feedback = ""
 	elif key == KEY_ENTER and not craft_recipes.is_empty():
 		var recipe: Dictionary = craft_recipes[selected_recipe]
-		var result := CraftingService.craft(recipe, run)
-		if result.get("ok", false):
-			var item_id := str(result.get("item_id", ""))
-			var added := gameplay.add_item(item_id)
-			if added.get("ok", false):
-				inventory_items.append(item_id)
-				SaveService.register_codex_entry("items", item_id)
-				run.hero["gold"] = int(run.get("gold", 0))
-				_add_log("Đã chế tạo " + str(recipe.get("name", item_id)))
-				mode = "play"
+		var item_id := str(recipe.get("resultItemId", ""))
+		if not gameplay.inventory.has_space_for(StringName(item_id)):
+			craft_feedback = "Túi đồ đã đầy."
 		else:
-			_add_log("Không thể chế tạo: " + str(result.get("reason", "thiếu điều kiện")))
+			var result := CraftingService.craft(recipe, run)
+			if result.get("ok", false):
+				var added := gameplay.add_item(item_id)
+				if added.get("ok", false):
+					_refresh_inventory_list()
+					SaveService.register_codex_entry("items", item_id)
+					run.hero["gold"] = int(run.get("gold", 0))
+					craft_feedback = "Đã chế tạo " + str(recipe.get("name", item_id))
+					_add_log(craft_feedback)
+				else:
+					craft_feedback = "Không thể thêm vật phẩm vào túi."
+			else:
+				craft_feedback = _craft_reason(result)
 	queue_redraw()
+
+func _craft_reason(result: Dictionary) -> String:
+	match str(result.get("reason", "")):
+		"depth_locked":
+			return "Chưa đạt tầng yêu cầu."
+		"not_enough_gold":
+			return "Không đủ vàng."
+		"missing_material":
+			return "Thiếu vật liệu: " + str(result.get("material_id", ""))
+	return "Chưa thể chế tạo."
+
+func _material_name(id: String) -> String:
+	for material in content_db.systems.get("materials", []):
+		if str(material.get("id", "")) == id:
+			return str(material.get("name", id))
+	return id
+
 
 func _add_log(message: String) -> void:
 	log_lines.push_front(message)
@@ -1169,20 +1195,36 @@ func _draw_inventory() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(280, 205 + row * 28), ("› " if i == selected_item else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9ec6ff") if i == selected_item else Color.WHITE)
 
 func _draw_crafting() -> void:
-	draw_rect(Rect2(180, 70, 920, 580), Color("#10131a"), true)
-	draw_string(ThemeDB.fallback_font, Vector2(230, 120), "CRAFTING · ↑↓ chọn · Enter chế tạo · C đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	draw_rect(Rect2(150, 60, 980, 600), Color("#10131a"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(200, 110), "CHẾ TẠO · ↑↓ chọn · Enter chế tạo · C đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
 	var page := floori(float(selected_recipe) / 14.0)
-	draw_string(ThemeDB.fallback_font, Vector2(230, 154), "Vàng: %d   Vật liệu: %d loại   ·   Trang %d/%d" % [run.get("gold", 0), run.get("materials", {}).size(), page + 1, maxi(1, ceili(float(craft_recipes.size()) / 14.0))], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3d57a"))
+	draw_string(ThemeDB.fallback_font, Vector2(200, 150), "Vàng: %d · Trang %d/%d" % [run.get("gold", 0), page + 1, maxi(1, ceili(float(craft_recipes.size()) / 14.0))], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3d57a"))
 	for row in 14:
 		var i := page * 14 + row
 		if i >= craft_recipes.size():
 			break
 		var recipe: Dictionary = craft_recipes[i]
 		var color := Color("#a8ddb1") if i == selected_recipe else Color.WHITE
-		var line := ("› " if i == selected_recipe else "  ") + str(recipe.get("name", recipe.get("id", "recipe"))) + " · %dg · floor %d" % [recipe.get("gold", 0), recipe.get("requiredDepth", 1)]
-		draw_string(ThemeDB.fallback_font, Vector2(230, 205 + row * 27), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
+		var line := ("› " if i == selected_recipe else "  ") + str(recipe.get("name", recipe.get("id", "")))
+		draw_string(ThemeDB.fallback_font, Vector2(200, 195 + row * 28), line, HORIZONTAL_ALIGNMENT_LEFT, 440, 16, color)
 	if craft_recipes.is_empty():
-		draw_string(ThemeDB.fallback_font, Vector2(240, 210), "Chưa có công thức hợp lệ.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(200, 195), "Chưa có công thức hợp lệ.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+		return
+	var recipe: Dictionary = craft_recipes[selected_recipe]
+	draw_rect(Rect2(665, 165, 420, 425), Color("#191e29"), true)
+	draw_string(ThemeDB.fallback_font, Vector2(685, 202), "YÊU CẦU", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(685, 240), "Tầng %d · %d vàng" % [recipe.get("requiredDepth", 1), recipe.get("gold", 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+	var y := 280
+	var owned: Dictionary = run.get("materials", {})
+	for id in recipe.get("materials", {}):
+		var needed := int(recipe.materials[id])
+		var have := int(owned.get(id, 0))
+		draw_string(ThemeDB.fallback_font, Vector2(685, y), "%s · %d/%d" % [_material_name(str(id)), have, needed], HORIZONTAL_ALIGNMENT_LEFT, 380, 16, Color("#a8ddb1") if have >= needed else Color("#ffaaa5"))
+		y += 28
+	var check := CraftingService.can_craft(recipe, int(run.get("depth", 1)), int(run.get("gold", 0)), owned)
+	var status := "Có thể chế tạo" if check.get("ok", false) else _craft_reason(check)
+	draw_string(ThemeDB.fallback_font, Vector2(685, 530), status, HORIZONTAL_ALIGNMENT_LEFT, 380, 16, Color("#a8ddb1") if check.get("ok", false) else Color("#ffaaa5"))
+	draw_string(ThemeDB.fallback_font, Vector2(200, 632), craft_feedback, HORIZONTAL_ALIGNMENT_LEFT, 870, 16, Color("#f3d57a"))
 
 
 func _draw_pixel_sprite(sprite_name: String, area: Rect2) -> void:
