@@ -1610,16 +1610,74 @@ func _draw_minimap() -> void:
 		draw_rect(Rect2(origin + Vector2(pos) * cell, Vector2.ONE * (cell - 0.5)), color)
 
 
-func _draw_floor_detail(px: Vector2, pattern: int, biome: String, tile_color: Color) -> void:
-	var light := tile_color.lightened(0.17)
+func _biome_palette(biome_id: String) -> Dictionary:
+	for entry in content_db.world.get("biomes", []):
+		if str(entry.get("id", "")) == biome_id:
+			return entry.get("colors", {})
+	return {}
+
+func _draw_wall_tiles(palette: Dictionary, biome: String) -> void:
+	var walls: Dictionary = {}
+	for raw in explored:
+		var cell: Vector2i = raw
+		if not tiles.has(cell):
+			continue
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				if dx == 0 and dy == 0:
+					continue
+				var neighbor := cell + Vector2i(dx, dy)
+				if not tiles.has(neighbor):
+					walls[neighbor] = bool(walls.get(neighbor, false)) or visible_tiles.has(cell)
+	var top := Color(str(palette.get("wallTop", "#2a4a2c")))
+	var face := Color(str(palette.get("wallFace", "#5c6b4a")))
+	var line := Color(str(palette.get("wallLine", "#46533a")))
+	var moss := Color(str(palette.get("wallMoss", "#4f8a3c")))
+	for raw in walls:
+		var cell: Vector2i = raw
+		var px := MAP_ORIGIN + Vector2(cell - player) * TILE
+		var shade := 1.0 if bool(walls[cell]) else 0.48
+		var pattern := cell.x * 13 + cell.y * 7
+		draw_rect(Rect2(px, Vector2(TILE, TILE)), top * shade)
+		draw_rect(Rect2(px + Vector2(1, 5), Vector2(TILE - 2, TILE - 7)), face * shade)
+		draw_rect(Rect2(px + Vector2(2, 14), Vector2(TILE - 4, 2)), line * shade)
+		draw_rect(Rect2(px + Vector2(10, 6), Vector2(2, 8)), line * shade)
+		draw_rect(Rect2(px + Vector2(22, 16), Vector2(2, 11)), line * shade)
+		if biome == "library":
+			draw_rect(Rect2(px + Vector2(3, 17), Vector2(24, 9)), line * shade)
+			var spines := [Color("#9b3945"), Color("#d0ad58"), Color("#526d78"), Color("#6d8b55")]
+			for i in 4:
+				draw_rect(Rect2(px + Vector2(5 + i * 5, 18 + i % 2), Vector2(3, 7 - i % 2)), spines[i] * shade)
+		elif biome == "hell":
+			draw_rect(Rect2(px + Vector2(6, 7), Vector2(2, 6)), moss * shade)
+			draw_rect(Rect2(px + Vector2(8, 12), Vector2(4, 2)), moss * shade)
+			draw_rect(Rect2(px + Vector2(11, 14), Vector2(2, 4)), moss * shade)
+		elif biome == "desert":
+			draw_rect(Rect2(px + Vector2(4, 9), Vector2(18, 1)), moss * shade)
+			draw_rect(Rect2(px + Vector2(8, 19), Vector2(14, 1)), moss * shade)
+		elif posmod(pattern, 4) == 0:
+			draw_rect(Rect2(px + Vector2(4, 6), Vector2(7, 2)), moss * shade)
+			draw_rect(Rect2(px + Vector2(6, 8), Vector2(3, 3)), moss * shade)
+
+func _draw_stair_tile(px: Vector2) -> void:
+	draw_rect(Rect2(px + Vector2(5, 5), Vector2(22, 23)), Color("#302a22"))
+	for i in 4:
+		draw_rect(Rect2(px + Vector2(7, 7 + i * 5), Vector2(18, 3)), Color("#d2ac57").darkened(i * 0.1))
+		draw_rect(Rect2(px + Vector2(7, 7 + i * 5), Vector2(18, 1)), Color("#ffe2a0").darkened(i * 0.1))
+
+func _draw_floor_detail(px: Vector2, pattern: int, biome: String, tile_color: Color, palette: Dictionary) -> void:
+	var light := Color(str(palette.get("speck", "#5f9a48")))
 	var dark := tile_color.darkened(0.22)
 	var offset := Vector2(4 + posmod(pattern * 3, 17), 5 + posmod(pattern * 5, 16))
 	match biome:
 		"grass":
 			if posmod(pattern, 3) != 0:
-				draw_rect(Rect2(px + offset, Vector2(2, 5)), dark)
+				draw_rect(Rect2(px + offset, Vector2(2, 5)), light)
 				draw_rect(Rect2(px + offset + Vector2(3, 2), Vector2(2, 4)), light)
 				draw_rect(Rect2(px + offset + Vector2(-3, 3), Vector2(2, 3)), light)
+			if posmod(pattern, 11) == 0:
+				draw_rect(Rect2(px + Vector2(22, 8), Vector2(3, 3)), Color(str(palette.get("flower", "#f4e27a"))))
+				draw_rect(Rect2(px + Vector2(20, 10), Vector2(2, 2)), Color(str(palette.get("flower2", "#f08cb0"))))
 		"desert":
 			draw_rect(Rect2(px + offset, Vector2(8, 2)), light)
 			draw_rect(Rect2(px + offset + Vector2(4, 3), Vector2(7, 2)), dark)
@@ -1628,27 +1686,31 @@ func _draw_floor_detail(px: Vector2, pattern: int, biome: String, tile_color: Co
 			draw_rect(Rect2(px + Vector2(10 + posmod(pattern, 3) * 4, 3), Vector2(1, 12)), dark)
 			draw_rect(Rect2(px + offset, Vector2(3, 2)), light)
 		"hell":
-			draw_rect(Rect2(px + offset, Vector2(2, 6)), dark)
-			draw_rect(Rect2(px + offset + Vector2(2, 4), Vector2(5, 2)), dark)
-			draw_rect(Rect2(px + offset + Vector2(5, 6), Vector2(2, 4)), light)
+			draw_rect(Rect2(px + offset, Vector2(2, 6)), light)
+			draw_rect(Rect2(px + offset + Vector2(2, 4), Vector2(5, 2)), light)
+			draw_rect(Rect2(px + offset + Vector2(5, 6), Vector2(2, 4)), dark)
+
 
 func _draw_game() -> void:
-	draw_rect(Rect2(24, 72, 792, 584), Color("#151b25"))
+	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
+	var palette := _biome_palette(biome)
+	draw_rect(Rect2(24, 72, 792, 584), Color(str(palette.get("fog", "#151b25"))))
 	var zoom := 1.5 if bool(SaveService.profile.get("settings", {}).get("large_map", true)) else 1.0
 	draw_set_transform(Vector2(420, 364) - (MAP_ORIGIN + Vector2(TILE * 0.5, TILE * 0.5)) * zoom, 0.0, Vector2.ONE * zoom)
-	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
-	var base_color: Color = BIOME_COLORS.get(biome, Color.DARK_GREEN)
+	_draw_wall_tiles(palette, biome)
 	for pos in tiles:
 		if not explored.has(pos):
 			continue
 		var px := MAP_ORIGIN + Vector2(pos - player) * TILE
 		var pattern: int = pos.x * 13 + pos.y * 7 + int(run.get("depth", 1)) * 3
-		var shade: float = 1.12 if visible_tiles.has(pos) else 0.48
-		var tile_color: Color = base_color.lightened(float(posmod(pattern, 4)) * 0.035) * shade
-		var gap := 1.0 if bool(SaveService.profile.get("settings", {}).get("show_grid", true)) else 0.0
-		draw_rect(Rect2(px, Vector2(TILE - gap, TILE - gap)), tile_color, true)
-		_draw_floor_detail(px, pattern, biome, tile_color)
-		var edge_color: Color = base_color.darkened(0.42) * shade
+		var shade: float = 1.0 if visible_tiles.has(pos) else 0.48
+		var floor_key := "floor2" if posmod(pattern, 4) > 1 else "floor"
+		var tile_color := Color(str(palette.get(floor_key, "#3f6b34"))) * shade
+		draw_rect(Rect2(px, Vector2(TILE, TILE)), tile_color, true)
+		if bool(SaveService.profile.get("settings", {}).get("show_grid", true)):
+			draw_rect(Rect2(px, Vector2(TILE, TILE)), tile_color.darkened(0.08), false, 1.0)
+		_draw_floor_detail(px, pattern, biome, tile_color, palette)
+		var edge_color := Color(str(palette.get("wallLine", "#46533a"))) * shade
 		if not tiles.has(pos + Vector2i.UP):
 			draw_rect(Rect2(px, Vector2(TILE - 1, 2)), edge_color, true)
 		if not tiles.has(pos + Vector2i.DOWN):
@@ -1660,7 +1722,7 @@ func _draw_game() -> void:
 		if tiles[pos] is Dictionary and bool(tiles[pos].get("trap_revealed", false)):
 			draw_rect(Rect2(px + Vector2(11, 11), Vector2(10, 10)), Color("#e55d61"), true)
 		if pos == stairs:
-			draw_string(ThemeDB.fallback_font, px + Vector2(5, 18), "⇩", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#ffe78a"))
+			_draw_stair_tile(px)
 		if examine_flash and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 1:
 			draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), Color(0.2, 0.65, 1.0, 0.34), true)
 			if pos == examine_cursor:
