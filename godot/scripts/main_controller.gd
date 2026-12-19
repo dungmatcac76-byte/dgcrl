@@ -68,6 +68,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			class_index = posmod(class_index + 1, classes.size())
 		elif key == KEY_ENTER or key == KEY_SPACE:
 			_start_run()
+		elif key == KEY_K:
+			_open_library("codex")
+		elif key == KEY_P:
+			_open_library("profile")
+		elif key == KEY_O:
+			_open_library("settings")
 		elif key == KEY_ESCAPE:
 			get_tree().quit()
 		queue_redraw()
@@ -83,10 +89,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if mode == "skills":
 		_handle_skill_tree_key(key)
 		return
-	if mode == "codex":
-		if key == KEY_K or key == KEY_ESCAPE:
-			mode = "play"
-		queue_redraw()
+	if mode == "codex" or mode == "profile" or mode == "settings":
+		_handle_library_key(key)
 		return
 	if mode == "inventory":
 		_handle_inventory_key(key)
@@ -129,7 +133,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key == KEY_T:
 		mode = "skills"
 	elif key == KEY_K:
-		mode = "codex"
+		_open_library("codex")
+	elif key == KEY_P:
+		_open_library("profile")
+	elif key == KEY_O:
+		_open_library("settings")
 	elif key == KEY_ESCAPE:
 		mode = "title"
 	queue_redraw()
@@ -193,6 +201,7 @@ func _generate_floor() -> void:
 	examine_flash = false
 	_refresh_fog()
 	var biome_id: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
+	SaveService.register_codex_entry("biomes", biome_id)
 	var biome: Dictionary = {}
 	for entry in content_db.world.get("biomes", []):
 		if entry.get("id", "") == biome_id:
@@ -850,27 +859,112 @@ func _handle_skill_tree_key(key: int) -> void:
 			_add_log("Chưa thể đầu tư: " + str(result.get("reason", "")))
 	queue_redraw()
 
-func _draw_codex() -> void:
+var library_return := "title"
+var codex_tab := 0
+var codex_row := 0
+var settings_row := 0
+const CODEX_CATEGORIES := ["monsters", "items", "biomes"]
+const CODEX_LABELS := ["Sinh vật", "Vật phẩm", "Khu vực"]
+const CODEX_PAGE_SIZE := 12
+
+func _open_library(screen: String) -> void:
+	library_return = mode
+	mode = screen
+	codex_tab = 0
+	codex_row = 0
+	settings_row = 0
+
+func _handle_library_key(key: int) -> void:
+	if key == KEY_ESCAPE or (mode == "codex" and key == KEY_K) or (mode == "profile" and key == KEY_P) or (mode == "settings" and key == KEY_O):
+		mode = library_return
+	elif mode == "codex":
+		if key == KEY_LEFT or key == KEY_A:
+			codex_tab = posmod(codex_tab - 1, CODEX_CATEGORIES.size())
+			codex_row = 0
+		elif key == KEY_RIGHT or key == KEY_D:
+			codex_tab = posmod(codex_tab + 1, CODEX_CATEGORIES.size())
+			codex_row = 0
+		else:
+			var entries: Array = _codex_entries()
+			if not entries.is_empty():
+				if key == KEY_UP or key == KEY_W:
+					codex_row = posmod(codex_row - 1, entries.size())
+				elif key == KEY_DOWN or key == KEY_S:
+					codex_row = posmod(codex_row + 1, entries.size())
+	elif mode == "settings":
+		if key == KEY_UP or key == KEY_W or key == KEY_DOWN or key == KEY_S:
+			settings_row = 1 - settings_row
+		elif key == KEY_ENTER or key == KEY_SPACE:
+			var setting := "show_grid" if settings_row == 0 else "show_log"
+			var settings: Dictionary = SaveService.profile["settings"]
+			settings[setting] = not bool(settings.get(setting, true))
+			SaveService.save_profile()
+	queue_redraw()
+
+func _codex_entries() -> Array:
+	var category: String = CODEX_CATEGORIES[codex_tab]
+	var entries: Array = SaveService.profile.get("codex", {}).get(category, []).duplicate()
+	entries.sort()
+	return entries
+
+func _codex_label(id: String) -> String:
+	if codex_tab == 0:
+		var mob: Dictionary = content_db.world.get("monsters", {}).get(id, {})
+		return str(mob.get("name", id))
+	if codex_tab == 1:
+		var item: ItemDefinition = content_db.item_database.get_definition(StringName(id))
+		return id if item == null else item.display_name
+	for biome in content_db.world.get("biomes", []):
+		if str(biome.get("id", "")) == id:
+			return str(biome.get("name", id))
+	return id
+
+func _draw_library_panel(title: String, hint: String) -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#10131a"), true)
 	draw_rect(Rect2(150, 60, 980, 600), Color("#191e29"), true)
-	draw_string(ThemeDB.fallback_font, Vector2(190, 105), "CODEX · K / Esc đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#f4e6b5"))
-	var known_monsters: Array = SaveService.profile.get("codex", {}).get("monsters", [])
-	var known_items: Array = SaveService.profile.get("codex", {}).get("items", [])
-	draw_string(ThemeDB.fallback_font, Vector2(190, 145), "Quái đã khám phá: %d / %d" % [known_monsters.size(), content_db.world.get("monsters", {}).size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#ffaaa5"))
-	draw_string(ThemeDB.fallback_font, Vector2(660, 145), "Vật phẩm đã tìm thấy: %d" % known_items.size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#a9c9ff"))
-	var monster_ids: Array = content_db.world.get("monsters", {}).keys()
-	monster_ids.sort()
-	for i in mini(monster_ids.size(), 22):
-		var monster_id := str(monster_ids[i])
-		var known := known_monsters.has(monster_id)
-		var definition: Dictionary = content_db.world.monsters[monster_id]
-		var label := str(definition.get("name", monster_id)) if known else "????????"
-		draw_string(ThemeDB.fallback_font, Vector2(200 + floori(float(i) / 11.0) * 220, 190 + (i % 11) * 34), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color.WHITE if known else Color("#737987"))
-	for i in mini(known_items.size(), 18):
-		var item_id := str(known_items[i])
-		var definition: ItemDefinition = content_db.item_database.get_definition(StringName(item_id))
-		var label := item_id if definition == null else definition.display_name
-		draw_string(ThemeDB.fallback_font, Vector2(670, 190 + i * 25), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
+	draw_string(ThemeDB.fallback_font, Vector2(190, 105), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(190, 630), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#b9c0d4"))
+
+func _draw_codex() -> void:
+	_draw_library_panel("CODEX", "← → đổi mục · ↑ ↓ chọn · K / Esc đóng")
+	for i in CODEX_LABELS.size():
+		draw_string(ThemeDB.fallback_font, Vector2(190 + i * 250, 150), CODEX_LABELS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#a8ddb1") if i == codex_tab else Color("#b9c0d4"))
+	var entries: Array = _codex_entries()
+	if entries.is_empty():
+		draw_string(ThemeDB.fallback_font, Vector2(190, 205), "Chưa khám phá mục nào.", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
+		return
+	var page := floori(float(codex_row) / CODEX_PAGE_SIZE)
+	draw_string(ThemeDB.fallback_font, Vector2(190, 185), "Trang %d/%d · %d mục" % [page + 1, ceili(float(entries.size()) / CODEX_PAGE_SIZE), entries.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#b9c0d4"))
+	for i in CODEX_PAGE_SIZE:
+		var index := page * CODEX_PAGE_SIZE + i
+		if index >= entries.size():
+			break
+		var label := _codex_label(str(entries[index]))
+		draw_string(ThemeDB.fallback_font, Vector2(200, 220 + i * 31), ("› " if index == codex_row else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#a8ddb1") if index == codex_row else Color.WHITE)
+
+func _draw_profile() -> void:
+	_draw_library_panel("HỒ SƠ", "P / Esc đóng")
+	var stats: Dictionary = SaveService.profile.get("statistics", {})
+	var lines := [
+		"Số lượt chơi: %d" % int(stats.get("runs_started", 0)),
+		"Hoàn thành: %d" % int(stats.get("runs_won", 0)),
+		"Thất bại: %d" % int(stats.get("runs_lost", 0)),
+		"Tầng sâu nhất: %d" % int(stats.get("deepest_floor", 0)),
+		"Mục đã mở khóa: %d" % SaveService.profile.get("unlocks", []).size()
+	]
+	for i in lines.size():
+		draw_string(ThemeDB.fallback_font, Vector2(200, 185 + i * 45), lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.WHITE)
+
+func _draw_settings() -> void:
+	_draw_library_panel("CÀI ĐẶT", "↑ ↓ chọn · Enter bật/tắt · O / Esc đóng")
+	var labels := ["Đường lưới bản đồ", "Nhật ký trong trò chơi"]
+	var keys := ["show_grid", "show_log"]
+	var settings: Dictionary = SaveService.profile.get("settings", {})
+	for i in labels.size():
+		var state := "Bật" if bool(settings.get(keys[i], true)) else "Tắt"
+		draw_string(ThemeDB.fallback_font, Vector2(200, 185 + i * 48), ("%s%s · %s" % ["› " if i == settings_row else "  ", labels[i], state]), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#a8ddb1") if i == settings_row else Color.WHITE)
+
+
 func _draw_skill_tree() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color("#10131a"), true)
 	draw_rect(Rect2(180, 70, 920, 580), Color("#191e29"), true)
@@ -924,6 +1018,15 @@ func _add_log(message: String) -> void:
 		log_lines.pop_back()
 
 func _draw() -> void:
+	if mode == "codex":
+		_draw_codex()
+		return
+	if mode == "profile":
+		_draw_profile()
+		return
+	if mode == "settings":
+		_draw_settings()
+		return
 	if mode == "title":
 		_draw_title()
 		return
@@ -956,6 +1059,7 @@ func _draw_title() -> void:
 	for i in mini(c.get("skills", []).size(), 2):
 		draw_string(ThemeDB.fallback_font, Vector2(395, 430 + i * 27), "%d · %s" % [i + 1, c.skills[i].get("name", "")], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#d7d8e0"))
 	draw_string(ThemeDB.fallback_font, Vector2(405, 555), "← / → chọn class      Enter bắt đầu", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#a8ddb1"))
+	draw_string(ThemeDB.fallback_font, Vector2(405, 595), "K Codex · P Hồ sơ · O Cài đặt", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#b9c0d4"))
 
 func _draw_game() -> void:
 	var biome: String = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
@@ -967,7 +1071,8 @@ func _draw_game() -> void:
 		var pattern: int = pos.x * 13 + pos.y * 7 + int(run.get("depth", 1)) * 3
 		var shade: float = 1.12 if visible_tiles.has(pos) else 0.48
 		var tile_color: Color = base_color.lightened(float(posmod(pattern, 4)) * 0.035) * shade
-		draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), tile_color, true)
+		var gap := 1.0 if bool(SaveService.profile.get("settings", {}).get("show_grid", true)) else 0.0
+		draw_rect(Rect2(px, Vector2(TILE - gap, TILE - gap)), tile_color, true)
 		var speck_pos := px + Vector2(4 + posmod(pattern * 3, 23), 4 + posmod(pattern * 5, 23))
 		draw_rect(Rect2(speck_pos, Vector2(3, 3)), tile_color.lightened(0.2), true)
 		var edge_color: Color = base_color.darkened(0.42) * shade
@@ -1014,31 +1119,42 @@ func _draw_game() -> void:
 	draw_string(ThemeDB.fallback_font, Vector2(865, 330), "Quái còn lại: %d" % monsters.filter(func(m): return int(m.get("hp", 0)) > 0).size(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#ffaaaa"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 370), "I túi đồ · Q bình máu · C chế tạo · T skill tree", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
 	draw_string(ThemeDB.fallback_font, Vector2(865, 408), "E cầu thang · G tương tác · X XMI · F dò bẫy", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#d7d8e0"))
-	for i in mini(log_lines.size(), 6):
+	for i in mini(log_lines.size(), 6) if bool(SaveService.profile.get("settings", {}).get("show_log", true)) else 0:
 		draw_string(ThemeDB.fallback_font, Vector2(865, 465 + i * 27), log_lines[i].left(45), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#c7ccd8"))
 
 func _draw_inventory() -> void:
 	draw_rect(Rect2(220, 90, 840, 540), Color("#10131a"), true)
 	draw_string(ThemeDB.fallback_font, Vector2(270, 145), "TÚI ĐỒ · ↑↓ chọn · Enter trang bị · I đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
 	if inventory_items.is_empty():
-		draw_string(ThemeDB.fallback_font, Vector2(280, 210), "Túi đồ đang trống. Quái có cơ hội rơi gear.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
-	for i in mini(inventory_items.size(), 14):
+		draw_string(ThemeDB.fallback_font, Vector2(280, 210), "Túi đồ đang trống.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+		return
+	var page := floori(float(selected_item) / 14.0)
+	draw_string(ThemeDB.fallback_font, Vector2(280, 173), "Trang %d/%d" % [page + 1, ceili(float(inventory_items.size()) / 14.0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#b9c0d4"))
+	for row in 14:
+		var i := page * 14 + row
+		if i >= inventory_items.size():
+			break
 		var item_id := inventory_items[i]
 		var def: ItemDefinition = content_db.item_database.get_definition(StringName(item_id))
 		var label := item_id if def == null else def.display_name
-		draw_string(ThemeDB.fallback_font, Vector2(280, 195 + i * 28), ("› " if i == selected_item else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9ec6ff") if i == selected_item else Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(280, 205 + row * 28), ("› " if i == selected_item else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9ec6ff") if i == selected_item else Color.WHITE)
 
 func _draw_crafting() -> void:
 	draw_rect(Rect2(180, 70, 920, 580), Color("#10131a"), true)
 	draw_string(ThemeDB.fallback_font, Vector2(230, 120), "CRAFTING · ↑↓ chọn · Enter chế tạo · C đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
-	draw_string(ThemeDB.fallback_font, Vector2(230, 154), "Vàng: %d   Vật liệu: %d loại" % [run.get("gold", 0), run.get("materials", {}).size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3d57a"))
-	for i in mini(craft_recipes.size(), 14):
+	var page := floori(float(selected_recipe) / 14.0)
+	draw_string(ThemeDB.fallback_font, Vector2(230, 154), "Vàng: %d   Vật liệu: %d loại   ·   Trang %d/%d" % [run.get("gold", 0), run.get("materials", {}).size(), page + 1, maxi(1, ceili(float(craft_recipes.size()) / 14.0))], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#f3d57a"))
+	for row in 14:
+		var i := page * 14 + row
+		if i >= craft_recipes.size():
+			break
 		var recipe: Dictionary = craft_recipes[i]
 		var color := Color("#a8ddb1") if i == selected_recipe else Color.WHITE
 		var line := ("› " if i == selected_recipe else "  ") + str(recipe.get("name", recipe.get("id", "recipe"))) + " · %dg · floor %d" % [recipe.get("gold", 0), recipe.get("requiredDepth", 1)]
-		draw_string(ThemeDB.fallback_font, Vector2(230, 205 + i * 27), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
+		draw_string(ThemeDB.fallback_font, Vector2(230, 205 + row * 27), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, color)
 	if craft_recipes.is_empty():
-		draw_string(ThemeDB.fallback_font, Vector2(240, 210), "Chưa có recipe hợp lệ trong catalog.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(240, 210), "Chưa có công thức hợp lệ.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+
 
 func _draw_pixel_sprite(sprite_name: String, area: Rect2) -> void:
 	var sprite: Dictionary = sprite_catalog.get(sprite_name, {})
@@ -1076,29 +1192,3 @@ func _sprite_pixel_filled(rows: Array, x: int, y: int) -> bool:
 		return false
 	var row := str(rows[y])
 	return x >= 0 and x < row.length() and row.substr(x, 1) != "."
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
