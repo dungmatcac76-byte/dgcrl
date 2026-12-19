@@ -18,3 +18,12 @@ Các catalog trong `data/` được đọc khi chạy. Cấu hình xuất Window
 Hồ sơ lâu dài được lưu trong `user://profile.json`. Tiến độ của lượt chơi hiện tại được tạo lại khi bắt đầu lượt mới.
 
 Xem `MIGRATION_STATUS.md` để biết phần đã kiểm tra và phần còn thiếu. Bản Godot chưa được xác nhận tương đương hoàn toàn với bản JavaScript.
+
+## Kiểm tra tự động
+
+Sau khi mở project trong Godot một lần, chạy từ thư mục project
+
+`	ext
+godot --headless --path . --script res://tests/check_project.gd
+``n
+Bộ kiểm tra xác nhận hồ sơ, âm thanh, catalog và cấu hình xuất. Lệnh trả mã khác 0 khi có lỗi.
