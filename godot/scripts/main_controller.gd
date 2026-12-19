@@ -759,17 +759,10 @@ func _complete_skill_turn() -> void:
 	_resolve_enemies()
 	queue_redraw()
 func _use_first_potion() -> void:
-	var all_items: Array = content_db.consumables.get("usable_items", [])
-	for item_id in inventory_items.duplicate():
-		for item in all_items:
-			if item.get("id", "") != item_id or item.get("type", "") != "heal":
-				continue
-			var result := gameplay.use_consumable(item_id)
-			if result.get("ok", false):
-				inventory_items.erase(item_id)
-				_add_log("Uống " + str(item.get("name", "bình máu")))
-				_tick_skill_cooldowns()
-				_resolve_enemies()
+	for item_id in inventory_items:
+		var item := _find_consumable(item_id)
+		if str(item.get("type", "")) == "heal":
+			_drink_selected(item_id)
 			return
 	_add_log("Không có bình hồi máu trong túi.")
 
@@ -823,6 +816,35 @@ func _refresh_fog() -> void:
 				visible_tiles[p] = true
 				explored[p] = true
 
+func _find_consumable(item_id: String) -> Dictionary:
+	for item in content_db.consumables.get("usable_items", []):
+		if str(item.get("id", "")) == item_id:
+			return item
+	return {}
+
+func _refresh_inventory_list() -> void:
+	inventory_items.clear()
+	for stack in gameplay.inventory.stacks:
+		for i in int(stack.get("quantity", 0)):
+			inventory_items.append(str(stack.get("item_id", "")))
+	selected_item = clampi(selected_item, 0, maxi(0, inventory_items.size() - 1))
+	run["inventory"] = gameplay.inventory.to_dict()
+
+func _drink_selected(item_id: String) -> void:
+	var item := _find_consumable(item_id)
+	if item.is_empty() or gameplay.inventory.count(StringName(item_id)) <= 0:
+		_add_log("Không tìm thấy bình này trong túi.")
+		return
+	var result := ConsumableService.drink(run, item)
+	if not result.get("ok", false):
+		_add_log("Chưa thể dùng: " + str(result.get("reason", "")))
+		return
+	gameplay.inventory.remove_stack(StringName(item_id), 1)
+	_refresh_inventory_list()
+	_add_log("Đã dùng " + str(item.get("name", item_id)))
+	mode = "play"
+	_complete_event_turn()
+
 func _handle_inventory_key(key: int) -> void:
 	if key == KEY_ESCAPE or key == KEY_I:
 		mode = "play"
@@ -830,15 +852,19 @@ func _handle_inventory_key(key: int) -> void:
 		selected_item = posmod(selected_item - 1, maxi(1, inventory_items.size()))
 	elif key == KEY_DOWN or key == KEY_S:
 		selected_item = posmod(selected_item + 1, maxi(1, inventory_items.size()))
-	elif key == KEY_ENTER and not inventory_items.is_empty():
+	elif (key == KEY_ENTER or key == KEY_U) and not inventory_items.is_empty():
 		var item_id := inventory_items[mini(selected_item, inventory_items.size() - 1)]
-		var result := gameplay.equip_item(item_id)
-		if result.get("ok", false):
-			inventory_items.erase(item_id)
-			_add_log("Đã trang bị " + item_id)
-		else:
-			_add_log("Chưa thể trang bị vật phẩm này.")
+		if not _find_consumable(item_id).is_empty():
+			_drink_selected(item_id)
+		elif key == KEY_ENTER:
+			var result := gameplay.equip_item(item_id)
+			if result.get("ok", false):
+				_refresh_inventory_list()
+				_add_log("Đã trang bị " + item_id)
+			else:
+				_add_log("Chưa thể trang bị vật phẩm này.")
 	queue_redraw()
+
 
 func _handle_skill_tree_key(key: int) -> void:
 	if key == KEY_T or key == KEY_ESCAPE:
@@ -1124,7 +1150,7 @@ func _draw_game() -> void:
 
 func _draw_inventory() -> void:
 	draw_rect(Rect2(220, 90, 840, 540), Color("#10131a"), true)
-	draw_string(ThemeDB.fallback_font, Vector2(270, 145), "TÚI ĐỒ · ↑↓ chọn · Enter trang bị · I đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
+	draw_string(ThemeDB.fallback_font, Vector2(270, 145), "TÚI ĐỒ · ↑↓ chọn · Enter dùng/trang bị · I đóng", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#f4e6b5"))
 	if inventory_items.is_empty():
 		draw_string(ThemeDB.fallback_font, Vector2(280, 210), "Túi đồ đang trống.", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
 		return
@@ -1136,7 +1162,10 @@ func _draw_inventory() -> void:
 			break
 		var item_id := inventory_items[i]
 		var def: ItemDefinition = content_db.item_database.get_definition(StringName(item_id))
+		var usable := _find_consumable(item_id)
 		var label := item_id if def == null else def.display_name
+		if not usable.is_empty():
+			label = str(usable.get("name", item_id))
 		draw_string(ThemeDB.fallback_font, Vector2(280, 205 + row * 28), ("› " if i == selected_item else "  ") + label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#9ec6ff") if i == selected_item else Color.WHITE)
 
 func _draw_crafting() -> void:
