@@ -80,6 +80,8 @@ func _migrate_profile(data: Dictionary) -> Dictionary:
 		for key in settings:
 			if settings[key] is bool:
 				migrated["settings"][key] = settings[key]
+			elif key == "volume" and (settings[key] is int or settings[key] is float):
+				migrated["settings"][key] = clampf(float(settings[key]), 0.0, 1.0)
 	var unlocks: Variant = data.get("unlocks", [])
 	if unlocks is Array:
 		for entry in unlocks:
