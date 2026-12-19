@@ -23,6 +23,18 @@ func _ready() -> void:
 	effects.volume_db = -12.0
 	click_stream = _make_cue([680.0], 0.045)
 
+var current_volume := -1.0
+
+func set_volume(value: float) -> void:
+	var volume := clampf(value, 0.0, 1.0)
+	if is_equal_approx(volume, current_volume):
+		return
+	current_volume = volume
+	var offset := linear_to_db(maxf(0.001, volume / 0.7))
+	music.volume_db = -13.0 + offset
+	effects.volume_db = -12.0 + offset
+
+
 func begin() -> void:
 	started = true
 
