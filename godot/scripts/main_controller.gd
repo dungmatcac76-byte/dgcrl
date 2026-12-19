@@ -100,6 +100,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if mode != "play":
 		return
+	if examine_flash:
+		_handle_examine_key(key)
+		return
 	if key == KEY_UP or key == KEY_W:
 		_player_action(Vector2i.UP)
 	elif key == KEY_DOWN or key == KEY_S:
@@ -118,13 +121,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_use_stairs()
 	elif key == KEY_X:
 		examine_flash = true
-		var entities: Dictionary = {}
-		for mob in monsters:
-			entities[mob.get("position", Vector2i.ZERO)] = mob
-		var description := gameplay.examine_cell(player + facing, explored, tiles, entities)
-		if description.get("ok", false):
-			_add_log("XMI: " + str(description.get("description", "")))
-		_add_log("XMI: vùng 3×3 quanh bạn được đánh dấu; không mất lượt.")
+		examine_cursor = player
+		_add_log("XMI: chọn ô bằng chuột hoặc phím, Enter để xem.")
+
 	elif key == KEY_F:
 		_search_traps()
 	elif key == KEY_G:
@@ -144,6 +143,52 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	elif key == KEY_ESCAPE:
 		mode = "title"
 	queue_redraw()
+var examine_cursor := Vector2i.ZERO
+
+func _inspect_at(cell: Vector2i) -> void:
+	var entities: Dictionary = {}
+	for mob in monsters:
+		if int(mob.get("hp", 0)) > 0:
+			entities[mob.get("position", Vector2i.ZERO)] = mob
+	var result := gameplay.examine_cell(cell, explored, tiles, entities)
+	if not result.get("ok", false):
+		return
+	var description := str(result.get("description", ""))
+	if world_objects.has(cell) and not bool(world_objects[cell].get("opened", false)):
+		var event_id := str(world_objects[cell].get("id", ""))
+		description = str(content_db.world.get("events", {}).get(event_id, {}).get("name", event_id))
+	elif cell == stairs:
+		description = "Cầu thang xuống tầng tiếp theo."
+	_add_log("XMI: " + description)
+	examine_flash = false
+	queue_redraw()
+
+func _handle_examine_key(key: int) -> void:
+	var direction := Vector2i.ZERO
+	match key:
+		KEY_UP, KEY_W: direction = Vector2i.UP
+		KEY_DOWN, KEY_S: direction = Vector2i.DOWN
+		KEY_LEFT, KEY_A: direction = Vector2i.LEFT
+		KEY_RIGHT, KEY_D: direction = Vector2i.RIGHT
+		KEY_ENTER, KEY_SPACE:
+			_inspect_at(examine_cursor)
+			return
+		KEY_ESCAPE, KEY_X:
+			examine_flash = false
+			queue_redraw()
+			return
+	if direction != Vector2i.ZERO:
+		var next := examine_cursor + direction
+		if maxi(absi(next.x - player.x), absi(next.y - player.y)) <= 1 and explored.has(next):
+			examine_cursor = next
+	queue_redraw()
+
+func _map_cell_at(at: Vector2) -> Vector2i:
+	var zoom := 1.5 if bool(SaveService.profile.get("settings", {}).get("large_map", true)) else 1.0
+	var local := (at - Vector2(420, 364)) / zoom + Vector2(TILE * 0.5, TILE * 0.5)
+	return player + Vector2i(floori(local.x / TILE), floori(local.y / TILE))
+
+
 func _send_menu_key(key: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
@@ -153,7 +198,7 @@ func _send_menu_key(key: Key) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventMouseButton or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
 		return
-	var at := get_global_mouse_position()
+	var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * event.position
 	if mode == "title":
 		if Rect2(350, 525, 125, 40).has_point(at):
 			_send_menu_key(KEY_LEFT)
@@ -168,7 +213,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif Rect2(730, 580, 200, 40).has_point(at):
 			_send_menu_key(KEY_O)
 	elif mode == "play":
-		if Rect2(865, 420, 110, 32).has_point(at):
+		if examine_flash and Rect2(24, 72, 792, 584).has_point(at):
+			var cell := _map_cell_at(at)
+			if maxi(absi(cell.x - player.x), absi(cell.y - player.y)) <= 1:
+				_inspect_at(cell)
+		elif Rect2(865, 420, 110, 32).has_point(at):
 			_send_menu_key(KEY_K)
 		elif Rect2(983, 420, 110, 32).has_point(at):
 			_send_menu_key(KEY_P)
@@ -315,7 +364,7 @@ func _find_open_tile(avoid: Vector2i) -> Vector2i:
 	return candidates.pick_random() if not candidates.is_empty() else player + Vector2i.RIGHT
 
 func _place_floor_events() -> void:
-	var event_ids := ["chest", "rareChest", "spring", "statue", "mailman", "peddler"]
+	var event_ids := ["chest", "rareChest", "spring", "statue", "mailman", "peddler", "relicTrader"]
 	var event_count := 2 if int(run.get("local_floor", 1)) not in [5, 10] else 1
 	for event_index in event_count:
 		var event_id: String = event_ids.pick_random()
@@ -333,7 +382,7 @@ func _interact_with_world_object() -> void:
 	if bool(event.get("opened", false)):
 		_add_log("Vật thể này đã được sử dụng.")
 		return
-	if event_id == "peddler":
+	if event_id == "peddler" or event_id == "relicTrader":
 		_open_peddler(target)
 		return
 	var hero: Dictionary = run.hero
@@ -370,9 +419,20 @@ func _interact_with_world_object() -> void:
 			_gain_levels()
 			_add_log("Nhận thư: +25 XP · +12 vàng · bình hồi phục nếu còn chỗ.")
 		"spring":
-			var healing := maxi(1, roundi(float(hero.get("max_hp", 1)) * 0.3))
-			hero.hp = mini(int(hero.max_hp), int(hero.hp) + healing)
-			_add_log("Suối tiên hồi %d HP." % healing)
+			var fraction := 0.25 if str(selected_class.get("id", "")) == "witch" else 0.5
+			var healing := ceili(float(hero.get("max_hp", 1)) * fraction)
+			hero["hp"] = mini(int(hero.max_hp), int(hero.hp) + healing)
+			var statuses: Dictionary = hero.get("statuses", {})
+			statuses.erase("poison")
+			statuses.erase("burn")
+			hero["statuses"] = statuses
+			event["uses"] = int(event.get("uses", 0)) + 1
+			event["opened"] = int(event.uses) >= 2
+			world_objects[target] = event
+			_add_log("Suối tiên hồi máu và giải độc. Còn %d lần." % maxi(0, 2 - int(event.uses)))
+			_complete_event_turn()
+			return
+
 		"statue":
 			var cost := 0 if str(selected_class.get("id", "")) == "crusader" else 5
 			if int(hero.get("gold", 0)) < cost:
@@ -407,8 +467,9 @@ func _open_peddler(at: Vector2i) -> void:
 	var event: Dictionary = world_objects[at]
 	if not event.has("stock"):
 		var stock: Array = []
-		for ware in SHOP_WARES:
-			stock.append({"kind": "ware", "id": ware.id, "name": ware.name, "price": ware.price, "sold": false})
+		if str(event.get("id", "")) == "peddler":
+			for ware in SHOP_WARES:
+				stock.append({"kind": "ware", "id": ware.id, "name": ware.name, "price": ware.price, "sold": false})
 		var usable: Array = content_db.consumables.get("usable_items", [])
 		for i in 2:
 			if usable.is_empty():
@@ -416,7 +477,9 @@ func _open_peddler(at: Vector2i) -> void:
 			var item: Dictionary = usable.pick_random()
 			var known: Array = run.get("known_potions", [])
 			var identified := known.has(str(item.get("type", "")))
-			var price := ceili(12 + float(item.get("magnitude", 1)) * 6) if identified else 30
+			var price := 30
+			if identified:
+				price = ceili(14 + float(item.get("magnitude", 1)) * 5) if str(event.get("id", "")) == "relicTrader" else ceili(12 + float(item.get("magnitude", 1)) * 6)
 			stock.append({"kind": "usable", "id": item.id, "name": item.name if identified else "Bình chưa rõ", "price": price, "sold": false})
 		event["stock"] = stock
 		world_objects[at] = event
@@ -509,7 +572,8 @@ func _handle_shop_key(key: int) -> void:
 	queue_redraw()
 
 func _draw_shop() -> void:
-	_draw_library_panel("NGƯỜI BÁN HÀNG RONG", "↑ ↓ chọn · Enter mua · G / Esc đóng")
+	var shop_name := "NGƯỜI BUÔN DI VẬT" if str(world_objects.get(shop_position, {}).get("id", "")) == "relicTrader" else "NGƯỜI BÁN HÀNG RONG"
+	_draw_library_panel(shop_name, "↑ ↓ chọn · Enter mua · G / Esc đóng")
 	draw_string(ThemeDB.fallback_font, Vector2(190, 145), "Vàng: %d" % int(run.get("gold", 0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#f3d57a"))
 	var stock := _shop_stock()
 	for i in stock.size():
@@ -535,7 +599,7 @@ func _complete_event_turn() -> void:
 	queue_redraw()
 func _player_action(direction: Vector2i) -> void:
 	var target := player + direction
-	if world_objects.has(target):
+	if world_objects.has(target) and not bool(world_objects[target].get("opened", false)):
 		facing = direction
 		_add_log("Có vật thể phía trước; nhấn G để tương tác.")
 		return
@@ -1418,6 +1482,8 @@ func _draw_game() -> void:
 			draw_string(ThemeDB.fallback_font, px + Vector2(5, 18), "⇩", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("#ffe78a"))
 		if examine_flash and maxi(absi(pos.x-player.x), absi(pos.y-player.y)) <= 1:
 			draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), Color(0.2, 0.65, 1.0, 0.34), true)
+			if pos == examine_cursor:
+				draw_rect(Rect2(px, Vector2(TILE - 1, TILE - 1)), Color("#bce8ff"), false, 2.0)
 	for event_position in world_objects:
 		var event: Dictionary = world_objects[event_position]
 		if bool(event.get("opened", false)) or not visible_tiles.has(event_position):
