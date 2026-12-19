@@ -45,7 +45,7 @@ func _input(event: InputEvent) -> void:
 	interface_audio.begin()
 	var is_menu := mode != "play"
 	if event is InputEventKey and mode == "play":
-		is_menu = event.keycode in [KEY_I, KEY_C, KEY_T, KEY_K, KEY_P, KEY_O, KEY_L]
+		is_menu = event.keycode in [KEY_I, KEY_C, KEY_T, KEY_K, KEY_P, KEY_O, KEY_L, KEY_H]
 	elif event is InputEventMouseButton and mode == "play":
 		is_menu = event.position.x >= 840 or examine_flash
 	if is_menu and bool(SaveService.profile.get("settings", {}).get("ui_sound_enabled", true)):
@@ -53,7 +53,7 @@ func _input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	var track := "menu"
-	var in_run := mode in ["play", "inventory", "crafting", "skills", "shop", "log", "dead", "won"] or (mode in ["codex", "profile", "settings"] and library_return == "play")
+	var in_run := mode in ["play", "inventory", "crafting", "skills", "shop", "log", "dead", "won"] or (mode in ["codex", "profile", "settings"] and library_return == "play") or (mode == "help" and help_return == "play")
 	if in_run:
 		track = BIOME_ORDER[mini(int(run.get("biome_index", 0)), 3)]
 	interface_audio.set_volume(float(SaveService.profile.get("settings", {}).get("volume", 0.7)))
@@ -86,6 +86,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 	var key: int = event.keycode
+	if mode == "help":
+		_handle_help_key(key)
+		return
 	if mode == "title":
 		if key == KEY_LEFT or key == KEY_A:
 			class_index = posmod(class_index - 1, classes.size())
@@ -93,6 +96,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			class_index = posmod(class_index + 1, classes.size())
 		elif key == KEY_ENTER or key == KEY_SPACE:
 			_start_run()
+		elif key == KEY_H:
+			_open_help()
 		elif key == KEY_K:
 			_open_library("codex")
 		elif key == KEY_P:
@@ -160,6 +165,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		mode = "inventory"
 	elif key == KEY_C:
 		_open_crafting()
+	elif key == KEY_H:
+		_open_help()
 	elif key == KEY_T:
 		mode = "skills"
 	elif key == KEY_L:
@@ -244,6 +251,52 @@ func _draw_log_history() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(200, 185 + row * 34), log_lines[index], HORIZONTAL_ALIGNMENT_LEFT, 880, 17, Color("#d7d8e0"))
 
 
+var help_return := "title"
+var help_page := 0
+const HELP_PAGES := [
+	[
+		["Di chuyển", "W A S D hoặc các phím mũi tên"],
+		["Hành động", "Space · phím 1 / 2 cho kỹ năng"],
+		["Tương tác", "G · đứng cạnh vật thể và hướng về phía đó"],
+		["Cầu thang", "E · khi đứng trên cầu thang"],
+		["XMI", "X · chọn ô 3×3 bằng chuột hoặc phím, Enter để xem"],
+		["Dò bẫy", "F · tìm riêng các bẫy gần bạn"]
+	],
+	[
+		["Túi đồ", "I · chọn bằng ↑ ↓, Enter để dùng"],
+		["Hồi phục nhanh", "Q · dùng bình hồi phục đầu tiên"],
+		["Chế tạo", "C · xem công thức và nguyên liệu"],
+		["Nhánh kỹ năng", "T · mở cây kỹ năng"],
+		["Codex / Hồ sơ", "K / P · xem tiến độ đã lưu"],
+		["Cài đặt / Nhật ký", "O / L · tùy chọn và lịch sử lượt chơi"]
+	]
+]
+
+func _open_help() -> void:
+	help_return = mode
+	help_page = 0
+	mode = "help"
+	queue_redraw()
+
+func _handle_help_key(key: int) -> void:
+	if key == KEY_ESCAPE or key == KEY_H:
+		mode = help_return
+	elif key in [KEY_LEFT, KEY_A, KEY_PAGEUP]:
+		help_page = posmod(help_page - 1, HELP_PAGES.size())
+	elif key in [KEY_RIGHT, KEY_D, KEY_PAGEDOWN]:
+		help_page = posmod(help_page + 1, HELP_PAGES.size())
+	queue_redraw()
+
+func _draw_help() -> void:
+	_draw_library_panel("HƯỚNG DẪN", "← → đổi trang · H / Esc đóng")
+	draw_string(ThemeDB.fallback_font, Vector2(200, 150), "Trang %d/%d" % [help_page + 1, HELP_PAGES.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color("#b9c0d4"))
+	for i in HELP_PAGES[help_page].size():
+		var row: Array = HELP_PAGES[help_page][i]
+		var y: int = 200 + i * 62
+		draw_string(ThemeDB.fallback_font, Vector2(200, y), str(row[0]), HORIZONTAL_ALIGNMENT_LEFT, 250, 19, Color("#f4e6b5"))
+		draw_string(ThemeDB.fallback_font, Vector2(465, y), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, 600, 17, Color("#d7d8e0"))
+
+
 func _send_menu_key(key: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
@@ -267,8 +320,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_send_menu_key(KEY_P)
 		elif Rect2(730, 580, 200, 40).has_point(at):
 			_send_menu_key(KEY_O)
+		elif Rect2(350, 635, 580, 40).has_point(at):
+			_send_menu_key(KEY_H)
 	elif mode == "play":
-		if Rect2(865, 565, 160, 32).has_point(at) and not examine_flash:
+		if Rect2(650, 24, 160, 36).has_point(at) and not examine_flash:
+			_send_menu_key(KEY_H)
+		elif Rect2(865, 565, 160, 32).has_point(at) and not examine_flash:
 			_send_menu_key(KEY_L)
 		elif examine_flash and Rect2(24, 72, 792, 584).has_point(at):
 			var cell := _map_cell_at(at)
@@ -1464,6 +1521,9 @@ func _add_log(message: String) -> void:
 		log_lines.pop_back()
 
 func _draw() -> void:
+	if mode == "help":
+		_draw_help()
+		return
 	if mode == "log":
 		_draw_log_history()
 		return
@@ -1516,6 +1576,7 @@ func _draw_title() -> void:
 	_draw_menu_button(Rect2(350, 580, 180, 40), "K · Codex")
 	_draw_menu_button(Rect2(540, 580, 180, 40), "P · Hồ sơ")
 	_draw_menu_button(Rect2(730, 580, 200, 40), "O · Cài đặt")
+	_draw_menu_button(Rect2(350, 635, 580, 40), "H · Hướng dẫn")
 
 func _draw_minimap() -> void:
 	if not bool(SaveService.profile.get("settings", {}).get("show_minimap", true)):
@@ -1616,6 +1677,7 @@ func _draw_game() -> void:
 	draw_rect(Rect2(24, 72, 792, 584), Color("#48556b"), false, 1.0)
 	_draw_minimap()
 	draw_string(ThemeDB.fallback_font, Vector2(24, 52), "DGCRL · BẢN ĐỒ", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#b9c0d4"))
+	_draw_menu_button(Rect2(650, 24, 160, 36), "H · Hướng dẫn")
 	draw_rect(Rect2(840, 72, 400, 584), Color("#191e29"), true)
 	var hero: Dictionary = run.get("hero", {})
 	var biome_title: String = biome.capitalize()
