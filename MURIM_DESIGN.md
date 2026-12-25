@@ -262,15 +262,15 @@ The Murim branch now has an original-art implementation pass in code. This is no
 - Added distinct pixel-grid models for the missing Biome II and III creature roster: bandit, corrupted cultivator, evil cultivator, mountain wolf, venom serpent, mountain boar, Huashan exile, white tiger, mountain dragon, fire hound, earth elephant, thunder phoenix, poison centipede, spirit bear, poison bloom and beast lord.
 - Replaced several Murim event/NPC recolours with original in-project models: message scroll, spirit forge, rune master, spirit spring, ancestral stele, blood-contract altar, wandering guard, relic broker, formation stone and wandering merchant.
 - Kept existing sprite IDs and the SpriteCache API intact to avoid breaking class/monster references.
-- `murim-art.js` + `game.js` + `combat-animation.js`: connected sect-specific, frame-based pixel effects to the skill cast and impact pipeline.
+- `murim-art.js` + `game.js` + `combat-animation.js`: connected sect-specific, frame-based pixel effects to the skill cast and impact pipeline.\n- `murim-tile-art.js`: added two authored 8×8 floor patterns and two wall patterns for each of the four biomes, plus pixel-grid water/ember overlays; the renderer uses native 24×24 tiles.\n- `murim-art.js`: upgraded the initial skill-effect atlas to 12×12 pixel grids with three frames per effect family (24 frames total).
 
 ### Art direction references
 Visual research focused on readable wuxia character silhouettes, distinct robe/headwear shapes, compact sprite-sheet framing and consistent palette separation. The project models are newly authored pixel grids; reference images are not copied or embedded as third-party artwork.
 
 ### Remaining work — do not mark complete
-1. Redraw all four biome tilesets and their wall/floor transitions as authored pixel tiles, not only procedural colour variations.
+1. Expand the four biome tile atlases with edge transitions, corners, doors, stairs, bridges and more terrain variants; the current pass covers base floor/wall patterns and water/ember overlays.
 2. Replace remaining legacy/recoloured non-Murim event and monster sprites.
 3. Expand character and monster animation from pose transforms into dedicated idle, move, attack, hit and death frame sets.
-4. Build proper frame sequences for every skill and each boss phase; current skill atlas is an initial connected pass, not a complete 8–12-frame animation library.
+4. Expand skill and boss-phase frame sequences; the current skill atlas has three frames per effect family and is not yet a complete animation library.
 5. Audit item/gear icons and UI portraits for consistent pixel scale and silhouette. (No third-party artwork is copied into the repository.)
 6. Run a full browser playtest across all four biomes; syntax checks alone do not establish visual or runtime correctness.
