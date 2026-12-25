@@ -2844,7 +2844,7 @@ function drawMap() {
   ctx.restore();
   drawMiniMap();
   drawLootNotifications();
-  if (typeof updateMurimBossHud === "function") updateMurimBossHud();
+  if (typeof window !== "undefined" && typeof window.updateMurimBossHud === "function") window.updateMurimBossHud();
 }
 
 function drawLootDrop(drop) {
