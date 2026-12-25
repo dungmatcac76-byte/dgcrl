@@ -1910,7 +1910,13 @@ function drawEnemy(enemy, x, y, size) {
     wisp: "pulse", ghost: "phase", gargoyle: "pounce", armor: "heavy",
     archivist: "spell", imp: "dart", hellhound: "bite", fireElemental: "flare",
     boneKnight: "cleave", demon: "claw", lavaGolem: "slam", demonLord: "inferno",
-    mimic: "snap", briarMatriarch: "slam", scarabRegent: "charge", inkboundCurator: "spell", cinderJuggernaut: "inferno"
+    mimic: "snap", briarMatriarch: "slam", scarabRegent: "charge", inkboundCurator: "spell", cinderJuggernaut: "inferno",
+    demonHound: "lunge", jiangshi: "heavy", resentfulDancer: "phase", demonicDisciple: "cleave", guWorm: "spit",
+    cultDeputy: "cleave", demonGod: "inferno", mountainBandit: "slash", corruptedSwordsman: "cleave",
+    evilCultivator: "spell", mountainWolf: "lunge", venomSerpent: "coil", mountainBoar: "charge",
+    huashanExile: "cleave", whiteTigerGuardian: "pounce", mountainDragon: "inferno",
+    fireHound: "bite", earthElephant: "slam", thunderPhoenix: "dive", poisonCentipede: "coil",
+    spiritBear: "heavy", poisonBloom: "spell", sealedBeastLord: "inferno"
   };
   const attackProfile = attackProfiles[enemy.id] || (enemy.ranged ? "spell" : "slash");
   const attackMotion = state === "attack" ? Math.sin(progress * Math.PI) : 0;
@@ -1973,7 +1979,13 @@ function drawEnemy(enemy, x, y, size) {
       sandworm:"#e5c48b", pharaoh:"#f1d88b", book:"#c7e4f2", inkblob:"#c49be8",
       wisp:"#ffd18a", ghost:"#c7b7ef", gargoyle:"#bdc9d0", armor:"#d9d0bd",
       archivist:"#c4b3ff", imp:"#ff966d", hellhound:"#ff9b75", fireElemental:"#ffb15c",
-      boneKnight:"#eee0c9", demon:"#ff8b75", lavaGolem:"#ffad67", demonLord:"#ff795c", mimic:"#e6bd83", briarMatriarch:"#9bd477", scarabRegent:"#e8c46b", inkboundCurator:"#bda5ff", cinderJuggernaut:"#ff7542"
+      boneKnight:"#eee0c9", demon:"#ff8b75", lavaGolem:"#ffad67", demonLord:"#ff795c", mimic:"#e6bd83", briarMatriarch:"#9bd477", scarabRegent:"#e8c46b", inkboundCurator:"#bda5ff", cinderJuggernaut:"#ff7542",
+      demonHound:"#e66a45", jiangshi:"#9dbb76", resentfulDancer:"#d5b6ec", demonicDisciple:"#b64c57", guWorm:"#b7d45c",
+      cultDeputy:"#e1a052", demonGod:"#d94b62", mountainBandit:"#c6a16c", corruptedSwordsman:"#a65b70",
+      evilCultivator:"#b18bd4", mountainWolf:"#c7d0d0", venomSerpent:"#a7cf55", mountainBoar:"#b58a64",
+      huashanExile:"#b86b85", whiteTigerGuardian:"#e9e6d9", mountainDragon:"#7bc4a9",
+      fireHound:"#ff8a43", earthElephant:"#b7a27a", thunderPhoenix:"#a8b9ff", poisonCentipede:"#a4c45d",
+      spiritBear:"#c5a078", poisonBloom:"#b4d66c", sealedBeastLord:"#d7b86e"
     };
     ctx.save();
     ctx.translate(x + size / 2, y + size / 2);
@@ -2068,7 +2080,7 @@ function drawHero(x, y, size) {
   if (blocking) ctx.rotate(-dx * 0.055 - dy * 0.035);
   ctx.drawImage(sprite, -size / 2, -size / 2, size, size);
 
-  const accent = ({ mace:"#d9a15e", swordsman:"#d9e3e8", archer:"#9bdc72", mage:"#9edbff", witch:"#c99bff", crusader:"#ffe2a0", berserker:"#ff8959", assassin:"#b6a1e8" })[hero.classId] || "#e8d7ad";
+  const accent = ({ mace:"#d8b66e", swordsman:"#d98b91", archer:"#9dcf78", mage:"#a8c5ff", witch:"#d65c70", crusader:"#a7d2e5", berserker:"#8fb8e8", assassin:"#9ac9ae" })[hero.classId] || "#e8d7ad";
   if (casting) {
     const castColor = ({ stunStrike:"#f2bd71", quake:"#e7b66f", whirl:"#e2edf5", lunge:"#d8e6ee",
       pierceShot:"#c7e99d", arrowRain:"#d6edab", fireball:"#ff8b43", frost:"#9be7ff",
