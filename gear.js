@@ -442,7 +442,7 @@ function createItemModel(item, scale = 2) {
     lifesword: [[9,1,2,13],[6,3,8,7],[8,14,4,2],[5,16,10,2]],
     totem: [[7,3,6,3],[5,6,10,2],[7,8,6,7],[5,15,10,2]]
   };
-  if(item.visualEffect||["armor","helmet","boots"].includes(item.slot)||item.rarity==="mythic"||item.rarity==="legend"){const ac=item.visualEffect==="ember"?"#ff8148":item.visualEffect==="venom"?"#9ed65d":item.visualEffect==="wolf"?"#c2cbd4":item.visualEffect==="spore"?"#b5c77a":accent;const gr=ctx.createRadialGradient(10*scale,10*scale,2*scale,10*scale,10*scale,10*scale);gr.addColorStop(0,ac+"55");gr.addColorStop(1,ac+"00");ctx.fillStyle=gr;ctx.fillRect(0,0,20*scale,20*scale);}
+  if(item.slot !== "weapon" && (item.visualEffect||["armor","helmet","boots"].includes(item.slot)||item.rarity==="mythic"||item.rarity==="legend")){const ac=item.visualEffect==="ember"?"#ff8148":item.visualEffect==="venom"?"#9ed65d":item.visualEffect==="wolf"?"#c2cbd4":item.visualEffect==="spore"?"#b5c77a":accent;const gr=ctx.createRadialGradient(10*scale,10*scale,2*scale,10*scale,10*scale,10*scale);gr.addColorStop(0,ac+"55");gr.addColorStop(1,ac+"00");ctx.fillStyle=gr;ctx.fillRect(0,0,20*scale,20*scale);}
   const armorShell = [[6,2,8,2],[4,4,12,3],[2,7,16,7],[3,13,14,3],[5,16,10,2]];
   const modelShapes = slot === "armor" ? armorShell : (silhouettes[model] || silhouettes[slot] || silhouettes.totem);
   for (const [x,y,w,h] of modelShapes) {
