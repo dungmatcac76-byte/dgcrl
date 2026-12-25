@@ -123,6 +123,10 @@
                 <span><b id="enemy-count">0 QUÁI CÒN LẠI</b> · <span id="light-level">LỬA ĐUỐC</span></span>
               </div>
               <canvas id="dungeon" width="1200" height="520" aria-label="Bản đồ dungeon" tabindex="0"></canvas>
+              <section id="murim-boss-hud" class="murim-boss-hud" hidden aria-live="polite">
+                <div class="murim-boss-heading"><span id="murim-boss-rank">TRÙM</span><strong id="murim-boss-name"></strong><span id="murim-boss-hp-text"></span></div>
+                <div class="murim-boss-track"><span id="murim-boss-hp-fill"></span></div>
+              </section>
               <aside id="search-hint" class="search-hint" hidden><b>SEARCH AREA</b><span>F lần nữa: Search ngay</span><span>Vùng xanh tự tắt sau khi quét</span></aside>
                <section id="tile-examine" class="tile-examine" hidden aria-live="polite">
                 <button id="tile-examine-close" type="button" aria-label="Đóng mô tả">×</button>
@@ -171,6 +175,7 @@
     <div id="item-window" class="item-window" hidden role="dialog" aria-modal="true" aria-labelledby="item-window-title"><section><button class="item-window-close" type="button" aria-label="Đóng">×</button><header><span class="item-window-icon"></span><div><h3 id="item-window-title"></h3><small></small></div></header><p></p><div class="item-window-actions"></div></section></div>
     <script src="data.js"></script>
     <script src="sprites.js"></script>
+    <script src="murim-theme.js"></script>
     <script src="gear.js"></script>
     <script src="consumables.js"></script>
     <script src="rpg-systems.js"></script>
@@ -181,5 +186,6 @@
     <script src="potions.js"></script>
     <script src="item-window.js"></script>
     <script src="game.js"></script>
+    <script src="murim-runtime.js"></script>
   </body>
 </html>
