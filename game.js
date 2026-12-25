@@ -2905,6 +2905,7 @@ function drawMurimPixelEffect(effect) {
   const progress = Math.max(0, Math.min(1, effect.progress || 0));
   const cx = effect.x * TILE + TILE / 2;
   const cy = effect.y * TILE + TILE / 2;
+  if (effect.artId && window.RPGMurimArt?.draw(ctx, effect, cx, cy, TILE)) return;
   const style = String(effect.bossStyle || effect.type || "").toLowerCase();
   const base = effect.color || "#e7d7ad";
   const radius = 5 + progress * (style.includes("boss") ? 27 : 19);
@@ -4036,12 +4037,27 @@ function attackMonster(enemy, multiplier = 1, options = {}) {
   hero.hidden = false;
   const result = heroDamage(enemy, multiplier, options);
   const damageType = options.damageType || (options.skill ? skillDamageType(skillId, hero.classId) : "physical");
+  const skillArt = {
+    holyShield:"wudang_guard", judgement:"wudang_sword",
+    whirl:"huashan_blade", lunge:"huashan_blade",
+    pierceShot:"tang_needles", arrowRain:"tang_rain",
+    curse:"demon_blood", drain:"demon_soul",
+    stunStrike:"shaolin_impact", quake:"shaolin_quake",
+    fireball:"sword_array", frost:"sword_rain",
+    rage:"kunlun_lightning", leap:"kunlun_leap",
+    vanish:"emei_veil", execute:"emei_execute"
+  };
   const skillImpact = {
     stunStrike:["slam","#f2bd71"], quake:["quake","#e7b66f"], whirl:["slash","#e2edf5"],
     lunge:["slash","#d8e6ee"], frost:["ice","#9be7ff"], curse:["poison","#9cdd70"],
-    judgement:["holy","#fff0ad"], execute:["shadow","#c9b4f2"]
+    judgement:["holy","#fff0ad"], execute:["shadow","#c9b4f2"],
+    pierceShot:["arrow","#d7e4a2"], arrowRain:["impact","#b7d66b"],
+    fireball:["holy","#9ed7fa"], rage:["holy","#ffe08c"], leap:["impact","#ffe08c"],
+    drain:["shadow","#d5a0df"], vanish:["shadow","#b8e8d8"]
   }[skillId];
-  if (skillImpact) RPGCombatAnimation.emit(skillImpact[0], enemy.x, enemy.y, skillImpact[1], skillId === "quake" ? 2 : 1, { duration: 380 });
+  if (skillImpact) RPGCombatAnimation.emit(skillImpact[0], enemy.x, enemy.y, skillImpact[1], skillId === "quake" ? 2 : 1, {
+    duration: 440, artId: skillArt[skillId] || null
+  });
   RPGCombatAnimation.play(enemy, "hit", {
     effect: combatEffectForDamage(damageType, skillId), x: enemy.x, y: enemy.y,
     color: result.critical ? "#ffe28a" : damageType === "fire" ? "#ff813b" :
@@ -4442,7 +4458,14 @@ function useSkill(index, aimTarget = null) {
     effect === "poison" ? "#91d252" : effect === "shadow" ? "#a487d2" :
       effect === "shield" || effect === "holy" ? "#ffe18a" : "#f08c76");
   hero.skillAnimation = { id: skillId, startedAt: performance.now(), duration: skillId === "leap" ? 620 : 540 };
+  const castArt = ({
+    holyShield:"wudang_guard", judgement:"wudang_sword", whirl:"huashan_blade", lunge:"huashan_blade",
+    pierceShot:"tang_needles", arrowRain:"tang_rain", curse:"demon_blood", drain:"demon_soul",
+    stunStrike:"shaolin_impact", quake:"shaolin_quake", fireball:"sword_array", frost:"sword_rain",
+    rage:"kunlun_lightning", leap:"kunlun_leap", vanish:"emei_veil", execute:"emei_execute"
+  })[skillId];
   RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, count: ["shield", "rain", "whirl", "holy"].includes(effect) ? 3 : 1 });
+  if (castArt) RPGCombatAnimation.emit(effect, hero.x, hero.y, effectColor, 1, { duration: 540, artId: castArt });
   const castEffects = {
     stunStrike:["impact",1], quake:["quake",3], whirl:["whirl",3], lunge:["wind",2],
     pierceShot:["arrow",1], arrowRain:["rain",4], fireball:["fire",3], frost:["ice",4],
