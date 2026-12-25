@@ -5558,7 +5558,7 @@ function renderWorkshop(event, service, tab) {
   const actions = workshopActions(event, currentTab);
   const materialStatus = resourceSummary();
   ui.overlayContent.className = "overlay-card workshop-overlay";
-  ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · DỊCH VỤ</p><h2>${info.name}</h2><p>${service === "blacksmith" ? "Thợ rèn chỉ chế tạo mũ, giáp và ủng. Cường hóa, tháo dỡ và rèn lại vẫn áp dụng cho trang bị phù hợp." : "Phù phép chỉ định đảm bảo nhóm chỉ số, không đảm bảo bậc hoặc giá trị cao."}</p><div class="service-tabs"></div><p class="service-materials">${materialStatus}</p><div class="overlay-actions service-actions"></div><button class="overlay-close">RỜI ĐI</button>`;
+  ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · DỊCH VỤ</p><h2>${info.name}</h2><p>${service === "blacksmith" ? "Lò rèn linh khí chế tác trang bị phòng hộ; vũ khí được tìm thấy trong bí cảnh và có thể cường hóa bằng tài nguyên." : "Trận sư khắc phù lên pháp khí: bạn chọn nhóm thuộc tính, còn phẩm chất và trị số phụ thuộc vào linh lực."}</p><div class="service-tabs"></div><p class="service-materials">${materialStatus}</p><div class="overlay-actions service-actions"></div><button class="overlay-close">RỜI ĐI</button>`;
   SpriteCache.portrait(ui.overlayContent.querySelector("canvas"), info.sprite, 3);
   const tabList = ui.overlayContent.querySelector(".service-tabs");
   for (const [id, label] of tabs) {
@@ -5670,11 +5670,11 @@ function renderEvent(event) {
   let actions = [];
   switch (event.id) {
     case "hiddenSwitch":
-      description = "Một công tắc cổ bị che giấu trong căn phòng bí mật. Gạt nó để kích hoạt cơ cấu còn sót lại.";
+      description = "Một trận nhãn cổ bị giấu trong bí cảnh. Kích hoạt nó để mở cơ quan và thu lấy linh tài còn sót lại.";
       actions = [{ label: "GẠT CÔNG TẮC", detail: "Kích hoạt cơ cấu bí mật trong căn phòng", run: () => {
         event.exhausted = true;
         addMaterials({ essence: 1, cursedAsh: 1 });
-        setMessage("Cơ cấu bật mở. Bạn thu được 1 Tinh Chất Ma Thuật và 1 Tro Nguyền.");
+        setMessage("Trận nhãn sáng lên. Bạn thu được 1 Tinh Chất Ma Thuật và 1 Tro Nguyền.");
       } }];
       break;
     case "relicTrader": {
@@ -5684,7 +5684,7 @@ function renderEvent(event) {
           ...Array.from({ length: 2 }, () => { const item = randomUsableItem(randomRarity()); return { kind: "usable", item, remaining: 1 }; })
         ];
       }
-      description = "Người Buôn Di Vật lang thang giữa các tầng hầm ngục. Ông trao đổi trang bị và vật phẩm hiếm; quầy hàng ở lại cho đến khi bạn rời tầng.";
+      description = "Người buôn bí bảo là một tán tu lang bạt, chuyên trao đổi pháp khí và dược phẩm hiếm. Quầy hàng ở lại cho đến khi bạn rời bí cảnh.";
       actions = event.stock.filter(stock => stock.remaining > 0 && stock.item).map(stock => {
         const item = stock.item;
         const price = stock.kind === "gear"
@@ -5724,7 +5724,7 @@ function renderEvent(event) {
       break;
     }
     case "mailman": {
-      description = "Người đưa thư bí ẩn trao cho bạn một phong thư niêm sáp. Có vẻ lá thư này đã chờ người nhận từ rất lâu.";
+      description = "Một phi kiếm truyền thư bay đến trước mặt bạn. Trên thân kiếm buộc một phong thư niêm phù, bên trong là bản đồ và chút vật tư tiếp tế.";
       actions = [{ label: "Nhận thư", detail: "+25 XP · +12 vàng · 1 bình hồi phục", run: () => {
         gainXp(25);
         grantGold(12);
@@ -5735,7 +5735,7 @@ function renderEvent(event) {
         }
         saveConsumableInventory();
         event.exhausted = true;
-        setMessage("Bức thư chứa bản đồ, 12 vàng và một bình thuốc chưa rõ.");
+        setMessage("Phong thư chứa địa đồ bí cảnh, 12 vàng và một bình thuốc chưa rõ.");
       } }];
       break;
     }
@@ -5753,7 +5753,7 @@ function renderEvent(event) {
           })
         ];
       }
-      description = "Người bán hàng rong đã dựng quầy tại đây. Ông sẽ ở lại cho đến khi bạn rời tầng; mỗi món chỉ có một chiếc.";
+      description = "Thương nhân giang hồ dựng quầy bên đường núi. Ông sẽ ở lại đến khi bạn rời tầng; mỗi món chỉ có một chiếc.";
       actions = event.stock.filter(stock => stock.remaining > 0).map(stock => {
         const item = stock.item;
         const isWare = stock.kind === "ware";
@@ -5785,7 +5785,7 @@ function renderEvent(event) {
       break;
     }
     case "blacksmith":
-      description = "Thợ rèn già vẫn ở lại trong tầng. Bạn có thể quay lại để rèn, cường hóa hoặc tháo dỡ khi có đủ tài nguyên.";
+      description = "Lò rèn linh khí vẫn còn lửa. Bạn có thể quay lại chế tác, cường hóa hoặc tháo dỡ trang bị khi có đủ tài nguyên.";
       actions = [
         { label: "Rèn vũ khí", detail: "+2 ATK · 25 vàng", disabled: hero.gold < 25, run: () => {
           if (!purchaseWithGold(25, () => { hero.atk += 2; return true; })) return;
@@ -5811,11 +5811,11 @@ function renderEvent(event) {
       ];
       break;
     case "spring":
-      description = "Dòng suối tiên trong vắt tỏa ánh sáng dịu dàng. Nước có thể chữa lành vết thương và xua tan độc tố.";
+      description = "Linh tuyền tụ khí từ mạch núi, có thể chữa lành thương thế và thanh lọc độc tố.";
       actions = [{ label: "Tắm suối", detail: `Hồi ${Math.round((hero.classId === "witch" ? 0.25 : 0.5) * 100 + gearStat("spring") * 100)}% HP · giải độc · tối đa 2 lần`, run: () => { healHero(Math.ceil(effectiveMaxHp() * (hero.classId === "witch" ? 0.25 : 0.5) + effectiveMaxHp() * gearStat("spring"))); hero.poison = 0; hero.burn = 0; event.uses = (event.uses || 0) + 1; if (event.uses >= 2) event.exhausted = true; setMessage(event.exhausted ? "Suối tiên đã cạn linh lực sau lần sử dụng thứ hai." : "Suối tiên chữa lành cơ thể bạn. Nguồn nước còn một lần sử dụng."); } }];
       break;
     case "statue":
-      description = `Tượng đá của ${GODS.find(god => god.id === event.godId)?.name || "một vị thần"} đứng lặng giữa căn phòng. Chỉ vị thần này có thể ban phước tại đây.`;
+      description = `Bia đá truyền thừa khắc danh hiệu ${GODS.find(god => god.id === event.godId)?.name || "một vị võ tổ"}. Chạm vào bia để nhận một cơ duyên, nhưng mỗi cơ duyên đều có cái giá.`;
       actions = GODS.filter(god => god.id === event.godId).map(god => ({
         label: god.name, detail: `${god.desc} · ${god.cost.gold ? `${Math.ceil(god.cost.gold * (hero.classId === "witch" ? 2 : 1) * (1 + gearStat("godCost")))} vàng` : god.cost.maxHp ? `${Math.ceil(god.cost.maxHp * (1 + gearStat("godCost")))} HP tối đa` : "hiến máu"}`,
         disabled: !canAffordGod(god),
@@ -5823,7 +5823,7 @@ function renderEvent(event) {
       }));
       break;
     case "sacrifice": {
-      description = "Bàn tế đổi một món trang bị lấy một món ngẫu nhiên có độ hiếm tương đương hoặc cao hơn.";
+      description = "Huyết khế đàn cho phép đổi một món pháp khí lấy một món ngẫu nhiên có độ hiếm tương đương hoặc cao hơn.";
       const offerings = [...itemInventory, ...equippedItems()];
       actions = offerings.length ? offerings.map(item => ({
         label: `Hiến tế ${item.name}`,
