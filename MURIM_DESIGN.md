@@ -204,3 +204,37 @@ Quy chuẩn bắt buộc:
 - Không tuyên bố đã kiểm thử runtime nếu chỉ mới kiểm tra cú pháp.
 - Không đổi cơ chế chiến đấu theo lượt thành realtime.
 - Chỉ chuyển đổi từng hệ thống có kiểm tra sau mỗi giai đoạn; không rewrite toàn bộ `game.js` một lượt.
+
+
+---
+
+## 10. Implementation progress — first vertical slice
+
+Branch `Murim` now contains the first playable-data conversion layer:
+
+- Eight sect identities are mapped onto the existing eight combat archetypes. Existing class IDs remain stable to preserve hard-coded combat modifiers, skill-tree profiles and compatibility.
+- Each sect has exactly two active skills and one passive, with Murim names and descriptions.
+- First three biomes now use new monster pools, floor names and palettes.
+- Biome I has bespoke pixel-grid sprites for its five regular monsters and two named bosses.
+- Biome II final boss is set to **Cốc Long**. **Bạch Hổ Sơn Thần** remains defined as a guardian/optional encounter concept, but is not yet inserted into floor spawning.
+- Biome III's final boss is temporarily named **Linh Thú Vương** until its identity and moveset are designed in a later pass.
+- A separate weapon slot is present. Every sect starts with one of its designated weapons. The catalog contains 40 weapon definitions with rarity distribution: Common 20, Uncommon 10, Rare 6, Legendary 3, Mythic 1.
+- Weapon item models now use dedicated pixel-grid silhouettes; weapons can be looted, equipped, and contribute stats through the existing equipment modifier pipeline.
+- Named encounters have a separate long boss HP bar, title and HP readout. The three new minibosses and three new final bosses each have their own move-set definitions.
+- The first three biomes have new deterministic pixel-cluster floor and wall tile rendering. Murim combat VFX now use stepped pixel particles instead of the older smooth primitive shapes.
+- Existing event functions remain intact but event names, selected descriptions and event sprites are re-themed as sect relics, formation nodes, spirit springs, spirit forges and traveling cultivators.
+
+### Deliberately incomplete
+
+- Biome IV is still the legacy biome. Its Murim replacement has not been designed or implemented.
+- Biome II's White Tiger guardian has not yet been wired into an encounter.
+- Biome III's final boss is a placeholder, not a finished boss concept.
+- The current Murim hero and several monster sprites still use recolored legacy silhouettes. The bespoke sprite-sheet/art pass for all eight sects, all Biome II/III monsters, all bosses, weapons and skill animation frames remains outstanding.
+- The event text pass is partial; the event mechanics are preserved, but some Codex, Guide and workshop wording still needs a complete Murim language pass.
+- Weapon types currently have distinct definitions, names, pixel models and stat profiles. Their individual move patterns, reach, class affinity, crafting recipes and unique active/passive effects are a later gameplay pass.
+
+### Verification performed
+
+- JavaScript syntax compilation passed for `game.js`, `gear.js`, `rpg-systems.js`, `murim-theme.js`, `murim-equipment.js` and `murim-runtime.js`.
+- A data harness verified 8 sects, 2 active skills each, all first-three-biome monster/sprite references, all 40 weapon definitions, all eight starter weapon IDs, rarity distribution, and all three miniboss/final-boss skill sets.
+- No browser runtime or full 40-floor playthrough has been performed yet.
