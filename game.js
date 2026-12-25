@@ -2350,6 +2350,103 @@ function drawTrap(trap) {
   ctx.restore();
 }
 
+function drawMurimWallTile(ctx, px, py, x, y, colors, depth) {
+  const biome = currentBiome().id;
+  const seed = tileHash(x, y, depth + 71);
+  ctx.fillStyle = colors.wallTop;
+  ctx.fillRect(px, py, TILE, TILE);
+  ctx.fillStyle = colors.wallFace;
+  ctx.fillRect(px + 2, py + 3, TILE - 4, TILE - 6);
+  ctx.fillStyle = colors.wallLine;
+  ctx.fillRect(px + 1, py + 8, TILE - 2, 2);
+  ctx.fillRect(px + 1, py + 19, TILE - 2, 2);
+  ctx.fillRect(px + 9, py + 4, 2, 5);
+  ctx.fillRect(px + 20, py + 11, 2, 8);
+  if (biome === "murim_quydong") {
+    ctx.fillStyle = "#6e4351";
+    ctx.fillRect(px + 4 + Math.floor(seed * 7), py + 5, 4, 2);
+    ctx.fillRect(px + 16, py + 15 + Math.floor(seed * 3), 5, 2);
+    ctx.fillStyle = "#b75b6d";
+    ctx.fillRect(px + 6, py + 13, 2, 2);
+    ctx.fillRect(px + 22, py + 5, 2, 2);
+  } else if (biome === "murim_tuyet_tinh_coc") {
+    ctx.fillStyle = "#8da08a";
+    ctx.fillRect(px + 3 + Math.floor(seed * 5), py + 5, 5, 2);
+    ctx.fillRect(px + 15, py + 17, 7, 2);
+    ctx.fillStyle = "#b7c4a4";
+    ctx.fillRect(px + 7, py + 11, 2, 2);
+    ctx.fillRect(px + 23, py + 9, 2, 3);
+  } else {
+    ctx.fillStyle = "#385b3e";
+    ctx.fillRect(px + 3, py + 5 + Math.floor(seed * 4), 6, 3);
+    ctx.fillRect(px + 17, py + 16, 7, 3);
+    ctx.fillStyle = "#9bbd62";
+    ctx.fillRect(px + 5, py + 4, 2, 2);
+    ctx.fillRect(px + 20, py + 14, 2, 2);
+  }
+  if (seed > 0.76) {
+    ctx.fillStyle = colors.accent;
+    ctx.fillRect(px + 12, py + 5, 2, 2);
+  }
+}
+
+function drawMurimFloorTile(ctx, px, py, x, y, colors, terrain, depth) {
+  const biome = currentBiome().id;
+  const seed = tileHash(x, y, depth + 19);
+  ctx.fillStyle = seed > 0.56 ? colors.floor2 : colors.floor;
+  ctx.fillRect(px, py, TILE, TILE);
+  ctx.fillStyle = colors.speck;
+  const sx = 3 + Math.floor(seed * 17);
+  const sy = 3 + Math.floor(tileHash(x, y, depth + 29) * 19);
+  ctx.fillRect(px + sx, py + sy, 2, 2);
+  ctx.fillRect(px + ((sx + 13) % 23), py + ((sy + 7) % 22), 1, 2);
+  if (biome === "murim_quydong") {
+    ctx.fillStyle = "#241c29";
+    ctx.fillRect(px + 3, py + 4, 8, 2);
+    ctx.fillRect(px + 15, py + 17, 9, 2);
+    ctx.fillStyle = "#85505b";
+    ctx.fillRect(px + 6, py + 7, 2, 2);
+    ctx.fillRect(px + 18, py + 11, 3, 2);
+    if (seed > 0.72) {
+      ctx.fillStyle = "#d17a86";
+      ctx.fillRect(px + 12, py + 4, 2, 2);
+    }
+  } else if (biome === "murim_tuyet_tinh_coc") {
+    ctx.fillStyle = "#3f604c";
+    ctx.fillRect(px + 4, py + 16, 3, 5);
+    ctx.fillRect(px + 8, py + 12, 2, 7);
+    ctx.fillStyle = "#a8bd8c";
+    ctx.fillRect(px + 5, py + 14, 2, 2);
+    ctx.fillRect(px + 10, py + 11, 2, 2);
+    ctx.fillStyle = "#d0c9a0";
+    ctx.fillRect(px + 17, py + 5, 3, 2);
+  } else {
+    ctx.fillStyle = "#294b35";
+    ctx.fillRect(px + 2, py + 17, 11, 3);
+    ctx.fillRect(px + 15, py + 5, 9, 2);
+    ctx.fillStyle = "#77a64f";
+    ctx.fillRect(px + 5, py + 14, 2, 3);
+    ctx.fillRect(px + 17, py + 8, 2, 3);
+    if (seed > 0.8) {
+      ctx.fillStyle = "#d5d46f";
+      ctx.fillRect(px + 21, py + 18, 2, 2);
+    }
+  }
+  if (terrain === "~") {
+    ctx.fillStyle = "#75b8b0";
+    ctx.fillRect(px + 4, py + 8, 7, 2);
+    ctx.fillRect(px + 14, py + 16, 8, 2);
+  }
+  if (terrain === "^") {
+    ctx.fillStyle = "#d75c3d";
+    ctx.fillRect(px + 5, py + 13, 4, 5);
+    ctx.fillRect(px + 13, py + 8, 4, 10);
+    ctx.fillStyle = "#ffd078";
+    ctx.fillRect(px + 6, py + 10, 2, 3);
+    ctx.fillRect(px + 14, py + 5, 2, 4);
+  }
+}
+
 function drawMap() {
   if (!currentFloor) return;
   const ctx = ui.ctx;
@@ -2380,7 +2477,9 @@ function drawMap() {
         continue;
       }
       const wall = currentFloor.grid[y][x] === "#";
-      if (wall) {
+      if (wall && currentBiome().id.startsWith("murim_")) {
+        drawMurimWallTile(ctx, px, py, x, y, colors, depth);
+      } else if (wall) {
         ctx.fillStyle = colors.wallTop;
         ctx.fillRect(px, py, TILE, TILE);
         ctx.fillStyle = colors.wallFace;
@@ -2427,8 +2526,12 @@ function drawMap() {
         }
       } else {
         const terrain = currentFloor.grid[y][x];
-        ctx.fillStyle = terrain === "^" ? "#d95737" : terrain === "~" ? "#3d8793" : tileHash(x, y, depth) > 0.53 ? colors.floor2 : colors.floor;
-        ctx.fillRect(px, py, TILE, TILE);
+        if (currentBiome().id.startsWith("murim_")) {
+          drawMurimFloorTile(ctx, px, py, x, y, colors, terrain, depth);
+        } else {
+          ctx.fillStyle = terrain === "^" ? "#d95737" : terrain === "~" ? "#3d8793" : tileHash(x, y, depth) > 0.53 ? colors.floor2 : colors.floor;
+          ctx.fillRect(px, py, TILE, TILE);
+        }
         if (terrain === "d") {
           ctx.fillStyle = "#463126"; ctx.fillRect(px + 5, py + 3, 14, 19);
           ctx.fillStyle = "#9b7046"; ctx.fillRect(px + 7, py + 5, 10, 16);
