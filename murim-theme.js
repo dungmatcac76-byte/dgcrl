@@ -223,4 +223,37 @@
   recolor("murim_blood_altar", "statue", { r:"#a53b4c", R:"#54202e", y:"#d8a65d", a:"#5e5056" });
   recolor("murim_wandering_guard", "mercCaptain", { a:"#687e83", A:"#35484f", r:"#8f3b42", y:"#d8bb7a" });
   recolor("murim_relic_broker", "librarian", { d:"#44364d", D:"#211a2d", t:"#d5b879", p:"#8e6aa9" });
+
+  // Bespoke hand-authored pixel grids for the first biome's creatures and two bosses.
+  const fitPixelRows = (rows, width) => rows.map(row => {
+    if (row.length > width) {
+      const start = Math.floor((row.length - width) / 2);
+      return row.slice(start, start + width);
+    }
+    const left = Math.floor((width - row.length) / 2);
+    return ".".repeat(left) + row + ".".repeat(width - left - row.length);
+  });
+  Object.assign(SPRITES, {
+    murim_demon_hound: { pal:{r:"#a9343f",R:"#64202e",o:"#f07a38",O:"#a74729",s:"#d99c78",k:"#201923",N:"#432b2c"}, rows:fitPixelRows([
+      "............","...rr..rr...","..rRrrrrRr..",".rrrrrrrrrr.",".rrsskkssrr.","..rssssssr..","..rrroooorr..","...rrOOrr....","....rr..rr...","...NN....NN..","...NN....NN..","............"
+    ],12) },
+    murim_jiangshi: { pal:{g:"#78966a",G:"#435c48",s:"#c1b68d",k:"#20252a",r:"#a33c49",R:"#5e2734",N:"#4d4035"}, rows:fitPixelRows([
+      "............","...gggggg...","..gGggggGg..","..gssgsssgg..","..gskgksggg..","...gggggg...","..rrrrrrrr..",".rRrrrrrrRr.","..rrrrrrrr..","...NN..NN...","...NN..NN...","..NN....NN.."
+    ],12) },
+    murim_resentful_dancer: { pal:{p:"#b18acb",P:"#624477",w:"#e6dced",l:"#b8b9d4",k:"#32243d"}, rows:fitPixelRows([
+      "....pppp....","...pPppPp...","...pwwwwp...","..pwwkwwwwp.","..pwwwwwwwp.","...wwwwwww..","..llwwwwll..",".llwwwwwwwll","..llwwwwwll..","...ll...ll...","...ll...ll...","............"
+    ],12) },
+    murim_demonic_disciple: { pal:{r:"#a53a49",R:"#582333",s:"#d6a985",k:"#211923",N:"#49332f",a:"#77727a"}, rows:fitPixelRows([
+      "...rrrrrr...","..rRrrrrRr..","..rrssssrr..","..rskssksr..","...rrrrrr...","..rrrNNrrr..",".rrNNNNNNrr.","..rNNNNNNr..","...NN..NN...","...NN..NN...","..NN....NN..","............"
+    ],12) },
+    murim_gu_worm: { pal:{g:"#a6c94e",G:"#557a35",y:"#e0d66d",r:"#7c3b6a",k:"#24212b"}, rows:fitPixelRows([
+      "............","............","..gg........",".gGgg.......","..ggGgg.....","....ggGgg...","......ggGg..",".......ggg..","......gGg...",".....gg......","............","............"
+    ],12) },
+    murim_cult_deputy: { pal:{r:"#a83b4b",R:"#541c2b",a:"#767b82",A:"#3a3d49",y:"#e2bd67",s:"#d7ad8e",k:"#201923",N:"#4b302d"}, rows:fitPixelRows([
+      "......rrrr......",".....rRRRrr.....","....rrrkkrrr....","....rskssksr....",".....rrrrrr.....","...aaYYYYaa......","..aarrYYrraaaa....","..aarrYYYYrraa...","...rrrNNrrr......","....NN..NN........","...NN....NN.......","...rr....rr.......","..rr......rr......","..NN......NN......","................","................"
+    ],16) },
+    murim_demon_god: { pal:{r:"#c23e50",R:"#671b32",o:"#ef733e",y:"#f3d16d",Y:"#ad813a",s:"#d6a17e",k:"#1d1420",N:"#40242b"}, rows:fitPixelRows([
+      ".......rr.......","......rRRr......","....rrrkkrrr....","...rrskssksrr...","....rrrrrrrr....","..aaYYYYYYYYaa..",".aarrYYYYYYYYrra.","..rrrNNNNNNrrr...","..rrNNNNNNNNrr...","...NNNNNNNNNN....","..rrNNNNNNNNrr...","..rrNN....NNrr...","..rrNN....NNrr...","..NNNN....NNNN...","................","................"
+    ],16) }
+  });
 })();
