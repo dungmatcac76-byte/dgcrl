@@ -54,7 +54,7 @@
     const fill = document.getElementById("murim-boss-hp-fill");
     if (!rank || !name || !hpText || !fill) return;
     rank.textContent = enemy.boss ? "ĐẠI BOSS" : "MINI-BOSS";
-    name.textContent = enemy.name;
+    name.textContent = enemy.title ? `${enemy.name} · ${enemy.title}` : enemy.name;
     const ratio = Math.max(0, Math.min(1, enemy.hp / Math.max(1, enemy.maxHp)));
     hpText.textContent = `${Math.max(0, Math.ceil(enemy.hp))} / ${enemy.maxHp}`;
     fill.style.width = `${ratio * 100}%`;
