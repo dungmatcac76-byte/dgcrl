@@ -132,7 +132,7 @@ let revealMap = false;
 let settings = loadSettings();
 let activePanel = "home";
 let itemInventory = [];
-let equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
+let equipped = { helmet: null, armor: null, boots: null, accessory: null, weapon: null, totem: null };
 let merchantStock = [];
 let damageFloats = [];
 let usableInventory = [];
@@ -912,12 +912,12 @@ function openInventory(filterSlot = null, tab = "equipment") {
   if (!hero || gameEnded) return;
   if (GEAR_SLOTS.some(slot => slot.id === filterSlot) || filterSlot === "totem") tab = "equipment";
   else filterSlot = null;
-  const validFilters = ["all", "helmet", "armor", "boots", "accessory", "totem"];
+  const validFilters = ["all", "helmet", "armor", "boots", "accessory", "weapon", "totem"];
   if (!validFilters.includes(filterSlot)) filterSlot = null;
   overlayAction = { id: "inventory" };
   ui.overlay.hidden = false;
   const items = itemInventory.filter(item => !filterSlot || item.slot === filterSlot);
-  const slotNames = { helmet: "Mũ", armor: "Giáp", boots: "Chân", accessory: "Phụ kiện", totem: "Totem" };
+  const slotNames = { helmet: "Mũ", armor: "Giáp", boots: "Chân", accessory: "Phụ kiện", weapon: "Vũ khí", totem: "Totem" };
   ui.overlayContent.className = "overlay-card inventory-overlay";
   ui.overlayContent.innerHTML = `
     <header class="inventory-header"><div><p class="eyebrow">KHO ĐỒ HÀNH TRÌNH</p><h2>Túi đồ <small>${itemInventory.length} trang bị · ${usableInventory.reduce((total, item) => total + item.count, 0)} vật phẩm</small></h2></div><button class="overlay-close" aria-label="Đóng túi đồ">×</button></header>
@@ -1202,9 +1202,11 @@ function startRun() {
   knownPotionTypes = new Set();
   shufflePotionLooks();
   throwAim = null;
-  equipped = { helmet: null, armor: null, boots: null, accessory: null, totem: null };
-  // Roguelike start: no free random gear; equipment is earned during the run.
+  equipped = { helmet: null, armor: null, boots: null, accessory: null, weapon: null, totem: null };
   hero = makeHero(chosenClassId);
+  // Murim characters begin with a sect-appropriate weapon in its own equipment slot.
+  const starterWeaponId = classById(chosenClassId).starterWeapon;
+  equipped.weapon = GEAR_ITEMS.find(item => item.id === starterWeaponId) || null;
   hero.potions = 0;
   const starterMysteryPotion = USABLE_ITEMS.find(item => item.type === "heal" && item.rarity === "common");
   if (starterMysteryPotion) {
