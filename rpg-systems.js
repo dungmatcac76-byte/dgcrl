@@ -61,7 +61,8 @@
     armor: ["maxHp", "def", "damageReduction", "physicalResistance", "fireResistance", "iceResistance"],
     boots: ["moveSpeed", "dodge", "attackSpeed", "statusChance"],
     accessory: ["atk", "crit", "critDamage", "lifeSteal", "shadowDamage", "fireDamage", "iceDamage", "lightningDamage", "armorPenetration", "elementalPenetration", "cooldownReduction"],
-    totem: ["atk", "def", "maxHp", "lifeSteal", "regen", "goldPct"]
+    totem: ["atk", "def", "maxHp", "lifeSteal", "regen", "goldPct"],
+    weapon: ["atk", "crit", "critDamage", "skillDamage", "fireDamage", "iceDamage", "lightningDamage", "lifeSteal", "armorPenetration", "elementalPenetration"]
   };
   const ENCHANT_TIERS = [
     { id: "common", weight: 52, min: 0.65, max: 1 },
