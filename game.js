@@ -1801,7 +1801,7 @@ function createMonster(id, x, y, options = {}) {
   const hpScale = boss ? 0.26 : miniBoss ? 0.18 : 1;
   const maxHp = Math.ceil((template.hp * hpScale + (boss ? depth * 1.3 : miniBoss ? depth * 0.8 : Math.floor((depth - 1) / 10) * 2)) * difficulty * (gearCarrier ? 1.2 : 1));
   return {
-    id, x, y, sprite: template.sprite, name: miniBoss ? `Thủ lĩnh ${template.name}` : template.name, type: template.type,
+    id, x, y, sprite: template.sprite, name: miniBoss ? `Thủ lĩnh ${template.name}` : template.name, title: template.bossTitle || (miniBoss ? "MINI-BOSS" : boss ? "TRÙM TẦNG 10" : ""), type: template.type,
     humanoid, gearCarrier, gearItem,
     gearColor: gearCarrier ? (gearItem.colors?.[0] || "#c8b58a") : null,
     damageType: template.damageType || ({ demon: "fire", spirit: "shadow", undead: "shadow" }[template.type] || "physical"),
@@ -2708,6 +2708,7 @@ function drawMap() {
   ctx.restore();
   drawMiniMap();
   drawLootNotifications();
+  if (typeof updateMurimBossHud === "function") updateMurimBossHud();
 }
 
 function drawLootDrop(drop) {
