@@ -1837,3 +1837,67 @@ body.in-run .hero-copy {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+
+/* Murim boss frame: a persistent nameplate and long health bar for named encounters. */
+.murim-boss-hud {
+  position: absolute;
+  z-index: 12;
+  top: 42px;
+  left: 50%;
+  width: min(560px, calc(100% - 320px));
+  min-width: 260px;
+  padding: 7px 10px 9px;
+  border: 3px ridge #9b8059;
+  background: linear-gradient(180deg, rgba(39,25,31,.97), rgba(17,14,20,.97));
+  box-shadow: 0 4px 0 #08070a, 0 7px 18px #000b, inset 0 0 0 1px #d3ae6940;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.murim-boss-hud[hidden] { display: none !important; }
+.murim-boss-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 6px;
+  color: #f4e6c7;
+  font: 700 10px var(--mono);
+  letter-spacing: .04em;
+}
+.murim-boss-heading > span:first-child {
+  color: #e5b86e;
+  font-size: 8px;
+}
+.murim-boss-heading strong {
+  overflow: hidden;
+  color: #fff0d2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.murim-boss-heading > span:last-child {
+  color: #d8c3a1;
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.murim-boss-track {
+  height: 11px;
+  padding: 2px;
+  border: 1px solid #b38b5d;
+  background: #100d12;
+  box-shadow: inset 0 1px 3px #000;
+}
+.murim-boss-track > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, #a72d3e 0 7px, #c64a4b 7px 10px);
+  box-shadow: 0 0 7px #d14b4b80;
+  transition: width .18s linear;
+}
+.murim-boss-track > span[data-phase="2"] { background: repeating-linear-gradient(90deg, #b14a2e 0 7px, #e47b3e 7px 10px); }
+.murim-boss-track > span[data-phase="3"] { background: repeating-linear-gradient(90deg, #6b315d 0 7px, #a14a83 7px 10px); }
+@media (max-width: 760px) {
+  .murim-boss-hud { top: 42px; width: calc(100% - 24px); min-width: 0; }
+}
