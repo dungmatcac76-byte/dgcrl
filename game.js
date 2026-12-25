@@ -4464,8 +4464,7 @@ function useSkill(index, aimTarget = null) {
     stunStrike:"shaolin_impact", quake:"shaolin_quake", fireball:"sword_array", frost:"sword_rain",
     rage:"kunlun_lightning", leap:"kunlun_leap", vanish:"emei_veil", execute:"emei_execute"
   })[skillId];
-  RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, count: ["shield", "rain", "whirl", "holy"].includes(effect) ? 3 : 1 });
-  if (castArt) RPGCombatAnimation.emit(effect, hero.x, hero.y, effectColor, 1, { duration: 540, artId: castArt });
+  RPGCombatAnimation.play(hero, "cast", { effect, x: hero.x, y: hero.y, color: effectColor, artId: castArt, count: ["shield", "rain", "whirl", "holy"].includes(effect) ? 3 : 1 });
   const castEffects = {
     stunStrike:["impact",1], quake:["quake",3], whirl:["whirl",3], lunge:["wind",2],
     pierceShot:["arrow",1], arrowRain:["rain",4], fireball:["fire",3], frost:["ice",4],
