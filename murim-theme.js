@@ -191,4 +191,36 @@
   recolor("murim_spirit_bear", "boar", { n:"#6d4a39", N:"#3f302c", S:"#c59b70", y:"#d6c47c" });
   recolor("murim_poison_bloom", "briarMatriarch", { G:"#355d3c", g:"#6d9d45", y:"#e4dc78", r:"#a24e72" });
   recolor("murim_beast_lord", "treantKing", { g:"#6d8f55", G:"#334f3a", n:"#6d4b37", y:"#e1c66e", r:"#9b4b5b" });
+
+  Object.assign(EVENT_INFO, {
+    chest: { name:"Rương Bí Cảnh", sprite:"chest" },
+    silverChest: { name:"Hòm Linh Thiết", sprite:"chest" },
+    goldChest: { name:"Bảo Khố Kim Văn", sprite:"chest" },
+    hiddenSwitch: { name:"Trận Nhãn Ẩn", sprite:"murim_formation_stone" },
+    mailman: { name:"Phi Kiếm Truyền Thư", sprite:"murim_message_sword" },
+    peddler: { name:"Thương Nhân Giang Hồ", sprite:"murim_wander_merchant" },
+    blacksmith: { name:"Lò Rèn Linh Khí", sprite:"murim_spirit_forge" },
+    enchanter: { name:"Trận Sư Khắc Phù", sprite:"murim_rune_master" },
+    spring: { name:"Linh Tuyền", sprite:"murim_spirit_spring" },
+    statue: { name:"Bia Đá Truyền Thừa", sprite:"murim_ancestral_stone" },
+    sacrifice: { name:"Huyết Khế Đàn", sprite:"murim_blood_altar" },
+    mercenary: { name:"Tán Tu Đồng Hành", sprite:"murim_wandering_guard" },
+    relicTrader: { name:"Người Buôn Bí Bảo", sprite:"murim_relic_broker" }
+  });
+  const inheritanceNames = ["Võ Tổ Thái Hư", "Huyền Vũ Hộ Mạch", "Lôi Tổ Côn Luân", "Dược Tổ Thanh Mộc"];
+  GODS.forEach((god, index) => {
+    god.name = inheritanceNames[index] || ["Kiếm Tổ Vô Danh","Đạo Tổ Trường Sinh"][index % 2];
+    god.desc = god.desc.replaceAll("Tượng thần", "Bia truyền thừa").replaceAll("thần linh", "chính đạo");
+  });
+
+  recolor("murim_formation_stone", "statue", { a:"#8c877d", A:"#4b4a4b", y:"#d7bd79", p:"#8d739d" });
+  recolor("murim_message_sword", "mailman", { b:"#8abbd5", B:"#426d8d", y:"#d8bd78", n:"#684c3d" });
+  recolor("murim_wander_merchant", "peddler", { n:"#79543b", N:"#493127", y:"#d6b46a", g:"#647e58" });
+  recolor("murim_spirit_forge", "blacksmith", { r:"#a64b38", R:"#5d2a2b", y:"#e4b95e", n:"#6b4934" });
+  recolor("murim_rune_master", "enchanter", { p:"#9b82c6", P:"#4c3b6b", c:"#91dce1", y:"#e6d28c" });
+  recolor("murim_spirit_spring", "spring", { c:"#8dd8d8", b:"#4e93b5", B:"#2e526f", y:"#d8d58a" });
+  recolor("murim_ancestral_stone", "statue", { a:"#a7a397", A:"#5b5b5a", y:"#d9bb73", g:"#66875a" });
+  recolor("murim_blood_altar", "statue", { r:"#a53b4c", R:"#54202e", y:"#d8a65d", a:"#5e5056" });
+  recolor("murim_wandering_guard", "mercCaptain", { a:"#687e83", A:"#35484f", r:"#8f3b42", y:"#d8bb7a" });
+  recolor("murim_relic_broker", "librarian", { d:"#44364d", D:"#211a2d", t:"#d5b879", p:"#8e6aa9" });
 })();
