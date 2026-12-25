@@ -298,28 +298,28 @@
   // integer-grid designs while preserving the sprite keys consumed by class data.
   Object.assign(SPRITES, {
     murim_wudang: { pal:{w:"#e9e5d5",a:"#c9d4dd",l:"#f5f2e8",y:"#d7b968",r:"#547b9c",k:"#25202b",s:"#e9bf9c"}, rows:fitPixelRows([
-      "....wwww....","...waaaaw...","...wkkkkw...","...wskksw...","....wwww....","..rrryyrrr..",".rrryyyrrr..","..rrryyrrr..","...rr..rr...","...rr..rr...","..rr....rr..","............"
+      "....wwww....","...waaaaw...","...wkkkkw...","...wskksw...","....wwww....","..rrwwwwrr..",".rrlwwwwlrr.","rrrlwwwwlrrr","..rryyyyrr..","...rr..rr...","..rr....rr..","............"
     ],12) },
     murim_huashan: { pal:{n:"#583a35",l:"#e6e0d4",b:"#a83f45",B:"#6f2635",s:"#e9bf9c",y:"#e8c66f",k:"#25202b"}, rows:fitPixelRows([
-      "....nnnn....","...nkkkk n...".replaceAll(" ",""),"...n sksn...".replaceAll(" ",""),"....nnnn....","..lllyylll..",".lllbbybll..","..lllyylll..","...bb..bb...","...bb..bb...","..bb....bb..","............","............"
+      "....nnnn....","...nkkkk n...".replaceAll(" ",""),"...n sksn...".replaceAll(" ",""),"....nnnn....","...llwwll...","..lllyylll..",".lllbbybll..","..bbllllbb..",".bb......bb.","..bb......bb","............","............"
     ],12) },
     murim_tangmen: { pal:{G:"#31583d",g:"#668b4b",w:"#d8d3c2",n:"#4c342b",s:"#e9bf9c",k:"#25202b",y:"#d4b56d"}, rows:fitPixelRows([
-      "....GGGG....","...GkkkkG...","...GskksG...","....GGGG....","..ggwwwwgg..",".gggwwyyggg.", "..ggwwwwgg..","...nn..nn...","..nng..gnn..","..nn....nn..","............","............"
+      "....GGGG....","...GkkkkG...","..GGskksGG..","...GGGGGG...","....gwwg....","...ggwwgg...","..gggYYggg..","..gg....gg..","...nn..nn...","...n....n...","............","............"
     ],12) },
     murim_mogiao: { pal:{P:"#4b1728",p:"#9d263f",G:"#6b2438",g:"#d34b52",s:"#e9bf9c",y:"#d8a45c",k:"#25202b"}, rows:fitPixelRows([
-      "....PPPP....","...PkkkkP...","...PskksP...","....PPPP....","..GGGyyGGG..",".GgGyyyGgG..","..GGGyyGGG..","...PP..PP...","...PP..PP...","..PP....PP..","............","............"
+      "...PPPPPP...","..PPkkkkPP..",".PPPPskksPPP","..PPPPPPPP..","GGGppPPppGGG","GgGPPyyPPGgG","GGGPPyyPPGGG",".PPPPPPPPPP.","..PPPPPPPP..","..PP....PP..",".PP......PP.","............"
     ],12) },
     murim_shaolin: { pal:{r:"#b88a43",o:"#d5b45f",Y:"#80602f",s:"#e9bf9c",n:"#725039",a:"#9d9b91",k:"#25202b"}, rows:fitPixelRows([
-      "....rrrr....","...rkkkkr...","...rskksr...","....rrrr....","..aaYYYYaa..",".aaoYYYYoa..","..aaYYYYaa..","...YY..YY...","...YY..YY...","..YY....YY..","............","............"
+      "....ssss....","...sskkss...","...s sks s...".replaceAll(" ",""),"....ssss....","..aaYYYYaa..",".aaYYYYYYaa.",".aaYYYYYYaa.","..aaYYYYaa..","..YYaaaaYY..","..YY....YY..","..YY....YY..","............"
     ],12) },
     murim_baikiem: { pal:{b:"#9aa7dc",B:"#46518e",y:"#e8dc9a",w:"#f1eadc",s:"#e9bf9c",n:"#53413c",k:"#25202b"}, rows:fitPixelRows([
-      "....bbbb....","...bBkkBb...","...bwkkwb...","....bbbb....","..BBByyBBB..",".BwwByyBwwB.","..BBByyBBB..","...BB..BB...","..BByyBB....","...BB..BB...","............","............"
+      ".....bb.....","....bBbb....","...bwkkwb...","....bsk b....".replaceAll(" ",""),".....bb.....","..BBBwwBBB..",".BwwByyBwwB.","BBwwByywwBB.","..BBByyBBB..",".BB......BB.","...B....B...","............"
     ],12) },
     murim_kunlun: { pal:{o:"#7b9bc4",a:"#d2e2f0",w:"#e9f5ff",r:"#456eb0",s:"#e9bf9c",n:"#564239",k:"#25202b"}, rows:fitPixelRows([
-      "....oooo....","...oakkka...","...owskwo...","....oooo....","..rrrwwrrr..",".rRrwwwwrRr.","..rrrwwrrr..","...rr..rr...","...rr..rr...","..rr....rr..","............","............"
+      "....oooo....","...oakkka...","...owskwo...","....oooo....",".....ww.....","..rrrwwrrr..",".rRrwwwwrRr.","..rrwwwwrr..","...rryyrr...","...rr..rr...","..rr....rr..","r........... "
     ],12) },
     murim_emei: { pal:{d:"#496d62",D:"#243c3b",r:"#a9d4b4",l:"#f0e9d6",s:"#e9bf9c",k:"#25202b",y:"#d8c48d"}, rows:fitPixelRows([
-      "....dddd....","...dDkkDd...","...dskksd...","....dddd....","..rrryyrrr..",".rllryyrllr.","..rrryyrrr..","...DD..DD...","...DD..DD...","..DD....DD..","............","............"
+      "....dddd....","...dDkkDd...","...dskksd...","....dddd....","...llrrll...","..llrryyll..",".llrrryyrrll","..llrryyll..","...DDrrDD...","..DD....DD..","DD........DD","............"
     ],12) }
   });
 
