@@ -19,7 +19,7 @@
     if (!entity || !ANIMATION_CONFIGS[state]) return false;
     const config = ANIMATION_CONFIGS[state];
     tracks.set(entity, { state, startedAt: performance.now(), duration: config.frameCount * config.frameDuration, config });
-    if (options.effect) emit(options.effect, options.x ?? entity.x, options.y ?? entity.y, options.color, options.count || 1);
+    if (options.effect) emit(options.effect, options.x ?? entity.x, options.y ?? entity.y, options.color, options.count || 1, { artId: options.artId || null });
     return true;
   }
 
