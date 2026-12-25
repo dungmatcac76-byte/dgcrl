@@ -2082,7 +2082,7 @@ function drawHero(x, y, size) {
 
   const accent = ({ mace:"#d8b66e", swordsman:"#d98b91", archer:"#9dcf78", mage:"#a8c5ff", witch:"#d65c70", crusader:"#a7d2e5", berserker:"#8fb8e8", assassin:"#9ac9ae" })[hero.classId] || "#e8d7ad";
   if (casting) {
-    const castColor = ({ stunStrike:"#f2bd71", quake:"#e7b66f", whirl:"#e2edf5", lunge:"#d8e6ee",
+    const castColor = currentBiome().id.startsWith("murim_") ? accent : ({ stunStrike:"#f2bd71", quake:"#e7b66f", whirl:"#e2edf5", lunge:"#d8e6ee",
       pierceShot:"#c7e99d", arrowRain:"#d6edab", fireball:"#ff8b43", frost:"#9be7ff",
       curse:"#9cdd70", drain:"#bb94e9", holyShield:"#ffe5a0", judgement:"#fff0ad",
       rage:"#ff7654", leap:"#ffc078", vanish:"#b59be9", execute:"#c9b4f2" })[castId] || accent;
@@ -2090,7 +2090,26 @@ function drawHero(x, y, size) {
     ctx.globalAlpha = (0.38 + castPulse * 0.5) * (castId === "vanish" ? 0.72 : 1);
     ctx.strokeStyle = castColor; ctx.fillStyle = castColor;
     ctx.lineWidth = 1.5;
-    if (["whirl","quake","holyShield","frost"].includes(castId)) {
+    if (currentBiome().id.startsWith("murim_")) {
+      for (let i = 0; i < 8; i++) {
+        const angle = animationTime * 3 + i * Math.PI / 4;
+        const orbit = size * (0.28 + castPulse * 0.28);
+        const px = Math.round(Math.cos(angle) * orbit);
+        const py = Math.round(Math.sin(angle) * orbit * 0.72);
+        ctx.fillRect(px - (i % 3 === 0 ? 2 : 1), py - 1, i % 3 === 0 ? 4 : 3, i % 2 ? 3 : 2);
+      }
+      if (["quake","leap","stunStrike","judgement"].includes(castId)) {
+        for (let i = 0; i < 5; i++) {
+          const side = i - 2;
+          ctx.fillRect(side * 5 - 1, size * 0.28 + Math.abs(side) * 2, 3, 3);
+        }
+      } else if (["pierceShot","arrowRain","lunge","execute"].includes(castId)) {
+        for (let i = 0; i < 5; i++) ctx.fillRect(dx * (i * 4 + 5) - 1, dy * (i * 4 + 5) - 1, 3, 3);
+      } else {
+        ctx.fillRect(-2, -size * 0.42, 4, 4);
+        ctx.fillRect(size * 0.3, size * 0.22, 3, 3);
+      }
+    } else if (["whirl","quake","holyShield","frost"].includes(castId)) {
       ctx.beginPath(); ctx.arc(0, 0, size * (0.3 + castPulse * 0.38), animationTime * 2, animationTime * 2 + Math.PI * (castId === "whirl" ? 1.7 : 1.45)); ctx.stroke();
     } else if (["fireball","curse","drain","vanish","rage"].includes(castId)) {
       for (let i = 0; i < 4; i++) {
