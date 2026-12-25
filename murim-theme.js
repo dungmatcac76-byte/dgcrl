@@ -323,4 +323,113 @@
     ],12) }
   });
 
+
+  // ── Original Murim bestiary + character model pass (16×16 pixel grid) ──
+  // All figures below are authored for this project: distinct silhouettes,
+  // readable costume layers, facial features and faction palettes. No ripped art.
+  const model16 = (rows) => fitPixelRows(rows, 16);
+  Object.assign(SPRITES, {
+    // Eight playable sects: recognisable headwear, robe cut and colour blocking.
+    murim_wudang: { pal:{w:"#e9eee8",W:"#fbfff5",c:"#76b8bb",C:"#3d777e",y:"#d8c17a",s:"#e8bd9b",k:"#202630",b:"#526f8c"}, rows:model16([
+      "......wwww......",".....wWWWWw.....",".....wkkkkw.....",".....wskksw.....","......wwww......","...ccwwwwcc.....","..cCCwwWWwwCc...","...ccwwwwcc.....","....ccyycc......","....ccwwcc......","...cc....cc.....","...cc....cc.....","..cc......cc....","..cc......cc....","................","................"
+    ]) },
+    murim_huashan: { pal:{r:"#a83e50",R:"#672737",p:"#e7a7b8",P:"#f3d4d6",s:"#e9bf9c",k:"#25202b",y:"#e7c36d",w:"#eee6dc"}, rows:model16([
+      "......rrrr......",".....rRRRRr.....",".....rkkkkr.....",".....rskksr.....","......rrrr......","...rrwwwwrr.....","..rRRwwPPwwRr...","...rrwwwwrr.....","....rryyyyrr....","....rrwwwwrr....","...rr......rr...","...rr......rr...","..rr........rr..","..rr........rr..","................","................"
+    ]) },
+    murim_tangmen: { pal:{g:"#527d4c",G:"#294a39",m:"#9caa83",M:"#d5d9b8",s:"#d7ad8d",k:"#202a25",y:"#d2b66e",b:"#719d82"}, rows:model16([
+      ".....ggggg......","....gGGGGGg.....","...gGGGGGGGg....","...gGkkkkGg.....","...gGskksGg.....","....gGGGGg......","..gggMMMMggg....",".gGGgMMMMgGGg...","..gggMMMMggg....","...gggYYggg.....","....gggggg.......","....gg..gg.......","...gg....gg......","...gg....gg......","................","................"
+    ]) },
+    murim_mogiao: { pal:{r:"#9d3048",R:"#571e36",p:"#6e356d",P:"#3a244f",s:"#e2b18f",k:"#211a28",y:"#d6a45b",o:"#d96c53"}, rows:model16([
+      ".....rrrr.......","....rRRRRr......","...rrRkkRrr.....","...rrskksrr.....","....rrrrrr......","..pppprrrpppp...","..pPpprrrpPpp...","...pprrrrpp.....","....rryyyyrr....","....rrrrrrrr....","...rrr....rrr...","...rr......rr...","..rrr......rrr..","..rr........rr..","................","................"
+    ]) },
+    murim_shaolin: { pal:{y:"#c49a4f",Y:"#805d31",o:"#dfbd77",O:"#9a6b3a",s:"#e6bd98",k:"#28251f",w:"#eee0c3",r:"#a65a43"}, rows:model16([
+      "......ssss......",".....ssssss.....",".....sskkss.....",".....ssssss.....","......ssss......","...yywwwwyy.....","..yYYwwwwYYy....","...yywwwwyy.....","....yyyyyy......","...yyOOOOyy.....","...yyOOOOyy.....","....YY..YY......","....YY..YY......","...YY....YY.....","................","................"
+    ]) },
+    murim_baikiem: { pal:{b:"#6689b9",B:"#354d7d",c:"#a8d8e4",C:"#5e9db7",w:"#edf4ef",s:"#e7bd9b",k:"#252638",y:"#e6d08a",p:"#b7a6d9"}, rows:model16([
+      "......bbbb......",".....bBBBBb.....",".....bkkkkb.....",".....bskksb.....","......bbbb......","...ccwwwwcc.....","..cCCwwWWwwCc...","...ccwwwwcc.....","....bbyybb......","...bbwwwwbb.....","..bbwwppwwbb....","...bb....bb.....","..bb......bb....","..bb......bb....","................","................"
+    ]) },
+    murim_kunlun: { pal:{b:"#587cae",B:"#2e496f",c:"#b7d4e3",C:"#6d9eb5",y:"#e8ca78",s:"#e7bd9b",k:"#242a38",w:"#edf3ef"}, rows:model16([
+      "......cccc......",".....cCCCCc.....",".....ckkkkc.....",".....cskksc.....","......cccc......","...bbwwwwbb.....","..bBBwwCCwwBb...","...bbwwwwbb.....","....bbyybb......","...bbwwwwbb.....","..bbwwwwwwbb....","...bb....bb.....","..bb......bb....","..bb......bb....","................","................"
+    ]) },
+    murim_emei: { pal:{g:"#709b83",G:"#3e6859",m:"#c7e0d0",M:"#f1f0df",s:"#e8bd9c",k:"#242b2b",y:"#d7c38c",r:"#b66b78"}, rows:model16([
+      ".....gggg.......","....gGGGGg......","...gGkkkkGg.....","...gGskksGg.....","....gGGGGg......","..mmwwwwwwmm....",".mMMwwMMwwMMm...", "..mmwwwwwwmm....","...ggyyyygg.....","...ggwwwwgg.....","..gg......gg....","..gg......gg....",".gg........gg...","gg..........gg..","................","................"
+    ]) },
+
+    // Quỷ Động + Tuyệt Tình Cốc + Ma Thú Sơn Lâm: every roster entry gets its own model.
+    murim_bandit: { pal:{n:"#76503b",N:"#402d2b",r:"#a84d43",R:"#642d35",s:"#d7aa88",k:"#24232a",y:"#c9a35d"}, rows:model16([
+      "......nnnn......",".....nNNNNn.....",".....nkkkkn.....",".....nskksn.....","......nnnn......","...rrnnnnrr.....","..rRRnnnnRRr....","...rryyyyrr.....","....nnNNnn......","....nnNNnn......","...NN....NN.....","...NN....NN.....","..NN......NN....","................","................","................"
+    ]) },
+    murim_corrupted_swordsman: { pal:{p:"#72516e",P:"#392d4a",r:"#a34c59",R:"#592b3a",s:"#c9a18b",k:"#201d29",w:"#c8c0c5"}, rows:model16([
+      ".....pppp.......","....pPPPPp......","....pkkkkp......","....pskks p.....".replaceAll(" ",""),".....pppp.......","...rrwwwwrr.....","..rRRwwwwRRr....","...rrwwwwrr.....","....pppppp......","....pp..pp......","...PP....PP.....","...PP....PP.....","..PP......PP....","................","................","................"
+    ]) },
+    murim_evil_cultivator: { pal:{v:"#9b78bd",V:"#59416f",p:"#d3b6df",P:"#75548b",s:"#dfb596",k:"#24202c",g:"#88a66c"}, rows:model16([
+      "......vvvv......",".....vVVVVv.....","....vvkkkkvv....","....vvskksvv....",".....vvvvvv.....","...ppvvvvpp.....","..pPPvvvvPPp....","...ppvvvvpp.....","....VVggVV......","...VVggggVV.....","...VV....VV.....","..VV......VV....","..VV......VV....","................","................","................"
+    ]) },
+    murim_mountain_wolf: { pal:{a:"#a8b1b9",A:"#65727e",w:"#e0e4df",s:"#c7a58e",k:"#252a31",b:"#586c7a"}, rows:model16([
+      "........aa......",".......aAAa.....","......aAwwAa....",".....aAkkkkAa...","....aaAwwwwAaa..","...aAAwwwwwwAAa.","..aAAwwwwwwwwAAa","..AAwwwwwwwwwwAa","...AAwwwwwwwwAA.","....AA....AA.....","...AA......AA....","...AA......AA....","..AA........AA...","................","................","................"
+    ]) },
+    murim_venom_serpent: { pal:{g:"#9cbd55",G:"#53773c",y:"#e2d778",Y:"#a68b42",k:"#24252a",r:"#7b4964"}, rows:model16([
+      "...........gg...","..........gGkg..",".....gggggGGg...","....gGGGGGGg.....","...gGgggggg.......","..gGg....ggg......",".gGg......gGg.....","gGg........gGg....","gg..........gg....",".ggg......ggg.....","...gGggggGGg......","....ggGGGGg.......","......gggg.........","................","................","................"
+    ]) },
+    murim_mountain_boar: { pal:{n:"#9b7057",N:"#5c4137",s:"#d5a78b",k:"#29232a",t:"#e5d1ad",r:"#a65c4a"}, rows:model16([
+      ".....nnnnnn......","...nnNNNNNNnn....","..nNNnnnnnnNNn...",".nNNnnkkkknnNNn..","nNNnssnnnnssnNNn.","nNNnnnnnnnnnnNNn.","..nnnrrrrrrnnn...","..nnNNNNNNNNnn...","...NNNNNNNNNN....","...NN..NN..NN.....","..NN...NN...NN....","................","................","................","................","................"
+    ]) },
+    murim_huashan_exile: { pal:{r:"#824052",R:"#49283d",p:"#b07a92",P:"#67435f",s:"#d6a88c",k:"#23212b",w:"#c7c4c6"}, rows:model16([
+      "......rrrr......",".....rRRRRr.....",".....rkkkkr.....",".....rskksr.....","......rrrr......","...ppwwwwpp.....","..pPPwwwwPPp....","...ppwwwwpp.....","....RRyyyyRR....","...RRrrrrrrRR...","...RR....RR......","..RR......RR.....","..RR......RR.....","................","................","................"
+    ]) },
+    murim_white_tiger: { pal:{w:"#e9e8df",W:"#b7c1c5",g:"#6d8b7b",G:"#3d5c55",k:"#252a2e",y:"#d8bd76"}, rows:model16([
+      "....ww....ww....","...wWWw..wWWw...","...wwwwwwwwww...","..wwWwkkkkwWww..",".wwwwwwwwwwwwww.",".wwkwwwwwwwwkww.","..wwwwWWWWwwww..","...wwwwwwwwww...","....wwGGGGww....","...wwGGGGGGww...","..wwww....wwww..","..wwww....wwww..",".wwww......wwww.","................","................","................"
+    ]) },
+    murim_mountain_dragon: { pal:{g:"#5c9b88",G:"#2f5d5b",c:"#a8d9c7",C:"#477c78",y:"#e5c36e",k:"#202b2d",r:"#a75a4a"}, rows:model16([
+      "....gg......gg..","...gGGg....gGGg.","..gGGGGg..gGGGGg","..gGkkkkggkkkkGg",".gGGcckkGGkkccGGg","gGGGccccGGccccGGg","..GGGyyyyGGyyyyG.","...GGGrrrrGGGG...","....GGGGGGGGG....","...GGG....GGG.....","..GGG......GGG....","..GG..........GG..","................","................","................","................"
+    ]) },
+    murim_fire_hound: { pal:{r:"#b44a3c",R:"#632a32",o:"#f08a45",O:"#a84b30",k:"#24202a",s:"#d6a184",y:"#f0c76b"}, rows:model16([
+      "......rrrr......",".....rRRRRr.....","....rrkkkkrr....","...rrskkskrr....","....rrrrrrrr....","...ooOOrrOOoo...","..oOOOrrrrOOOo..","...ooOOrrOOoo...","....rr....rr.....","...rr......rr....","..rrr......rrr...","................","................","................","................","................"
+    ]) },
+    murim_earth_elephant: { pal:{n:"#9a8c79",N:"#625a55",s:"#d5b79b",k:"#292b2b",y:"#d8c28b",g:"#73866c"}, rows:model16([
+      "....nnnnnn......","...nNNNNNNn.....","..nNNnnnnNNn....",".nNNnkkkk nNNn..".replaceAll(" ",""),".nNNnskksnNNn....","..nNNnnnnNNn....","...nnYYYYnn......","..nNNYYYYNNn.....",".nNNNNNNNNNNn....","..NNNN....NNNN...","..NNNN....NNNN...","..NN..........NN.","................","................","................","................"
+    ]) },
+    murim_thunder_phoenix: { pal:{c:"#a9d7e2",C:"#5e91b3",b:"#7187c7",B:"#394b80",y:"#f0d77e",k:"#252637",w:"#eff2e8"}, rows:model16([
+      ".......cc.......","......cCCc......",".....ccwwcc.....","....ccwkkwcc....",".....ccwwcc.....","..bbccyyyyccbb..",".bBBccyyyyccBBb.","..bbccwwwwccbb..","...bbccccccbb...","....bb....bb....","...bb......bb...","..bb........bb..","................","................","................","................"
+    ]) },
+    murim_poison_centipede: { pal:{g:"#a9c75a",G:"#58783a",y:"#e0d779",Y:"#9b8143",k:"#28262b",r:"#7c4e6a"}, rows:model16([
+      "................","..gg............",".gGGgg..........","..ggGGgg........","....ggGGgg......","......ggGGgg....","........ggGGgg..","..........ggGGgg","............ggGG",".gggggggggggggg..","..GG..GG..GG.....","................","................","................","................","................"
+    ]) },
+    murim_spirit_bear: { pal:{n:"#8e705b",N:"#4f4039",s:"#d7b89c",k:"#29272a",w:"#c9c0ae",y:"#d9bd7a"}, rows:model16([
+      ".....nnnnnn.....","....nNNNNNNn....","...nNNkkkkNNn...","...nNNskksNNn...","....nNNNNNNn....","..nnnwwwwwwnnn..",".nNNNwwwwwwNNNn.","..nnnwwwwwwnnn..","...nnNNNNNNnn...","....NN....NN.....","...NN......NN....","...NN......NN....","..NN........NN...","................","................","................"
+    ]) },
+    murim_poison_bloom: { pal:{g:"#7da45b",G:"#426a48",p:"#bd7c9a",P:"#784b75",y:"#e6d27b",k:"#252a27",r:"#a64d5a"}, rows:model16([
+      ".......pp.......","......pPPp......","..pp..pPPp..pp..",".pPPpppPPpppPPp.","..pppppYYppppp...","....ggYYYYgg.....","...gGGkkkkGGg....","..gGGGkkkkGGGg...","...gGGGGGGGGg....","....GG....GG......","...GG......GG.....","..GG........GG....","................","................","................","................"
+    ]) },
+    murim_beast_lord: { pal:{g:"#7c9c72",G:"#405e4c",w:"#e0d7bc",W:"#aab9a3",y:"#e1c475",k:"#252b29",r:"#a45b52"}, rows:model16([
+      "....gg......gg...","...gGGg....gGGg..","..gGGGGg..gGGGGg.","..gGkkkkggkkkkGg.",".gGGwwkkGGkkwwGGg","gGGGwwwwGGwwwwGGG","..GGGyyyyGGyyyyG..","...GGGGGGGGGGGG...","....GGrrrrrrGG....","...GGG....GGG......","..GGG......GGG.....","..GG........GG.....","................","................","................","................"
+    ]) },
+
+    // Event/NPC models are not recolours of legacy fantasy sprites.
+    murim_message_sword: { pal:{c:"#8ac7d4",C:"#477c93",w:"#f2ead6",y:"#e3c475",r:"#a94b53",k:"#25313a"}, rows:model16([
+      ".......cc.......","......cCCc......",".....ccwwcc.....","....ccwyywcc....",".....ccwwcc.....","......cCCc......",".......cc.......","....wwwwww......","...wYYYYYYw.....","....wrrrrw......",".....wwww........","................","................","................","................","................"
+    ]) },
+    murim_spirit_forge: { pal:{r:"#a94c3e",R:"#632b2d",o:"#e58a43",y:"#e6c36d",n:"#76503a",N:"#49352e",k:"#29252a"}, rows:model16([
+      "................",".....nnnnnn.....","....nNNNNNNn....","...nNNrrrrNNn...","...nNNoooONNn...","...nNNoyyoNNn...","....nNNNNNNn....",".....nnnnnn.....","...rrrrrrrrrr...","..rRRooooooRRr..","..rrrOOOOOOrrr..","...nn......nn...","...nn......nn...","................","................","................"
+    ]) },
+    murim_rune_master: { pal:{p:"#9c82bd",P:"#55436f",c:"#8acbd2",C:"#467c91",w:"#e9e3d6",y:"#e2c77d",s:"#d9b394",k:"#272633"}, rows:model16([
+      "......pppp......",".....pPPPPp.....",".....pkkkkp.....",".....pskks p....".replaceAll(" ",""),"......pppp......","...ccwwwwcc......","..cCCwwyywwCc....","...ccwwwwcc......","....ppyyyypp.....","...pp......pp....","..pp........pp...","................","................","................","................","................"
+    ]) },
+    murim_spirit_spring: { pal:{c:"#8dd7df",C:"#4b9cae",b:"#426e8d",B:"#2d4a68",w:"#e4f3e9",y:"#d9cf85",g:"#719b75"}, rows:model16([
+      "................","......wwww......","....wwccccww....","...wccCCCCccw...","..wccCBBBB Cccw.".replaceAll(" ",""),"..wccCBBBB Cccw.".replaceAll(" ",""),"...wccCCCCccw...","....wwccccww....",".....gggggg.....","...ggGGGGGGgg...","..ggGGGGGGGGgg..","...gggggggggg...","................","................","................","................"
+    ]) },
+    murim_ancestral_stone: { pal:{a:"#a8a69b",A:"#5d6265",y:"#e2c778",Y:"#9b7a43",g:"#78906b",k:"#282b2c"}, rows:model16([
+      "......aaaa......",".....aAAAAa.....","....aAAyyAAa....","....aAyyyyAa....","....aAyyyyAa....","....aAyyyyAa....","....aAAyyAAa....",".....aAAAAa.....","......aaaa......",".....gggggg.....","....gGGGGGGg....","...gggggggggg....","................","................","................","................"
+    ]) },
+    murim_blood_altar: { pal:{r:"#9c4654",R:"#5c2c3b",a:"#8d8a83",A:"#55565b",y:"#d9bd78",k:"#29252d"}, rows:model16([
+      "................",".....rrrrrr.....","....rRRRRRRr....","...rrAAAAAArr...","..rrAyyyyyyArr..",".rrAAyyyyyyAArr.","..rrAAAAAAAArr..","...rrrRRRRrrr....","....rrrrrrrr.....",".....AAAAAA......","....AA....AA......","................","................","................","................","................"
+    ]) },
+    murim_wandering_guard: { pal:{b:"#657d91",B:"#344a62",r:"#9a4b4c",R:"#5d2f3a",s:"#d7ae8e",k:"#252831",y:"#d8bd7a"}, rows:model16([
+      "......bbbb......",".....bBBBBb.....",".....bkkkkb.....",".....bskksb.....","......bbbb......","...rrwwwwrr.....","..rRRwwyywwRr...","...rrwwwwrr.....","....BBwwBB......","...BB....BB.....","...BB....BB.....","..BB......BB....","................","................","................","................"
+    ]) },
+    murim_relic_broker: { pal:{p:"#76618b",P:"#443653",t:"#d8c18e",T:"#98784c",s:"#d8ad8e",k:"#282431",y:"#e4cb7d"}, rows:model16([
+      ".....pppp.......","....pPPPPp......","....pkkkkp......","....pskks p.....".replaceAll(" ",""),".....pppp.......","...ttwwwwtt.....","..tTTwwyywwTTt...","...ttwwwwtt.....","....ppyyyypp.....","...pp......pp....","..pp........pp...","................","................","................","................","................"
+    ]) }
+  });
+
 })();
