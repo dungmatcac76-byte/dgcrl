@@ -1,0 +1,194 @@
+/* Murim theme data layer.
+ * Keeps legacy gameplay IDs where combat code depends on them.
+ * Loaded after data.js + sprites.js and before gear/game.js.
+ */
+(() => {
+  const byId = id => CLASSES.find(entry => entry.id === id);
+  const makeSect = (baseId, values) => ({ ...byId(baseId), ...values });
+
+  // Eight selectable sects. Legacy IDs are deliberately retained so existing
+  // class-specific combat modifiers, skill-tree profiles and save data remain valid.
+  CLASSES.splice(0, CLASSES.length,
+    makeSect("crusader", {
+      sprite: "murim_wudang", name: "Võ Đang", en: "Wudang", role: "Thái Cực · Kiếm khí · Phản kích",
+      lore: "Đạo kiếm lấy nhu thắng cương, dẫn lực đối phương trở về chính họ.",
+      starterWeapon: "kiem-thai-cuc",
+      skills: [
+        { id: "holyShield", name: "Thái Cực Hộ Thể", cd: 7, mana: 5, desc: "Dựng vòng khí hộ thể trong 5 lượt, phản lại một phần sát thương trong 3 lượt, hồi 3 HP và giải độc/bỏng." },
+        { id: "judgement", name: "Tử Tiêu Kiếm Quyết", cd: 5, mana: 5, desc: "Dồn kiếm khí vào một nhát chém cận chiến, gây 200% sát thương và hồi 5 HP + 1 mỗi cấp." }
+      ],
+      passive: { name: "Tứ Lạng Bạt Thiên Cân", pros: ["Hồi 1 HP mỗi 3 lượt", "Tăng 50% sát thương lên cương thi và ma vật", "Bia truyền thừa ban phước miễn phí"], con: "Tâm pháp thanh tĩnh: nhận ít hơn 35% vàng." }
+    }),
+    makeSect("swordsman", {
+      sprite: "murim_huashan", name: "Hoa Sơn", en: "Mount Hua", role: "Kiếm pháp · Liên chiêu · Phá thế",
+      lore: "Kiếm đi như hoa nở, chiêu nối chiêu, không cho đối thủ kịp ổn định thế thủ.",
+      starterWeapon: "kiem-hoa-son",
+      skills: [
+        { id: "whirl", name: "Lạc Anh Kiếm Vũ", cd: 4, mana: 4, desc: "Xoay người xuất liên hoàn kiếm, chém 8 ô xung quanh; mỗi mục tiêu nhận 150% sát thương." },
+        { id: "lunge", name: "Trường Hồng Quán Nhật", cd: 6, mana: 6, desc: "Lướt xuyên theo hướng nhìn tối đa 4 ô, gây 240% sát thương; tăng lên 280% nếu mục tiêu đang bị choáng." }
+      ],
+      passive: { name: "Hoa Ảnh Kiếm Tâm", pros: ["+10% chí mạng", "25% phản kích 60% sát thương cận chiến", "+20% sát thương khi HP từ 80% trở lên"], con: "Dược phẩm hồi phục ít hơn 30%." }
+    }),
+    makeSect("archer", {
+      sprite: "murim_tangmen", name: "Đường Môn", en: "Tang Sect", role: "Ám khí · Độc công · Cạm bẫy",
+      lore: "Một chiếc kim nhỏ cũng đủ định đoạt trận chiến; độc và ám khí luôn đến trước tiếng động.",
+      starterWeapon: "lien-no-tang-mon",
+      skills: [
+        { id: "pierceShot", name: "Bạo Vũ Lê Hoa", cd: 2, mana: 3, desc: "Phóng ám khí xuyên thẳng tối đa 7 ô, gây 165% sát thương lên từng kẻ địch trên đường bay." },
+        { id: "arrowRain", name: "Vạn Độc Tề Phát", cd: 7, mana: 6, desc: "Rải ám khí tẩm độc lên mọi kẻ địch trong tầm nhìn 5 ô, gây 105% sát thương mỗi mục tiêu." }
+      ],
+      passive: { name: "Thiên Cơ Độc Kinh", pros: ["Tầm nhìn +2 ô", "+15% né tránh", "Đòn đầu lên mục tiêu đầy HP gây thêm 50% sát thương"], con: "Đòn đánh thường cận chiến giảm 25% sát thương." }
+    }),
+    makeSect("witch", {
+      sprite: "murim_mogiao", name: "Ma Giáo", en: "Demonic Cult", role: "Ma công · Huyết khí · Hút sinh lực",
+      lore: "Giáo đồ tu luyện ma công, lấy chiến trường làm lò luyện và sinh lực địch làm dưỡng chất.",
+      starterWeapon: "huyet-dao",
+      skills: [
+        { id: "curse", name: "Huyết Sát Ma Chú", cd: 4, mana: 4, desc: "Đánh kẻ địch gần nhất trong 5 ô, gây 110% sát thương, khiến mục tiêu trúng ma độc 5 lượt và giảm 30% ATK một lần." },
+        { id: "drain", name: "Phệ Hồn Đại Pháp", cd: 6, mana: 6, desc: "Hút 185% sát thương từ kẻ địch gần nhất trong 5 ô, chuyển 70% sát thương thực gây ra thành HP." }
+      ],
+      passive: { name: "Huyết Hải Ma Công", pros: ["Đòn thường có 35% gây ma độc", "Hạ kẻ địch trúng độc hồi 2 HP", "Kẻ địch chết vì độc truyền độc sang mục tiêu gần nhất"], con: "Bia truyền thừa bài xích ma khí: hồ tiên hồi một nửa, tế đàn đòi giá gấp đôi." }
+    }),
+    makeSect("mace", {
+      sprite: "murim_shaolin", name: "Thiếu Lâm", en: "Shaolin", role: "Thiết côn · Hộ thể · Khống chế",
+      lore: "Thiền võ hợp nhất, lấy căn cơ vững chắc và một đòn trầm ổn để khuất phục đối thủ.",
+      starterWeapon: "thien-con",
+      skills: [
+        { id: "stunStrike", name: "Kim Cang Phục Ma", cd: 4, mana: 4, desc: "Dồn lực vào một đòn côn trước mặt, gây 185% sát thương và choáng 2 lượt; gây 225% nếu mục tiêu đã choáng." },
+        { id: "quake", name: "Địa Chấn Phục Hổ", cd: 7, mana: 7, desc: "Nện côn xuống đất, gây 125% sát thương và choáng kẻ địch trong bán kính 2 ô; mỗi mục tiêu bị choáng tạo 2 khiên, tối đa 10, trong 3 lượt." }
+      ],
+      passive: { name: "Kim Chung Tráo", pros: ["+2 Giáp", "Đòn thường có 20% làm choáng 1 lượt", "Mỗi lần làm choáng hồi 2 HP"], con: "Côn pháp nặng, không thể gây chí mạng." }
+    }),
+    makeSect("mage", {
+      sprite: "murim_baikiem", name: "Bách Kiếm", en: "Hundred Swords", role: "Ngự kiếm · Kiếm trận · Diện rộng",
+      lore: "Lấy kiếm làm niệm, điều khiển kiếm ảnh kết thành trận thế công thủ liên hoàn.",
+      starterWeapon: "phi-kiem-bach-kiem",
+      skills: [
+        { id: "fireball", name: "Kiếm Vũ Lưu Quang", cd: 3, mana: 5, desc: "Ngự kiếm phóng một luồng kiếm quang đến 6 ô, nổ thành trận kiếm 3×3 gây 200% sát thương và thiêu đốt 3 lượt." },
+        { id: "frost", name: "Vạn Kiếm Quy Tông", cd: 8, mana: 8, desc: "Triệu hồi kiếm ảnh đánh toàn bộ kẻ địch trong 3 ô, gây 120% sát thương và phong tỏa chúng 2 lượt." }
+      ],
+      passive: { name: "Kiếm Tâm Thông Minh", pros: ["Kỹ năng hồi nhanh hơn 1 lượt", "Kỹ năng gây thêm 25% sát thương", "Dùng kỹ năng hồi 1 HP"], con: "Thân pháp không chuyên phòng thủ: −20% HP tối đa." }
+    }),
+    makeSect("berserker", {
+      sprite: "murim_kunlun", name: "Côn Luân", en: "Kunlun", role: "Lôi kiếm · Bộc phát · Chấn động",
+      lore: "Tu sĩ Côn Luân dẫn lôi nhập thể, dồn sức mạnh thiên địa vào những đòn đánh bộc phát.",
+      starterWeapon: "loi-thuong-con-luan",
+      skills: [
+        { id: "rage", name: "Lôi Thần Giáng Thế", cd: 8, mana: 4, desc: "Dẫn lôi nhập thể trong 4 lượt: +75% ATK và chuyển thêm 25% sát thương gây ra thành HP." },
+        { id: "leap", name: "Thiên Lôi Phá Sơn", cd: 6, mana: 6, desc: "Lao vút tối đa 3 ô, giáng xuống tạo chấn động, gây 180% sát thương và choáng 1 lượt trong vùng quanh điểm đáp." }
+      ],
+      passive: { name: "Lôi Mạch Chi Thể", pros: ["+1 ATK cho mỗi 20% HP đã mất", "Hút máu 10% sát thương gây ra", "Mỗi tầng, đòn chí tử đầu tiên để lại 1 HP"], con: "Lấy công làm thủ: nhận thêm 15% sát thương." }
+    }),
+    makeSect("assassin", {
+      sprite: "murim_emei", name: "Nga Mi", en: "Emei", role: "Thân pháp · Kiếm ảnh · Ám sát",
+      lore: "Kiếm pháp mềm mại, thân pháp biến hóa; một bước lướt qua đã để lại kiếm ảnh phía sau.",
+      starterWeapon: "kiem-nga-mi",
+      skills: [
+        { id: "vanish", name: "Vân Ảnh Bộ", cd: 8, mana: 4, desc: "Ẩn thân trong 4 lượt khiến quái mất dấu; đòn đánh kế tiếp chắc chắn chí mạng." },
+        { id: "execute", name: "Tuyệt Ảnh Thức", cd: 5, mana: 6, desc: "Lướt áp sát kẻ địch gần nhất trong 5 ô, gây 225% sát thương; kết liễu quái thường dưới 30% HP, boss nhận 325% sát thương." }
+      ],
+      passive: { name: "Tĩnh Thủy Kiếm Tâm", pros: ["Chí mạng gây ×2.2 sát thương", "+10% né tránh", "Hạ kẻ địch giảm 1 lượt hồi mọi kỹ năng"], con: "Thể chất mảnh: −25% HP tối đa." }
+    })
+  );
+
+  const monster = (name, sprite, type, hp, atk, def, xp, gold, desc, extra = {}) =>
+    ({ name, sprite, type, hp, atk, def, xp, gold, desc, dodge: 0, ...extra });
+
+  Object.assign(MONSTERS, {
+    demonHound: monster("Chó Quỷ", "murim_demon_hound", "demon", 13, 4, 0, 5, [2, 5], "Chó săn ma hỏa, lao nhanh và để lại vệt lửa sau cú vồ.", { fast: true, burn: 1, meatDropChance: 0.25, dodge: 14 }),
+    jiangshi: monster("Cương Thi", "murim_jiangshi", "undead", 20, 4, 2, 7, [2, 6], "Thi thể luyện hóa bằng thi khí; chậm nhưng lì đòn và tự hồi 1 HP mỗi lượt.", { slow: true, regen: 1, humanoid: true }),
+    resentfulDancer: monster("Vũ Nữ Oán Hồn", "murim_resentful_dancer", "spirit", 12, 5, 0, 7, [3, 7], "Oán hồn lướt qua các ô trống, phóng âm sát từ xa.", { fast: true, erratic: true, flying: true, ranged: 3, rangedEvery: 2, dodge: 28, damageType: "shadow" }),
+    demonicDisciple: monster("Đệ Tử Ma Giáo", "murim_demonic_disciple", "demon", 18, 5, 1, 8, [4, 9], "Giáo đồ cầm đao, áp sát bằng ma công. Đây là quái hình người, không phải môn phái người chơi.", { humanoid: true, charge: true, dodge: 8, damageType: "shadow" }),
+    guWorm: monster("Cổ Trùng", "murim_gu_worm", "beast", 10, 3, 0, 6, [1, 4], "Trùng độc ẩn dưới nền đá, phun dịch độc vào mục tiêu ở gần.", { stationary: true, ranged: 3, poison: 3, dodge: 12, damageType: "poison" }),
+    cultDeputy: monster("Phó Giáo Chủ Ma Giáo", "murim_cult_deputy", "demon", 620, 12, 5, 120, [65, 90], "Kẻ chấp chưởng Quỷ Động, dùng huyết đao, ma chưởng và trận đồ hiến tế.", { humanoid: true, damageType: "shadow", summon: ["demonicDisciple", "jiangshi"], summonEvery: 7, bossTitle: "Chấp Chưởng Quỷ Động" }),
+    demonGod: monster("Ma Thần", "murim_demon_god", "demon", 1050, 17, 7, 240, [120, 160], "Ma thần bị phong ấn dưới Quỷ Động; mỗi lần chuyển phase, ma khí phủ kín chiến trường.", { boss: true, humanoid: false, damageType: "shadow", summon: ["demonHound", "demonicDisciple"], summonEvery: 6, enrage: true, bossTitle: "Chủ Tể Cửu U" }),
+
+    mountainBandit: monster("Sơn Tặc", "murim_bandit", "beast", 19, 5, 1, 8, [3, 7], "Cướp đường dùng đao ngắn, tìm cách áp sát và vây đánh.", { humanoid: true, charge: true, dodge: 8 }),
+    corruptedSwordsman: monster("Kiếm Sĩ Hắc Hóa", "murim_corrupted_swordsman", "undead", 22, 6, 1, 10, [4, 8], "Võ giả bị ma dược làm tha hóa; kiếm chiêu giật cục nhưng bộc phát rất mạnh.", { humanoid: true, fast: true, dodge: 10, damageType: "shadow" }),
+    evilCultivator: monster("Tà Tu", "murim_evil_cultivator", "spirit", 17, 6, 0, 10, [4, 9], "Kẻ tu huyết đạo và tà thuật, dùng nguyền chú tấn công từ xa.", { humanoid: true, ranged: 4, rangedEvery: 2, poison: 2, dodge: 8, damageType: "shadow" }),
+    mountainWolf: monster("Sói Núi", "murim_mountain_wolf", "beast", 15, 5, 0, 7, [2, 5], "Sói săn theo bầy, di chuyển nhanh và tìm cách bao vây.", { fast: true, howl: true, meatDropChance: 0.4, dodge: 18 }),
+    venomSerpent: monster("Rắn Độc", "murim_venom_serpent", "beast", 13, 5, 0, 8, [2, 5], "Rắn núi có nọc độc mạnh, khó đánh trúng khi ở địa hình rộng.", { poison: 3, dodge: 34, damageType: "poison" }),
+    mountainBoar: monster("Lợn Rừng", "murim_mountain_boar", "beast", 23, 6, 2, 10, [3, 7], "Lấy đà húc thẳng, phá đội hình và đẩy lùi mục tiêu.", { charge: true, meatDropChance: 0.7, dodge: 3 }),
+    huashanExile: monster("Kẻ Bị Trục Xuất Hoa Sơn", "murim_huashan_exile", "beast", 700, 13, 4, 140, [70, 100], "Cựu đệ tử Hoa Sơn bị trục xuất, biến kiếm pháp chính thống thành những thế kiếm hiểm độc.", { humanoid: true, damageType: "physical", bossTitle: "Kiếm Khách Lưu Đày" }),
+    whiteTigerGuardian: monster("Bạch Hổ Sơn Thần", "murim_white_tiger", "beast", 520, 14, 5, 130, [70, 100], "Sơn thần hóa thân thành bạch hổ, canh giữ linh mạch sâu trong Tuyệt Tình Cốc.", { bossTitle: "Thủ Hộ Linh Mạch", fast: true, charge: true }),
+    mountainDragon: monster("Cốc Long", "murim_mountain_dragon", "beast", 1120, 18, 7, 260, [130, 180], "Cự long chiếm giữ đỉnh núi, điều khiển phong áp và long tức.", { boss: true, damageType: "fire", summon: ["mountainWolf", "venomSerpent"], summonEvery: 7, enrage: true, bossTitle: "Chúa Tể Tuyệt Tình Cốc" }),
+
+    fireHound: monster("Khuyển Hỏa", "murim_fire_hound", "demon", 22, 7, 1, 11, [4, 8], "Ma thú phun hỏa, để lại ô cháy sau khi tấn công.", { fast: true, burn: 2, meatDropChance: 0.25, damageType: "fire" }),
+    earthElephant: monster("Voi Đất", "murim_earth_elephant", "construct", 38, 8, 4, 15, [5, 10], "Ma thú bọc giáp đất, dậm chân tạo chấn động làm chậm mục tiêu.", { slow: true, charge: true, dodge: 0, damageType: "physical" }),
+    thunderPhoenix: monster("Phượng Hoàng Điện", "murim_thunder_phoenix", "beast", 25, 8, 1, 15, [5, 10], "Linh điểu hệ lôi, lao xuyên tuyến và đánh dấu điểm sét trước khi giáng xuống.", { flying: true, fast: true, ranged: 4, rangedEvery: 2, dodge: 22, damageType: "lightning" }),
+    poisonCentipede: monster("Rết Độc", "murim_poison_centipede", "beast", 27, 7, 2, 14, [4, 9], "Thân dài nhiều đốt, phun độc và luồn lách qua các khe hẹp.", { poison: 3, fast: true, dodge: 14, damageType: "poison" }),
+    spiritBear: monster("Hùng Thú", "murim_spirit_bear", "beast", 42, 9, 3, 18, [6, 12], "Gấu ma thú mang linh lực trọng thổ; cú nện tạo vùng chấn động làm chậm.", { slow: true, charge: true, thorns: 2, dodge: 2, damageType: "physical" }),
+    poisonBloom: monster("Hoa Độc Cổ Mộc", "murim_poison_bloom", "plant", 760, 14, 5, 160, [80, 110], "Cổ mộc nở hoa độc; rễ khóa đường, phấn hoa tạo vùng nguy hiểm theo chu kỳ.", { stationary: true, poison: 3, thorns: 3, summon: ["poisonCentipede", "fireHound"], summonEvery: 8, bossTitle: "Mẫu Thụ Vạn Độc" }),
+    sealedBeastLord: monster("Linh Thú Vương", "murim_beast_lord", "beast", 1250, 19, 7, 280, [140, 190], "Thủ lĩnh ma thú canh giữ linh mạch trung tâm. Bộ kỹ năng và danh tính cuối cùng sẽ được thiết kế ở giai đoạn boss.", { boss: true, charge: true, summon: ["fireHound", "spiritBear"], summonEvery: 7, enrage: true, bossTitle: "Chủ Nhân Sơn Lâm" })
+  });
+
+  const oldFourthBiome = BIOMES[3];
+  BIOMES.splice(0, 3,
+    {
+      id: "murim_quydong", name: "Quỷ Động", subtitle: "Địa cung bị ma khí và thi oán nuốt chửng",
+      floors: ["Cửa Động U Minh", "Đường Hầm Thi Khí", "Mộ Đá Vỡ", "Huyết Trì", "Điện Phó Giáo Chủ", "Hành Lang Oán Hồn", "Trùng Quật", "Tế Đàn Ma Văn", "Cửu U Thâm Uyên", "Ma Thần Điện"],
+      monsters: ["demonHound", "jiangshi", "resentfulDancer", "demonicDisciple", "guWorm"],
+      miniBoss: "cultDeputy", boss: "demonGod",
+      colors: { floor: "#49333a", floor2: "#563a43", speck: "#79515a", flower: "#b54d63", flower2: "#d7a15e", wallTop: "#211b27", wallFace: "#493340", wallLine: "#332432", wallMoss: "#74414d", fog: "#09070d", accent: "#d88aa5" }
+    },
+    {
+      id: "murim_tuyet_tinh_coc", name: "Tuyệt Tình Cốc", subtitle: "Quần sơn trùng điệp chìm trong mây mù",
+      floors: ["Đường Núi Mờ Sương", "Cầu Gỗ Vạn Trượng", "Rừng Trúc", "Vách Đá Vọng Kiếm", "Kiếm Đài Lưu Đày", "Thác Mây", "Cổ Đạo Sơn Tặc", "Động Linh Tuyền", "Đỉnh Bạch Vân", "Long Môn Tuyệt Tình"],
+      monsters: ["mountainBandit", "corruptedSwordsman", "evilCultivator", "mountainWolf", "venomSerpent", "mountainBoar"],
+      miniBoss: "huashanExile", boss: "mountainDragon",
+      colors: { floor: "#66745c", floor2: "#77866b", speck: "#a4ad83", flower: "#d6c18a", flower2: "#9bcbbe", wallTop: "#394c48", wallFace: "#61766a", wallLine: "#485e56", wallMoss: "#78916d", fog: "#101b20", accent: "#c2d7c1" }
+    },
+    {
+      id: "murim_mathu_sonlam", name: "Ma Thú Sơn Lâm", subtitle: "Linh mạch hoang dã nơi ma thú tranh giành lãnh địa",
+      floors: ["Rìa Linh Lâm", "Thung Lũng Hỏa Khuyển", "Đồng Đất Chấn Động", "Tổ Phượng Điện", "Cổ Mộc Vạn Độc", "Khe Núi Rết", "Rừng Trọng Thổ", "Hồ Linh Khí", "Linh Mạch Sâu", "Sào Huyệt Thú Vương"],
+      monsters: ["fireHound", "earthElephant", "thunderPhoenix", "poisonCentipede", "spiritBear"],
+      miniBoss: "poisonBloom", boss: "sealedBeastLord",
+      colors: { floor: "#385b43", floor2: "#456d4c", speck: "#6e9b5d", flower: "#d4d36c", flower2: "#bd7bc4", wallTop: "#203d32", wallFace: "#476d4f", wallLine: "#31513b", wallMoss: "#5d8c50", fog: "#08140f", accent: "#b8e08b" }
+    }
+  );
+  if (oldFourthBiome && BIOMES.length === 3) BIOMES.push(oldFourthBiome);
+
+  // The new sprite art remains on the same integer pixel grid as the original
+  // sprite renderer. During the first data migration, palettes and silhouettes
+  // are deliberately kept compatible; bespoke frame sheets follow in the art pass.
+  const recolor = (id, source, palette) => {
+    const base = SPRITES[source];
+    if (!base) throw new Error(`Missing source sprite: ${source}`);
+    SPRITES[id] = { rows: base.rows.map(row => row), pal: { ...(base.pal || {}), ...palette } };
+  };
+  const skin = "#e9bf9c", ink = "#25202b";
+  recolor("murim_wudang", "crusader", { w:"#e9e5d5", a:"#c9d4dd", l:"#f5f2e8", y:"#d7b968", r:"#547b9c", k:ink, s:skin });
+  recolor("murim_huashan", "swordsman", { n:"#583a35", l:"#e6e0d4", b:"#a83f45", B:"#6f2635", s:skin, y:"#e8c66f" });
+  recolor("murim_tangmen", "archer", { G:"#31583d", g:"#668b4b", w:"#d8d3c2", n:"#4c342b", s:skin, k:ink });
+  recolor("murim_mogiao", "witch", { P:"#4b1728", p:"#9d263f", G:"#6b2438", g:"#d34b52", s:skin, y:"#d8a45c", w:"#e9d6c8" });
+  recolor("murim_shaolin", "mace", { r:"#b88a43", o:"#d5b45f", Y:"#80602f", s:skin, n:"#725039", a:"#9d9b91" });
+  recolor("murim_baikiem", "mage", { b:"#9aa7dc", B:"#46518e", y:"#e8dc9a", w:"#f1eadc", s:skin, n:"#53413c" });
+  recolor("murim_kunlun", "berserker", { o:"#7b9bc4", a:"#d2e2f0", w:"#e9f5ff", r:"#456eb0", s:skin, n:"#564239" });
+  recolor("murim_emei", "assassin", { d:"#496d62", D:"#243c3b", r:"#a9d4b4", l:"#f0e9d6", s:skin, k:"#d8c48d" });
+
+  recolor("murim_demon_hound", "hellhound", { r:"#a72c36", o:"#ed6b37", O:"#74232e", y:"#ffc15b" });
+  recolor("murim_jiangshi", "mummy", { n:"#597b58", N:"#344a3a", t:"#b9c08b", T:"#7d895f", r:"#9b3b45" });
+  recolor("murim_resentful_dancer", "ghost", { l:"#d8c7df", a:"#8e7b9f", p:"#a77ac7", P:"#563d72", s:"#e4c6ba" });
+  recolor("murim_demonic_disciple", "boneKnight", { a:"#4e3b4b", A:"#2b2433", r:"#9f2e3e", l:"#d8c8b6", s:skin });
+  recolor("murim_gu_worm", "snake", { g:"#b1c85b", G:"#607a32", r:"#743b63", y:"#e2d27a" });
+  recolor("murim_cult_deputy", "pharaoh", { y:"#c49b4c", Y:"#78552e", r:"#8e2939", R:"#4b1728", a:"#4a3b48" });
+  recolor("murim_demon_god", "demonLord", { r:"#b92f43", R:"#64182c", o:"#f07840", y:"#f6d06d", k:"#1a101b" });
+
+  recolor("murim_bandit", "goblin", { g:"#8b7955", G:"#554a3a", n:"#49362c", r:"#9a3438", s:skin });
+  recolor("murim_corrupted_swordsman", "skeleton", { a:"#a5a6a1", A:"#53565c", r:"#a92f43", n:"#4c3030" });
+  recolor("murim_evil_cultivator", "librarian", { d:"#39283d", D:"#201927", p:"#9a4eb1", t:"#d3b48c", s:skin });
+  recolor("murim_mountain_wolf", "wolf", { a:"#8e9696", l:"#d8d7c9", k:"#26232b" });
+  recolor("murim_venom_serpent", "snake", { g:"#9bbf45", G:"#466d34", y:"#d7d15d", r:"#6d2c47" });
+  recolor("murim_mountain_boar", "boar", { n:"#76523c", N:"#493329", S:"#d9b08c" });
+  recolor("murim_huashan_exile", "swordsman", { n:"#3d2e34", b:"#714b6e", B:"#34243e", y:"#bd9c62", s:skin });
+  recolor("murim_white_tiger", "wolf", { a:"#f0eee1", l:"#ffffff", k:"#34343a", r:"#9e3c45" });
+  recolor("murim_mountain_dragon", "demonLord", { r:"#397b70", R:"#1d4948", o:"#83c6a4", y:"#e1d18a", k:"#152b2b" });
+
+  recolor("murim_fire_hound", "hellhound", { r:"#c44b2d", R:"#712a27", o:"#ff9c3c", y:"#ffe07a" });
+  recolor("murim_earth_elephant", "lavaGolem", { a:"#8f8b79", A:"#55594e", n:"#8b6945", y:"#c8b77a" });
+  recolor("murim_thunder_phoenix", "vulture", { a:"#8d83c9", A:"#494c91", y:"#f4e77c", b:"#75b7ed" });
+  recolor("murim_poison_centipede", "scorpion", { r:"#8f3d67", R:"#4d234e", g:"#a7c75c", G:"#526b35" });
+  recolor("murim_spirit_bear", "boar", { n:"#6d4a39", N:"#3f302c", S:"#c59b70", y:"#d6c47c" });
+  recolor("murim_poison_bloom", "briarMatriarch", { G:"#355d3c", g:"#6d9d45", y:"#e4dc78", r:"#a24e72" });
+  recolor("murim_beast_lord", "treantKing", { g:"#6d8f55", G:"#334f3a", n:"#6d4b37", y:"#e1c66e", r:"#9b4b5b" });
+})();
