@@ -251,3 +251,26 @@ Biome IV is now converted to **Cửu Thiên Tiên Cung**, completing the four-bi
 - Eight bespoke pixel-grid sprite definitions were added for this roster (six regular enemies and two bosses).
 
 The fourth biome's data and sprite references are now defined, but its browser rendering, boss telegraphs, arena flow and balance still require runtime validation. The existing engine's shared boss/telegraph handlers are being reused; no claim of a full encounter playtest is made.
+
+
+## 10. Visual production log — 26/12/2026
+
+The Murim branch now has an original-art implementation pass in code. This is not a claim that the entire game is finished or that every animation has been replaced.
+
+### Implemented in this pass
+- `murim-theme.js`: replaced the eight playable sect silhouettes with distinct 16×16 pixel-grid character models and dedicated palettes.
+- Added distinct pixel-grid models for the missing Biome II and III creature roster: bandit, corrupted cultivator, evil cultivator, mountain wolf, venom serpent, mountain boar, Huashan exile, white tiger, mountain dragon, fire hound, earth elephant, thunder phoenix, poison centipede, spirit bear, poison bloom and beast lord.
+- Replaced several Murim event/NPC recolours with original in-project models: message scroll, spirit forge, rune master, spirit spring, ancestral stele, blood-contract altar, wandering guard, relic broker, formation stone and wandering merchant.
+- Kept existing sprite IDs and the SpriteCache API intact to avoid breaking class/monster references.
+- `murim-art.js` + `game.js` + `combat-animation.js`: connected sect-specific, frame-based pixel effects to the skill cast and impact pipeline.
+
+### Art direction references
+Visual research focused on readable wuxia character silhouettes, distinct robe/headwear shapes, compact sprite-sheet framing and consistent palette separation. The project models are newly authored pixel grids; reference images are not copied or embedded as third-party artwork.
+
+### Remaining work — do not mark complete
+1. Redraw all four biome tilesets and their wall/floor transitions as authored pixel tiles, not only procedural colour variations.
+2. Replace remaining legacy/recoloured non-Murim event and monster sprites.
+3. Expand character and monster animation from pose transforms into dedicated idle, move, attack, hit and death frame sets.
+4. Build proper frame sequences for every skill and each boss phase; current skill atlas is an initial connected pass, not a complete 8–12-frame animation library.
+5. Audit item/gear icons and UI portraits for consistent pixel scale and silhouette. (No third-party artwork is copied into the repository.)
+6. Run a full browser playtest across all four biomes; syntax checks alone do not establish visual or runtime correctness.
