@@ -5653,7 +5653,7 @@ function openEvent(event) {
 
 function renderEvent(event) {
   const deity = event.id === "statue" ? GODS.find(god => god.id === event.godId) : null;
-  const info = { ...EVENT_INFO[event.id], name: deity ? `Tượng ${deity.name}` : EVENT_INFO[event.id].name, sprite: isChestEvent(event) ? chestSpriteFor(event, event.opened) : (event.sprite || EVENT_INFO[event.id].sprite) };
+  const info = { ...EVENT_INFO[event.id], name: deity ? `Bia Truyền Thừa · ${deity.name}` : EVENT_INFO[event.id].name, sprite: isChestEvent(event) ? chestSpriteFor(event, event.opened) : (event.sprite || EVENT_INFO[event.id].sprite) };
   if (event.exhausted) {
     ui.overlayContent.className = "overlay-card event-exhausted";
     ui.overlayContent.innerHTML = `<canvas class="overlay-sprite" width="48" height="48" aria-hidden="true"></canvas><p class="eyebrow">${currentBiome().name.toLocaleUpperCase("vi")} · SỰ KIỆN</p><h2>${info.name}</h2><p>Nơi này vẫn còn ở đây, nhưng phần thưởng hoặc cơ hội tương tác đã được sử dụng hết trong tầng này.</p><button class="overlay-close">RỜI ĐI</button>`;
