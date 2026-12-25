@@ -42,7 +42,8 @@
   window.updateMurimBossHud = function updateMurimBossHud() {
     const hud = document.getElementById("murim-boss-hud");
     if (!hud) return;
-    const enemy = window.currentFloor?.enemies?.find(entry => entry.boss || entry.miniBoss);
+    const floorState = typeof currentFloor !== "undefined" ? currentFloor : null;
+    const enemy = floorState?.enemies?.find(entry => entry.boss || entry.miniBoss);
     if (!enemy || enemy.hp <= 0) {
       hud.hidden = true;
       return;
