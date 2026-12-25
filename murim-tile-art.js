@@ -32,7 +32,7 @@
         ["cccccccc","cbbbbbbc","cbgbbbbc","cssccssc","cbbbbbbc","cgbbbbbc","cssccssc","cccccccc"],
         ["cccccccc","cbbbbbbc","cbbbbbbc","cssccssc","cgbbbbbc","cbbbbbbc","cssccssc","cccccccc"]
       ],
-      palette:{d:"#554b39",r:"#3b4e36",c:"#27362e",b:"#536847",g:"#78915a",e:"#b6bd72"}
+      palette:{d:"#554b39",r:"#3b4e36",c:"#27362e",b:"#536847",g:"#78915a",e:"#b6bd72",s:"#68765a"}
     },
     murim_tien_cung: {
       floor:[
