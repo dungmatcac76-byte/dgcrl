@@ -57,12 +57,13 @@
     ["murim-w-swordarray","legend","Kiếm Trận Phù Khí","swordtalisman","frost",{atk:4,skillDamage:0.12,maxMana:5},"Phù khí điều khiển kiếm trận"],
     ["murim-w-lifesword","mythic","Linh Kiếm Bản Mệnh","lifesword","gold",{atk:8,skillDamage:0.15,crit:4},"Bản mệnh linh kiếm cộng hưởng với tâm pháp"]
   ];
+  GEAR_STAT_LABELS.lightningDamage = "sát thương lôi";
   const counts = {common:0,uncommon:0,rare:0,legend:0,mythic:0};
   for (const [id,rarity,name,model,tone,stats,special] of weapons) {
     counts[rarity]++;
     GEAR_ITEMS.push({
       id, slot:"weapon", rarity, name, model, colors:palette[tone], stats,
-      description:Object.entries(stats).map(([key,value])=>`${value>0?"+":""}${value} ${GEAR_STAT_LABELS[key]||key}`).join(" · "),
+      description:Object.entries(stats).map(([key,value])=>`${value>0?"+":""}${value} ${GEAR_STAT_LABELS[key]||key}`).join(" · ") + ` · ${special}`,
       weaponType:model, special, craftedOnly:false
     });
   }
