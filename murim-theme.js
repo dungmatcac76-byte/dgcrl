@@ -256,4 +256,41 @@
       ".......rr.......","......rRRr......","....rrrkkrrr....","...rrskssksrr...","....rrrrrrrr....","..aaYYYYYYYYaa..",".aarrYYYYYYYYrra.","..rrrNNNNNNrrr...","..rrNNNNNNNNrr...","...NNNNNNNNNN....","..rrNNNNNNNNrr...","..rrNN....NNrr...","..rrNN....NNrr...","..NNNN....NNNN...","................","................"
     ],16) }
   });
+
+
+  // Biome IV — the ancient celestial palace. Keep the legacy fourth-biome slot,
+  // but replace its data in-place so floor progression and save structure remain stable.
+  Object.assign(MONSTERS, {
+    celestialGuard: monster("Thiên Binh", "murim_celestial_guard", "construct", 48, 10, 4, 22, [8, 14], "Vệ binh tiên cung tuần tra theo đội hình, đánh cận chiến và giữ vị trí.", { humanoid: true, dodge: 5, damageType: "light" }),
+    swordWraith: monster("Kiếm Linh", "murim_sword_wraith", "spirit", 34, 11, 1, 24, [8, 15], "Kiếm ý còn sót lại tự kết thành linh thể, lướt qua hàng trước rồi chém từ xa.", { flying: true, fast: true, ranged: 4, rangedEvery: 2, dodge: 24, damageType: "light" }),
+    thunderCrane: monster("Lôi Hạc", "murim_thunder_crane", "beast", 39, 11, 2, 25, [9, 16], "Linh điểu đánh dấu một đường sét trước khi lao xuống.", { flying: true, fast: true, ranged: 5, rangedEvery: 2, dodge: 26, damageType: "lightning" }),
+    soulLantern: monster("Hồn Đăng", "murim_soul_lantern", "spirit", 30, 10, 0, 23, [8, 14], "Ngọn đèn hút linh lực, phóng hỏa quang và làm suy yếu mục tiêu.", { stationary: true, ranged: 5, rangedEvery: 2, burn: 2, dodge: 0, damageType: "fire" }),
+    jadeGolem: monster("Ngọc Khôi Lỗi", "murim_jade_golem", "construct", 68, 10, 7, 28, [10, 18], "Khôi lỗi ngọc thạch chậm chạp, có giáp cao và tạo chấn động khi áp sát.", { slow: true, charge: true, dodge: 0, damageType: "physical" }),
+    fallenImmortal: monster("Tàn Tiên", "murim_fallen_immortal", "spirit", 44, 13, 2, 30, [11, 19], "Tiên nhân sa đọa dùng kiếm khí và chú thuật để bào mòn sinh lực.", { humanoid: true, ranged: 4, rangedEvery: 2, poison: 2, dodge: 12, damageType: "shadow" }),
+    heavenlySwordMarshal: monster("Thiên Kiếm Thống Lĩnh", "murim_sword_marshal", "construct", 980, 17, 7, 190, [100, 135], "Thống lĩnh cấm vệ tiên cung, điều khiển kiếm trận và triệu hồi kiếm linh.", { humanoid: true, damageType: "light", summon: ["swordWraith", "celestialGuard"], summonEvery: 7, bossTitle: "Chấp Kiếm Thiên Môn" }),
+    xuanEmperor: monster("Huyền Thiên Đế", "murim_xuan_emperor", "spirit", 1550, 22, 9, 360, [180, 240], "Tiên đế bị thiên đạo phản phệ, trấn giữ cấm điện bằng lôi kiếp và vạn kiếm.", { boss: true, humanoid: true, damageType: "lightning", summon: ["swordWraith", "jadeGolem"], summonEvery: 7, enrage: true, bossTitle: "Chủ Tể Cửu Thiên" })
+  });
+  BIOMES[3] = {
+    id: "murim_tien_cung",
+    name: "Cửu Thiên Tiên Cung",
+    subtitle: "Tiên điện đổ nát treo giữa tầng mây, nơi thiên đạo hóa thành xiềng xích",
+    floors: ["Thiên Môn Vỡ", "Bậc Đá Vân Tiêu", "Vườn Ngọc Hoang", "Hành Lang Kiếm Ảnh", "Điện Chấp Kiếm", "Hồ Lôi Trì", "Tháp Hồn Đăng", "Cấm Viện Tàn Tiên", "Cửu Thiên Vân Đỉnh", "Đại Điện Huyền Đế"],
+    monsters: ["celestialGuard", "swordWraith", "thunderCrane", "soulLantern", "jadeGolem", "fallenImmortal"],
+    miniBoss: "heavenlySwordMarshal",
+    boss: "xuanEmperor",
+    colors: { floor:"#77758f", floor2:"#8986a5", speck:"#b9b4c9", flower:"#e7d58c", flower2:"#9cc9d2", wallTop:"#34344f", wallFace:"#5c5a78", wallLine:"#45445f", wallMoss:"#77739a", fog:"#0b0b1a", accent:"#d9d0ff" }
+  };
+
+  // Bespoke pixel-grid sprites for the complete fourth-biome roster.
+  Object.assign(SPRITES, {
+    murim_celestial_guard: { pal:{w:"#ded8c5",W:"#a9a8b4",b:"#597da7",B:"#344966",y:"#e5c878",k:"#202432",s:"#d7ae91"}, rows:["....wwww....","...wWWWWw...","...wkkkww...","...wskksw...","....wwww....","..bbbyybb...","..bBbyybB...","..bbbyybb...","...BB..BB...","...BB..BB...","..BB....BB..","............"] },
+    murim_sword_wraith: { pal:{c:"#a9d7e2",C:"#568eac",b:"#5874b5",B:"#303d77",w:"#e9f5ed",k:"#202438",y:"#d9cb88"}, rows:[".....cc.....","....cCCc....","...ccwwcc...","...cwkkwc...","....cccc....","...bbwwbb...","..bBBwwBBb..","...bbwwbb...","....BB......","...BB........","............","............"] },
+    murim_thunder_crane: { pal:{w:"#eee9dc",g:"#9aa7c7",G:"#59668d",b:"#7ac6df",y:"#f2d36d",k:"#25283b"}, rows:["....ww......","...wggw.....","..wwgGww....","...wkkw.....","....wwyy....","..bbwwwwbb..",".bBbbwwbbBb.","...bbwwbb....","....ww......","...ww..ww....","..ww....ww...","............"] },
+    murim_soul_lantern: { pal:{p:"#b68ad9",P:"#684b91",y:"#f4d77a",Y:"#b77b42",c:"#8bd7dd",k:"#292338"}, rows:["....pppp....","...pPyyPp...","..pPyyyyPp..","..pPyc yPp..".replaceAll(" ",""),"...pPyyPp...","....PYY.....","...PYYP.....","..PPccPP....","...PccP.....","....PP......","............","............"] },
+    murim_jade_golem: { pal:{g:"#83b99c",G:"#426f68",w:"#d1e2c6",y:"#d9c47a",k:"#26353a"}, rows:["....gggg....","...gGGGGg...","..ggwkkwgg..","..gGwwwwGg..","...gggggg...","..GGGyyGGG..",".gGGGyyGGGg.","..GGGGGGGG..","...GG..GG...","...GG..GG...","..GG....GG..","............"] },
+    murim_fallen_immortal: { pal:{p:"#a98ac1",P:"#59436f",w:"#e4d9e8",r:"#9d526c",k:"#25202f",y:"#d6bd78"}, rows:["....pppp....","...pPwwPp...","...pwwwwp...","...pwkkwp...","....pppp....","..rryyyyrr..",".rPPyyyyPPr.","..PPPPPPPP..","...PP..PP....","...PP..PP....","..PP....PP...","............"] },
+    murim_sword_marshal: { pal:{w:"#e6e0d1",W:"#9ba8b8",b:"#5477a9",B:"#2e4267",y:"#e6c36e",k:"#202433",s:"#d9b092"}, rows:["......wwww......",".....wWWWWw.....","....wwkkkkww....","....wwskkswww...",".....wwwwww......","...bbbyyyybbb....","..bBbyyyyyybBb...","..bbbyyyyyybb....","...BBBBBBBB......","..BBB..BB..BBB....","..BB...BB...BB....","..BB...BB...BB....","................","................","................","................"] },
+    murim_xuan_emperor: { pal:{p:"#8e76b8",P:"#493d70",w:"#e8e2f2",y:"#f2d47b",Y:"#aa8747",b:"#6b9fc5",B:"#345477",k:"#211d31"}, rows:[".......pppp......","......pPPPPp.....",".....ppkkkkpp....",".....pwkkkwp.....","......ppwwpp......","...yyyyyyyyyy.....","..yYyyyyyyyyYy....",".yyYyyyyyyyyYyy...",".ppPPPPPPPPPPpp...","..PPPPPPPPPPPP....","..PPBBPPPPBBPP....","...PPBB..BBPP.....","...PP......PP.....","..PPP......PPP....","..PP........PP....","................"] }
+  });
+
 })();
