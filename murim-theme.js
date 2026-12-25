@@ -432,4 +432,26 @@
     ]) }
   });
 
+
+  // Fill every colour key used by the authored grids; never allow the renderer's
+  // missing-colour fallback to leak into a shipped Murim sprite.
+  const paletteRepairs = {
+    murim_tangmen:{Y:"#9d844c"}, murim_baikiem:{W:"#c5d8e4"},
+    murim_emei:{w:"#e6eee5"}, murim_huashan_exile:{y:"#d4bd79"},
+    murim_earth_elephant:{Y:"#9b8051"}, murim_poison_bloom:{Y:"#a18b4d"},
+    murim_message_sword:{Y:"#9b7c43"}, murim_spirit_forge:{O:"#a44f2f"},
+    murim_spirit_spring:{G:"#41694e"}, murim_ancestral_stone:{G:"#4d6c4c"},
+    murim_wandering_guard:{w:"#d8e0db"}, murim_relic_broker:{w:"#e8e2d8"}
+  };
+  for (const [id, extra] of Object.entries(paletteRepairs)) Object.assign(SPRITES[id].pal, extra);
+
+  Object.assign(SPRITES, {
+    murim_formation_stone: { pal:{a:"#a6a399",A:"#55565a",y:"#dfc77e",Y:"#987c4a",g:"#718b68",G:"#455d4b",k:"#292b2d"}, rows:model16([
+      "......aaaa......",".....aAAAAa.....","....aAAyyAAa....","....aAyyyyAa....","....aAyyyyAa....",".....aAAAAa.....","......aaaa......",".....gggggg.....","....gGGGGGGg....","...gggggggggg...","................","................","................","................","................","................"
+    ]) },
+    murim_wander_merchant: { pal:{n:"#8b6544",N:"#523a2e",t:"#e0c68b",T:"#9e794c",g:"#718d61",G:"#405c43",s:"#d8ad8d",k:"#2b2728",r:"#a9574c",w:"#e8e0cf",y:"#d7bc7b"}, rows:model16([
+      ".....nnnn.......","....nNNNNn......","....nkkkkn......","....nskksn......",".....nnnn.......","...ttwwwwtt.....","..tTTwwyywwTt...","...ttwwwwtt.....","....ggggrr.......","...gGGg..rr......","...ggg....rr.....","...nn......nn....","...NN......NN....","................","................","................"
+    ]) }
+  });
+
 })();
