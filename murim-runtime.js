@@ -61,4 +61,24 @@
     fill.dataset.phase = String(enemy.bossPhase || 1);
     hud.hidden = false;
   };
+
+
+  // Fourth-biome encounters use independent move sets and signatures.
+  Object.assign(MINI_BOSS_SKILLS, {
+    heavenlySwordMarshal: [
+      { id:"skywardCross", name:"Thiên Môn Thập Tự", shape:"cross", radius:3, range:7, cooldown:5, damage:0.84, status:"stun", statusTurns:1, damageType:"light", effect:"boss-rune-prism" },
+      { id:"swordRain", name:"Vạn Kiếm Quyết", shape:"burst", radius:2, range:7, cooldown:6, damage:0.78, status:"blind", statusTurns:1, damageType:"light", effect:"boss-page-cyclone" },
+      { id:"marshalCharge", name:"Chấp Kiếm Xung Trận", shape:"line", length:7, range:8, cooldown:7, damage:0.9, status:"stickyTurns", statusTurns:1, damageType:"physical", effect:"boss-sun-lance" }
+    ]
+  });
+  Object.assign(BOSS_SKILLS, {
+    xuanEmperor: [
+      { id:"heavenlyTribulation", name:"Cửu Thiên Lôi Kiếp", shape:"burst", radius:3, range:8, cooldown:5, damage:0.92, status:"stun", statusTurns:1, damageType:"lightning", effect:"boss-meteor-fall" },
+      { id:"myriadSwords", name:"Vạn Kiếm Triều Tông", shape:"line", length:9, range:9, cooldown:6, damage:0.88, status:"blind", statusTurns:1, damageType:"light", effect:"boss-page-cyclone" },
+      { id:"emperorSeal", name:"Huyền Thiên Đế Ấn", shape:"cross", radius:3, range:8, cooldown:7, damage:0.86, status:"stun", statusTurns:1, damageType:"shadow", effect:"boss-rune-prism" },
+      { id:"cloudRift", name:"Phá Toái Vân Thiên", shape:"cone", length:8, width:2, range:9, cooldown:7, damage:0.9, status:"burn", statusTurns:1, damageType:"lightning", effect:"boss-ember-crescent" },
+      { id:"immortalArmy", name:"Thiên Cung Hộ Giá", shape:"burst", radius:2, range:7, cooldown:9, damage:0.76, status:"poison", statusTurns:2, damageType:"light", effect:"boss-scarab-spiral" }
+    ]
+  });
+
 })();
