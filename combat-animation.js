@@ -49,7 +49,7 @@
     for (let index = 0; index < count; index++) {
       pushEffect({
         ...options,
-        type, x, y, color, age: 0, duration: options.duration || (type === "projectile" ? 450 : 260),
+        type, x, y, color, artId: options.artId || null, age: 0, duration: options.duration || (type === "projectile" ? 450 : 260),
         offset: index - (count - 1) / 2
       });
     }
@@ -73,6 +73,7 @@
         toX: to.x + perpendicularX,
         toY: to.y + perpendicularY,
         projectileStyle: options.style || "orb",
+        artId: options.artId || null,
         color,
         age: 0,
         duration: options.duration || 300,
