@@ -400,6 +400,46 @@ function createItemModel(item, scale = 2) {
     brooch: [[8,3,4,3],[6,6,8,2],[5,8,10,5],[8,13,4,2]],
     crystal: [[8,2,4,3],[6,5,8,3],[5,8,10,5],[7,13,6,3]],
     seal: [[6,4,8,2],[4,6,12,8],[6,14,8,2]],
+    sword: [[9,1,2,12],[7,4,6,7],[8,13,4,2],[6,15,8,2]],
+    shortsword: [[9,4,2,9],[7,6,6,5],[8,13,4,2],[7,15,6,2]],
+    greatsword: [[8,1,4,12],[5,4,10,7],[8,13,4,2],[5,15,10,2]],
+    dualblade: [[5,3,2,12],[4,2,4,3],[13,3,2,12],[12,2,4,3],[4,15,4,2],[12,15,4,2]],
+    ancientsword: [[9,1,2,12],[7,4,6,7],[8,13,4,2],[6,15,8,2]],
+    broadblade: [[8,2,4,11],[5,4,10,7],[8,13,4,2],[6,15,8,2]],
+    softsword: [[9,2,2,12],[8,5,4,2],[7,8,6,2],[8,13,4,2],[6,15,8,2]],
+    flyingblade: [[9,1,2,13],[7,3,6,5],[8,14,4,2],[6,16,8,2]],
+    saber: [[10,2,2,11],[8,4,5,6],[8,13,4,2],[6,15,8,2]],
+    greatsaber: [[8,1,4,12],[5,4,10,7],[8,13,4,2],[6,15,8,2]],
+    dualsaber: [[4,4,3,10],[3,3,5,3],[13,4,3,10],[12,3,5,3]],
+    horsecleaver: [[8,1,4,12],[4,3,12,8],[8,13,4,2],[6,15,8,2]],
+    spear: [[9,1,2,15],[6,1,8,4],[7,15,6,2]],
+    firelance: [[9,1,2,15],[6,1,8,4],[7,15,6,2]],
+    halberd: [[9,3,2,13],[5,1,10,5],[7,15,6,2]],
+    shortspear: [[9,4,2,11],[6,3,8,4],[7,15,6,2]],
+    ironstaff: [[9,2,2,16],[7,1,6,3]],
+    longstaff: [[9,1,2,18],[7,0,6,3]],
+    qimeistaff: [[9,2,2,16],[7,1,6,3]],
+    monkstaff: [[9,1,2,17],[6,1,8,3]],
+    ironfan: [[4,7,12,2],[5,5,10,5],[8,10,4,7]],
+    jadefan: [[4,7,12,2],[5,5,10,5],[8,10,4,7]],
+    needle: [[9,2,2,14],[8,1,4,2],[8,16,4,2]],
+    dart: [[9,4,2,10],[6,7,8,3],[8,2,4,3]],
+    sleevearrow: [[9,1,2,16],[7,3,6,3],[8,16,4,2]],
+    repeatingcrossbow: [[4,6,12,7],[2,8,4,3],[14,8,4,3],[8,3,4,3]],
+    poisondart: [[9,4,2,10],[6,7,8,3],[8,2,4,3]],
+    coinblade: [[6,5,8,8],[4,7,12,4],[9,2,2,3]],
+    throwingknife: [[9,3,2,12],[7,6,6,4],[8,15,4,2]],
+    twinrings: [[4,6,5,7],[11,6,5,7],[6,4,2,2],[12,4,2,2]],
+    whip: [[3,3,2,2],[5,5,2,2],[7,7,2,2],[9,9,2,2],[11,11,2,2],[13,13,3,2]],
+    chain: [[4,3,3,3],[7,6,3,3],[10,9,3,3],[13,12,3,3]],
+    hookblade: [[8,2,3,9],[6,2,6,3],[5,11,6,3],[4,14,4,2]],
+    claw: [[4,4,3,10],[8,3,3,11],[12,4,3,10],[3,13,12,3]],
+    gauntlet: [[5,5,10,8],[3,7,3,5],[14,7,3,5],[6,13,8,3]],
+    hammer: [[8,2,4,4],[5,4,10,5],[9,9,2,8],[7,16,6,2]],
+    meteorhammer: [[8,1,4,5],[5,3,10,5],[9,8,2,6],[7,14,6,2]],
+    ninewhip: [[3,2,2,2],[5,4,2,2],[7,6,2,2],[9,8,2,2],[11,10,2,2],[13,12,2,2],[15,14,2,2]],
+    swordtalisman: [[9,2,2,11],[7,4,6,6],[8,13,4,2],[6,15,8,2],[3,4,3,2],[14,5,3,2]],
+    lifesword: [[9,1,2,13],[6,3,8,7],[8,14,4,2],[5,16,10,2]],
     totem: [[7,3,6,3],[5,6,10,2],[7,8,6,7],[5,15,10,2]]
   };
   if(item.visualEffect||["armor","helmet","boots"].includes(item.slot)||item.rarity==="mythic"||item.rarity==="legend"){const ac=item.visualEffect==="ember"?"#ff8148":item.visualEffect==="venom"?"#9ed65d":item.visualEffect==="wolf"?"#c2cbd4":item.visualEffect==="spore"?"#b5c77a":accent;const gr=ctx.createRadialGradient(10*scale,10*scale,2*scale,10*scale,10*scale,10*scale);gr.addColorStop(0,ac+"55");gr.addColorStop(1,ac+"00");ctx.fillStyle=gr;ctx.fillRect(0,0,20*scale,20*scale);}
@@ -454,6 +494,28 @@ function createItemModel(item, scale = 2) {
     rect(6,8,2,4,highlight); rect(12,8,2,4,highlight);
     rect(4,15,5,1,accent); rect(11,15,5,1,accent);
     if (model === "treads") { rect(4,13,5,1,shadow); rect(11,13,5,1,shadow); }
+  } else if (slot === "weapon") {
+    if (["sword","shortsword","greatsword","ancientsword","broadblade","softsword","flyingblade","saber","greatsaber","horsecleaver","halberd","hookblade","swordtalisman","lifesword"].includes(model)) {
+      rect(9,3,2,9,highlight); rect(8,12,4,2,accent); rect(6,15,8,2,shadow);
+      if (model === "lifesword" || model === "swordtalisman") { pixel(9,5,"#ffffff"); pixel(10,8,"#ffffff"); }
+      if (model === "softsword") { pixel(8,6,highlight); pixel(11,9,highlight); }
+    } else if (["spear","firelance","shortspear","ironstaff","longstaff","qimeistaff","monkstaff"].includes(model)) {
+      rect(9,2,2,15,highlight); rect(7,2,6,3,accent); rect(8,15,4,2,shadow);
+      if (model === "firelance") { pixel(9,0,"#ffb34e"); pixel(10,1,"#ffdf7b"); }
+    } else if (["ironfan","jadefan"].includes(model)) {
+      rect(4,6,12,2,highlight); rect(5,8,10,4,main); rect(9,11,2,6,shadow);
+      for (let i=0;i<5;i++) pixel(5+i*2,7,accent);
+    } else if (["whip","ninewhip","chain"].includes(model)) {
+      for (let i=0;i<5;i++) pixel(4+i*2,5+i*2,i%2?highlight:main);
+      rect(3,3,3,3,shadow);
+    } else if (["twinrings","dualblade","dualsaber","claw","gauntlet"].includes(model)) {
+      rect(4,6,4,8,main); rect(12,6,4,8,main); rect(3,5,6,2,highlight); rect(11,5,6,2,highlight);
+      if (model === "claw") { pixel(4,3,highlight); pixel(9,2,highlight); pixel(14,3,highlight); }
+    } else {
+      rect(8,4,4,10,main); rect(5,6,10,4,highlight); rect(9,14,2,3,shadow);
+      if (model === "meteorhammer" || model === "hammer") { rect(5,2,10,5,highlight); rect(8,7,4,2,accent); }
+      if (model === "repeatingcrossbow") { rect(3,6,14,3,highlight); rect(8,3,4,10,shadow); }
+    }
   } else {
     if (model === "ring") { rect(8,7,4,1,highlight); rect(8,12,4,1,highlight); rect(7,8,1,4,highlight); rect(12,8,1,4,highlight); }
     else { rect(9,7,2,5,highlight); rect(7,9,6,2,accent); }
