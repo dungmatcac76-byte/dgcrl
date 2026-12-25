@@ -2881,7 +2881,74 @@ function drawLootNotifications() {
   }
 }
 
+function drawMurimPixelEffect(effect) {
+  const ctx = ui.ctx;
+  const progress = Math.max(0, Math.min(1, effect.progress || 0));
+  const cx = effect.x * TILE + TILE / 2;
+  const cy = effect.y * TILE + TILE / 2;
+  const style = String(effect.bossStyle || effect.type || "").toLowerCase();
+  const base = effect.color || "#e7d7ad";
+  const radius = 5 + progress * (style.includes("boss") ? 27 : 19);
+  const alpha = 1 - progress;
+  const pixel = (x, y, size, color = base) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), size, size);
+  };
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  if (style.includes("fire") || style.includes("ember") || style.includes("inferno") || style.includes("meteor")) {
+    for (let i = 0; i < 11; i++) {
+      const x = cx + Math.sin(i * 2.4 + progress * 4) * radius * (0.35 + (i % 3) * 0.18);
+      const y = cy + Math.cos(i * 1.7 + progress * 3) * radius * (0.3 + (i % 4) * 0.12);
+      pixel(x, y, i % 3 === 0 ? 4 : 3, i % 2 ? "#ffb24e" : "#e85b39");
+      if (i % 3 === 0) pixel(x + 3, y - 4, 2, "#ffe08a");
+    }
+  } else if (style.includes("ice") || style.includes("frost") || style.includes("dragon")) {
+    for (let i = 0; i < 9; i++) {
+      const a = i * Math.PI * 2 / 9 + progress * 0.35;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius * 0.7;
+      pixel(x, y, i % 2 ? 3 : 4, i % 2 ? "#8bd9ee" : "#d8f6ff");
+    }
+  } else if (style.includes("poison") || style.includes("root") || style.includes("thorn") || style.includes("bloom")) {
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI * 2 / 12;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius * 0.68;
+      pixel(x, y, i % 3 === 0 ? 4 : 2, i % 2 ? "#8fca4e" : "#c6e76b");
+    }
+    pixel(cx - 2, cy - 2, 5, "#d9f08a");
+  } else if (style.includes("shadow") || style.includes("soul") || style.includes("demon") || style.includes("void") || style.includes("rune")) {
+    for (let i = 0; i < 10; i++) {
+      const a = i * Math.PI * 2 / 10 - progress * 0.5;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius * 0.72;
+      pixel(x, y, i % 2 ? 3 : 5, i % 2 ? "#9b6dbd" : "#d45b78");
+    }
+    pixel(cx - 3, cy - 3, 6, "#f1a0a9");
+  } else if (style.includes("slash") || style.includes("wind") || style.includes("arrow") || style.includes("lance") || style.includes("line")) {
+    for (let i = 0; i < 9; i++) {
+      const step = i * 3;
+      pixel(cx - radius * 0.55 + step, cy + radius * 0.35 - step * 0.65, i % 3 === 0 ? 4 : 2, base);
+    }
+    pixel(cx + radius * 0.35, cy - radius * 0.28, 4, "#fff0c2");
+  } else {
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI * 2 / 12 + progress * 0.25;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius * 0.7;
+      pixel(x, y, i % 3 === 0 ? 4 : 2, base);
+    }
+    pixel(cx - 3, cy - 3, 6, "#fff0c2");
+  }
+  ctx.restore();
+}
+
 function drawCombatEffect(effect) {
+  if (currentBiome().id.startsWith("murim_")) {
+    drawMurimPixelEffect(effect);
+    return;
+  }
   const ctx = ui.ctx;
   const progress = effect.progress;
   const centerX = effect.x * TILE + TILE / 2;
