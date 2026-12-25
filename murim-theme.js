@@ -12,7 +12,7 @@
     makeSect("crusader", {
       sprite: "murim_wudang", name: "Võ Đang", en: "Wudang", role: "Thái Cực · Kiếm khí · Phản kích",
       lore: "Đạo kiếm lấy nhu thắng cương, dẫn lực đối phương trở về chính họ.",
-      starterWeapon: "kiem-thai-cuc",
+      starterWeapon: "murim-w-long",
       skills: [
         { id: "holyShield", name: "Thái Cực Hộ Thể", cd: 7, mana: 5, desc: "Dựng vòng khí hộ thể trong 5 lượt, phản lại một phần sát thương trong 3 lượt, hồi 3 HP và giải độc/bỏng." },
         { id: "judgement", name: "Tử Tiêu Kiếm Quyết", cd: 5, mana: 5, desc: "Dồn kiếm khí vào một nhát chém cận chiến, gây 200% sát thương và hồi 5 HP + 1 mỗi cấp." }
@@ -22,7 +22,7 @@
     makeSect("swordsman", {
       sprite: "murim_huashan", name: "Hoa Sơn", en: "Mount Hua", role: "Kiếm pháp · Liên chiêu · Phá thế",
       lore: "Kiếm đi như hoa nở, chiêu nối chiêu, không cho đối thủ kịp ổn định thế thủ.",
-      starterWeapon: "kiem-hoa-son",
+      starterWeapon: "murim-w-dual",
       skills: [
         { id: "whirl", name: "Lạc Anh Kiếm Vũ", cd: 4, mana: 4, desc: "Xoay người xuất liên hoàn kiếm, chém 8 ô xung quanh; mỗi mục tiêu nhận 150% sát thương." },
         { id: "lunge", name: "Trường Hồng Quán Nhật", cd: 6, mana: 6, desc: "Lướt xuyên theo hướng nhìn tối đa 4 ô, gây 240% sát thương; tăng lên 280% nếu mục tiêu đang bị choáng." }
@@ -32,7 +32,7 @@
     makeSect("archer", {
       sprite: "murim_tangmen", name: "Đường Môn", en: "Tang Sect", role: "Ám khí · Độc công · Cạm bẫy",
       lore: "Một chiếc kim nhỏ cũng đủ định đoạt trận chiến; độc và ám khí luôn đến trước tiếng động.",
-      starterWeapon: "lien-no-tang-mon",
+      starterWeapon: "murim-w-crossbow",
       skills: [
         { id: "pierceShot", name: "Bạo Vũ Lê Hoa", cd: 2, mana: 3, desc: "Phóng ám khí xuyên thẳng tối đa 7 ô, gây 165% sát thương lên từng kẻ địch trên đường bay." },
         { id: "arrowRain", name: "Vạn Độc Tề Phát", cd: 7, mana: 6, desc: "Rải ám khí tẩm độc lên mọi kẻ địch trong tầm nhìn 5 ô, gây 105% sát thương mỗi mục tiêu." }
@@ -42,7 +42,7 @@
     makeSect("witch", {
       sprite: "murim_mogiao", name: "Ma Giáo", en: "Demonic Cult", role: "Ma công · Huyết khí · Hút sinh lực",
       lore: "Giáo đồ tu luyện ma công, lấy chiến trường làm lò luyện và sinh lực địch làm dưỡng chất.",
-      starterWeapon: "huyet-dao",
+      starterWeapon: "murim-w-saber",
       skills: [
         { id: "curse", name: "Huyết Sát Ma Chú", cd: 4, mana: 4, desc: "Đánh kẻ địch gần nhất trong 5 ô, gây 110% sát thương, khiến mục tiêu trúng ma độc 5 lượt và giảm 30% ATK một lần." },
         { id: "drain", name: "Phệ Hồn Đại Pháp", cd: 6, mana: 6, desc: "Hút 185% sát thương từ kẻ địch gần nhất trong 5 ô, chuyển 70% sát thương thực gây ra thành HP." }
@@ -52,7 +52,7 @@
     makeSect("mace", {
       sprite: "murim_shaolin", name: "Thiếu Lâm", en: "Shaolin", role: "Thiết côn · Hộ thể · Khống chế",
       lore: "Thiền võ hợp nhất, lấy căn cơ vững chắc và một đòn trầm ổn để khuất phục đối thủ.",
-      starterWeapon: "thien-con",
+      starterWeapon: "murim-w-monk",
       skills: [
         { id: "stunStrike", name: "Kim Cang Phục Ma", cd: 4, mana: 4, desc: "Dồn lực vào một đòn côn trước mặt, gây 185% sát thương và choáng 2 lượt; gây 225% nếu mục tiêu đã choáng." },
         { id: "quake", name: "Địa Chấn Phục Hổ", cd: 7, mana: 7, desc: "Nện côn xuống đất, gây 125% sát thương và choáng kẻ địch trong bán kính 2 ô; mỗi mục tiêu bị choáng tạo 2 khiên, tối đa 10, trong 3 lượt." }
@@ -62,7 +62,7 @@
     makeSect("mage", {
       sprite: "murim_baikiem", name: "Bách Kiếm", en: "Hundred Swords", role: "Ngự kiếm · Kiếm trận · Diện rộng",
       lore: "Lấy kiếm làm niệm, điều khiển kiếm ảnh kết thành trận thế công thủ liên hoàn.",
-      starterWeapon: "phi-kiem-bach-kiem",
+      starterWeapon: "murim-w-flying",
       skills: [
         { id: "fireball", name: "Kiếm Vũ Lưu Quang", cd: 3, mana: 5, desc: "Ngự kiếm phóng một luồng kiếm quang đến 6 ô, nổ thành trận kiếm 3×3 gây 200% sát thương và thiêu đốt 3 lượt." },
         { id: "frost", name: "Vạn Kiếm Quy Tông", cd: 8, mana: 8, desc: "Triệu hồi kiếm ảnh đánh toàn bộ kẻ địch trong 3 ô, gây 120% sát thương và phong tỏa chúng 2 lượt." }
@@ -72,7 +72,7 @@
     makeSect("berserker", {
       sprite: "murim_kunlun", name: "Côn Luân", en: "Kunlun", role: "Lôi kiếm · Bộc phát · Chấn động",
       lore: "Tu sĩ Côn Luân dẫn lôi nhập thể, dồn sức mạnh thiên địa vào những đòn đánh bộc phát.",
-      starterWeapon: "loi-thuong-con-luan",
+      starterWeapon: "murim-w-firelance",
       skills: [
         { id: "rage", name: "Lôi Thần Giáng Thế", cd: 8, mana: 4, desc: "Dẫn lôi nhập thể trong 4 lượt: +75% ATK và chuyển thêm 25% sát thương gây ra thành HP." },
         { id: "leap", name: "Thiên Lôi Phá Sơn", cd: 6, mana: 6, desc: "Lao vút tối đa 3 ô, giáng xuống tạo chấn động, gây 180% sát thương và choáng 1 lượt trong vùng quanh điểm đáp." }
@@ -82,7 +82,7 @@
     makeSect("assassin", {
       sprite: "murim_emei", name: "Nga Mi", en: "Emei", role: "Thân pháp · Kiếm ảnh · Ám sát",
       lore: "Kiếm pháp mềm mại, thân pháp biến hóa; một bước lướt qua đã để lại kiếm ảnh phía sau.",
-      starterWeapon: "kiem-nga-mi",
+      starterWeapon: "murim-w-soft",
       skills: [
         { id: "vanish", name: "Vân Ảnh Bộ", cd: 8, mana: 4, desc: "Ẩn thân trong 4 lượt khiến quái mất dấu; đòn đánh kế tiếp chắc chắn chí mạng." },
         { id: "execute", name: "Tuyệt Ảnh Thức", cd: 5, mana: 6, desc: "Lướt áp sát kẻ địch gần nhất trong 5 ô, gây 225% sát thương; kết liễu quái thường dưới 30% HP, boss nhận 325% sát thương." }
