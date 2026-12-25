@@ -274,3 +274,12 @@ Visual research focused on readable wuxia character silhouettes, distinct robe/h
 4. Expand skill and boss-phase frame sequences; the current skill atlas has three frames per effect family and is not yet a complete animation library.
 5. Audit item/gear icons and UI portraits for consistent pixel scale and silhouette. (No third-party artwork is copied into the repository.)
 6. Run a full browser playtest across all four biomes; syntax checks alone do not establish visual or runtime correctness.
+
+
+## 2026-12-26 — Class-select silhouette correction
+
+- Reworked the eight selectable sect sprite grids in `murim-theme.js` so their outer contours differ, not just their palettes.
+- Visual identities now emphasize: Wudang wide balanced sleeves; Huashan tapered robe and trailing side panels; Tangmen compact hooded profile; Demonic Cult broad mantle; Shaolin stockier shoulder/body mass; Hundred Swords layered floating silhouette; Kunlun long narrow trailing robe; Emei flowing skirt and side drapes.
+- Kept the existing sprite IDs, palette pipeline, 12×12 grid size, class data, and combat integration unchanged.
+- External asset review found a single unarmed martial-artist pack under CC BY 4.0, but it is one character rather than a coherent eight-character roster. It was not falsely presented as eight unique source models and was not imported in this pass.
+- Validation: JavaScript parse passed; all inspected character grid rows are 12 cells wide. Browser screenshot/playtest and visual review remain pending.
