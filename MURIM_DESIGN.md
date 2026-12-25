@@ -238,3 +238,16 @@ Branch `Murim` now contains the first playable-data conversion layer:
 - JavaScript syntax compilation passed for `game.js`, `gear.js`, `rpg-systems.js`, `murim-theme.js`, `murim-equipment.js` and `murim-runtime.js`.
 - A data harness verified 8 sects, 2 active skills each, all first-three-biome monster/sprite references, all 40 weapon definitions, all eight starter weapon IDs, rarity distribution, and all three miniboss/final-boss skill sets.
 - No browser runtime or full 40-floor playthrough has been performed yet.
+
+
+## 11. Implementation progress — fourth-biome conversion
+
+Biome IV is now converted to **Cửu Thiên Tiên Cung**, completing the four-biome Murim data roster:
+
+- Six regular enemies: Thiên Binh, Kiếm Linh, Lôi Hạc, Hồn Đăng, Ngọc Khôi Lỗi and Tàn Tiên.
+- Floor 5 miniboss: **Thiên Kiếm Thống Lĩnh**, with three dedicated moves.
+- Floor 10 final boss: **Huyền Thiên Đế**, with five dedicated moves.
+- The biome has its own ten floor names, monster pool and environment palette.
+- Eight bespoke pixel-grid sprite definitions were added for this roster (six regular enemies and two bosses).
+
+The fourth biome's data and sprite references are now defined, but its browser rendering, boss telegraphs, arena flow and balance still require runtime validation. The existing engine's shared boss/telegraph handlers are being reused; no claim of a full encounter playtest is made.
